@@ -53,6 +53,8 @@ class MySubscribersService {
         .collection('users')
         .doc(_activeUid)
         .collection('subscribers')
+        .where('expiryDate', isGreaterThan: Timestamp.now())
+        .limit(200)
         .snapshots()
         .listen(
       (snap) {

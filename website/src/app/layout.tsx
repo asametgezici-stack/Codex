@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
   Cormorant_Garamond,
+  Inter,
   JetBrains_Mono,
   Literata,
   Lora,
@@ -20,6 +21,7 @@ import { SidebarNav } from "@/components/SidebarNav";
 import { SplitKineticBottomNav } from "@/components/SplitKineticBottomNav";
 import { PlatformChrome } from "@/components/PlatformChrome";
 import { AdSenseScriptGate } from "@/components/AdSenseSlot";
+import { GoogleAnalyticsTracker } from "@/components/GoogleAnalyticsTracker";
 import { ServiceWorkerCleanup } from "@/components/ServiceWorkerCleanup";
 import { Footer } from "@/components/Footer";
 import { SITE_URL } from "@/lib/firebase-config";
@@ -41,6 +43,12 @@ const spaceGrotesk = Space_Grotesk({
 
 const outfit = Outfit({
   variable: "--font-outfit",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const interFont = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
 });
@@ -89,8 +97,8 @@ const montserratFont = Montserrat({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F2F2EE" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0B0D" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1017" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -239,7 +247,7 @@ export default async function RootLayout({
       dir={isRtl ? "rtl" : "ltr"}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${outfit.variable} ${jetbrainsMono.variable} ${literata.variable} ${merriweather.variable} ${playfairDisplay.variable} ${cormorantGaramond.variable} ${loraFont.variable} ${montserratFont.variable}`}
+      className={`${spaceGrotesk.variable} ${outfit.variable} ${interFont.variable} ${jetbrainsMono.variable} ${literata.variable} ${merriweather.variable} ${playfairDisplay.variable} ${cormorantGaramond.variable} ${loraFont.variable} ${montserratFont.variable}`}
     >
       <head suppressHydrationWarning>
         <link
@@ -255,6 +263,12 @@ export default async function RootLayout({
           href="/feed.xml"
         />
         <script
+          id="codex-adsense-script"
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4348464336484193"
+          crossOrigin="anonymous"
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(globalJsonLd) }}
         />
@@ -268,8 +282,9 @@ export default async function RootLayout({
         <ThemeProvider>
           <LocaleProvider initialLocale={locale} initialDict={dict}>
             <AuthProvider>
-              <AdSenseScriptGate />
               <PlatformChrome>
+                <AdSenseScriptGate />
+                <GoogleAnalyticsTracker />
                 <AuthGateGuard />
                 <Navbar />
                 <div className="flex flex-1 w-full">

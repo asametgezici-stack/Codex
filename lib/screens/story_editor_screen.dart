@@ -6,10 +6,12 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/voice_note_service.dart';
+import 'package:codex_app/services/content_moderation_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/common/codex_cached_image.dart';
@@ -198,20 +200,26 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
     final trimmed = rawContent.trim();
 
-    if (trimmed.startsWith('{') && (trimmed.contains('"document"') || trimmed.contains('"type"'))) {
+    if (trimmed.startsWith('{') &&
+        (trimmed.contains('"document"') || trimmed.contains('"type"'))) {
       try {
         final decoded = jsonDecode(trimmed);
-        if (decoded is Map<String, dynamic> && decoded.containsKey('document')) {
+        if (decoded is Map<String, dynamic> &&
+            decoded.containsKey('document')) {
           final doc = decoded['document'];
           if (doc is Map<String, dynamic> && doc['children'] is List) {
             final List<dynamic> oldChildren = doc['children'];
             final List<Map<String, dynamic>> normalizedChildren = [];
 
             for (final child in oldChildren) {
-              if (child is Map<String, dynamic> && child['type'] == 'paragraph') {
+              if (child is Map<String, dynamic> &&
+                  child['type'] == 'paragraph') {
                 final delta = child['data']?['delta'];
                 if (delta is List && delta.isNotEmpty) {
-                  final fullText = delta.map((d) => d is Map ? (d['insert']?.toString() ?? '') : '').join();
+                  final fullText = delta
+                      .map((d) =>
+                          d is Map ? (d['insert']?.toString() ?? '') : '')
+                      .join();
                   if (fullText.contains('\n')) {
                     final lines = fullText.split(RegExp(r'\r?\n'));
                     for (final line in lines) {
@@ -239,7 +247,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                     {
                       "type": "paragraph",
                       "data": {
-                        "delta": [{"insert": ""}]
+                        "delta": [
+                          {"insert": ""}
+                        ]
                       }
                     }
                   ];
@@ -274,7 +284,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 {
                   "type": "paragraph",
                   "data": {
-                    "delta": [{"insert": ""}]
+                    "delta": [
+                      {"insert": ""}
+                    ]
                   }
                 }
               ]
@@ -306,9 +318,12 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     _editorSubscription?.cancel();
     _editorSubscription = _editorState?.transactionStream.listen((event) {
       _updateWordCount();
+      // Billing shield: only push 1.5s real-time Firestore sync on co-authored stories!
+      // Solo stories save cleanly via local draft + explicit Save button (cuts ~95% write bill).
       if (!_isApplyingRemoteChange &&
           widget.isEditing &&
-          widget.chapterId != null) {
+          widget.chapterId != null &&
+          CoAuthorHelper.isCoAuthored(widget.storyData)) {
         _scheduleSync();
       }
     });
@@ -331,16 +346,22 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   Future<void> _updateWriterBadgeStats() async {
     if (_wordCount <= 0 || currentUserId == null) return;
     try {
-      final userRef =
-          FirebaseFirestore.instance.collection('users').doc(currentUserId);
-      await userRef.set({
-        'stats': {
-          'written_words': FieldValue.increment(_wordCount),
-          'last_active_date': FieldValue.serverTimestamp()
-        }
-      }, SetOptions(merge: true));
+      final prevWords = (widget.chapterData['wordCount'] as num?)?.toInt() ?? 0;
+      final wordDelta = widget.isEditing ? (_wordCount - prevWords) : _wordCount;
+      if (wordDelta == 0) return;
+      final now = DateTime.now();
+      final dateKey =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('recordWritingProgress')
+          .call({
+        'storyId': widget.storyId ?? '',
+        'chapterId': widget.chapterId ?? '',
+        'wordDelta': wordDelta,
+        'dateKey': dateKey,
+      });
     } catch (e) {
-      debugPrint("Yazarlık rozet hatası: $e");
+      debugPrint("Writing progress sync warn: $e");
     }
   }
 
@@ -491,9 +512,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
         prevAuthors: prevAuthors,
         nextParagraphs: CoAuthorHelper.extractParagraphTexts(currentContent),
         editorUid: currentUserId ?? '',
-        fallbackAuthorUid:
-            (widget.chapterData['authorId'] ?? widget.storyData['authorId'] ?? '')
-                .toString(),
+        fallbackAuthorUid: (widget.chapterData['authorId'] ??
+                widget.storyData['authorId'] ??
+                '')
+            .toString(),
       );
       widget.chapterData['paragraphAuthors'] = computedAuthors;
 
@@ -604,7 +626,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     });
   }
 
-  void _saveAndExit(String status, [DateTime? publishAt]) async {
+  void _saveAndExit(String status,
+      [DateTime? publishAt, bool isPublishing = false]) async {
     if (!mounted || _editorState == null) return;
     if (_isRecording) {
       _recordingTimer?.cancel();
@@ -621,12 +644,43 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     }
     await _voiceNoteService.stopPlayback();
     if (!mounted) return;
-    setState(() => _isSaving = true);
 
     final l10n = AppLocalizations.of(context)!;
+    final contentJsonString = jsonEncode(_editorState!.document.toJson());
+    var resolvedStatus = status;
+    var resolvedIsPublishing = isPublishing;
+    if (isPublishing &&
+        !ContentModerationService.isMatureStory(widget.storyData) &&
+        ContentModerationService.containsAdultLanguage([
+          _titleController.text,
+          ContentModerationService.richTextToPlainText(contentJsonString),
+        ])) {
+      final saveAsDraft = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.adultContentWarning),
+          content: Text(l10n.storyContentNeedsReview),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || saveAsDraft != true) return;
+      resolvedStatus = l10n.draft;
+      resolvedIsPublishing = false;
+    }
+
+    setState(() => _isSaving = true);
+
     await _updateWriterBadgeStats();
 
-    String contentJsonString = jsonEncode(_editorState!.document.toJson());
     final result = {
       "action": "save",
       "title": _titleController.text.isEmpty
@@ -637,7 +691,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       "originalContent": widget.chapterData["content"],
       "originalTitle": widget.chapterData["title"],
       "versionSource": _restoredFromVersion ? 'restore' : 'save',
-      "status": status,
+      "status": resolvedStatus,
+      "isPublishing": resolvedIsPublishing,
       "publishAt": publishAt,
       "authorVoiceNotePath": _authorVoiceNotePath,
       "deleteVoiceNote": _existingVoiceNoteUrl == null &&
@@ -664,7 +719,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   }
 
   void _showPublishOptions() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     FocusScope.of(context).unfocus();
     showModalBottomSheet(
       context: context,
@@ -724,10 +779,17 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                       title: l10n.update,
                       subtitle: l10n.updateChapterAndPollDesc,
                       onTap: () {
+                        final currentStatus =
+                            (widget.chapterData['status'] ?? l10n.published)
+                                .toString();
+                        final isCurrentlyPublished =
+                            currentStatus.toLowerCase() ==
+                                    l10n.published.toLowerCase() ||
+                                currentStatus.toLowerCase() == 'published';
                         Navigator.pop(ctx);
                         if (mounted) {
                           _saveAndExit(
-                              widget.chapterData['status'] ?? l10n.published);
+                              currentStatus, null, isCurrentlyPublished);
                         }
                       },
                     ),
@@ -740,7 +802,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                     subtitle: l10n.publishNowDesc,
                     onTap: () {
                       Navigator.pop(ctx);
-                      if (mounted) _saveAndExit(l10n.published);
+                      if (mounted) _saveAndExit(l10n.published, null, true);
                     },
                   ),
                   const SizedBox(height: 12),
@@ -835,14 +897,13 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                 hintStyle:
                                     FolioTypography.body(color: t.inkMuted),
                                 focusedBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: t.signalCoral),
+                                  borderSide: BorderSide(color: t.signalCoral),
                                 ),
                               ),
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              l10n.options.toUpperCase(),
+                              folioUpper(context, l10n.options),
                               style: FolioTypography.mono(
                                 fontSize: 11,
                                 color: t.inkMuted,
@@ -1027,7 +1088,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        l10n.options.toUpperCase(),
+                        folioUpper(context, l10n.options),
                         style: FolioTypography.mono(
                           fontSize: 11,
                           color: t.inkMuted,
@@ -1071,8 +1132,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                       FolioTypography.body(color: t.inkPrimary),
                                   decoration: InputDecoration(
                                     hintText: '${idx + 1}. ${l10n.options}',
-                                    hintStyle: FolioTypography.body(
-                                        color: t.inkMuted),
+                                    hintStyle:
+                                        FolioTypography.body(color: t.inkMuted),
                                     focusedBorder: UnderlineInputBorder(
                                       borderSide:
                                           BorderSide(color: t.petrolTeal),
@@ -1105,8 +1166,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                             ),
                           ),
                           onPressed: () {
-                            _pollOptionControllers
-                                .add(TextEditingController());
+                            _pollOptionControllers.add(TextEditingController());
                             setModalState(() {});
                           },
                         ),
@@ -1230,7 +1290,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(context);
-                      if (mounted) _saveAndExit(l10n.published, selectedDate);
+                      if (mounted) {
+                        _saveAndExit(l10n.published, selectedDate, true);
+                      }
                     },
                   ),
                 ],
@@ -1439,10 +1501,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth:
-                              (kIsWeb || MediaQuery.of(context).size.width >= 900)
-                                  ? 960
-                                  : double.infinity,
+                          maxWidth: (kIsWeb ||
+                                  MediaQuery.of(context).size.width >= 900)
+                              ? 960
+                              : double.infinity,
                         ),
                         child: Container(
                           margin: (kIsWeb ||
@@ -1573,12 +1635,13 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                   const SizedBox(width: 10),
                                   _extraActionIcon(
                                     Icons.fullscreen_rounded,
-                                    () => setState(() => _isZenMode = !_isZenMode),
+                                    () => setState(
+                                        () => _isZenMode = !_isZenMode),
                                   ),
                                 ],
                               ),
                               FolioMonoBadge(
-                                label: l10n.wordCount(_wordCount).toUpperCase(),
+                                label: folioUpper(context, l10n.wordCount(_wordCount)),
                                 backgroundColor:
                                     t.signalCoral.withValues(alpha: 0.12),
                                 textColor: t.signalCoral,
@@ -1731,7 +1794,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 _deleteVoiceNote();
                 Navigator.pop(ctx);
               },
-              child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+              child:
+                  Text(l10n.delete, style: const TextStyle(color: Colors.red)),
             ),
             TextButton(
               onPressed: () {
@@ -1761,9 +1825,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               : t.surfaceElevated,
           borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
           border: Border.all(
-            color: _hasPoll
-                ? t.petrolTeal.withValues(alpha: 0.4)
-                : t.borderSubtle,
+            color:
+                _hasPoll ? t.petrolTeal.withValues(alpha: 0.4) : t.borderSubtle,
             width: FolioMetrics.hairline,
           ),
         ),
@@ -1800,14 +1863,12 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color != null
-              ? color.withValues(alpha: 0.12)
-              : t.surfaceElevated,
+          color:
+              color != null ? color.withValues(alpha: 0.12) : t.surfaceElevated,
           borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
           border: Border.all(
-            color: color != null
-                ? color.withValues(alpha: 0.3)
-                : t.borderSubtle,
+            color:
+                color != null ? color.withValues(alpha: 0.3) : t.borderSubtle,
             width: FolioMetrics.hairline,
           ),
         ),
@@ -1824,11 +1885,11 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
         icon: icon,
         size: 40,
         iconColor: isPrimary ? t.signalCoral : t.inkPrimary,
-        backgroundColor:
-            isPrimary ? t.signalCoral.withValues(alpha: 0.12) : t.surfaceElevated,
-        borderColor: isPrimary
-            ? t.signalCoral.withValues(alpha: 0.35)
-            : t.borderSubtle,
+        backgroundColor: isPrimary
+            ? t.signalCoral.withValues(alpha: 0.12)
+            : t.surfaceElevated,
+        borderColor:
+            isPrimary ? t.signalCoral.withValues(alpha: 0.35) : t.borderSubtle,
         onPressed: onTap,
       );
     }
@@ -1873,7 +1934,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   }
 
   Future<void> _checkForDraft() async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     if (widget.storyId == null) return;
 
     final draft = await HiveCacheService.getChapterDraft(

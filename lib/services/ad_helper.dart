@@ -25,6 +25,18 @@ class AdHelper {
       'ca-app-pub-3940256099942544/1033173712';
   static const _iosTestInterstitialId =
       'ca-app-pub-3940256099942544/4411468910';
+  static const _androidTestRewardedId =
+      'ca-app-pub-3940256099942544/5224354917';
+  static const _iosTestRewardedId =
+      'ca-app-pub-3940256099942544/1712485313';
+  static const _androidProductionRewardedId = String.fromEnvironment(
+    'ADMOB_ANDROID_REWARDED_ID',
+    defaultValue: 'ca-app-pub-4348464336484193/6478563180',
+  );
+  static const _iosProductionRewardedId = String.fromEnvironment(
+    'ADMOB_IOS_REWARDED_ID',
+    defaultValue: 'ca-app-pub-4348464336484193/9440066157',
+  );
 
   /// Applies optional QA test device IDs supplied via `--dart-define=ADMOB_TEST_DEVICE_IDS=id1,id2`.
   static Future<void> configureRequestConfiguration() async {
@@ -107,12 +119,46 @@ class AdHelper {
         iosProductionId: _iosProductionInterstitialId,
       );
 
+  static String get _rewardedId => _platformUnitId(
+        androidTestId: _androidTestRewardedId,
+        iosTestId: _iosTestRewardedId,
+        androidProductionId: _androidProductionRewardedId,
+        iosProductionId: _iosProductionRewardedId,
+      );
+
   static String get munakasaFeedBannerId => _bannerId;
   static String get readingScreenBannerId => _bannerId;
   static String get storyDetailBannerId => _bannerId;
   static String get readingScreenInterstitialId => _interstitialId;
   static String get bannerAdUnitId => _bannerId;
   static String get interstitialAdUnitId => _interstitialId;
+  static String get rewardedAdUnitId => _rewardedId;
+
+  /// Loads a rewarded ad safely with telemetry logging on failure.
+  static Future<void> loadRewardedAd({
+    required void Function(RewardedAd ad) onLoaded,
+    void Function(LoadAdError error)? onFailed,
+  }) async {
+    final unitId = rewardedAdUnitId;
+    if (kIsWeb || unitId.isEmpty) return;
+    await RewardedAd.load(
+      adUnitId: unitId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: onLoaded,
+        onAdFailedToLoad: (error) {
+          recordAdFailure(
+            placement: 'rewarded',
+            adUnitId: unitId,
+            code: error.code,
+            message: error.message,
+            domain: error.domain,
+          );
+          onFailed?.call(error);
+        },
+      ),
+    );
+  }
 
   /// Invokes [onReady] once [sdkReady] becomes true, returning a disposer
   /// callback to cancel the pending listener if the caller unmounts early.

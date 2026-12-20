@@ -46,6 +46,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscureConfirmPassword = true;
   String? _selectedGender;
   DateTime? _selectedBirthDate;
+  int? _selectedSignupMinimumAge;
 
   // Live username availability
   _UsernameCheckState _usernameState = _UsernameCheckState.idle;
@@ -201,10 +202,21 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _signInWithGoogle() async {
     if (_isLoading) return;
+    final selectedMinimumAge = _selectedSignupMinimumAge;
     setState(() => _isLoading = true);
     try {
       final cred = await _authService.signInWithGoogle(context);
       if (cred != null && mounted) {
+        if (!_isLogin && selectedMinimumAge != null) {
+          try {
+            await _authService.recordAgeDeclaration(
+              cred.user!.uid,
+              minimumAge: selectedMinimumAge,
+            );
+          } catch (e) {
+            debugPrint('Age declaration save after Google sign-in failed: $e');
+          }
+        }
         _navigateToWrapper();
       }
     } on FirebaseAuthException catch (e) {
@@ -223,10 +235,21 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _signInWithApple() async {
     if (_isLoading) return;
+    final selectedMinimumAge = _selectedSignupMinimumAge;
     setState(() => _isLoading = true);
     try {
       final cred = await _authService.signInWithApple(context);
       if (cred != null && mounted) {
+        if (!_isLogin && selectedMinimumAge != null) {
+          try {
+            await _authService.recordAgeDeclaration(
+              cred.user!.uid,
+              minimumAge: selectedMinimumAge,
+            );
+          } catch (e) {
+            debugPrint('Age declaration save after Apple sign-in failed: $e');
+          }
+        }
         _navigateToWrapper();
       }
     } on FirebaseAuthException catch (e) {
@@ -250,8 +273,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final selectedMinimumAge = _selectedSignupMinimumAge;
 
     if (!_isLogin) {
+      if (selectedMinimumAge == null) {
+        _showSnack(l10n.ageDeclarationIntro);
+        return;
+      }
       final uCheck = UsernameService.validateFormat(_usernameController.text);
       if (!uCheck.valid) {
         _showSnack(
@@ -280,6 +308,18 @@ class _AuthScreenState extends State<AuthScreen> {
         final slug = UsernameService.normalizeSlug(_usernameController.text);
         final bd = _selectedBirthDate;
         final birthIso = bd?.toIso8601String().substring(0, 10);
+        int effectiveMinimumAge = selectedMinimumAge!;
+        if (bd != null) {
+          final now = DateTime.now();
+          int age = now.year - bd.year;
+          if (now.month < bd.month ||
+              (now.month == bd.month && now.day < bd.day)) {
+            age--;
+          }
+          if (age < 18) {
+            effectiveMinimumAge = 13;
+          }
+        }
 
         final cred = await _authService.registerWithEmail(
           email: email,
@@ -288,8 +328,19 @@ class _AuthScreenState extends State<AuthScreen> {
           username: slug,
           gender: _selectedGender,
           birthDate: birthIso,
-          bio: 'Codex Reader',
+          bio: '',
         );
+
+        if (cred.user != null) {
+          try {
+            await _authService.recordAgeDeclaration(
+              cred.user!.uid,
+              minimumAge: effectiveMinimumAge,
+            );
+          } catch (e) {
+            debugPrint('Age declaration save after email signup failed: $e');
+          }
+        }
 
         try {
           await cred.user?.sendEmailVerification();
@@ -705,6 +756,98 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
 
                           const SizedBox(height: 18),
+
+                          if (!_isLogin) ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: t.surfaceElevated,
+                                borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius,
+                                ),
+                                border: Border.all(color: t.borderSubtle),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.ageDeclarationTitle,
+                                    style: FolioTypography.body(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: t.inkPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.ageDeclarationIntro,
+                                    style: FolioTypography.body(
+                                      fontSize: 12,
+                                      color: t.inkSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  CheckboxListTile(
+                                    value: _selectedSignupMinimumAge == 13,
+                                    onChanged: _isLoading
+                                        ? null
+                                        : (value) => setState(() {
+                                            _selectedSignupMinimumAge =
+                                                value == true ? 13 : null;
+                                          }),
+                                    activeColor: t.signalCoral,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(
+                                      l10n.ageDeclaration13Plus,
+                                      style: FolioTypography.body(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.inkPrimary,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      l10n.ageDeclaration13Description,
+                                      style: FolioTypography.body(
+                                        fontSize: 11,
+                                        color: t.inkSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                  CheckboxListTile(
+                                    value: _selectedSignupMinimumAge == 18,
+                                    onChanged: _isLoading
+                                        ? null
+                                        : (value) => setState(() {
+                                            _selectedSignupMinimumAge =
+                                                value == true ? 18 : null;
+                                          }),
+                                    activeColor: t.signalCoral,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(
+                                      l10n.ageDeclaration18Plus,
+                                      style: FolioTypography.body(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.inkPrimary,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      l10n.ageDeclaration18Description,
+                                      style: FolioTypography.body(
+                                        fontSize: 11,
+                                        color: t.inkSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                          ],
 
                           // Google & Apple Social Auth Buttons
                           SocialAuthButtons(

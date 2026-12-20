@@ -458,7 +458,7 @@ class PreloadService {
           .collection('users')
           .doc(user.uid)
           .collection('library')
-          .limit(30)
+          .limit(20)
           .get();
 
       final storyIds = snapshot.docs
@@ -473,14 +473,16 @@ class PreloadService {
       final List<CachedStory> storiesToCache = [];
       for (var i = 0; i < storyIds.length; i += 30) {
         final batch = storyIds.sublist(i, (i + 30).clamp(0, storyIds.length));
-        final storySnap = await _firestore
-            .collection('stories')
-            .where(FieldPath.documentId, whereIn: batch)
-            .get();
-        for (final storyDoc in storySnap.docs) {
-          storiesToCache
-              .add(CachedStory.fromFirestore(storyDoc.data(), storyDoc.id));
-        }
+        try {
+          final storySnap = await _firestore
+              .collection('stories')
+              .where(FieldPath.documentId, whereIn: batch)
+              .get();
+          for (final storyDoc in storySnap.docs) {
+            storiesToCache
+                .add(CachedStory.fromFirestore(storyDoc.data(), storyDoc.id));
+          }
+        } catch (_) {}
       }
 
       if (storiesToCache.isNotEmpty) {
@@ -560,22 +562,29 @@ class PreloadService {
       for (final entry in storyChapterMap.entries) {
         final storyId = entry.key;
         final chapterIds = entry.value;
-        for (var i = 0; i < chapterIds.length; i += 30) {
-          final batch =
-              chapterIds.sublist(i, (i + 30).clamp(0, chapterIds.length));
-          final chapterSnap = await _firestore
-              .collection('stories')
-              .doc(storyId)
-              .collection('chapters')
-              .where(FieldPath.documentId, whereIn: batch)
-              .get();
-          for (final chapterDoc in chapterSnap.docs) {
-            chaptersToCache.add(CachedChapter.fromFirestore(
-              chapterDoc.data(),
-              chapterDoc.id,
-              storyId,
-            ));
+        final chapterDocs = await Future.wait(
+          chapterIds.take(10).map(
+                (chapterId) => _firestore
+                    .collection('stories')
+                    .doc(storyId)
+                    .collection('chapters')
+                    .doc(chapterId)
+                    .get()
+                    .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                    .catchError((_) => null),
+              ),
+        );
+        for (final chapterDoc in chapterDocs) {
+          if (chapterDoc == null ||
+              !chapterDoc.exists ||
+              chapterDoc.data() == null) {
+            continue;
           }
+          chaptersToCache.add(CachedChapter.fromFirestore(
+            chapterDoc.data()!,
+            chapterDoc.id,
+            storyId,
+          ));
         }
       }
 
@@ -717,21 +726,13 @@ class PreloadService {
       final languageCode =
           deviceLocale.split('_').first.split('-').first.toLowerCase();
 
-      const supportedLanguages = [
-        'tr',
-        'en',
-        'de',
-        'fr',
-        'es',
-        'it',
-        'pt',
-        'ru',
-        'zh',
-        'hi',
-        'ja',
-        'ko',
-        'ar'
-      ];
+      const supportedLanguages = {
+        'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'hi', 'ja', 'ko',
+        'ar', 'nl', 'pl', 'sv', 'da', 'nb', 'fi', 'el', 'cs', 'ro', 'hu', 'uk',
+        'bg', 'hr', 'sr', 'bs', 'sk', 'sl', 'sq', 'id', 'ms', 'vi', 'th', 'fil',
+        'he', 'fa', 'az', 'uz', 'kk', 'ky', 'tk', 'ka', 'bn', 'ur', 'ta', 'te',
+        'mr', 'gu', 'kn', 'ml', 'pa', 'my', 'km', 'sw', 'af', 'am', 'ha', 'yo',
+      };
       if (supportedLanguages.contains(languageCode)) return languageCode;
       return 'en';
     } catch (e) {

@@ -7,7 +7,7 @@ import '../mobile/folio_bento.dart';
 import '../../screens/writing_streak_screen.dart';
 import '../../screens/follow_list_screen.dart';
 
-class WriterStatsCard extends StatelessWidget {
+class WriterStatsCard extends StatefulWidget {
   final String userId;
   final VoidCallback? onTapStories;
 
@@ -18,81 +18,119 @@ class WriterStatsCard extends StatelessWidget {
   });
 
   @override
+  State<WriterStatsCard> createState() => _WriterStatsCardState();
+}
+
+class _WriterStatsCardState extends State<WriterStatsCard> {
+  static final Map<String, (DateTime, int, int, int, int)> _cache = {};
+
+  int _totalReads = 0;
+  int _storyCount = 0;
+  int _followersCount = 0;
+  int _streakCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final c = _cache[widget.userId];
+    if (c != null && DateTime.now().difference(c.$1) < const Duration(minutes: 3)) {
+      if (mounted) {
+        setState(() {
+          _totalReads = c.$2;
+          _storyCount = c.$3;
+          _followersCount = c.$4;
+          _streakCount = c.$5;
+        });
+      }
+      return;
+    }
+    try {
+      final results = await Future.wait([
+        FirebaseFirestore.instance.collection('users').doc(widget.userId).get(),
+        FirebaseFirestore.instance
+            .collection('stories')
+            .where('authorId', isEqualTo: widget.userId)
+            .limit(80)
+            .get(),
+      ]);
+      final uSnap = results[0] as DocumentSnapshot;
+      final sSnap = results[1] as QuerySnapshot;
+      int reads = 0;
+      for (final d in sSnap.docs) {
+        final data = d.data() as Map<String, dynamic>? ?? {};
+        final st = data['stats'] as Map<String, dynamic>? ?? {};
+        reads += (st['views'] as num? ?? 0).toInt();
+      }
+      int followers = 0;
+      int streak = 0;
+      if (uSnap.exists && uSnap.data() != null) {
+        final u = uSnap.data() as Map<String, dynamic>;
+        final st = u['stats'] as Map<String, dynamic>? ?? {};
+        final streaks = u['streaks'] as Map<String, dynamic>? ?? {};
+        final wStreak = streaks['writing'] as Map<String, dynamic>? ?? {};
+        followers = ((u['followerCount'] ?? st['followers'] ?? 0) as num).toInt();
+        streak = ((wStreak['current'] ?? st['streak'] ?? u['streak'] ?? 0) as num).toInt();
+      }
+      _cache[widget.userId] = (DateTime.now(), reads, sSnap.docs.length, followers, streak);
+      if (mounted) {
+        setState(() {
+          _totalReads = reads;
+          _storyCount = sSnap.docs.length;
+          _followersCount = followers;
+          _streakCount = streak;
+        });
+      }
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
+    final totalReads = _totalReads;
+    final storyCount = _storyCount;
+    final followersCount = _followersCount;
+    final streakCount = _streakCount;
+    final onTapStories = widget.onTapStories;
+    final userId = widget.userId;
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .snapshots(),
-      builder: (context, userSnapshot) {
-        return StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('stories')
-              .where('authorId', isEqualTo: userId)
-              .snapshots(),
-          builder: (context, storySnapshot) {
-            int totalReads = 0;
-            int storyCount = 0;
-            int followersCount = 0;
-            int streakCount = 0;
-
-            if (userSnapshot.hasData && userSnapshot.data!.exists) {
-              final userData =
-                  userSnapshot.data!.data() as Map<String, dynamic>;
-              followersCount = (userData['followerCount'] ??
-                      userData['stats']?['followers'] ??
-                      0)
-                  .toInt();
-              final stats = userData['stats'] as Map<String, dynamic>? ?? {};
-              streakCount = (userData['streak'] ?? stats['streak'] ?? 0).toInt();
-            }
-
-            if (storySnapshot.hasData) {
-              storyCount = storySnapshot.data!.docs.length;
-              for (var doc in storySnapshot.data!.docs) {
-                final data = doc.data() as Map<String, dynamic>;
-                final stats = data['stats'] as Map<String, dynamic>? ?? {};
-                totalReads += (stats['views'] as num? ?? 0).toInt();
-              }
-            }
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: FolioBentoCard(
-                borderRadius: FolioMetrics.outerRadius,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-                backgroundColor: t.surfaceCard,
-                borderColor: t.borderSubtle,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _buildInteractiveStatItem(
-                        context: context,
-                        t: t,
-                        label: l10n.writerStories,
-                        value: storyCount.toString(),
-                        icon: Icons.auto_stories_rounded,
-                        color: t.signalCoral,
-                        onTap: onTapStories,
-                      ),
-                    ),
-                    _buildDivider(t),
-                    Expanded(
-                      child: _buildInteractiveStatItem(
-                        context: context,
-                        t: t,
-                        label: l10n.writerReads,
-                        value: _formatNumber(totalReads),
-                        icon: Icons.trending_up_rounded,
-                        color: t.petrolTeal,
-                      ),
-                    ),
-                    _buildDivider(t),
-                    Expanded(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+        backgroundColor: t.surfaceCard,
+        borderColor: t.borderSubtle,
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildInteractiveStatItem(
+                context: context,
+                t: t,
+                label: l10n.writerStories,
+                value: storyCount.toString(),
+                icon: Icons.auto_stories_rounded,
+                color: t.signalCoral,
+                onTap: onTapStories,
+              ),
+            ),
+            _buildDivider(t),
+            Expanded(
+              child: _buildInteractiveStatItem(
+                context: context,
+                t: t,
+                label: l10n.writerReads,
+                value: _formatNumber(totalReads),
+                icon: Icons.trending_up_rounded,
+                color: t.petrolTeal,
+              ),
+            ),
+            _buildDivider(t),
+            Expanded(
                       child: _buildInteractiveStatItem(
                         context: context,
                         t: t,
@@ -136,10 +174,6 @@ class WriterStatsCard extends StatelessWidget {
                 ),
               ),
             );
-          },
-        );
-      },
-    );
   }
 
   Widget _buildDivider(FolioTokens t) {

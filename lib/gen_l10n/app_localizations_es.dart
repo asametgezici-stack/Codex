@@ -2328,7 +2328,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'En la página de detalles de una historia';
 
   @override
-  String get birKanalSecin => 'Seleccione un canal';
+  String get birKanalSecin => 'Selecciona un club de lectura';
 
   @override
   String get birKullanici => 'un usuario';
@@ -3040,46 +3040,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeProfilePhoto => 'Cambiar Foto de Perfil';
 
   @override
-  String get channelCreated => 'Canal creado con éxito';
+  String get channelCreated => 'Club de lectura creado correctamente';
 
   @override
-  String get channelDeleted => 'Canal eliminado';
+  String get channelDeleted => 'Club de lectura eliminado';
 
   @override
   String get channelDesc => 'Descripción';
 
   @override
-  String get channelDescription => 'Descripción del Canal';
+  String get channelDescription => 'Descripción del club';
 
   @override
-  String get channelId => 'ID del canal Channel';
+  String get channelId => 'ID del club de lectura';
 
   @override
-  String get channelIdCopiedToClipboard => 'ID de canal copiado a clipboard';
+  String get channelIdCopiedToClipboard =>
+      'ID del club de lectura copiado al portapapeles';
 
   @override
   String get channelMembers => 'Miembros';
 
   @override
-  String get channelName => 'Nombre del Canal';
+  String get channelName => 'Nombre del club';
 
   @override
   String get channelNameHint => 'Ej: Club de Lectura';
 
   @override
-  String get channelNameOnProfile => 'Nombre del canal en el perfil';
+  String get channelNameOnProfile => 'Nombre del club de lectura en el perfil';
 
   @override
-  String get channelOwner => 'dueño de Canal Channel';
+  String get channelOwner => 'FUNDADOR DEL CLUB';
 
   @override
-  String get channelTitle => 'Canal';
+  String get channelTitle => 'Club de lectura';
 
   @override
-  String get channelType => 'Tipo de Canal';
+  String get channelType => 'Tipo de club de lectura';
 
   @override
-  String get channels => 'Canales';
+  String get channels => 'Clubes de lectura';
 
   @override
   String get chapter => 'Capítulo';
@@ -3582,7 +3583,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\n¡Descubrí a este gran Cody en la aplicación Codex! ✨\nDescargar ahora: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\n¡Descubrí a este gran Cody en la aplicación Codex! ✨\nDescargar ahora: https://codexstories.com';
   }
 
   @override
@@ -4098,10 +4099,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createButton => 'Crear';
 
   @override
-  String get createChannel => 'Crear Canal';
+  String get createChannel => 'Crear club de lectura';
 
   @override
-  String get createChannelTitle => 'Crear Canal';
+  String get createChannelTitle => 'Crear club de lectura';
 
   @override
   String get createCody => 'crear cody';
@@ -4140,7 +4141,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createTestData => 'CREAR DATOS DE PRUEBA (50 USUARIOS)';
 
   @override
-  String get createTextChannel => 'Crear Canal de Texto';
+  String get createTextChannel => 'Crear sala de texto';
 
   @override
   String get createdBoards => 'Tableros Creados';
@@ -4352,14 +4353,14 @@ class AppLocalizationsEs extends AppLocalizations {
       '¿Estás seguro de que deseas eliminar todas las notificaciones?';
 
   @override
-  String get deleteChannel => 'Eliminar el canal';
+  String get deleteChannel => 'Eliminar club de lectura';
 
   @override
-  String get deleteChannel1 => '¿Deletar el canal?';
+  String get deleteChannel1 => '¿Eliminar club de lectura?';
 
   @override
   String get deleteChannelConfirm =>
-      '¿Estás seguro de que quieres eliminar este canal? Esta acción no se puede deshacer.';
+      '¿Seguro que quieres eliminar este club de lectura? Esta acción no se puede deshacer.';
 
   @override
   String get deleteChapter => 'Eliminar Capítulo';
@@ -4886,10 +4887,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editAudioChapter => 'Editar Capítulo';
 
   @override
-  String get editChannel => 'Editar Canal';
+  String get editChannel => 'Editar club de lectura';
 
   @override
-  String get editChannel1 => 'Editar el canal';
+  String get editChannel1 => 'Editar club de lectura';
 
   @override
   String get editChapter => 'Editar Capítulo';
@@ -6615,7 +6616,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Puedes tener chats uno a uno con otros usuarios utilizando la función de mensajería en la aplicación.También puedes unirte a los canales de la comunidad para conversaciones grupales organizadas en torno a temas específicos.';
+      'Puedes chatear uno a uno con otros usuarios mediante la mensajería integrada. También puedes unirte a clubes de lectura para conversar en grupo sobre historias y temas específicos.';
 
   @override
   String get helpFaq21Q => '¿Cómo funciona el chat/mensaje?';
@@ -7444,7 +7445,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get join => 'Unirse';
 
   @override
-  String get joinChannel => 'Unirse al Canal';
+  String get joinChannel => 'Unirse al club';
 
   @override
   String get joinRoom => 'Unirse a la Sala';
@@ -7495,17 +7496,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get kalpCarpintisi => 'Palpitaciones del corazón';
 
   @override
-  String get kanalBulunamadi => 'Canal no encontrado.';
+  String get kanalBulunamadi => 'No se encontró el club de lectura.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Aún no se han enviado mensajes al canal.';
+      'Todavía no se han enviado mensajes a este club de lectura.';
 
   @override
-  String get kanallar => 'Canales';
+  String get kanallar => 'Clubes de lectura';
 
   @override
-  String get kanallardaAra => 'Buscar en canales...';
+  String get kanallardaAra => 'Buscar en clubes de lectura...';
 
   @override
   String get kapagiDegistir => 'Reemplace la cubierta';
@@ -7612,7 +7613,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get kategoriZorunlu => 'CATEGORÍA *';
 
   @override
-  String get kategorilerVeKanallar => 'Categorías y canales';
+  String get kategorilerVeKanallar => 'Categorías y salas';
 
   @override
   String get kategorisiz => 'Sin categoría';
@@ -7927,14 +7928,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los escritores más destacados, las obras más populares y los lectores más activos del Codex';
 
   @override
-  String get leaveChannel => 'El canal Leave';
+  String get leaveChannel => 'Salir del club de lectura';
 
   @override
-  String get leaveChannel1 => '¿Qué es el canal de abandono?';
+  String get leaveChannel1 => '¿Salir del club de lectura?';
 
   @override
   String get leaveChannelConfirm =>
-      '¿Estás seguro de que quieres salir de este canal?';
+      '¿Seguro que quieres salir de este club de lectura?';
 
   @override
   String get legalAndDisclaimer => 'Legal y descargo de responsabilidad';
@@ -8209,7 +8210,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get locked => 'BLOQUEADO';
 
   @override
-  String get lockedChannel => 'Canal Bloqueado (Con contraseña)';
+  String get lockedChannel => 'Sala bloqueada (Protegida con contraseña)';
 
   @override
   String get lockedChapter => 'Capítulo Bloqueado';
@@ -9030,7 +9031,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noBookmarks => 'Aún no hay marcadores';
 
   @override
-  String get noChannels => 'No se encontraron canales';
+  String get noChannels => 'Aún no hay clubes de lectura.';
 
   @override
   String get noChapters => 'Aún no hay capítulos.';
@@ -9578,7 +9579,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onlyAdminsCanPost =>
-      'Solo los administradores pueden publicar en este canal.';
+      'Solo los administradores del club pueden publicar en esta sala.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -10005,7 +10006,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pleaseRecordAudio => 'Por favor, realice una grabación de voz';
 
   @override
-  String get pleaseSelectAChannel => 'Por favor seleccione una imagen de canal';
+  String get pleaseSelectAChannel =>
+      'Por favor, selecciona una imagen para el club de lectura';
 
   @override
   String get podcastAudioStudioHeader => 'Estudio de audio // rec';
@@ -10414,7 +10416,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Nombre del canal en el perfil';
+  String get profildekiKanalAdi => 'Nombre del club de lectura en el perfil';
 
   @override
   String get profile => 'Perfil';
@@ -11439,7 +11441,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchByUsername => 'Buscar por nombre de usuario...';
 
   @override
-  String get searchChannels => 'Buscar Canal';
+  String get searchChannels => 'Buscar clubes de lectura...';
 
   @override
   String get searchChapterHint => 'Buscar nombre o número de capítulo...';
@@ -11828,7 +11830,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareAtTime => 'Compartir este Minuto';
 
   @override
-  String get shareChannel => 'Comparte el canal';
+  String get shareChannel => 'Compartir club de lectura';
 
   @override
   String get shareImage => 'Compartir Imagen';
@@ -11879,7 +11881,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Compartir con el canal';
+  String get shareToChannel => 'Compartir en el club de lectura';
 
   @override
   String get shareVideo => 'Compartir Video';
@@ -13113,10 +13115,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get termsOfUseTitle => 'TÉRMINOS DE USO';
 
   @override
-  String get textChannel => 'Canal de Texto';
+  String get textChannel => 'Sala de texto';
 
   @override
-  String get textChannels => 'CANALES DE TEXTO';
+  String get textChannels => 'SALAS DE TEXTO';
 
   @override
   String get theme => 'tema';
@@ -14054,7 +14056,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Puedes chatear individualmente con otros usuarios a través de mensajes dentro de la aplicación. También puedes participar en chats grupales uniéndote a los canales comunitarios. Los canales están organizados en torno a temas específicos.';
+      'Puedes chatear uno a uno con otros usuarios mediante la mensajería de la app. También puedes participar en chats grupales uniéndote a clubes de lectura organizados en torno a historias y temas.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14320,7 +14322,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Manténgase interactuando a través de clubes de libros, temas de discusión, canales de mensajería y tablas de clasificación semanales.';
+      'Sigue interactuando a través de clubes de lectura, hilos de debate, mensajes y clasificaciones semanales.';
 
   @override
   String get webAboutCard4Title => 'comunidad en vivo';
@@ -15078,10 +15080,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Actualice de forma segura su contraseña de cuenta';
 
   @override
-  String get webChannelDefault => 'Canal';
+  String get webChannelDefault => 'Club de lectura';
 
   @override
-  String get webChannelImageSelected => 'Imagen seleccionada del canal';
+  String get webChannelImageSelected =>
+      'Imagen del club de lectura seleccionada';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15245,7 +15248,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get webCommentsUpper => 'COMENTOS Comentarios';
 
   @override
-  String get webCommunityChannelsFeature => 'canales comunitarios';
+  String get webCommunityChannelsFeature => 'Clubes de lectura';
 
   @override
   String get webCommunityUpper => 'COMUNIDAD';
@@ -16086,7 +16089,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Inscríbete para chatear con lectores y escritores y unirte a los canales.';
+      'Inicia sesión para chatear con lectores y escritores y unirte a clubes de lectura.';
 
   @override
   String get webMicPermissionDenied => 'Se negó el permiso del micrófono.';
@@ -16614,7 +16617,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'El discurso de odio, el acoso, las amenazas y el intercambio no autorizado de información personal están estrictamente prohibidos en discusiones, comentarios y canales de mensajería.';
+      'El discurso de odio, el acoso, las amenazas y la difusión no autorizada de información personal están estrictamente prohibidos en debates, comentarios y clubes de lectura.';
 
   @override
   String get webRule1Title => '1. comunicación respetuosa y seguridad';
@@ -16681,7 +16684,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Seleccione un chat o canal de la lista de izquierda.';
+      'Selecciona un chat o un club de lectura de la lista.';
 
   @override
   String get webSelectCover => 'Elige la portada';
@@ -17216,7 +17219,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get webUploadAudioBtn => 'Sube el audio';
 
   @override
-  String get webUploadChannelImage => 'Sube la imagen del canal';
+  String get webUploadChannelImage => 'Subir imagen del club de lectura';
 
   @override
   String get webUploadCoverImage => 'Sube la imagen de la portada';
@@ -17581,7 +17584,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get webWritingCalendar => 'Calendario de escritura';
 
   @override
-  String get webWritingStreak => 'La racha de escritura';
+  String get webWritingStreak => 'Racha de escritura';
 
   @override
   String get webWritingStyleFieldLabel => 'Estilo de escritura';
@@ -18352,7 +18355,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Ya tienes un canal. Sólo puedes crear un canal.';
+      'Ya tienes un club de lectura. Solo puedes crear un club gratuito.';
 
   @override
   String get zirveOdakClimax => 'ENFOQUE DE LA CUMBRE (CLÍMAX)';
@@ -18607,7 +18610,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get webManageInApp => 'Gestionar el plan';
 
   @override
-  String get webMessages => 'Mensajes y canales';
+  String get webMessages => 'Mensajes y clubes de lectura';
 
   @override
   String get webMoodLabel => 'El estado de ánimo de lectura';
@@ -19959,7 +19962,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noDescriptionProvided => 'No se ha proporcionado una descripción.';
 
   @override
-  String get unnamedChannel => 'Canal sin nombre';
+  String get unnamedChannel => 'Club de lectura sin nombre';
 
   @override
   String get noDescriptionShort => 'Sin descripción';
@@ -20419,4 +20422,2485 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Opcional';
+
+  @override
+  String get ageDeclarationTitle => 'Confirma tu edad';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Elige solo una declaración que se aplique a ti. Debes elegir una para continuar.';
+
+  @override
+  String get ageDeclaration13Plus => 'Confirmo que tengo 13 años o más.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Puedes usar la aplicación, pero las historias marcadas como 18+ seguirán bloqueadas.';
+
+  @override
+  String get ageDeclaration18Plus => 'Confirmo que tengo 18 años o más.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Esto desbloquea las historias marcadas como 18+. Elígelo solo si es cierto para ti.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Esta historia puede contener lenguaje para adultos que requiere una etiqueta 18+. Márcala como 18+ o edita el texto antes de publicarla.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      '¿Ocultar este contenido denunciado a los lectores? Una denuncia de capítulo oculta toda la historia. Puedes restaurarla más tarde.';
+
+  @override
+  String get adminModerationRestore => 'Restaurar contenido';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Seguir lista protegida';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Para la seguridad de los usuarios de entre 13 y 17 años, las listas de seguidores y de seguidores son privadas y solo visibles para el propietario de la cuenta.';
+
+  @override
+  String get updatesAndNews => 'Actualizaciones y noticias';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Registro de cambios de la plataforma, lanzamientos y anuncios oficiales.';
+
+  @override
+  String get updatesFilterAll => 'Todos';
+
+  @override
+  String get updatesCategoryUpdate => 'Actualizar';
+
+  @override
+  String get updatesCategoryFeature => 'Nueva característica';
+
+  @override
+  String get updatesCategoryNews => 'Noticias';
+
+  @override
+  String get updatesCategoryMaintenance => 'Aviso';
+
+  @override
+  String get updatesEmptyTitle => 'Estáis todos atrapados';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Aquí aparecerán nuevas actualizaciones de la plataforma, funciones y anuncios oficiales.';
+
+  @override
+  String get updatesNewBadge => 'NUEVO';
+
+  @override
+  String get updatesPinnedBadge => 'FIJADO';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Traducido automáticamente para tu idioma.';
+
+  @override
+  String get updatesMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Enviar notificaciones push a todos los usuarios';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Ofrece una notificación push localizada en los 60 idiomas';
+
+  @override
+  String get updatesPublishButton => 'Publicar y traducir (60 idiomas)';
+
+  @override
+  String get updatesTranslatingProgress => 'Traduciendo a 60 idiomas...';
+
+  @override
+  String get updatesAdminTabFeed => 'Noticias y actualizaciones';
+
+  @override
+  String get updatesAdminTabPopups => 'pancartas emergentes';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Etiqueta de versión (opcional, por ejemplo, v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Fijar arriba';
+
+  @override
+  String get updatesPushSentLabel => 'Empuje enviado';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'La mensajería directa está restringida por reglas de seguridad infantil o configuraciones de privacidad del usuario.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Privacidad y seguridad';
+
+  @override
+  String get dmPolicyTitle => '¿Quién puede enviarte mensajes directos?';
+
+  @override
+  String get dmPolicyEveryone => 'todos';
+
+  @override
+  String get dmPolicyFollowing => 'gente que sigo';
+
+  @override
+  String get dmPolicyNone => 'nadie';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Ocultar mis seguidores y listas de siguientes';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Solo tú puedes ver tus listas de seguimiento (siempre habilitadas para edades de 13 a 17 años).';
+
+  @override
+  String get mutedTagsTitle => 'Etiquetas silenciadas';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Oculte historias que contengan estas etiquetas de sus feeds de descubrimiento.';
+
+  @override
+  String get mutedTagsInputHint =>
+      'Agregar etiqueta (por ejemplo, terror, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Archivo de moderación';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTOCUARENTENA';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Ocultar y archivar';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Restaurar desde cuarentena';
+
+  @override
+  String get adminContentHiddenArchived => 'Contenido oculto y archivado.';
+
+  @override
+  String get adminContentRestored =>
+      'Contenido restaurado desde la cuarentena.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn =>
+      'Reconstruir tablas de clasificación';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Tablas de clasificación actualizadas limpiamente.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Notificación directa de usuario y reparación de perfiles';
+
+  @override
+  String get adminRepairProfilesBtn => 'Reparar perfiles faltantes';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Limpiar ID destacados no válidos';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Limpieza destacada completada';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Mostrar la sección Selecciones del editor en Inicio';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Importar desde listas de lectura de usuarios';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Versión de la aplicación, enlaces a tiendas y marca';
+
+  @override
+  String get adminEconomySettingsTitle => 'Configuración económica';
+
+  @override
+  String get adminSetupDefaultPackagesBtn =>
+      'Configurar paquetes predeterminados';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrar capítulos pagos';
+
+  @override
+  String get accountSuspendedTitle => 'Cuenta suspendida';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Su cuenta ha sido suspendida debido a una violación de las pautas de la comunidad del Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Centro de comando';
+
+  @override
+  String get adminCmdStories => 'Historias';
+
+  @override
+  String get adminCmdCommunity => 'Comunidad';
+
+  @override
+  String get adminCmdRegistries => 'Nombres de usuario y etiquetas';
+
+  @override
+  String get adminCmdLedger => 'Libro mayor de monedas';
+
+  @override
+  String get adminCmdAuditLogs => 'Registros de auditoría';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Sanciones de usuario y seguridad de edad';
+
+  @override
+  String get adminDeletedUsersTab => 'Usuarios eliminados';
+
+  @override
+  String get adminManageUserBtn => 'Administrar';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Cuenta suspendida y autenticación revocada.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Suspensión levantada y autenticación restaurada.';
+
+  @override
+  String get storePackDesc50 =>
+      'Desbloquee sus primeros capítulos pagos y apoye a sus autores favoritos.';
+
+  @override
+  String get storePackDesc100 =>
+      'Lea publicaciones seriadas en curso sin problemas con un ahorro del 5% por moneda.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideal para novelas completas y suscripciones de escritores con un 10% de ahorro.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Paquete de coleccionista con la mejor relación calidad-precio para lectores ávidos con un ahorro del 15 %.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Lectura sin publicidad, +45 monedas de bonificación mensuales y ventajas PRO exclusivas.';
+
+  @override
+  String get storePerMonth => '/ mes';
+
+  @override
+  String get chatV2PrimaryTab => 'Principal';
+
+  @override
+  String get chatV2RequestsTab => 'Solicitudes';
+
+  @override
+  String get chatV2UnreadFilter => 'No leídos';
+
+  @override
+  String get chatV2ArchivedFilter => 'Archivados';
+
+  @override
+  String get chatV2SearchChatsHint => 'Buscar chats o personas...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Buscar en la conversación...';
+
+  @override
+  String get chatV2Online => 'Activo ahora';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Última vez $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Fijar chat';
+
+  @override
+  String get chatV2UnpinChat => 'Desfijar chat';
+
+  @override
+  String get chatV2MuteChat => 'Silenciar';
+
+  @override
+  String get chatV2UnmuteChat => 'Reactivar sonido';
+
+  @override
+  String get chatV2ArchiveChat => 'Archivar';
+
+  @override
+  String get chatV2UnarchiveChat => 'Desarchivar';
+
+  @override
+  String get chatV2MarkRead => 'Marcar como leído';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Solicitud de mensaje';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Acepta para mover este chat a Principal y compartir confirmaciones de lectura.';
+
+  @override
+  String get chatV2AcceptRequest => 'Aceptar';
+
+  @override
+  String get chatV2DeclineRequest => 'Rechazar';
+
+  @override
+  String get chatV2DeleteForMe => 'Eliminar para mí';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Eliminar para todos';
+
+  @override
+  String get chatV2ShareStory => 'Compartir historia';
+
+  @override
+  String get chatV2ShareQuote => 'Compartir cita';
+
+  @override
+  String get chatV2PickStoryTitle => 'Elige una historia para compartir';
+
+  @override
+  String get chatV2QuoteHint => 'Escribe una frase o cita favorita...';
+
+  @override
+  String get chatV2CaptionHint => 'Añade una descripción...';
+
+  @override
+  String get chatV2RecordingVoice => 'Grabando...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Se requiere permiso de micrófono para los mensajes de voz.';
+
+  @override
+  String get chatV2ChatInfo => 'Información del chat';
+
+  @override
+  String get chatV2SharedMedia => 'Archivos e historias compartidos';
+
+  @override
+  String get chatV2NoSharedMedia => 'Aún no hay archivos compartidos.';
+
+  @override
+  String get chatV2Copied => 'Copiado al portapapeles';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count nuevos';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'La mensajería directa no está disponible debido a la configuración de seguridad o privacidad de la cuenta.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Por tu seguridad, no se permite compartir números de teléfono ni enlaces de chat externos.';
+
+  @override
+  String get chatV2LoadOlder => 'Cargar mensajes anteriores';
+
+  @override
+  String get audioV2StudioTitle => 'Estudio de audio';
+
+  @override
+  String get audioV2StepRecord => 'Grabar';
+
+  @override
+  String get audioV2StepMaster => 'Mezcla de estudio';
+
+  @override
+  String get audioV2StepPublish => 'Publicar';
+
+  @override
+  String get audioV2ImportAudio => 'Importar audio';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — edita y masteriza antes de publicar';
+
+  @override
+  String get audioV2PresetsTitle => 'Ajustes de estudio en un toque';
+
+  @override
+  String get audioV2PresetOriginal => 'Original';
+
+  @override
+  String get audioV2PresetBroadcast => 'Emisión Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Audiolibro cálido';
+
+  @override
+  String get audioV2PresetDeepClean => 'Limpieza profunda';
+
+  @override
+  String get audioV2PresetCinematic => 'Cinematográfico';
+
+  @override
+  String get audioV2CompareOriginal => 'Original';
+
+  @override
+  String get audioV2CompareMastered => 'Masterizado';
+
+  @override
+  String get audioV2NoiseLevel => 'Limpieza de ruido de fondo';
+
+  @override
+  String get audioV2NoiseOff => 'Desactivado';
+
+  @override
+  String get audioV2NoiseLight => 'Suave';
+
+  @override
+  String get audioV2NoiseStudio => 'Estudio';
+
+  @override
+  String get audioV2NoiseMax => 'Máx';
+
+  @override
+  String get audioV2LoudnessNorm => 'Volumen automático (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Nivelación de volumen para emisión y limitador antisaturación';
+
+  @override
+  String get audioV2TrimSection => 'Recortar inicio y final';
+
+  @override
+  String get audioV2TrimStart => 'Inicio';
+
+  @override
+  String get audioV2TrimEnd => 'Final';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Nivel de entrada';
+
+  @override
+  String get audioV2SelectMic => 'Micrófono';
+
+  @override
+  String get audioV2MasteringApplied => 'Masterización de estudio aplicada';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Error al procesar el audio: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Leer y escuchar';
+
+  @override
+  String get audioV2SleepTimer => 'Temporizador';
+
+  @override
+  String get audioV2NarratorSelect => 'Narrador';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Estudio de audio';
+
+  @override
+  String get audioV2ResetEffects => 'Restablecer';
+
+  @override
+  String get audioV2RenderPreview => 'Procesar y previsualizar';
+
+  @override
+  String get commentV2Title => 'Comentarios';
+
+  @override
+  String get commentV2FilterAll => 'Todos';
+
+  @override
+  String get commentV2FilterQuoted => 'Citados';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Párrafo $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Selecciona texto en el capítulo para citar o comparte una opinión...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Escribe un comentario...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Responder a $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Respondiendo a $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Fragmento seleccionado';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Comentar';
+
+  @override
+  String get commentV2ActionLike => 'Me gusta';
+
+  @override
+  String get commentV2ActionReply => 'Responder';
+
+  @override
+  String get commentV2ActionReport => 'Reportar';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Ver respuestas ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Ocultar respuestas';
+
+  @override
+  String get commentV2LoadMore => 'Cargar comentarios anteriores';
+
+  @override
+  String get commentV2AuthorBadge => 'Autor';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Por favor, espera un momento antes de volver a publicar.';
+
+  @override
+  String get commentV2ReportTitle => 'Reportar comentario';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam o publicidad';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Acoso o discurso de odio';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Spoiler sin marcar';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Contenido inapropiado';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Gracias. El comentario fue reportado para su revisión.';
+
+  @override
+  String get clubV2TabTitle => 'Club de lectura';
+
+  @override
+  String get clubV2MyClubs => 'Unidos';
+
+  @override
+  String get clubV2Discover => 'Descubrir';
+
+  @override
+  String get clubV2CatAll => 'Todos';
+
+  @override
+  String get clubV2CatGeneral => 'General';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasía';
+
+  @override
+  String get clubV2CatRomance => 'Romance';
+
+  @override
+  String get clubV2CatSciFi => 'Ciencia ficción';
+
+  @override
+  String get clubV2CatMystery => 'Misterio';
+
+  @override
+  String get clubV2CatWriters => 'Escritores';
+
+  @override
+  String get clubV2CategoryLabel => 'Categoría del club';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'No se encontraron clubes de lectura para \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Unido';
+
+  @override
+  String get clubV2LoadMore => 'Cargar más clubes';
+
+  @override
+  String get clubV2CurrentBook => 'Leyendo actualmente';
+
+  @override
+  String get clubV2SetBook => 'Fijar libro del club';
+
+  @override
+  String get clubV2ClearBook => 'Quitar libro';
+
+  @override
+  String get clubV2BookPlaceholder => 'Buscar título de la historia...';
+
+  @override
+  String get clubV2RoomsTitle => 'Salas';
+
+  @override
+  String get clubV2CreateRoom => 'Nueva sala';
+
+  @override
+  String get clubV2RoomGeneral => 'general';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Por favor, espera 2 segundos entre mensajes.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Por tu seguridad, los enlaces externos y los números de teléfono están bloqueados en el chat del club.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Cargar mensajes anteriores';
+
+  @override
+  String get audioV2SilentMicError =>
+      'No se capturó sonido del micrófono (grabación silenciosa). Revisa el micrófono del sistema o elige otro micrófono en el Estudio de audio.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'No se detectó sonido desde este micrófono. Prueba a cambiar a otro micrófono arriba o revisa la configuración del micrófono del sistema.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Escenas';
+
+  @override
+  String get interactiveV2MapTab => 'Mapa de flujo';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Prueba de juego';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Crea tu historia interactiva';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Escribe escenas, añade hasta 4 opciones para el lector y vincula cada opción con la siguiente escena o un final.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Inicio rápido de 3 escenas';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Crea una escena inicial lista con 2 opciones y 2 finales que puedes editar de inmediato.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Escribir primera escena';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Nueva escena';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Listo para publicar';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count opción(es) sin vincular';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Añade al menos 1 escena final';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Rol de la escena';
+
+  @override
+  String get interactiveV2RoleStart => 'Inicio';
+
+  @override
+  String get interactiveV2RoleScene => 'Escena';
+
+  @override
+  String get interactiveV2RoleEnding => 'Final';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Tipo de final';
+
+  @override
+  String get interactiveV2EndingGood => 'Final bueno';
+
+  @override
+  String get interactiveV2EndingBad => 'Final oscuro';
+
+  @override
+  String get interactiveV2EndingSecret => 'Final secreto';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Final clásico';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Crear y escribir siguiente escena';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Vincular existente';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Abrir escena';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total finales descubiertos';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Paso $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Escenas sin conectar';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Hasta 4 opciones por escena';
+
+  @override
+  String get settingsV2SearchHint => 'Buscar en ajustes...';
+
+  @override
+  String get settingsV2SectionAccount => 'Cuenta y perfil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Idioma y contenido';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Apariencia y lectura';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => 'Privacidad, seguridad y avisos';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Almacenamiento, ayuda y legal';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Idioma de la aplicación';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Idioma del dispositivo (Automático)';
+
+  @override
+  String get settingsV2ContentLanguageTitle =>
+      'Idioma del contenido de historias';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Todos los idiomas';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Protegido para edades de 13–17 años. El contenido para adultos (+18) está oculto permanentemente.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Preferencias de notificaciones';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Elige qué alertas deseas recibir';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Nuevos capítulos y actualizaciones';
+
+  @override
+  String get settingsV2NotifComments => 'Comentarios y respuestas';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Mensajes directos';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Clubes de lectura';
+
+  @override
+  String get settingsV2NotifFollowers => 'Nuevos seguidores y me gusta';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Noticias y actualizaciones de la plataforma';
+
+  @override
+  String get settingsV2NotifStreak => 'Recordatorios de lectura y escritura';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Tamaño de fuente predeterminado de lectura';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Cada historia abre un nuevo universo.';
+
+  @override
+  String get settingsV2CacheTitle => 'Almacenamiento y caché';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Borrar imágenes en caché y archivos temporales';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Borrar caché';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Caché borrada correctamente.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Descargar mis datos (RGPD)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Exporta tu perfil y preferencias en formato JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'La exportación de los datos de tu cuenta está lista.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Enviar solicitud de soporte o informe de error';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Asunto (p. ej., Reproducción de audio, Cuenta)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Describe tu problema o sugerencia en detalle...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Tu ticket de soporte ha sido enviado. ¡Responderemos pronto!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Buscar entre 30 preguntas frecuentes...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Copiar correo';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Tu contraseña ha sido actualizada.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'MESA DE LECTURA';
+
+  @override
+  String get libraryV2ResumeReading => 'Seguir leyendo';
+
+  @override
+  String get libraryV2ResumeAudio => 'Reanudar audio';
+
+  @override
+  String get libraryV2StatSaved => 'Guardados';
+
+  @override
+  String get libraryV2StatInProgress => 'En curso';
+
+  @override
+  String get libraryV2StatCompleted => 'Completados';
+
+  @override
+  String get libraryV2TabSaved => 'Guardados';
+
+  @override
+  String get libraryV2TabHistory => 'Historial';
+
+  @override
+  String get libraryV2TabLists => 'Listas';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Sin conexión';
+
+  @override
+  String get libraryV2FilterAll => 'Todo';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interactivo';
+
+  @override
+  String get libraryV2SortRecent => 'Leídos recientemente';
+
+  @override
+  String get libraryV2SortAdded => 'Añadidos recientemente';
+
+  @override
+  String get libraryV2SortTitle => 'Título A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'HOY';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ESTA SEMANA';
+
+  @override
+  String get libraryV2GroupEarlier => 'ANTERIORES';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Quitar del historial';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Borrar historial de lectura';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Esto borra tu historial de lectura pero conserva los libros guardados en tu biblioteca.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'No se encontraron historias coincidentes en tu biblioteca.';
+
+  @override
+  String get libraryV2ResetFilters => 'Restablecer filtros';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Capítulos descargados';
+
+  @override
+  String get helpV2Badge => 'CENTRO DE AYUDA';
+
+  @override
+  String get helpV2Headline => '¿Cómo podemos ayudarte hoy?';
+
+  @override
+  String get helpV2SearchPlaceholder => 'Busca guías, funciones o preguntas...';
+
+  @override
+  String get helpV2CatAll => 'Todos los temas';
+
+  @override
+  String get helpV2CatReading => 'Lectura y biblioteca';
+
+  @override
+  String get helpV2CatWriting => 'Escritura y Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio e interactivo';
+
+  @override
+  String get helpV2CatMonetization => 'Monedas y pagos';
+
+  @override
+  String get helpV2CatAccountSafety => 'Cuenta y seguridad (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Clubes y comunidad';
+
+  @override
+  String get helpV2CatTechnical => 'Técnico y moderación';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      '¿Cómo funcionan las historias interactivas ramificadas?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'En Studio, elige el formato Interactivo para crear escenas ramificadas con decisiones, un mapa de flujo en vivo, vista previa de prueba y múltiples finales (Bueno, Oscuro, Secreto o Clásico).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      '¿Qué son los Clubes de lectura y cómo me uno?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Los Clubes de lectura permiten votar por el Libro de la semana, comentar capítulos juntos y seguir los avisos del club desde el menú Clubes de lectura.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      '¿Cómo protege Codex a los usuarios de 13 a 17 años?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Para edades de 13 a 17 años, el contenido para adultos (+18) queda bloqueado de forma permanente, las listas de seguidores y seguidos son estrictamente privadas y los mensajes directos con cuentas +18 están bloqueados.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      '¿Cómo funcionan las suscripciones de autor y los precios personalizados por capítulo?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Los autores elegibles pueden activar capítulos de pago con descuentos por desbloqueo múltiple en los ajustes de la historia y solicitar suscripciones mensuales de autor con precios en monedas personalizados y acceso anticipado.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      '¿Cómo grabo o subo narraciones de audio?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Abre el Audio Studio dentro de tu editor de capítulos para grabar con reducción de ruido de estudio y forma de onda en vivo, o sube tu propio archivo de narración MP3/WAV/M4A.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      '¿Pueden varios escritores coescribir una historia?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      '¡Sí! Invita a coautores desde la pestaña Coautores de Studio para que ayuden a redactar capítulos mientras tú mantienes la propiedad y el control del historial de versiones.';
+
+  @override
+  String get liveSupportTitle => 'Soporte en vivo';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Conéctate directamente con el equipo especialista adecuado';
+
+  @override
+  String get liveSupportStartBtn => 'Iniciar soporte en vivo';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Tienes una conversación de soporte en vivo activa';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Abrir chat en vivo';
+
+  @override
+  String get liveSupportSelectCategory => 'Seleccionar categoría de soporte';
+
+  @override
+  String get liveSupportCatAccount => 'Cuenta, inicio de sesión y seguridad';
+
+  @override
+  String get liveSupportCatBilling => 'Monedas, suscripciones y pagos';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Denuncias, derechos de autor (DMCA) y apelaciones';
+
+  @override
+  String get liveSupportCatTechnical => 'Error técnico y Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Clubes de lectura, debates e insignias';
+
+  @override
+  String get liveSupportCatGeneral => 'Pregunta general y sugerencia';
+
+  @override
+  String get liveSupportStatusWaiting => 'Esperando a un especialista';
+
+  @override
+  String get liveSupportStatusInProgress => 'Agente conectado';
+
+  @override
+  String get liveSupportStatusWaitingUser =>
+      'Respondido — esperando tu respuesta';
+
+  @override
+  String get liveSupportStatusClosed => 'Cerrado';
+
+  @override
+  String get liveSupportStatusResolved => 'Resuelto';
+
+  @override
+  String get liveSupportMessageHint => 'Escribe tu mensaje para soporte...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Finalizar chat';
+
+  @override
+  String get liveSupportRatePrompt => '¿Cómo fue tu experiencia con soporte?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Mis tickets';
+
+  @override
+  String get liveSupportFaqTab => 'Base de conocimientos';
+
+  @override
+  String get liveSupportEmptyTickets => 'Aún no tienes tickets de soporte.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Resumen y estado';
+
+  @override
+  String get adminV2ModLiveSupport => 'Mesa de soporte en vivo';
+
+  @override
+  String get adminV2ModModeration => 'Confianza y moderación';
+
+  @override
+  String get adminV2ModFinance => 'Finanzas y tienda';
+
+  @override
+  String get adminV2ModEditorial => 'Editorial y aprobaciones';
+
+  @override
+  String get adminV2ModCommunity => 'Comunidad y clubes';
+
+  @override
+  String get adminV2ModUsers => 'Usuarios y analíticas';
+
+  @override
+  String get adminV2ModSystemRbac => 'Sistema, roles y auditoría';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Superadministrador';
+
+  @override
+  String get adminV2RoleSupport => 'Especialista de soporte';
+
+  @override
+  String get adminV2RoleModeration => 'Administrador de moderación';
+
+  @override
+  String get adminV2RoleFinance => 'Administrador de finanzas y pagos';
+
+  @override
+  String get adminV2RoleEditorial => 'Administrador editorial';
+
+  @override
+  String get adminV2RoleCommunity => 'Administrador de comunidad';
+
+  @override
+  String get adminV2ClaimTicket => 'Tomar ticket';
+
+  @override
+  String get adminV2TransferTicket => 'Transferir categoría';
+
+  @override
+  String get adminV2ResolveTicket => 'Marcar como resuelto';
+
+  @override
+  String get adminV2InspectRequester => 'Diagnóstico del solicitante';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Acceso limitado: solo visible mientras atiendes este ticket activo. Cada consulta queda registrada.';
+
+  @override
+  String get adminV2WaitingQueue => 'Cola de espera';
+
+  @override
+  String get adminV2MyActiveTickets => 'Mis activos';
+
+  @override
+  String get adminV2ClosedTickets => 'Resueltos / Cerrados';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Roles del personal y categorías de soporte';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Asigna roles de privilegio mínimo para que cada administrador solo vea su espacio autorizado.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Guardar roles del personal';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Roles del personal actualizados y tokens de seguridad sincronizados.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'No tienes permiso para acceder a este módulo.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Actualizar estadísticas agregadas';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Exportar CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Mensual';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Anual';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Arquetipo de lector';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Devorapáginas nocturno';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Maratonista de capítulos';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Arquitecto de mundos';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Guardián de la llama';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Erudito de géneros';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Explorador de historias';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Equivale a $count novelas completas';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Autores apoyados';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Apoyaste a $authors autores con $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn =>
+      'Compartir y reclamar +5 monedas extra';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Bono por compartir Wrapped reclamado';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Autor favorito';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'ADN de lectura';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'h';
+
+  @override
+  String get ecoV2LbWeekly => 'Esta semana';
+
+  @override
+  String get ecoV2LbMonthly => 'Este mes';
+
+  @override
+  String get ecoV2LbAllTime => 'Histórico';
+
+  @override
+  String get ecoV2LbTabXp => 'XP y nivel';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Mejores rachas';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Mayores mecenas';
+
+  @override
+  String get ecoV2LbYourRank => 'Tu puesto';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'El Top 10 semanal gana monedas extra y un marco de laurel de 7 días cada domingo';
+
+  @override
+  String get ecoV2LbNewBadge => 'NUEVO';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Crecimiento y motivación';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Misiones diarias';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Reclamar cofre diario (+2 monedas extra)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Lee durante 10 minutos hoy';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Termina 1 capítulo hoy';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Escribe 150 palabras o publica 1 comentario';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Racha de lectura';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Racha de escritura';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Usar protector de racha gratis ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Potenciador 2x XP 48 h (15 monedas)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Meta diaria';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Crear evento maratón';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Sprint de lectura en vivo';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Iniciar sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Registrar avance (+1 moneda extra)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Encuestas del club';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Crear encuesta';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Votación al libro del mes';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Toca para revelar el spoiler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Introduce la contraseña de la sala para desbloquear';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Contraseña de sala incorrecta';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Dar propina al autor destacado';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Publicar en Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Guardar en Fotos';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Fondo de portada del libro';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Historia';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Publicación';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Cuadrado';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Impulsar Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'DESTACADO';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Reportar Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Dar propina al autor';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Siguiendo';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Para ti';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio y notas de voz';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Reordenar capítulos';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Programar publicación';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Reparto de ingresos del coautor (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Lore adicional (PRO / Pase)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Desbloquear en el capítulo #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Red de relaciones';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Quitar mapa';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ANALÍTICA REAL DESDE 1 LECTURA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Sincronizar datos históricos';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Tasa de finalización';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Tiempo medio de lectura';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Ingresos netos en monedas';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Retención por capítulo y embudo de paywall';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Monedas de pago (70 %) vs. monedas extra (10 %)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Plataformas y modos de lectura';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Horas pico de lectura (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Abrir cartera';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      '¡Solicitud de soporte en vivo en espera!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Un agente de soporte en vivo se ha unido';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName te está ayudando ahora con tu solicitud.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Respuesta de soporte en vivo';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Mensaje de soporte en vivo';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Ticket de soporte en vivo transferido';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      '¡Insignia de escritor verificado aprobada!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      '¡Suscripciones de escritor activadas!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      '¡Enhorabuena! Tu solicitud ha sido aprobada y activada.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle =>
+      'Actualización de tu solicitud';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'No pudimos aprobar tu solicitud en este momento.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Clasificación semanal #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return '¡Felicidades! Ganaste +$coins monedas de bonificación y un marco de laurel de 7 días.';
+  }
+
+  @override
+  String get active => 'Activo';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Estamos revisando los detalles de tu cuenta ahora mismo.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      '¿Podrías compartir una captura de pantalla o los pasos exactos para reproducir el problema?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Esto ya se ha corregido de nuestro lado; por favor, recarga y compruébalo.';
+
+  @override
+  String get adminV2KpiCommunity => 'CLUBES DE LECTURA Y DEBATES';
+
+  @override
+  String get adminV2KpiPendingReports => 'REPORTES PENDIENTES';
+
+  @override
+  String get adminV2KpiTotalUsers => 'USUARIOS TOTALES';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'SOPORTE EN VIVO EN ESPERA';
+
+  @override
+  String get adultContentLabel => 'Acceso completo';
+
+  @override
+  String get audioEqMid => 'Medios';
+
+  @override
+  String get audioV2CountdownToggle => 'Cuenta atrás 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Micrófono predeterminado';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Micrófono $n';
+  }
+
+  @override
+  String get audioVolume => 'Volumen';
+
+  @override
+  String get block => 'Bloquear';
+
+  @override
+  String get codexWrappedTitle => 'Tu año literario en resumen';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Cargar más respuestas';
+
+  @override
+  String get contents => 'Índice';
+
+  @override
+  String get currentBalance => 'Saldo actual';
+
+  @override
+  String get deletedAccount => 'Cuenta eliminada';
+
+  @override
+  String get dismissed => 'Reporte descartado y auditado.';
+
+  @override
+  String get followersRequirement => 'Seguidores';
+
+  @override
+  String get free => 'Gratis';
+
+  @override
+  String get girisYap => 'Iniciar sesión';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Conecta directamente con agentes de soporte especializados por categoría y haz seguimiento de tus tickets en tiempo real.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Centro de Ayuda y Soporte en Vivo de Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'SOPORTE EN VIVO';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Iniciar soporte en vivo';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get leaderboardKeepReading => '¡Sigue leyendo para llegar al Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Guardados';
+
+  @override
+  String get liveSupport => 'Centro de soporte en vivo';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Modo seguro';
+
+  @override
+  String get myFeedback => 'Tus mensajes recientes';
+
+  @override
+  String get noReadingHistory => 'Aún no hay historial de lectura';
+
+  @override
+  String get optional => 'Opcional';
+
+  @override
+  String get paid => 'De pago';
+
+  @override
+  String get pending => 'Pendiente';
+
+  @override
+  String get profileUnavailable => 'Perfil no disponible';
+
+  @override
+  String get refresh => 'Actualizar';
+
+  @override
+  String get resolved => 'Reporte resuelto y auditado.';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get storyRequirement => 'Historias publicadas';
+
+  @override
+  String get topUp => 'Recargar';
+
+  @override
+  String get updatesSubtitle =>
+      'Actualizaciones oficiales de la plataforma Codex, nuevas funciones, notas de lanzamiento y anuncios de la comunidad en 60 idiomas.';
+
+  @override
+  String get updatesTitle => 'Actualizaciones y noticias';
+
+  @override
+  String get viewsRequirement => 'Vistas totales';
+
+  @override
+  String get webAddedLabel => 'Añadido';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'La historia ya está en la Selección del editor de este idioma.';
+
+  @override
+  String get webAdminAppVersionTab => 'Versión de la app y operaciones';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Solicitud aprobada, usuario notificado y auditado.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Solicitud rechazada, usuario notificado y auditado.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Esta entrada de archivo antigua no tiene un reportId vinculado para restaurar desde el servidor.';
+
+  @override
+  String get webAdminBanAppealTag => 'Apelación de bloqueo';
+
+  @override
+  String get webAdminBanUserBtn => 'Bloquear usuario';
+
+  @override
+  String get webAdminBanUserTitle => 'Bloquear / Suspender usuario reportado';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      '¿Ejecutar migrateBookClubsToChannels en el servidor? Los clubes existentes con el mismo ID se omitirán de forma segura.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Clubes de lectura migrados: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Migrar clubes de lectura antiguos';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Bloqueado: No puedes eliminar tu propia cuenta ni ninguna cuenta del equipo o administrador.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Ajuste de monedas (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      '¿Eliminar este registro del archivo de moderación?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      '¿Eliminar permanentemente este reporte (auditado en el servidor)?';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Crear evento de maratón de escritura';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      '¿Seguro que quieres eliminar permanentemente este paquete de la tienda?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Eliminar elemento de la cola de reintentos';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Historia añadida a la Selección del editor.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Historia eliminada de la Selección del editor.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Orden de la Selección del editor guardado.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Selección del editor por idioma';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Forzar actualización (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Inspeccionar cola';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Crear evento de maratón';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Cargar listas de lectura';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Evento de maratón de escritura creado ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratones';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migrar clubes de lectura';
+
+  @override
+  String get webAdminModerationNote => 'Nota';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Nota de moderación opcional / motivo de advertencia...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Aún no hay IDs de historias configurados en la Selección del editor para este idioma.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'No se encontró el UID del usuario objetivo en este reporte.';
+
+  @override
+  String get webAdminPackageUpdated => 'Paquete de monedas actualizado.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Pega el ID de la historia para añadir...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      '¿Ejecutar la función de servidor migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Migración de datos PII privados completada en el servidor.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Migrar PII privado de perfiles';
+
+  @override
+  String get webAdminPushRetryQueueLabel =>
+      'Cola de reintento de notificaciones push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Aprueba pagos, supervisa las ventas de la tienda y la economía';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Atiende y resuelve tickets entrantes de lectores y escritores';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Ingresos brutos registrados (ventas de tienda + compras) menos pagos efectuados y pendientes:';
+
+  @override
+  String get webAdminReconciliationTab => 'Conciliación financiera';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Motivo del rechazo (opcional)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Versión de la app e interruptor de actualización obligatoria';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'La eliminación directa en notification_retry_queue está bloqueada por las reglas de Firestore (cola gestionada por el servidor).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'La escritura directa en la cola está bloqueada en el servidor; se envió una nueva notificación push al usuario.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'La cola de reintentos es gestionada por el servidor (se procesa automáticamente cada 30 minutos).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Cola de reintento push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Elemento en cola programado para reintento.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Ejecutar migración';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Buscar historias en el servidor por título o ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'No puedes bloquear tu propia cuenta.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Funciones de migración en servidor (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Duración de la suspensión';
+
+  @override
+  String get webAdminSystemLogsTab => 'Registros del sistema (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Número de referencia de transferencia / recibo (opcional)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Usuario bloqueado permanentemente y reporte resuelto.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Advertencia enviada al usuario y registrada.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Configuración de versión de la app y mustUpdate guardada.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Advertir al usuario';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'No puedes ver este perfil en este momento.';
+
+  @override
+  String get webCoinStoreTab => 'Tienda de monedas';
+
+  @override
+  String get webDailyViewsTitle => 'Tendencia de rendimiento de 30 días';
+
+  @override
+  String get webDeletedAccountDesc => 'Esta cuenta de Codex ya no está activa.';
+
+  @override
+  String get webExploreStoriesCta => 'Explorar historias';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Inicia sesión para sincronizar tus historias guardadas, listas de lectura y progreso en todos tus dispositivos.';
+
+  @override
+  String get webLoadError =>
+      'No se pudo cargar tu biblioteca. Por favor, inténtalo de nuevo.';
+
+  @override
+  String get webLockedRoomBadge => 'SALA BLOQUEADA';
+
+  @override
+  String get webNoChaptersYet => 'Aún no hay telemetría de capítulos.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Esta lista de lectura es privada o ya no está disponible. Inicia sesión como propietario para ver las listas privadas.';
+
+  @override
+  String get webResetSearchBtn => 'Restablecer búsqueda';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Acceso denegado o has sido expulsado de este club.';
+
+  @override
+  String get webRoomNotFound => 'No se pudo encontrar esta sala.';
+
+  @override
+  String get webRoomUnlocked => '¡Sala desbloqueada!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'No se pudo verificar la contraseña. Por favor, inténtalo de nuevo.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Insignia exclusiva de suscriptor colaborador en comentarios y clubes.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Acceso instantáneo a capítulos exclusivos para suscriptores y de acceso anticipado.';
+
+  @override
+  String get webSubBenefitSupport => 'Apoya directamente al autor';
+
+  @override
+  String get wrappedNotEnoughData =>
+      '¡Lee una historia para desbloquear tu Codex Wrapped!';
+
+  @override
+  String get writeYourScript =>
+      'Escribe o pega aquí el texto de tu capítulo...';
+
+  @override
+  String get writer => 'escritas';
+
+  @override
+  String get yourRank => 'Tu puesto';
+
+  @override
+  String get getCoins => 'Obtener monedas';
+
+  @override
+  String get webAudioPlaybackError => 'No se pudo reproducir el clip de audio.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Destaca tu cita más arriba en el feed de descubrimiento.';
+
+  @override
+  String get webBoostShort => 'Impulsar';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return '¡Tu Cody ahora está impulsado durante $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody eliminado.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Historia de $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'No se pudieron cargar más Codys.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Aún no hay Codys que coincidan con este filtro.';
+
+  @override
+  String get webPauseAudioCody => 'Pausar audio';
+
+  @override
+  String get webPlayAudioCody => 'Escuchar Cody de audio';
+
+  @override
+  String get webTipShort => 'Propina';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Añadir lore extra';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Notas exclusivas entre bastidores, escenas eliminadas o lore secreto *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Entrada de lore extra eliminada.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Las notas del autor entre bastidores, las escenas eliminadas y el lore secreto del mundo son exclusivos para suscriptores del autor, miembros de Codex PRO y titulares del Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Lore extra exclusivo';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Precio del Lore Pass (5–25 monedas)';
+
+  @override
+  String get worldBonusLoreSaved => 'Entrada de lore extra guardada.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'SUSCRIPTOR · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Título *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Cap. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Personaje eliminado.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Editar lore extra';
+
+  @override
+  String get worldHideSpoilerBtn => 'Ocultar spoiler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price monedas';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed =>
+      'No se pudo desbloquear el Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      '¡Lore Pass desbloqueado! Ahora tienes acceso al lore exclusivo.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Nuevo lore extra';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Aún no hay lore extra. ¡Publica notas entre bastidores para suscriptores y titulares del Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'El autor aún no ha publicado lore extra.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Progreso cap. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Actualizar acceso';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Mostrar spoiler';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Inicia sesión para desbloquear el Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Déjalo en 0 o vacío para mostrarlo de inmediato a todos los lectores.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Escudo antiespoilers · Cap. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Desbloquear Lore Pass ($price monedas)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Desbloqueando...';
+
+  @override
+  String get foundingAuthorBadge => 'Autor fundador verificado';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Autor fundador #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Solicitud de autor fundador';
+
+  @override
+  String get foundingAuthorMenuSub => 'Primeros 100 · 0% Comisión';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'PROGRAMA PRIMEROS 100 AUTORES';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Conviértase en un autor fundador verificado';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Únase a los primeros 100 autores verificados de Codex. Mantenga el 100% de los ingresos netos posteriores a la tienda y los impuestos con una comisión de plataforma Codex del 0%, disfrute de una experiencia sin publicidad y lleve un sello de Autor Fundador permanente en su perfil.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return 'Quedan ranuras $remaining de $max';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Verificado';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Las 100 plazas para autores fundadores están ocupadas';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Gracias por tu interés. Se han reclamado los 100 puestos de autor fundador.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% de tarifa de plataforma Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Después de los impuestos obligatorios sobre la tienda (Apple/Google) y los impuestos legales, el 100% de los ingresos netos restantes son suyos.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Experiencia sin publicidad';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Lea y escriba en dispositivos móviles y en la web completamente sin anuncios.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Sello de fundación verificado (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Destaca con una insignia dorada de Autor Fundador numerada en tu perfil e historias.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Solicite convertirse en autor fundador (primeros 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0 % de comisión de plataforma después de la tienda/impuestos, experiencia sin publicidad e insignia de autor fundador verificado.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Libro(s) / Cuentos previamente escritos *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Enumere los títulos de sus libros/novelas publicados o en curso...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Cuentas de redes sociales *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Enlaces a Instagram, X, TikTok, YouTube o sitios web (uno por línea o separados por comas)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Plataformas donde se publican sus libros *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Otra plataforma o nombre del editor (opcional)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Enlace de venta de libros impresos (si se publica en forma impresa)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, etc.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Breve biografía/nota del autor (opcional)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Cuéntale brevemente al equipo editorial sobre tu viaje como escritor...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Enviar solicitud de autor fundador';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'Actualizar y volver a enviar la solicitud';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      '¡Se ha recibido su solicitud de autor fundador! Nuestro equipo editorial revisará y verificará sus datos.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Solicitud bajo revisión';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Nuestro equipo editorial está verificando sus libros, enlaces sociales e historial de publicaciones. Se le notificará una vez revisado.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      '¡Eres un autor fundador verificado!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Bienvenido a los 100 fundadores (#$num). Su comisión de plataforma Codex del 0%, su acceso sin publicidad y su insignia de autor fundador están activos.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Solicitud no aprobada';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Puede actualizar sus enlaces de verificación y presentar la solicitud nuevamente mientras los espacios permanezcan abiertos.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Ingrese al menos el título de un libro o historia.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Ingrese al menos una cuenta de redes sociales.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Seleccione o ingrese al menos una plataforma de publicación.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'El enlace de ventas debe comenzar con https:// o http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Autores fundadores';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'No hay solicitudes de autor fundador en este filtro.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Verificar y aprobar';
+
+  @override
+  String get foundingAuthorAdminReject => 'Rechazar';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Revocar estado';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Razón opcional mostrada al solicitante...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Fuente: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      '¿Aprobar a este autor como autor fundador verificado? Recibirán un espacio permanente (de 100), 0% de comisión de plataforma Codex y acceso sin publicidad.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      '¿Revocar el estatus de Autor Fundador de este usuario y liberar su espacio?';
+
+  @override
+  String get walletV3Eyebrow => 'TESORERÍA Y GANANCIAS DEL AUTOR';
+
+  @override
+  String get walletV3Title => 'Cartera de autor';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'FUNDACIÓN #$num · 0% TARIFA DE PLATAFORMA';
+  }
+
+  @override
+  String get walletV3StandardRatePill =>
+      'ESTÁNDAR · 70% PARTICIPACIÓN DEL AUTOR';
+
+  @override
+  String get walletV3WithdrawableLabel => 'SALDO NETO RETIRABLE';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Objetivo de pago mínimo: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Listo para retirar';
+
+  @override
+  String get walletV3WithdrawCta => 'Solicitar pago';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Ventaja del autor fundador: ¡Ahorró $amount en tarifas de plataforma Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Ganancias netas de por vida';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Pago pendiente';
+
+  @override
+  String get walletV3StatPaidOut => 'Total pagado';
+
+  @override
+  String get walletV3StatReaderCoins => 'Monedero lector';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Pagado · Bono $bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Economía unitaria transparente';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Tienda TR: 1 moneda = 3,00 ₺ → Post-tienda/impuestos netos 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Tienda global: 1 moneda = \$0,25 → Post-tienda/impuestos netos \$0,145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Como autor fundador verificado, Codex cobra una tarifa de plataforma del 0 %. Después de la comisión obligatoria de la tienda Apple/Google y los impuestos legales, el 100% de los ingresos netos van a usted.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Después de la comisión obligatoria de la tienda Apple/Google y los impuestos legales, el 70 % de los ingresos netos se destina al autor y el 30 % cubre la tarifa de la plataforma Codex. 0% de tarifa de retiro adicional.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Desglose de ingresos de por vida';
+
+  @override
+  String get walletV3CatSales => 'Ventas de capítulos e historias';
+
+  @override
+  String get walletV3CatSubs => 'Suscripciones de escritores';
+
+  @override
+  String get walletV3CatTips => 'Consejos y patrocinio';
+
+  @override
+  String get walletV3CatCoAuthor => 'Acciones de coautor';
+
+  @override
+  String get walletV3CatLegacy => 'Saldo bloqueado anterior a la versión 3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Mezcla de orígenes de lectores: TR $trAmt · USD global $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Solicitudes de pago';
+
+  @override
+  String get walletV3LedgerTitle => 'Libro mayor de transacciones';
+
+  @override
+  String get walletV3FilterAll => 'Todos';
+
+  @override
+  String get walletV3FilterSales => 'Ventas';
+
+  @override
+  String get walletV3FilterSubs => 'Suscripciones';
+
+  @override
+  String get walletV3FilterTips => 'Consejos';
+
+  @override
+  String get walletV3FilterPayouts => 'Pagos';
+
+  @override
+  String get walletV3OriginTr => 'Piscina TR';
+
+  @override
+  String get walletV3OriginUsd => 'USD globales';
+
+  @override
+  String get walletV3OriginBonus => 'Bono';
+
+  @override
+  String get walletV3OriginMixed => 'Mixto';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% de tarifa Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Tarifa Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'máx.';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Correo electrónico de Wise, correo electrónico de PayPal o detalles de SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Cancelar solicitud';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Referencia de transferencia: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Ninguna transacción financiera coincide con este filtro todavía.';
 }

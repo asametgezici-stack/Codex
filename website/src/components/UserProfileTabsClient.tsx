@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   addDoc,
@@ -316,6 +316,8 @@ interface Props {
   discussions: Discussion[];
   initialStats?: Record<string, unknown>;
   isFounder?: boolean;
+  isFoundingAuthor?: boolean;
+  foundingAuthorNumber?: number;
   joinIndex?: number;
   followersCount?: number;
   totalLikes?: number;
@@ -327,6 +329,8 @@ export function UserProfileExtraTabs({
   discussions,
   initialStats = {},
   isFounder = false,
+  isFoundingAuthor = false,
+  foundingAuthorNumber,
   joinIndex,
   followersCount = 0,
   totalLikes = 0,
@@ -343,6 +347,10 @@ export function UserProfileExtraTabs({
   const [publicSubs, setPublicSubs] = useState<PublicSubscriptionItem[]>([]);
   const [liveStats, setLiveStats] = useState<Record<string, unknown>>(initialStats);
   const [liveFounder, setLiveFounder] = useState<boolean>(isFounder);
+  const [liveFoundingAuthor, setLiveFoundingAuthor] = useState<boolean>(isFoundingAuthor);
+  const [liveFoundingNumber, setLiveFoundingNumber] = useState<number | undefined>(
+    foundingAuthorNumber
+  );
   const [liveJoinIndex, setLiveJoinIndex] = useState<number | undefined>(joinIndex);
   const [liveTopXp, setLiveTopXp] = useState<number>(0);
   const [liveReadGenres, setLiveReadGenres] = useState<string[]>([]);
@@ -376,49 +384,64 @@ export function UserProfileExtraTabs({
   const [boardCommentDraft, setBoardCommentDraft] = useState("");
   const [sendingBoardComment, setSendingBoardComment] = useState(false);
 
-  // Publicly load active writer subscriptions, public reading_lists, and Cody's teasers (visible to guests too!)
+  const loadedTabsRef = useRef<Set<string>>(new Set());
+
+  // Lazy-load secondary profile tabs strictly on demand (cuts 240-600 eager reads -> 0 on default Stories tab!)
   useEffect(() => {
+    if (activeTab === "stories" || activeTab === "discussions") return;
+    const key = `${targetUid}:${activeTab}:${isOwn ? "own" : "pub"}`;
+    if (loadedTabsRef.current.has(key)) return;
+    loadedTabsRef.current.add(key);
     let cancelled = false;
 
-    const loadPublicLists = getDocs(
-      isOwn
-        ? query(
-            collection(db, "reading_lists"),
-            where("creatorId", "==", targetUid),
-            limit(40)
-          )
-        : query(
-            collection(db, "reading_lists"),
-            where("creatorId", "==", targetUid),
-            where("isPublic", "==", true),
-            limit(40)
-          )
-    ).catch(() => null);
+    const loadPublicLists =
+      activeTab === "collections"
+        ? getDocs(
+            isOwn
+              ? query(
+                  collection(db, "reading_lists"),
+                  where("creatorId", "==", targetUid),
+                  limit(40)
+                )
+              : query(
+                  collection(db, "reading_lists"),
+                  where("creatorId", "==", targetUid),
+                  where("isPublic", "==", true),
+                  limit(40)
+                )
+          ).catch(() => null)
+        : Promise.resolve(null);
 
-    const loadTeasers = getDocs(
-      query(
-        collection(db, "story_teasers"),
-        where("authorId", "==", targetUid),
-        orderBy("createdAt", "desc"),
-        limit(20)
-      )
-    ).catch(() =>
-      getDocs(
-        query(
-          collection(db, "story_teasers"),
-          where("authorId", "==", targetUid),
-          limit(20)
-        )
-      ).catch(() => null)
-    );
+    const loadTeasers =
+      activeTab === "boards"
+        ? getDocs(
+            query(
+              collection(db, "story_teasers"),
+              where("authorId", "==", targetUid),
+              orderBy("createdAt", "desc"),
+              limit(20)
+            )
+          ).catch(() =>
+            getDocs(
+              query(
+                collection(db, "story_teasers"),
+                where("authorId", "==", targetUid),
+                limit(20)
+              )
+            ).catch(() => null)
+          )
+        : Promise.resolve(null);
 
-    const loadSubs = getDocs(
-      query(
-        collection(db, "users", targetUid, "activeSubscriptions"),
-        orderBy("subscribedAt", "desc"),
-        limit(100)
-      )
-    ).catch(() => null);
+    const loadSubs =
+      activeTab === "subscriptions"
+        ? getDocs(
+            query(
+              collection(db, "users", targetUid, "activeSubscriptions"),
+              orderBy("subscribedAt", "desc"),
+              limit(60)
+            )
+          ).catch(() => null)
+        : Promise.resolve(null);
 
     Promise.all([loadSubs, loadPublicLists, loadTeasers]).then(
       async ([subsSnap, listsSnap, teasersSnap]) => {
@@ -508,32 +531,40 @@ export function UserProfileExtraTabs({
     return () => {
       cancelled = true;
     };
-  }, [targetUid, isOwn]);
+  }, [targetUid, isOwn, activeTab]);
 
   useEffect(() => {
     if (!user) return;
+    if (activeTab !== "boards" && activeTab !== "collections" && activeTab !== "achievements") {
+      return;
+    }
+    const authKey = `auth:${targetUid}:${activeTab}`;
+    if (loadedTabsRef.current.has(authKey)) return;
+    loadedTabsRef.current.add(authKey);
     let cancelled = false;
 
     Promise.all([
-      // Do NOT filter by orderBy("createdAt") so Mobile docs with only uploadedAt also appear!
-      getDocs(query(collection(db, "users", targetUid, "boards"), limit(40))).catch(
-        () => null
-      ),
-      // Legacy subcollection fallback for old web-created lists
-      getDocs(
-        isOwn
-          ? query(collection(db, "users", targetUid, "collections"), limit(30))
-          : query(
-              collection(db, "users", targetUid, "collections"),
-              where("isPublic", "==", true),
-              limit(30)
-            )
-      ).catch(() => null),
-      getDoc(doc(db, "users", targetUid)).catch(() => null),
-      isOwn
-        ? getDocs(collection(db, "users", targetUid, "library")).catch(() => null)
+      activeTab === "boards"
+        ? getDocs(query(collection(db, "users", targetUid, "boards"), limit(40))).catch(() => null)
         : Promise.resolve(null),
-      isOwn
+      activeTab === "collections"
+        ? getDocs(
+            isOwn
+              ? query(collection(db, "users", targetUid, "collections"), limit(30))
+              : query(
+                  collection(db, "users", targetUid, "collections"),
+                  where("isPublic", "==", true),
+                  limit(30)
+                )
+          ).catch(() => null)
+        : Promise.resolve(null),
+      activeTab === "achievements"
+        ? getDoc(doc(db, "users", targetUid)).catch(() => null)
+        : Promise.resolve(null),
+      activeTab === "achievements" && isOwn
+        ? getDocs(query(collection(db, "users", targetUid, "library"), limit(250))).catch(() => null)
+        : Promise.resolve(null),
+      activeTab === "achievements" && isOwn
         ? getCountFromServer(
             collection(db, "users", targetUid, "reading_days")
           ).catch(() => null)
@@ -577,6 +608,12 @@ export function UserProfileExtraTabs({
         }
         if (uData.isFounder === true) {
           setLiveFounder(true);
+        }
+        if (uData.isFoundingAuthor === true) {
+          setLiveFoundingAuthor(true);
+        }
+        if (typeof uData.foundingAuthorNumber === "number" && uData.foundingAuthorNumber > 0) {
+          setLiveFoundingNumber(uData.foundingAuthorNumber);
         }
         if (typeof uData.joinIndex === "number" && uData.joinIndex > 0) {
           setLiveJoinIndex(uData.joinIndex);
@@ -626,7 +663,7 @@ export function UserProfileExtraTabs({
     return () => {
       cancelled = true;
     };
-  }, [user, targetUid, isOwn]);
+  }, [user, targetUid, isOwn, activeTab]);
 
   const effectiveStats = useMemo(() => {
     const authStats =
@@ -801,6 +838,17 @@ export function UserProfileExtraTabs({
       isFounder: liveFounder || isFounder || (isOwn && authProfile?.isFounder === true),
       joinIndex: effectiveJoinIndex,
     });
+    const foundingAuthorFlag = Boolean(
+      liveFoundingAuthor ||
+        isFoundingAuthor ||
+        (isOwn && authProfile?.isFoundingAuthor === true)
+    );
+    const effectiveFoundingNumber =
+      liveFoundingNumber ??
+      foundingAuthorNumber ??
+      (isOwn && typeof authProfile?.foundingAuthorNumber === "number"
+        ? authProfile.foundingAuthorNumber
+        : undefined);
 
     return {
       wordsRead,
@@ -818,6 +866,8 @@ export function UserProfileExtraTabs({
       giftsSent,
       sharesCount,
       founderFlag,
+      foundingAuthorFlag,
+      effectiveFoundingNumber,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -828,6 +878,10 @@ export function UserProfileExtraTabs({
     liveReadingDaysCount,
     liveFounder,
     isFounder,
+    liveFoundingAuthor,
+    isFoundingAuthor,
+    liveFoundingNumber,
+    foundingAuthorNumber,
     liveJoinIndex,
     joinIndex,
     isOwn,
@@ -941,6 +995,27 @@ export function UserProfileExtraTabs({
         progress: m.founderFlag ? 1 : 0,
         isMax: m.founderFlag,
       },
+      ...(m.foundingAuthorFlag
+        ? [
+            {
+              id: "founding_author",
+              name: m.effectiveFoundingNumber
+                ? t("foundingAuthorBadgeNum", "Founding Author #{num}", {
+                    num: m.effectiveFoundingNumber,
+                  })
+                : t("foundingAuthorBadge", "Verified Founding Author"),
+              description: t(
+                "foundingAuthorBenefitBadgeDesc",
+                "Stand out with a numbered gold Founding Author badge on your profile and stories."
+              ),
+              level: 4,
+              current: 1,
+              target: 1,
+              progress: 1,
+              isMax: true,
+            },
+          ]
+        : []),
     ];
   }, [realMetrics, t]);
 
@@ -1117,7 +1192,7 @@ export function UserProfileExtraTabs({
                 {t("webUserNoPublishedStories", "This user has no published stories yet.")}
               </p>
               {isOwn && (
-                <Link href="/studio" className="folio-btn folio-btn-coral inline-flex">
+                <Link prefetch={false} href="/studio" className="folio-btn folio-btn-coral inline-flex">
                   {t("webWriteFirstStoryAction", "Write Your First Story")}
                 </Link>
               )}
@@ -1144,7 +1219,7 @@ export function UserProfileExtraTabs({
                   "You must sign in to view board announcements."
                 )}
               </p>
-              <Link href="/login" className="folio-btn folio-btn-coral">
+              <Link prefetch={false} href="/login" className="folio-btn folio-btn-coral">
                 {t("login", "Sign In")}
               </Link>
             </div>
@@ -1285,6 +1360,7 @@ export function UserProfileExtraTabs({
                 </h3>
               </div>
               <Link
+                prefetch={false}
                 href="/codys"
                 className="folio-mono text-[11px] font-bold text-coral hover:underline"
               >
@@ -1300,6 +1376,7 @@ export function UserProfileExtraTabs({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {teasers.map((teaser) => (
                   <Link
+                    prefetch={false}
                     key={teaser.id}
                     href={teaser.storyId ? `/story/${teaser.storyId}` : "/codys"}
                     className="group relative overflow-hidden rounded-[16px] border border-border-subtle min-h-[156px] p-4 flex flex-col justify-between text-white transition-transform hover:-translate-y-0.5"
@@ -1354,6 +1431,7 @@ export function UserProfileExtraTabs({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {discussions.map((post) => (
                 <Link
+                  prefetch={false}
                   key={post.id}
                   href={`/discussion/${post.id}`}
                   className="folio-bento folio-bento-interactive p-5 space-y-2.5"
@@ -1428,7 +1506,7 @@ export function UserProfileExtraTabs({
                   key={`${c.source}-${c.id}`}
                   className="folio-bento-elevated p-4 flex items-center justify-between gap-2 hover:border-coral transition-colors"
                 >
-                  <Link href={`/playlist/${c.id}`} className="min-w-0 flex-1">
+                  <Link prefetch={false} href={`/playlist/${c.id}`} className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 font-bold text-sm">
                       <Layers className="h-4 w-4 text-coral shrink-0" />
                       <span className="truncate">
@@ -1516,6 +1594,7 @@ export function UserProfileExtraTabs({
               </div>
             </div>
             <Link
+              prefetch={false}
               href="/leaderboard"
               className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs self-start sm:self-center shrink-0"
             >
@@ -1767,6 +1846,7 @@ export function UserProfileExtraTabs({
                 );
                 return (
                   <Link
+                    prefetch={false}
                     key={sub.writerId}
                     href={`/user/${sub.writerId}`}
                     className="folio-bento-elevated p-4 flex items-center gap-3 hover:border-coral transition-colors"

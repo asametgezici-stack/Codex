@@ -167,15 +167,39 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                   )
                 else
                   SliverToBoxAdapter(
-                    child: Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: t.inkMuted.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 12, 4),
+                      child: Row(
+                        children: [
+                          const Spacer(),
+                          Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: t.inkMuted.withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const Spacer(),
+                          if (widget.isAuthor) ...[
+                            FolioIconButton(
+                              icon: Icons.edit_rounded,
+                              size: 36,
+                              iconColor: t.petrolTeal,
+                              onPressed: () {
+                                Navigator.pop(context);
+                                widget.onEdit?.call();
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            FolioIconButton(
+                              icon: Icons.delete_rounded,
+                              size: 36,
+                              iconColor: t.statusDanger,
+                              onPressed: () => _showDeleteConfirm(context, l10n),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),

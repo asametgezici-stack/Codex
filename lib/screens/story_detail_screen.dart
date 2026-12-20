@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/common/codex_cached_image.dart';
+import '../widgets/common/report_content_dialog.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/notification_service.dart';
 import 'story_world_screen.dart';
@@ -28,6 +29,7 @@ import '../services/firestore_helper.dart';
 import '../utils/co_author_helper.dart';
 import '../utils/micro_interaction_helper.dart';
 import '../services/ad_helper.dart';
+import '../services/age_eligibility_service.dart';
 import '../providers/story_provider.dart';
 import '../providers/premium_provider.dart';
 import '../widgets/banner_ad_widget.dart';
@@ -48,17 +50,20 @@ import '../services/export_service.dart';
 import '../services/patronage_service.dart';
 import '../widgets/story/story_patronage_dialog.dart';
 import '../widgets/auth/login_dialog.dart';
+import '../widgets/mobile/folio_bento.dart';
 
 class StoryDetailScreen extends ConsumerStatefulWidget {
   final String storyTitle;
   final String imageUrl;
   final String storyId;
+  final bool isAdminModerationPreview;
 
   const StoryDetailScreen({
     super.key,
     required this.storyTitle,
     required this.imageUrl,
     required this.storyId,
+    this.isAdminModerationPreview = false,
   });
 
   @override
@@ -78,6 +83,45 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   Color? _dominantColor;
   Color? _vibrantColor;
   Offset? _lastTapPosition;
+  Future<bool>? _matureAccessFuture;
+  String? _matureAccessUserId;
+
+  Future<bool> _getMatureAccessFuture(String uid) {
+    if (_matureAccessFuture == null || _matureAccessUserId != uid) {
+      _matureAccessUserId = uid;
+      _matureAccessFuture = AgeEligibilityService.canAccessMatureContent(uid);
+    }
+    return _matureAccessFuture!;
+  }
+
+  Widget _buildMatureContentBlockedView(AppLocalizations l10n) {
+    final t = context.folio;
+    return Scaffold(
+      backgroundColor: t.bgCanvas,
+      appBar: AppBar(
+        backgroundColor: t.bgCanvas,
+        title: Text(l10n.adultContentWarning),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.lock_rounded, size: 46, color: t.signalCoral),
+              const SizedBox(height: 14),
+              Text(
+                l10n.adultContentWarning,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.ageBadgeUpper('18')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -91,11 +135,12 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   }
 
   Future<void> _updatePalette() async {
-    if (widget.imageUrl.trim().isEmpty || !widget.imageUrl.startsWith('http')) {
+    if (!CodexCachedImage.isValidUrl(widget.imageUrl)) {
       return;
     }
     try {
-      final PaletteGenerator generator = await PaletteGenerator.fromImageProvider(
+      final PaletteGenerator generator =
+          await PaletteGenerator.fromImageProvider(
         CachedNetworkImageProvider(
           widget.imageUrl,
           errorListener: (err) {
@@ -108,7 +153,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       if (mounted) {
         setState(() {
           _dominantColor = generator.dominantColor?.color;
-          _vibrantColor = generator.vibrantColor?.color ?? generator.lightVibrantColor?.color;
+          _vibrantColor = generator.vibrantColor?.color ??
+              generator.lightVibrantColor?.color;
         });
       }
     } catch (e) {
@@ -225,7 +271,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       // Track per-genre affinity and distinct read_genres_list (never blindly inflate genre_count on repeated clicks)
       final Map<String, dynamic> updates = {};
       for (var cat in categories) {
-        final safeCat = cat.toString().replaceAll(RegExp(r'[.~*/\[\]]'), '_').trim();
+        final safeCat =
+            cat.toString().replaceAll(RegExp(r'[.~*/\[\]]'), '_').trim();
         if (safeCat.isNotEmpty) {
           updates['stats.genre_affinity.$safeCat'] = FieldValue.increment(1);
         }
@@ -257,7 +304,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     if (state.isDownloaded) {
-        final l10n = AppLocalizations.of(context)!;
+      final l10n = AppLocalizations.of(context)!;
       final confirm = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
@@ -325,12 +372,6 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       if (mounted) {
         if (newState.isInLibrary) {
           _recordHabit('bookmark');
-          FirebaseFirestore.instance
-              .collection('users')
-              .doc(currentUserId)
-              .set({
-            'stats': {'library_count': FieldValue.increment(1)}
-          }, SetOptions(merge: true));
         }
 
         // Trigger micro-interaction animation & haptics
@@ -358,9 +399,26 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context)!;
-    var conn = await (Connectivity().checkConnectivity());
-    if (conn == ConnectivityResult.none) {
+    final conn = await Connectivity().checkConnectivity();
+    final isOffline = conn.isEmpty || conn.contains(ConnectivityResult.none);
+    if (isOffline) {
       final state = ref.read(storyDetailsProvider(widget.storyId));
+      if (state.isDownloaded) {
+        final offlineChapters =
+            OfflineService.getDownloadedChaptersForStory(widget.storyId);
+        if (offlineChapters.isNotEmpty) {
+          final first = offlineChapters.first;
+          _openChapterOffline(
+            first['chapterId'].toString(),
+            (first['title'] ?? '').toString(),
+            0,
+            authorId,
+            authorName,
+          );
+          return;
+        }
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(state.isDownloaded
               ? l10n.offlineSelectChapter
@@ -415,7 +473,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
           .orderBy('publishedDate')
           .get();
       if (chaptersSnapshot.docs.isEmpty) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.noChapters)));
         return;
@@ -500,7 +558,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             content: Text(l10n.chapterUnlockedEnjoy),
             backgroundColor: Colors.green));
     } catch (e) {
-      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") ||
+          e.toString().contains("YETERSİZ")) {
         _showLowBalanceDialog();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -554,7 +613,10 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (c) => PublicProfileScreen(userId: authorId)));
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (c) => PublicProfileScreen(userId: authorId)));
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber, foregroundColor: Colors.black),
@@ -582,7 +644,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       await ref.read(storyDetailsProvider(widget.storyId).notifier).sendTip(
           authorId: authorId, amount: amount, storyTitle: widget.storyTitle);
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         _recordHabit('tip');
         FirebaseFirestore.instance.collection('users').doc(currentUserId).set({
           'stats': {'gifts_sent': FieldValue.increment(1)}
@@ -619,7 +681,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
         }
       }
     } catch (e) {
-      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") ||
+          e.toString().contains("YETERSİZ")) {
         if (mounted) _showLowBalanceDialog();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -657,7 +720,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
         bool hasRealData = snapshot.hasData && snapshot.data!.exists;
 
         if (!hasRealData && !_hasCachedData) {
-            final l10n = AppLocalizations.of(context)!;
+          final l10n = AppLocalizations.of(context)!;
           if (storyState.isDownloaded) return _buildOfflineModeView(l10n);
           if (!snapshot.hasData) {
             // Still loading and no cache
@@ -720,13 +783,19 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
         final stats = data['stats'] as Map<String, dynamic>? ?? {};
         final double? storyRating = (data['rating'] is num)
             ? (data['rating'] as num).toDouble()
-            : ((stats['rating'] is num) ? (stats['rating'] as num).toDouble() : null);
+            : ((stats['rating'] is num)
+                ? (stats['rating'] as num).toDouble()
+                : null);
         final int? storyRatingCount = (data['ratingCount'] is int)
             ? (data['ratingCount'] as int)
-            : ((stats['ratingCount'] is int) ? (stats['ratingCount'] as int) : null);
+            : ((stats['ratingCount'] is int)
+                ? (stats['ratingCount'] as int)
+                : null);
         final int? storyBookmarks = (stats['libraryAdds'] is int)
             ? (stats['libraryAdds'] as int)
-            : ((stats['bookmarks'] is int) ? (stats['bookmarks'] as int) : null);
+            : ((stats['bookmarks'] is int)
+                ? (stats['bookmarks'] as int)
+                : null);
         final String? authorNote = data['authorNote'] as String?;
         final screenWidth = MediaQuery.of(context).size.width;
         final isDesktopWeb = kIsWeb || screenWidth >= 900;
@@ -810,291 +879,343 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             Scaffold(
               backgroundColor: Colors.transparent,
               body: RefreshIndicator(
-              onRefresh: () async {
-                _loadChapters();
-                await Future.delayed(const Duration(milliseconds: 500));
-              },
-              child: CustomScrollView(
-                slivers: [
-                  StoryDetailHeader(
-                    storyTitle: widget.storyTitle,
-                    imageUrl: widget.imageUrl,
-                    storyId: widget.storyId,
-                    authorName: authorName,
-                    realAuthorName: realAuthorName,
-                    authorUsername: data['authorUsername']?.toString(),
-                    authorId: authorId,
-                    authorImageUrl: (data['authorImageUrl'] ??
-                        data['authorPhotoUrl'] ??
-                        data['authorProfilePic'] ??
-                        data['authorAvatar'])?.toString(),
-                    isOriginal: isOriginal,
-                    isCompleted: data['isCompleted'] == true,
-                    isDuet: CoAuthorHelper.isCoAuthored(data),
-                    hasAudio: (data['podcast'] is Map)
-                        ? (data['podcast']['isEnabled'] ?? false)
-                        : (data['hasAudio'] ?? false),
-                    isInteractive: data['storyFormat'] == 'interactive',
-                    coAuthorNames: coAuthorNames,
-                    coAuthorIds: coAuthorIds,
-                    coAuthorColors: coAuthorColors,
-                    onAddToList: _showAddToPlaylistBottomSheet,
-                    onAuthorTap: () => Navigator.push(
+                onRefresh: () async {
+                  _loadChapters();
+                  await Future.delayed(const Duration(milliseconds: 500));
+                },
+                child: CustomScrollView(
+                  slivers: [
+                    StoryDetailHeader(
+                      storyTitle: widget.storyTitle,
+                      imageUrl: widget.imageUrl,
+                      storyId: widget.storyId,
+                      authorName: authorName,
+                      realAuthorName: realAuthorName,
+                      authorUsername: data['authorUsername']?.toString(),
+                      authorId: authorId,
+                      authorImageUrl: (data['authorImageUrl'] ??
+                              data['authorPhotoUrl'] ??
+                              data['authorProfilePic'] ??
+                              data['authorAvatar'])
+                          ?.toString(),
+                      isOriginal: isOriginal,
+                      isCompleted: data['isCompleted'] == true,
+                      isDuet: CoAuthorHelper.isCoAuthored(data),
+                      hasAudio: (data['podcast'] is Map)
+                          ? (data['podcast']['isEnabled'] ?? false)
+                          : (data['hasAudio'] ?? false),
+                      isInteractive: data['storyFormat'] == 'interactive',
+                      coAuthorNames: coAuthorNames,
+                      coAuthorIds: coAuthorIds,
+                      coAuthorColors: coAuthorColors,
+                      onAddToList: _showAddToPlaylistBottomSheet,
+                      onReport: () => ReportContentDialog.show(
                         context,
-                        MaterialPageRoute(
-                            builder: (c) =>
-                                PublicProfileScreen(userId: authorId))),
-                    dominantColor: dominant,
-                    vibrantColor: vibrant,
-                    rating: storyRating,
-                    ratingCount: storyRatingCount,
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          StoryStatsRow(
-                              likes: stats['likes'] ?? 0,
-                              views: stats['views'] ?? 0,
-                              chapters: stats['chapters'] ?? 0,
-                              rating: storyRating,
-                              bookmarks: storyBookmarks,
-                              onChaptersTap: () => setState(() => _selectedTab = 1),
-                              dominantColor: dominant,
-                              vibrantColor: vibrant),
+                        targetType: 'story',
+                        targetId: widget.storyId,
+                        storyId: widget.storyId,
+                      ),
+                      onAuthorTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (c) =>
+                                  PublicProfileScreen(userId: authorId))),
+                      dominantColor: dominant,
+                      vibrantColor: vibrant,
+                      rating: storyRating,
+                      ratingCount: storyRatingCount,
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            StoryStatsRow(
+                                likes: stats['likes'] ?? 0,
+                                views: stats['views'] ?? 0,
+                                chapters: stats['chapters'] ?? 0,
+                                rating: storyRating,
+                                bookmarks: storyBookmarks,
+                                onChaptersTap: () =>
+                                    setState(() => _selectedTab = 1),
+                                dominantColor: dominant,
+                                vibrantColor: vibrant),
 
-                        // Elegant luxury glass capsule tab bar
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final double width = constraints.maxWidth;
-                            final bool hasChapters = data['storyFormat'] != 'interactive';
-                            final int tabCount = hasChapters ? 3 : 2;
-                            final double tabWidth = width / tabCount;
-                            
-                            int activeVisualIndex = _selectedTab;
-                            if (!hasChapters && _selectedTab == 2) {
-                              activeVisualIndex = 1;
-                            }
-                            
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 24),
-                              height: 48,
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.02),
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Stack(
-                                children: [
-                                  // Sliding Glass Capsule Indicator
-                                  AnimatedPositioned(
-                                    duration: const Duration(milliseconds: 250),
-                                    curve: Curves.easeOutCubic,
-                                    left: activeVisualIndex * tabWidth,
-                                    top: 0,
-                                    bottom: 0,
-                                    width: tabWidth - 8,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            dominant.withValues(alpha: 0.85),
-                                            vibrant.withValues(alpha: 0.85),
-                                          ],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: dominant.withValues(alpha: 0.3),
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 2),
+                            // Elegant luxury glass capsule tab bar
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final double width = constraints.maxWidth;
+                                final bool hasChapters =
+                                    data['storyFormat'] != 'interactive';
+                                final int tabCount = hasChapters ? 3 : 2;
+                                final double tabWidth = width / tabCount;
+
+                                int activeVisualIndex = _selectedTab;
+                                if (!hasChapters && _selectedTab == 2) {
+                                  activeVisualIndex = 1;
+                                }
+
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 24),
+                                  height: 48,
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.03)
+                                        : Colors.black.withValues(alpha: 0.02),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.08)
+                                          : Colors.black
+                                              .withValues(alpha: 0.04),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Stack(
+                                    children: [
+                                      // Sliding Glass Capsule Indicator
+                                      AnimatedPositioned(
+                                        duration:
+                                            const Duration(milliseconds: 250),
+                                        curve: Curves.easeOutCubic,
+                                        left: activeVisualIndex * tabWidth,
+                                        top: 0,
+                                        bottom: 0,
+                                        width: tabWidth - 8,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                dominant.withValues(
+                                                    alpha: 0.85),
+                                                vibrant.withValues(alpha: 0.85),
+                                              ],
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: dominant.withValues(
+                                                    alpha: 0.3),
+                                                blurRadius: 10,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
                                           ),
+                                        ),
+                                      ),
+                                      // Tab Buttons
+                                      Row(
+                                        children: [
+                                          _buildTabBtn(
+                                              0, l10n.about, isDark, dominant),
+                                          if (hasChapters)
+                                            _buildTabBtn(1, l10n.chapters,
+                                                isDark, dominant),
+                                          _buildTabBtn(2, l10n.comments, isDark,
+                                              dominant),
                                         ],
                                       ),
-                                    ),
-                                  ),
-                                  // Tab Buttons
-                                  Row(
-                                    children: [
-                                      _buildTabBtn(0, l10n.about, isDark, dominant),
-                                      if (hasChapters)
-                                        _buildTabBtn(1, l10n.chapters, isDark, dominant),
-                                      _buildTabBtn(2, l10n.comments, isDark, dominant),
                                     ],
                                   ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-
-                        // Content Switcher
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                      position: Tween<Offset>(
-                                              begin: const Offset(0.0, 0.05),
-                                              end: Offset.zero)
-                                          .animate(animation),
-                                      child: child)),
-                          child: _buildTabContent(
-                              summary,
-                              mainCharacters,
-                              tags,
-                              targetAudience,
-                              isMature,
-                              copyright,
-                              freeChapters,
-                              isOriginal,
-                              authorId,
-                              currentUserId,
-                              authorName,
-                              storyState,
-                              dominant,
-                              vibrant,
-                              authorNote: authorNote,
-                              categories: categories,
-                              isAuthorOrCoAuthor: isAuthorOrCoAuthor),
-                        ),
-
-
-
-                        // Character Quiz Button (only visible when explicitly created & enabled by author)
-                        ...() {
-                          final quizMap = data['characterQuiz'] is Map
-                              ? Map<String, dynamic>.from(data['characterQuiz'] as Map)
-                              : null;
-                          final quizQuestions =
-                              (quizMap?['questions'] as List?) ?? const [];
-                          final hasAuthorQuiz =
-                              quizMap?['enabled'] == true && quizQuestions.isNotEmpty;
-                          if (!hasAuthorQuiz) return const <Widget>[];
-                          return [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: _buildFeatureButton(
-                                icon: Icons.quiz_rounded,
-                                label: l10n.quizTitle,
-                                subtitle: l10n.quizDesc,
-                                color: Colors.orangeAccent,
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => CharacterQuizScreen(
-                                      storyId: widget.storyId,
-                                      storyTitle: widget.storyTitle,
-                                    ),
-                                  ),
-                                ),
-                                isDark: isDark,
-                              ),
-                            ),
-                          ];
-                        }(),
-
-                        // Full Story Purchase Button (only for original/premium stories)
-                        if (isOriginal && !isAuthorOrCoAuthor)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: FutureBuilder<int>(
-                              future: PurchaseService().calculateStoryPrice(widget.storyId),
-                              builder: (ctx, priceSnap) {
-                                final price = priceSnap.data ?? 0;
-                                if (price <= 0) return const SizedBox.shrink();
-                                return _buildFeatureButton(
-                                  icon: Icons.shopping_cart_rounded,
-                                  label: "${l10n.tumunuSatinAl} ($price coin)",
-                                  subtitle: l10n.tumBolumleriTekSeferdeAc,
-                                  color: Colors.amber,
-                                  onTap: () => _handleFullPurchase(storyState, l10n),
-                                  isDark: isDark,
                                 );
                               },
                             ),
-                          ),
 
-                        // PDF Export Button (for story owner & co-authors)
-                        if (data['isCompleted'] == true && isAuthorOrCoAuthor)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: _buildFeatureButton(
-                              icon: Icons.picture_as_pdf_rounded,
-                              label: l10n.pdfExportTitle,
-                              subtitle: l10n.pdfExportDesc,
-                              color: Colors.redAccent,
-                              onTap: () => _handlePdfExport(authorName, l10n),
-                              isDark: isDark,
+                            // Content Switcher
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                          position: Tween<Offset>(
+                                                  begin:
+                                                      const Offset(0.0, 0.05),
+                                                  end: Offset.zero)
+                                              .animate(animation),
+                                          child: child)),
+                              child: _buildTabContent(
+                                  summary,
+                                  mainCharacters,
+                                  tags,
+                                  targetAudience,
+                                  isMature,
+                                  copyright,
+                                  freeChapters,
+                                  isOriginal,
+                                  authorId,
+                                  currentUserId,
+                                  authorName,
+                                  storyState,
+                                  dominant,
+                                  vibrant,
+                                  authorNote: authorNote,
+                                  categories: categories,
+                                  isAuthorOrCoAuthor: isAuthorOrCoAuthor,
+                                  isPaid: data['isPaid'] != false),
                             ),
-                          ),
 
-                        const SizedBox(height: 20),
+                            // Character Quiz Button (only visible when explicitly created & enabled by author)
+                            ...() {
+                              final quizMap = data['characterQuiz'] is Map
+                                  ? Map<String, dynamic>.from(
+                                      data['characterQuiz'] as Map)
+                                  : null;
+                              final quizQuestions =
+                                  (quizMap?['questions'] as List?) ?? const [];
+                              final hasAuthorQuiz =
+                                  quizMap?['enabled'] == true &&
+                                      quizQuestions.isNotEmpty;
+                              if (!hasAuthorQuiz) return const <Widget>[];
+                              return [
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: _buildFeatureButton(
+                                    icon: Icons.quiz_rounded,
+                                    label: l10n.quizTitle,
+                                    subtitle: l10n.quizDesc,
+                                    color: Colors.orangeAccent,
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => CharacterQuizScreen(
+                                          storyId: widget.storyId,
+                                          storyTitle: widget.storyTitle,
+                                        ),
+                                      ),
+                                    ),
+                                    isDark: isDark,
+                                  ),
+                                ),
+                              ];
+                            }(),
 
-                        // "Readers also enjoyed" — collaborative filtering recs
-                        AlsoReadSection(
-                          storyId: widget.storyId,
-                          storyGenre: (data['categories'] is List &&
-                                  (data['categories'] as List).isNotEmpty)
-                              ? (data['categories'] as List).first.toString()
-                              : (data['genre'] as String?),
+                            // Full Story Purchase Button (only for original/premium stories)
+                            if (isOriginal && !isAuthorOrCoAuthor)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: FutureBuilder<int>(
+                                  future: PurchaseService()
+                                      .calculateStoryPrice(widget.storyId),
+                                  builder: (ctx, priceSnap) {
+                                    final price = priceSnap.data ?? 0;
+                                    if (price <= 0)
+                                      return const SizedBox.shrink();
+                                    return _buildFeatureButton(
+                                      icon: Icons.shopping_cart_rounded,
+                                      label:
+                                          "${l10n.tumunuSatinAl} ($price coin)",
+                                      subtitle: l10n.tumBolumleriTekSeferdeAc,
+                                      color: Colors.amber,
+                                      onTap: () =>
+                                          _handleFullPurchase(storyState, l10n),
+                                      isDark: isDark,
+                                    );
+                                  },
+                                ),
+                              ),
+
+                            // PDF Export Button (for story owner & co-authors)
+                            if (data['isCompleted'] == true &&
+                                isAuthorOrCoAuthor)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: _buildFeatureButton(
+                                  icon: Icons.picture_as_pdf_rounded,
+                                  label: l10n.pdfExportTitle,
+                                  subtitle: l10n.pdfExportDesc,
+                                  color: Colors.redAccent,
+                                  onTap: () =>
+                                      _handlePdfExport(authorName, l10n),
+                                  isDark: isDark,
+                                ),
+                              ),
+
+                            const SizedBox(height: 20),
+
+                            // "Readers also enjoyed" — collaborative filtering recs
+                            AlsoReadSection(
+                              storyId: widget.storyId,
+                              storyGenre: (data['categories'] is List &&
+                                      (data['categories'] as List).isNotEmpty)
+                                  ? (data['categories'] as List)
+                                      .first
+                                      .toString()
+                                  : (data['genre'] as String?),
+                            ),
+
+                            const SizedBox(height: 20),
+                            if (!kIsWeb)
+                              BannerAdWidget(
+                                  adUnitId: AdHelper.storyDetailBannerId,
+                                  size: AdSize.banner),
+                            const SizedBox(height: 80),
+                          ],
                         ),
-
-                        const SizedBox(height: 20),
-                        if (!kIsWeb)
-                          BannerAdWidget(
-                              adUnitId: AdHelper.storyDetailBannerId,
-                              size: AdSize.banner),
-                        const SizedBox(height: 80),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const MiniPlayerWidget(),
-              _buildBottomBar(
-                  storyState, l10n, authorId, authorName, categories, vibrant),
-            ],
-          ),
-        ),
-      ],
-    );
-
-    return isDesktopWeb
-        ? Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1060),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: codex.bgCanvas,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 20,
-                      spreadRadius: 2,
+                      ),
                     ),
                   ],
                 ),
-                child: detailViewWidget,
+              ),
+              bottomNavigationBar: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const MiniPlayerWidget(),
+                  _buildBottomBar(storyState, l10n, authorId, authorName,
+                      categories, vibrant),
+                ],
               ),
             ),
-          )
-        : detailViewWidget;
-    },
-  );
-}
+          ],
+        );
+
+        final storyDetails = isDesktopWeb
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1060),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: codex.bgCanvas,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: detailViewWidget,
+                  ),
+                ),
+              )
+            : detailViewWidget;
+
+        if (widget.isAdminModerationPreview ||
+            !AgeEligibilityService.isMatureStory(data)) {
+          return storyDetails;
+        }
+
+        return FutureBuilder<bool>(
+          future: _getMatureAccessFuture(currentUserId),
+          builder: (context, accessSnapshot) {
+            if (accessSnapshot.connectionState != ConnectionState.done) {
+              return Scaffold(
+                backgroundColor: codex.bgCanvas,
+                body: const Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (accessSnapshot.data != true) {
+              return _buildMatureContentBlockedView(l10n);
+            }
+            return storyDetails;
+          },
+        );
+      },
+    );
+  }
 
   Widget _buildTabBtn(int index, String label, bool isDark, Color activeColor) {
     final bool isSelected = _selectedTab == index;
@@ -1119,7 +1240,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   }
 
   Widget _buildPatronWallSection(bool isDark) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     return StreamBuilder<List<StoryPatron>>(
       stream: PatronageService.instance.streamStoryPatrons(widget.storyId),
       builder: (context, snapshot) {
@@ -1141,9 +1262,12 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.workspace_premium_rounded, color: Colors.amber, size: 20),
+                  const Icon(Icons.workspace_premium_rounded,
+                      color: Colors.amber, size: 20),
                   const SizedBox(width: 8),
-                  Text(l10n.hikayeninMelekYatirimcilariPatron, style: GoogleFonts.outfit(
+                  Text(
+                    l10n.hikayeninMelekYatirimcilariPatron,
+                    style: GoogleFonts.outfit(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black87,
@@ -1179,7 +1303,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             children: [
                               CodexAvatar(
                                 imageUrl: p.userAvatar,
-                                name: p.userName.isNotEmpty ? p.userName : l10n.secretReaderFallback,
+                                name: p.userName.isNotEmpty
+                                    ? p.userName
+                                    : l10n.secretReaderFallback,
                                 radius: 20,
                               ),
                               Container(
@@ -1188,7 +1314,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                   color: badgeColor,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.star, size: 10, color: Colors.black),
+                                child: const Icon(Icons.star,
+                                    size: 10, color: Colors.black),
                               ),
                             ],
                           ),
@@ -1231,7 +1358,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       Color vibrantColor,
       {String? authorNote,
       List<dynamic> categories = const [],
-      bool isAuthorOrCoAuthor = false}) {
+      bool isAuthorOrCoAuthor = false,
+      bool isPaid = true}) {
     if (_selectedTab == 0) {
       final isDark = Theme.of(context).brightness == Brightness.dark;
       return Column(
@@ -1303,8 +1431,11 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                     builder: (context, subSnap) {
                       bool isSubscribed = false;
                       if (subSnap.hasData && subSnap.data!.exists) {
-                        final expiry = (subSnap.data!.data() as Map<String, dynamic>?)?['expiryDate'] as Timestamp?;
-                        if (expiry != null && expiry.toDate().isAfter(DateTime.now())) {
+                        final expiry = (subSnap.data!.data()
+                                as Map<String, dynamic>?)?['expiryDate']
+                            as Timestamp?;
+                        if (expiry != null &&
+                            expiry.toDate().isAfter(DateTime.now())) {
                           isSubscribed = true;
                         }
                       }
@@ -1314,6 +1445,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         readChapters: read,
                         unlockedChapters: unlocked,
                         isOriginal: isOriginal,
+                        isPaid: isPaid,
                         freeChapters: freeChapters,
                         authorId: authorId,
                         currentUserId: currentUserId,
@@ -1325,78 +1457,84 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         hasActivePremium: ref.watch(premiumProvider).isActive,
                         dominantColor: dominantColor,
                         vibrantColor: vibrantColor,
-                        onPremiumLockedTap: () => _showPremiumRequiredDialog(authorId),
+                        onPremiumLockedTap: () =>
+                            _showPremiumRequiredDialog(authorId),
                         onDownloadTap: () => _handleDownloadAction(
-                        authorName, freeChapters, isOriginal, authorId),
-                    onUnlockingChapter: (id, title) =>
-                        _showLockedDialog(authorId, id, title),
-                    onChapterTap: (doc, index) async {
-                      var conn = await (Connectivity().checkConnectivity());
-                      final data = doc.data() as Map<String, dynamic>;
-                      final bool isAudio = data['isAudioChapter'] == true ||
-                          data.containsKey('audioUrl');
+                            authorName, freeChapters, isOriginal, authorId),
+                        onUnlockingChapter: (id, title) =>
+                            _showLockedDialog(authorId, id, title),
+                        onChapterTap: (doc, index) async {
+                          final conn = await Connectivity().checkConnectivity();
+                          final isOffline =
+                              conn.isEmpty || conn.contains(ConnectivityResult.none);
+                          final data = doc.data() as Map<String, dynamic>;
+                          final bool isAudio = data['isAudioChapter'] == true ||
+                              data.containsKey('audioUrl');
 
-                      if (conn == ConnectivityResult.none) {
-                        _openChapterOffline(
-                            doc.id, data['title'], index, authorId, authorName);
-                      } else {
-                        if (isAudio && data['audioUrl'] != null) {
-                          // Construct Narration object on the fly for playback
-                          final narration = Narration(
-                              id: "chapter_audio_${doc.id}",
-                              narratorId: authorId,
-                              narratorName: authorName,
-                              narratorPhoto: "",
-                              audioUrl: data['audioUrl'],
-                              duration: data['duration'] ?? 0,
-                              isOfficial: true,
-                              votes: 0,
-                              status: 'approved',
-                              soundEffects: [],
-                              createdAt: (data['publishedDate'] as Timestamp?)
-                                      ?.toDate() ??
-                                  DateTime.now());
+                          if (isOffline) {
+                            _openChapterOffline(doc.id, data['title'], index,
+                                authorId, authorName);
+                          } else {
+                            if (isAudio && data['audioUrl'] != null) {
+                              // Construct Narration object on the fly for playback
+                              final narration = Narration(
+                                  id: "chapter_audio_${doc.id}",
+                                  narratorId: authorId,
+                                  narratorName: authorName,
+                                  narratorPhoto: "",
+                                  audioUrl: data['audioUrl'],
+                                  duration: data['duration'] ?? 0,
+                                  isOfficial: true,
+                                  votes: 0,
+                                  status: 'approved',
+                                  soundEffects: [],
+                                  createdAt:
+                                      (data['publishedDate'] as Timestamp?)
+                                              ?.toDate() ??
+                                          DateTime.now());
 
-                          Navigator.push(
-                              context,
-                              PageRouteBuilder(
-                                opaque: false, // Transparan mod
-                                barrierColor: Colors.transparent,
-                                pageBuilder: (c, anim, secAnim) =>
-                                    NarrationPlayerScreen(
-                                  narration: narration,
-                                  storyId: widget.storyId,
-                                  chapterId: doc.id,
-                                  chapterContent: data['content'] ?? "",
-                                  storyTitle: widget.storyTitle,
-                                  chapterTitle: data['title'] ??
-                                      AppLocalizations.of(context)!.chapter,
-                                  coverUrl: widget.imageUrl,
-                                  authorId: authorId,
-                                  authorName: authorName,
-                                ),
-                                transitionsBuilder: (c, anim, secAnim, child) {
-                                  return SlideTransition(
-                                    position: Tween<Offset>(
-                                            begin: const Offset(0, 1),
-                                            end: Offset.zero)
-                                        .animate(anim),
-                                    child: child,
-                                  );
-                                },
-                              ));
-                        } else {
-                          _openReadingScreen(doc, index, authorId, authorName);
-                        }
-                      }
+                              Navigator.push(
+                                  context,
+                                  PageRouteBuilder(
+                                    opaque: false, // Transparan mod
+                                    barrierColor: Colors.transparent,
+                                    pageBuilder: (c, anim, secAnim) =>
+                                        NarrationPlayerScreen(
+                                      narration: narration,
+                                      storyId: widget.storyId,
+                                      chapterId: doc.id,
+                                      chapterContent: data['content'] ?? "",
+                                      storyTitle: widget.storyTitle,
+                                      chapterTitle: data['title'] ??
+                                          AppLocalizations.of(context)!.chapter,
+                                      coverUrl: widget.imageUrl,
+                                      authorId: authorId,
+                                      authorName: authorName,
+                                    ),
+                                    transitionsBuilder:
+                                        (c, anim, secAnim, child) {
+                                      return SlideTransition(
+                                        position: Tween<Offset>(
+                                                begin: const Offset(0, 1),
+                                                end: Offset.zero)
+                                            .animate(anim),
+                                        child: child,
+                                      );
+                                    },
+                                  ));
+                            } else {
+                              _openReadingScreen(
+                                  doc, index, authorId, authorName);
+                            }
+                          }
+                        },
+                      );
                     },
                   );
-                 },
-               );
-             },
-           );
-         },
-       );
+                },
+              );
+            },
+          );
         },
       );
     } else {
@@ -1448,9 +1586,13 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                   margin: const EdgeInsets.only(bottom: 20),
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.02),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.03)
+                        : Colors.black.withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: accent.withValues(alpha: isDark ? 0.25 : 0.35), width: 0.8),
+                    border: Border.all(
+                        color: accent.withValues(alpha: isDark ? 0.25 : 0.35),
+                        width: 0.8),
                   ),
                   child: Row(
                     children: [
@@ -1462,7 +1604,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                ratingCount > 0 ? avgRating.toStringAsFixed(1) : "5.0",
+                                ratingCount > 0
+                                    ? avgRating.toStringAsFixed(1)
+                                    : "5.0",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 32,
                                   fontWeight: FontWeight.w900,
@@ -1478,7 +1622,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color: isDark
+                                        ? Colors.white38
+                                        : Colors.black38,
                                   ),
                                 ),
                               ),
@@ -1489,7 +1635,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             children: List.generate(5, (sIdx) {
                               final filled = sIdx < avgRating.round();
                               return Icon(
-                                filled ? Icons.star_rounded : Icons.star_border_rounded,
+                                filled
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
                                 size: 14,
                                 color: Colors.amber,
                               );
@@ -1508,9 +1656,11 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                       const Spacer(),
                       // Add Review CTA Button
                       GestureDetector(
-                        onTap: () => _showAddReviewSheet(context, l10n, isDark, accent),
+                        onTap: () =>
+                            _showAddReviewSheet(context, l10n, isDark, accent),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [accent, accent.withValues(alpha: 0.8)],
@@ -1527,7 +1677,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.rate_review_rounded, size: 14, color: Colors.white),
+                              const Icon(Icons.rate_review_rounded,
+                                  size: 14, color: Colors.white),
                               const SizedBox(width: 6),
                               Text(
                                 l10n.rateAndReviewUpper,
@@ -1553,7 +1704,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                       child: Column(
                         children: [
                           Icon(Icons.chat_bubble_outline_rounded,
-                              size: 48, color: Colors.grey.withValues(alpha: 0.5)),
+                              size: 48,
+                              color: Colors.grey.withValues(alpha: 0.5)),
                           const SizedBox(height: 16),
                           Text(l10n.noCommentsYet,
                               style: GoogleFonts.poppins(
@@ -1578,17 +1730,24 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                       final c = comments[index].data() as Map<String, dynamic>;
                       final String chapterTitle = c['chapterTitle'] ?? "";
                       final String quote = c['quote'] ?? "";
-                      final int? commentRating = (c['rating'] is int) ? (c['rating'] as int) : null;
+                      final int? commentRating =
+                          (c['rating'] is int) ? (c['rating'] as int) : null;
 
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFFDFCF9),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.02)
+                              : const Color(0xFFFDFCF9),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: accent.withValues(alpha: isDark ? 0.15 : 0.3), width: 0.8),
+                          border: Border.all(
+                              color:
+                                  accent.withValues(alpha: isDark ? 0.15 : 0.3),
+                              width: 0.8),
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.black.withValues(alpha: isDark ? 0.1 : 0.02),
+                                color: Colors.black
+                                    .withValues(alpha: isDark ? 0.1 : 0.02),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3))
                           ],
@@ -1609,21 +1768,26 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                   ),
                                   child: CodexAvatar(
                                     imageUrl: c['userPic']?.toString(),
-                                    name: (c['userName'] ?? l10n.anonymous).toString(),
+                                    name: (c['userName'] ?? l10n.anonymous)
+                                        .toString(),
                                     radius: 16,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(c['userName'] ?? l10n.anonymous,
                                           style: GoogleFonts.cinzel(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
                                               letterSpacing: 0.5,
-                                              color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87)),
+                                              color: isDark
+                                                  ? Colors.white
+                                                      .withValues(alpha: 0.9)
+                                                  : Colors.black87)),
                                       Text(_formatDate(c['createdAt']),
                                           style: GoogleFonts.poppins(
                                               fontSize: 9, color: Colors.grey)),
@@ -1633,16 +1797,22 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                 // Star Rating Badge on comment if present
                                 if (commentRating != null && commentRating > 0)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: Colors.amber.withValues(alpha: 0.12),
+                                      color:
+                                          Colors.amber.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: Colors.amber.withValues(alpha: 0.35), width: 0.8),
+                                      border: Border.all(
+                                          color: Colors.amber
+                                              .withValues(alpha: 0.35),
+                                          width: 0.8),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.star_rounded, size: 12, color: Colors.amber),
+                                        const Icon(Icons.star_rounded,
+                                            size: 12, color: Colors.amber),
                                         const SizedBox(width: 3),
                                         Text(
                                           "$commentRating",
@@ -1707,7 +1877,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                 style: GoogleFonts.merriweather(
                                     fontSize: 13,
                                     height: 1.6,
-                                    color: isDark ? Colors.white70 : Colors.black87)),
+                                    color: isDark
+                                        ? Colors.white70
+                                        : Colors.black87)),
                           ],
                         ),
                       );
@@ -1815,7 +1987,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         borderRadius:
                             BorderRadius.circular(FolioMetrics.midRadius),
                         border: Border.all(
-                            color: t.borderSubtle, width: FolioMetrics.hairline),
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline),
                       ),
                       child: TextField(
                         controller: reviewController,
@@ -1880,7 +2053,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                     final int currentCount =
                                         (sStats['ratingCount'] as int?) ?? 0;
                                     final double currentAvg =
-                                        (sStats['rating'] as num?)?.toDouble() ??
+                                        (sStats['rating'] as num?)
+                                                ?.toDouble() ??
                                             5.0;
                                     final int newCount = currentCount + 1;
                                     final double newAvg =
@@ -1934,10 +2108,13 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
     return date.toString();
   }
 
-
-
-  Widget _buildBottomBar(StoryDetailsState state, AppLocalizations l10n,
-      String authorId, String authorName, List<dynamic> categories, Color vibrant) {
+  Widget _buildBottomBar(
+      StoryDetailsState state,
+      AppLocalizations l10n,
+      String authorId,
+      String authorName,
+      List<dynamic> categories,
+      Color vibrant) {
     try {
       final bool inLibrary = state.isInLibrary == true;
       final bool isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1958,11 +2135,16 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               DocumentSnapshot? nextChapterDoc;
               List<dynamic> readChapters = [];
 
-              if (chapterSnap.hasData && libSnap.hasData && libSnap.data!.exists) {
+              if (chapterSnap.hasData &&
+                  libSnap.hasData &&
+                  libSnap.data!.exists) {
                 final chapters = chapterSnap.data!.docs;
-                readChapters = (libSnap.data!.data() as Map<String, dynamic>?)?['readChapters'] ?? [];
+                readChapters = (libSnap.data!.data()
+                        as Map<String, dynamic>?)?['readChapters'] ??
+                    [];
                 final totalChapters = chapters.length;
-                final readCount = chapters.where((c) => readChapters.contains(c.id)).length;
+                final readCount =
+                    chapters.where((c) => readChapters.contains(c.id)).length;
                 percent = totalChapters > 0 ? (readCount / totalChapters) : 0.0;
 
                 for (int i = 0; i < chapters.length; i++) {
@@ -1988,27 +2170,34 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                 readIcon = Icons.replay_rounded;
                 onReadAction = () {
                   if (chapterSnap.data!.docs.isNotEmpty) {
-                    _openReadingScreen(chapterSnap.data!.docs.first, 0, authorId, authorName);
+                    _openReadingScreen(
+                        chapterSnap.data!.docs.first, 0, authorId, authorName);
                   } else {
-                    _startReadingAction(authorId, authorName, categories: categories);
+                    _startReadingAction(authorId, authorName,
+                        categories: categories);
                   }
                 };
               } else if (isReading && nextChapterDoc != null) {
                 final int pctInt = (percent * 100).toInt();
-                readLabel = l10n.continueFromChapter(firstUnreadIndex + 1, pctInt);
+                readLabel =
+                    l10n.continueFromChapter(firstUnreadIndex + 1, pctInt);
                 readIcon = Icons.play_arrow_rounded;
-                onReadAction = () => _openReadingScreen(nextChapterDoc!, firstUnreadIndex, authorId, authorName);
+                onReadAction = () => _openReadingScreen(
+                    nextChapterDoc!, firstUnreadIndex, authorId, authorName);
               } else {
-                readLabel = l10n.startReading.toUpperCase();
+                readLabel = folioUpper(context, l10n.startReading);
                 readIcon = Icons.play_arrow_rounded;
-                onReadAction = () => _startReadingAction(authorId, authorName, categories: categories);
+                onReadAction = () => _startReadingAction(authorId, authorName,
+                    categories: categories);
               }
 
               final codex = CodexTokens.of(context);
               return SafeArea(
                 child: Container(
-                  margin: EdgeInsets.fromLTRB(14, 0, 14, MediaQuery.of(context).padding.bottom > 0 ? 4 : 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  margin: EdgeInsets.fromLTRB(14, 0, 14,
+                      MediaQuery.of(context).padding.bottom > 0 ? 4 : 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: codex.surfaceCard,
                     borderRadius: BorderRadius.circular(22),
@@ -2018,7 +2207,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.1),
+                        color:
+                            Colors.black.withValues(alpha: isDark ? 0.35 : 0.1),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -2038,12 +2228,15 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             color: codex.surfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: inLibrary ? Colors.green : codex.borderSubtle,
+                              color:
+                                  inLibrary ? Colors.green : codex.borderSubtle,
                               width: 0.9,
                             ),
                           ),
                           child: Icon(
-                            inLibrary ? Icons.bookmark : Icons.bookmark_border_rounded,
+                            inLibrary
+                                ? Icons.bookmark
+                                : Icons.bookmark_border_rounded,
                             size: 19,
                             color: inLibrary ? Colors.green : codex.textPrimary,
                           ),
@@ -2055,7 +2248,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         child: _FloatingActionButtonWrapper(
                           onTap: onReadAction,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12.5, horizontal: 10),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12.5, horizontal: 10),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [codex.accentPrimary, vibrant],
@@ -2063,7 +2257,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
-                                  color: codex.accentPrimary.withValues(alpha: 0.28),
+                                  color: codex.accentPrimary
+                                      .withValues(alpha: 0.28),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
@@ -2106,7 +2301,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             color: codex.surfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: codex.accentPrimary.withValues(alpha: 0.35),
+                              color:
+                                  codex.accentPrimary.withValues(alpha: 0.35),
                               width: 0.9,
                             ),
                           ),
@@ -2163,10 +2359,12 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             ),
             const SizedBox(height: 12),
             ListTile(
-              leading: Icon(Icons.card_giftcard_outlined, color: codex.accentPrimary),
+              leading: Icon(Icons.card_giftcard_outlined,
+                  color: codex.accentPrimary),
               title: Text(
                 l10n.storySendGiftToAuthor,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
+                style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -2174,21 +2372,26 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.workspace_premium_rounded, color: Colors.amber),
+              leading: const Icon(Icons.workspace_premium_rounded,
+                  color: Colors.amber),
               title: Text(
                 l10n.storyPatronageSupporters,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
+                style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
                 Navigator.pop(ctx);
-                StoryPatronageDialog.show(context, widget.storyId, widget.storyTitle);
+                StoryPatronageDialog.show(
+                    context, widget.storyId, widget.storyTitle);
               },
             ),
             ListTile(
-              leading: Icon(Icons.playlist_add_rounded, color: codex.textSecondary),
+              leading:
+                  Icon(Icons.playlist_add_rounded, color: codex.textSecondary),
               title: Text(
                 l10n.addToReadingList,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
+                style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -2199,7 +2402,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               leading: Icon(Icons.public_rounded, color: codex.accentSecondary),
               title: Text(
                 l10n.exploreStoryWorld,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
+                style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -2243,44 +2447,155 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
           context,
           MaterialPageRoute(
               builder: (context) => ReadingScreen(
-                  storyTitle: widget.storyTitle,
-                  chapterTitle: localData['title'],
-                  chapterContent: localData['content'],
-                  storyId: widget.storyId,
-                  chapterId: chapterId,
-                  imageUrl: widget.imageUrl,
-                  authorId: authorId,
-                  authorName: authorName,
-                  chapterIndex: index,
-                  authorNoteAudioUrl: localData['authorNoteAudioUrl'] as String?,
-                )));
+                    storyTitle: widget.storyTitle,
+                    chapterTitle: localData['title'],
+                    chapterContent: localData['content'],
+                    storyId: widget.storyId,
+                    chapterId: chapterId,
+                    imageUrl: widget.imageUrl,
+                    authorId: authorId,
+                    authorName: authorName,
+                    chapterIndex: index,
+                    authorNoteAudioUrl:
+                        localData['authorNoteAudioUrl'] as String?,
+                  )));
     }
   }
 
   Widget _buildOfflineModeView(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final chapters =
+        OfflineService.getDownloadedChaptersForStory(widget.storyId);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.storyTitle)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.wifi_off, size: 60, color: Colors.grey),
-            const SizedBox(height: 20),
-            Text(l10n.offlineMode,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            ElevatedButton(
-                onPressed: () => ref
-                    .read(storyDetailsProvider(widget.storyId).notifier)
-                    .deleteDownload(),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                child: Text(l10n.deleteOfflineData,
-                    style: const TextStyle(color: Colors.white))),
-          ],
-        ),
+      backgroundColor: t.bgCanvas,
+      appBar: AppBar(
+        backgroundColor: t.bgCanvas,
+        title: Text(widget.storyTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.deleteOfflineData,
+            icon: Icon(Icons.delete_outline_rounded, color: t.statusDanger),
+            onPressed: () async {
+              await ref
+                  .read(storyDetailsProvider(widget.storyId).notifier)
+                  .deleteDownload();
+              if (mounted) Navigator.pop(context);
+            },
+          ),
+        ],
       ),
+      body: chapters.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.wifi_off_rounded, size: 56, color: t.inkMuted),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.offlineMode,
+                      style: FolioTypography.display(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    ElevatedButton(
+                      onPressed: () => ref
+                          .read(storyDetailsProvider(widget.storyId).notifier)
+                          .deleteDownload(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: t.statusDanger,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(l10n.deleteOfflineData),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: chapters.length + 1,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (ctx, i) {
+                if (i == 0) {
+                  return Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: t.contrastBlock,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.offline_pin_rounded, color: t.signalCoral),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${l10n.libraryV2OfflineChaptersTitle} (${chapters.length})',
+                            style: FolioTypography.display(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.contrastInk,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final ch = chapters[i - 1];
+                final isLocked = ch['isLocked'] == true ||
+                    ch['content'] == 'LOCKED_CONTENT';
+                final chTitle =
+                    (ch['title'] ?? '${l10n.chapter} $i').toString();
+                return ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: t.borderSubtle),
+                  ),
+                  tileColor: t.surfaceCard,
+                  leading: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                    child: Text(
+                      '$i',
+                      style: FolioTypography.mono(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: t.signalCoral,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    chTitle,
+                    style: FolioTypography.display(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  trailing: Icon(
+                    isLocked
+                        ? Icons.lock_rounded
+                        : Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                    color: isLocked ? t.inkMuted : t.signalCoral,
+                  ),
+                  onTap: isLocked
+                      ? null
+                      : () => _openChapterOffline(
+                            ch['chapterId'].toString(),
+                            chTitle,
+                            i - 1,
+                            '',
+                            '',
+                          ),
+                );
+              },
+            ),
     );
   }
 
@@ -2322,7 +2637,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isDark ? luxuryGold.withValues(alpha: 0.08) : luxuryGold.withValues(alpha: 0.05),
+                color: isDark
+                    ? luxuryGold.withValues(alpha: 0.08)
+                    : luxuryGold.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: luxuryGold.withValues(alpha: 0.3),
@@ -2332,7 +2649,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               child: Icon(icon, color: luxuryGold, size: 20),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Column(
+            Expanded(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -2340,7 +2658,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                   style: GoogleFonts.cinzel(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
-                    color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.9)
+                        : Colors.black87,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -2355,33 +2675,40 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                 ),
               ],
             )),
-            Icon(Icons.arrow_forward_ios, size: 12, color: luxuryGold.withValues(alpha: 0.5)),
+            Icon(Icons.arrow_forward_ios,
+                size: 12, color: luxuryGold.withValues(alpha: 0.5)),
           ]),
         ),
       ),
     );
   }
 
-  Future<void> _handleFullPurchase(dynamic storyState, AppLocalizations l10n) async {
-      final l10n = AppLocalizations.of(context)!;
+  Future<void> _handleFullPurchase(
+      dynamic storyState, AppLocalizations l10n) async {
+    final l10n = AppLocalizations.of(context)!;
     final price = await PurchaseService().calculateStoryPrice(widget.storyId);
     if (price <= 0) return;
 
     final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tumunuSatinAl),
-        content: Text(l10n.purchaseBuyAllConfirm(price)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black),
-            child: Text(l10n.satinAlAction),
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.tumunuSatinAl),
+            content: Text(l10n.purchaseBuyAllConfirm(price)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l10n.cancel)),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber,
+                    foregroundColor: Colors.black),
+                child: Text(l10n.satinAlAction),
+              ),
+            ],
           ),
-        ],
-      ),
-    ) ?? false;
+        ) ??
+        false;
 
     if (!confirm) return;
 
@@ -2410,8 +2737,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
     }
   }
 
-  Future<void> _handlePdfExport(String authorName, AppLocalizations l10n) async {
-      final l10n = AppLocalizations.of(context)!;
+  Future<void> _handlePdfExport(
+      String authorName, AppLocalizations l10n) async {
+    final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(l10n.pdfGenerating),
     ));
@@ -2446,10 +2774,12 @@ class _FloatingActionButtonWrapper extends StatefulWidget {
   });
 
   @override
-  State<_FloatingActionButtonWrapper> createState() => _FloatingActionButtonWrapperState();
+  State<_FloatingActionButtonWrapper> createState() =>
+      _FloatingActionButtonWrapperState();
 }
 
-class _FloatingActionButtonWrapperState extends State<_FloatingActionButtonWrapper> {
+class _FloatingActionButtonWrapperState
+    extends State<_FloatingActionButtonWrapper> {
   double _scale = 1.0;
 
   @override
@@ -2475,4 +2805,3 @@ class _FloatingActionButtonWrapperState extends State<_FloatingActionButtonWrapp
     );
   }
 }
-

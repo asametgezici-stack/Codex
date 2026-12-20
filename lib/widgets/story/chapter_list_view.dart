@@ -10,6 +10,7 @@ class ChapterListView extends StatefulWidget {
   final List<dynamic> readChapters;
   final Map<String, dynamic> unlockedChapters;
   final bool isOriginal;
+  final bool isPaid;
   final int freeChapters;
   final String authorId;
   final String currentUserId;
@@ -32,6 +33,7 @@ class ChapterListView extends StatefulWidget {
     required this.readChapters,
     required this.unlockedChapters,
     required this.isOriginal,
+    this.isPaid = true,
     required this.freeChapters,
     required this.authorId,
     required this.currentUserId,
@@ -305,6 +307,7 @@ class _ChapterListViewState extends State<ChapterListView> {
                 isLocked = true;
                 isPremiumLocked = true;
               } else if (widget.isOriginal &&
+                  widget.isPaid &&
                   originalIndex >= widget.freeChapters &&
                   !isStoryStaff) {
                 String unlockKey = "${widget.storyId}_$cId";
@@ -466,7 +469,7 @@ class _ChapterListViewState extends State<ChapterListView> {
                       const SizedBox(width: 8),
                       Icon(
                         isLocked
-                            ? Icons.lock_open_outlined
+                            ? Icons.lock_outline_rounded
                             : (isRead
                                 ? Icons.check_circle_rounded
                                 : Icons.arrow_forward_rounded),

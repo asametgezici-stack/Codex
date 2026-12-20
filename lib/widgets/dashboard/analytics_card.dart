@@ -6,6 +6,7 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../skeleton/skeleton_loaders.dart';
 import 'paragraph_heatmap_view.dart';
+import '../mobile/folio_bento.dart';
 
 class AnalyticsCard extends StatefulWidget {
   final String storyId;
@@ -618,7 +619,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.ageGroups.toUpperCase(),
+                        folioUpper(context, l10n.ageGroups),
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
@@ -651,7 +652,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.gender.toUpperCase(),
+                        folioUpper(context, l10n.gender),
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),

@@ -60,11 +60,26 @@ class CodexCachedImage extends StatelessWidget {
     );
   }
 
+  static const List<String> _brokenHostPatterns = [
+    'picsum.photos',
+    'hikaye-uygulamasi-62d96',
+    'image.pollinations.ai',
+    'standardebooks.org/images/covers/',
+    'gutenberg.org/cache/epub/',
+  ];
+
   static bool isValidUrl(String? url) {
     if (url == null) return false;
     final clean = url.trim();
-    if (clean.isEmpty || clean.contains('picsum.photos')) return false;
-    return clean.startsWith('http://') || clean.startsWith('https://');
+    if (clean.isEmpty) return false;
+    if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+      return false;
+    }
+    final lower = clean.toLowerCase();
+    for (final pattern in _brokenHostPatterns) {
+      if (lower.contains(pattern)) return false;
+    }
+    return true;
   }
 
   static ImageProvider? safeProvider(String? url) {
@@ -72,7 +87,7 @@ class CodexCachedImage extends StatelessWidget {
     final clean = url!.trim();
     return kIsWeb
         ? NetworkImage(clean) as ImageProvider
-        : CachedNetworkImageProvider(clean);
+        : CachedNetworkImageProvider(clean, errorListener: (_) {});
   }
 
   @override
@@ -120,6 +135,7 @@ class CodexCachedImage extends StatelessWidget {
         fadeOutDuration: const Duration(milliseconds: 120),
         placeholder: (ctx, _) => placeholder ?? _defaultPlaceholder(ctx),
         errorWidget: (ctx, _, __) => errorWidget ?? _defaultError(ctx),
+        errorListener: (_) {},
       );
     }
 
@@ -185,7 +201,7 @@ class CodexAvatar extends StatelessWidget {
         child: initial.isNotEmpty
             ? Text(
                 initial,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.playfairDisplay(
                   fontSize: radius * 0.85,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

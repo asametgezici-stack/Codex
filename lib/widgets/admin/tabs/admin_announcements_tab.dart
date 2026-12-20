@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,7 +7,9 @@ import 'package:intl/intl.dart';
 import '../../../services/popup_announcement_service.dart';
 import '../../../providers/locale_provider.dart';
 import '../../announcement/popup_announcement_dialog.dart';
+import '../../mobile/folio_bento.dart';
 import '../../skeleton/skeleton_loaders.dart';
+import 'admin_platform_news_section.dart';
 
 class AdminAnnouncementsTab extends StatefulWidget {
   const AdminAnnouncementsTab({super.key});
@@ -16,9 +19,66 @@ class AdminAnnouncementsTab extends StatefulWidget {
 }
 
 class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
+  static const int _pageSize = 30;
+
   AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   final PopupAnnouncementService _service = PopupAnnouncementService.instance;
+  int _activeSubTab = 0; // 0 = News & Updates Feed, 1 = Pop-up Banners
+
+  final List<PopupAnnouncement> _popups = [];
+  DocumentSnapshot<Map<String, dynamic>>? _lastDoc;
+  bool _loadingPopups = true;
+  bool _loadingMorePopups = false;
+  bool _hasMorePopups = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPopups(reset: true);
+  }
+
+  Future<void> _loadPopups({bool reset = false}) async {
+    if (!reset && (_loadingMorePopups || !_hasMorePopups)) return;
+    if (mounted) {
+      setState(() {
+        if (reset) {
+          _loadingPopups = true;
+          _popups.clear();
+          _lastDoc = null;
+          _hasMorePopups = true;
+        } else {
+          _loadingMorePopups = true;
+        }
+      });
+    }
+    try {
+      Query<Map<String, dynamic>> q = FirebaseFirestore.instance
+          .collection('app_popups')
+          .orderBy('createdAt', descending: true);
+      if (!reset && _lastDoc != null) {
+        q = q.startAfterDocument(_lastDoc!);
+      }
+      final snap = await q.limit(_pageSize).get();
+      if (!mounted) return;
+      final loaded =
+          snap.docs.map((d) => PopupAnnouncement.fromFirestore(d)).toList();
+      setState(() {
+        if (reset) _popups.clear();
+        _popups.addAll(loaded);
+        _lastDoc = snap.docs.isNotEmpty ? snap.docs.last : _lastDoc;
+        _hasMorePopups = snap.docs.length == _pageSize;
+        _loadingPopups = false;
+        _loadingMorePopups = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadingPopups = false;
+        _loadingMorePopups = false;
+      });
+    }
+  }
 
   void _showFormDialog({
     PopupAnnouncement? existing,
@@ -329,7 +389,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         separatorBuilder: (_, __) => const SizedBox(width: 6),
                         itemBuilder: (context, idx) {
                           final code = kSupportedLanguageCodes[idx];
-                          final name = kLanguageNames[code] ?? code.toUpperCase();
+                          final name = kLanguageNames[code] ?? folioUpper(context, code);
                           final isSelected = selectedLangTab == code;
                           final bool hasContent = (titlesMap[code]?.trim().isNotEmpty ?? false) ||
                               (selectedLangTab == code && titleController.text.trim().isNotEmpty);
@@ -386,7 +446,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         titlesMap[selectedLangTab] = val;
                       },
                       decoration: InputDecoration(
-                        labelText: '${l10n.baslik} (${kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()})',
+                        labelText: '${l10n.baslik} (${kLanguageNames[selectedLangTab] ?? folioUpper(context, selectedLangTab)})',
                         hintText: l10n.ornCodex32Buyuk,
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.title_rounded),
@@ -402,7 +462,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       },
                       maxLines: 4,
                       decoration: InputDecoration(
-                        labelText: l10n.duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()),
+                        labelText: l10n.duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(kLanguageNames[selectedLangTab] ?? folioUpper(context, selectedLangTab)),
                         hintText: l10n.kullanicilaraGosterilecekDuyuruMetni,
                         border: const OutlineInputBorder(),
                       ),
@@ -418,7 +478,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         },
                         decoration: InputDecoration(
                           labelText:
-                              "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
+                              "${l10n.popupButtonText} (${folioUpper(context, selectedLangTab)})",
                           hintText: l10n.adminPopupButtonHint,
                           prefixIcon: const Icon(Icons.touch_app_rounded),
                           border: const OutlineInputBorder(),
@@ -494,7 +554,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             },
                             decoration: InputDecoration(
                               labelText:
-                                  "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
+                                  "${l10n.popupButtonText} (${folioUpper(context, selectedLangTab)})",
                               hintText: l10n.ornIncele,
                               border: const OutlineInputBorder(),
                             ),
@@ -876,7 +936,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                               ),
                             );
                           }
-                          PopupAnnouncementService.resetSessionCheck();
+                            PopupAnnouncementService.resetSessionCheck();
+                            await _loadPopups(reset: true);
                         } catch (e) {
                           setDialogState(() => isSaving = false);
                           messenger.showSnackBar(
@@ -905,7 +966,18 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        titleController.dispose();
+        messageController.dispose();
+        actionButtonTextController.dispose();
+        imageUrlController.dispose();
+        actionUrlController.dispose();
+        updateVersionController.dispose();
+        androidUrlController.dispose();
+        iosUrlController.dispose();
+      });
+    });
   }
 
   void _confirmDelete(PopupAnnouncement item) {
@@ -922,6 +994,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
             onPressed: () async {
               Navigator.pop(ctx);
               await _service.deleteAnnouncement(item.id);
+              await _loadPopups(reset: true);
               messenger.showSnackBar(
                 SnackBar(content: Text(l10n.duyuruSilindi), backgroundColor: Colors.red),
               );
@@ -948,6 +1021,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
             onPressed: () async {
               Navigator.pop(ctx);
               await _service.resetStats(item.id);
+              await _loadPopups(reset: true);
               messenger.showSnackBar(
                 SnackBar(content: Text(l10n.istatistiklerSifirlandi), backgroundColor: Colors.orange),
               );
@@ -965,23 +1039,63 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return StreamBuilder<List<PopupAnnouncement>>(
-      stream: _service.getAnnouncementsStream(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SearchResultSkeleton();
-        }
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: ChoiceChip(
+                  label: Center(child: Text(l10n.updatesAdminTabFeed)),
+                  selected: _activeSubTab == 0,
+                  selectedColor: const Color(0xFFE05A3A).withValues(alpha: 0.18),
+                  onSelected: (_) => setState(() => _activeSubTab = 0),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ChoiceChip(
+                  label: Center(child: Text(l10n.updatesAdminTabPopups)),
+                  selected: _activeSubTab == 1,
+                  selectedColor: const Color(0xFF6C5CE7).withValues(alpha: 0.18),
+                  onSelected: (_) => setState(() => _activeSubTab = 1),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _activeSubTab == 0
+              ? const AdminPlatformNewsSection()
+              : _buildPopupManager(context, l10n, isDark),
+        ),
+      ],
+    );
+  }
 
-        final items = snapshot.data ?? [];
+  Widget _buildPopupManager(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isDark,
+  ) {
+    if (_loadingPopups) {
+      return const SearchResultSkeleton();
+    }
 
-        return LayoutBuilder(
-          builder: (context, screenConstraints) {
-            final isMobile = screenConstraints.maxWidth < 600;
-            return SingleChildScrollView(
-              padding: EdgeInsets.all(isMobile ? 16 : 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+    final items = _popups;
+
+    return RefreshIndicator(
+      onRefresh: () => _loadPopups(reset: true),
+      child: LayoutBuilder(
+        builder: (context, screenConstraints) {
+          final isMobile = screenConstraints.maxWidth < 600;
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(isMobile ? 16 : 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                   // Header Card
                   Container(
                     padding: EdgeInsets.all(isMobile ? 16 : 20),
@@ -1194,14 +1308,31 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
 
               // Announcements List
               ...items.map((item) => _buildAnnouncementCard(item, isDark, isMobile)),
+              if (_hasMorePopups)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Center(
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          _loadingMorePopups ? null : () => _loadPopups(),
+                      icon: _loadingMorePopups
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more_rounded),
+                      label: Text(l10n.loadMore),
+                    ),
+                  ),
+                ),
             ],
           ),
         );
       },
+    ),
     );
-  },
-);
-}
+  }
 
   Widget _buildAnnouncementCard(PopupAnnouncement item, bool isDark, [bool isMobile = false]) {
     final bool isExpired = item.isExpired;
@@ -1275,8 +1406,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           const SizedBox(width: 4),
                           Text(
                             availableLangs.length > 3
-                                ? "${availableLangs.take(3).map((l) => l.toUpperCase()).join(', ')} ${AppLocalizations.of(context)!.moreLanguagesCount(availableLangs.length - 3)}"
-                                : availableLangs.map((l) => l.toUpperCase()).join(', '),
+                                ? "${availableLangs.take(3).map((l) => folioUpper(context, l)).join(', ')} ${AppLocalizations.of(context)!.moreLanguagesCount(availableLangs.length - 3)}"
+                                : availableLangs.map((l) => folioUpper(context, l)).join(', '),
                             style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF6C5CE7)),
                           ),
                         ],
@@ -1372,7 +1503,10 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
               // Switch status
               Switch(
                 value: item.isActive,
-                onChanged: (val) => _service.toggleStatus(item.id, val),
+                onChanged: (val) async {
+                  await _service.toggleStatus(item.id, val);
+                  await _loadPopups(reset: true);
+                },
               ),
             ],
           ),

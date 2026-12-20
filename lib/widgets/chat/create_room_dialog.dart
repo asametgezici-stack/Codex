@@ -49,7 +49,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
       await _channelService.createRoom(
         channelId: widget.channelId,
         name: _nameController.text.trim(),
-        type: _selectedType,
+        type: _isPasswordProtected ? 'locked' : _selectedType,
         password:
             _isPasswordProtected ? _passwordController.text.trim() : null,
         categoryId: _selectedCategoryId,

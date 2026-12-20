@@ -121,6 +121,9 @@ class DiscussionService {
       'authorImage': authorImage,
       'isVerified': userData['isVerified'] ?? false,
       'isFounder': userData['isFounder'] ?? false,
+      if (userData['isFoundingAuthor'] == true) 'isFoundingAuthor': true,
+      if (userData['foundingAuthorNumber'] != null)
+        'foundingAuthorNumber': userData['foundingAuthorNumber'],
       'isPremium': UserBadgeWidget.isActivePremium(userData),
       'content': content,
       'timestamp': FieldValue.serverTimestamp(),
@@ -168,11 +171,13 @@ class DiscussionService {
     final RegExp tagRegExp = RegExp(r"#[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+");
     final Iterable<RegExpMatch> matches = tagRegExp.allMatches(content);
 
-    for (final match in matches) {
+    for (final match in matches.take(5)) {
       String tag = match.group(0)!;
-      await FirebaseFunctions.instance
-          .httpsCallable('incrementHashtagCount')
-          .call({'tag': tag});
+      try {
+        await FirebaseFunctions.instanceFor(region: 'us-central1')
+            .httpsCallable('incrementHashtagCount')
+            .call({'tag': tag});
+      } catch (_) {}
     }
   }
 
@@ -350,6 +355,7 @@ class DiscussionService {
       if (query.isEmpty) {
         QuerySnapshot snapshot = await _firestore
             .collection('stories')
+            .where('isPublished', isEqualTo: true)
             .orderBy('createdAt', descending: true)
             .limit(20)
             .get();
@@ -372,6 +378,7 @@ class DiscussionService {
 
       QuerySnapshot snapshot = await _firestore
           .collection('stories')
+          .where('isPublished', isEqualTo: true)
           .where('title', isGreaterThanOrEqualTo: capitalized)
           .where('title', isLessThanOrEqualTo: '$capitalized\uf8ff')
           .limit(20)
@@ -553,6 +560,15 @@ class DiscussionService {
       'originalAuthorUsername': originalPostData['authorUsername'],
       'originalContent': originalPostData['content'],
       'originalAuthorImage': originalPostData['authorImage'],
+      // Mirror nested originalPostData so Web renders Mobile quote posts seamlessly
+      'originalPostData': {
+        'authorId': originalPostData['authorId'] ?? '',
+        'authorName': originalPostData['authorName'] ?? '',
+        'authorUsername': originalPostData['authorUsername'] ?? '',
+        'authorImage': originalPostData['authorImage'] ?? '',
+        'content': originalPostData['content'] ?? '',
+        'imageUrl': originalPostData['imageUrl'] ?? '',
+      },
     });
 
     // MENTION: Kullanıcılardan bahsedilmişse bildir
@@ -573,7 +589,7 @@ class DiscussionService {
     await _firestore.collection('discussions').doc(originalPostId).update({
       'reposts': FieldValue.arrayUnion([user.uid]),
       'popularityScore': FieldValue.increment(2),
-    });
+    }).catchError((_) {});
 
     if (originalPostData['authorId'] != user.uid) {
       NotificationService.sendInAppNotification(
@@ -597,10 +613,48 @@ class DiscussionService {
       'userId': user.uid,
       'reporterId': user.uid,
       'postId': postId,
+      'targetId': postId,
+      'targetType': 'discussion_post',
       'reason': reason,
       'timestamp': FieldValue.serverTimestamp(),
+      'createdAt': FieldValue.serverTimestamp(),
       'type': 'discussion_post',
       'status': 'pending'
+    });
+  }
+
+  Future<void> reportContent({
+    required String targetType,
+    required String targetId,
+    required String storyId,
+    String? chapterId,
+    required String reason,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final normalizedType = targetType.trim().toLowerCase();
+    if (!const {'story', 'chapter'}.contains(normalizedType)) {
+      throw ArgumentError.value(
+          targetType, 'targetType', 'Unsupported content type');
+    }
+    if (targetId.trim().isEmpty || storyId.trim().isEmpty || reason.trim().isEmpty) {
+      throw ArgumentError('A content ID, story ID, and report reason are required.');
+    }
+
+    await _firestore.collection('reports').add({
+      'userId': user.uid,
+      'reporterId': user.uid,
+      'targetType': normalizedType,
+      'targetId': targetId.trim(),
+      'storyId': storyId.trim(),
+      if (chapterId != null && chapterId.trim().isNotEmpty)
+        'chapterId': chapterId.trim(),
+      'reason': reason.trim(),
+      'timestamp': FieldValue.serverTimestamp(),
+      'createdAt': FieldValue.serverTimestamp(),
+      'type': '${normalizedType}_report',
+      'status': 'pending',
     });
   }
 
@@ -746,11 +800,21 @@ class DiscussionService {
     }
   }
 
+  static final Set<String> _viewedPostIds = {};
+
   Future<void> incrementViewCount(String postId) async {
-    await _firestore.collection('discussions').doc(postId).update({
-      'views': FieldValue.increment(1),
-      'popularityScore': FieldValue.increment(1)
-    });
+    if (_auth.currentUser == null || postId.isEmpty) return;
+    if (_viewedPostIds.length > 500) _viewedPostIds.clear();
+    if (!_viewedPostIds.add(postId)) return;
+    try {
+      await _firestore.collection('discussions').doc(postId).update({
+        'views': FieldValue.increment(1),
+        'popularityScore': FieldValue.increment(1)
+      });
+    } catch (e) {
+      _viewedPostIds.remove(postId);
+      debugPrint('incrementViewCount error: $e');
+    }
   }
 
   Future<void> toggleRepost({
@@ -866,6 +930,7 @@ class DiscussionService {
         .doc(postId)
         .collection('comments')
         .orderBy('timestamp', descending: true)
+        .limit(60)
         .snapshots();
   }
 
@@ -916,7 +981,102 @@ class DiscussionService {
         .doc(commentId)
         .collection('replies')
         .orderBy('timestamp', descending: false)
+        .limit(30)
         .snapshots();
+  }
+
+  /// One-shot bounded replies fetch (avoids N simultaneous live streams per comment).
+  Future<QuerySnapshot> getRepliesOnce(String postId, String commentId) {
+    return _firestore
+        .collection('discussions')
+        .doc(postId)
+        .collection('comments')
+        .doc(commentId)
+        .collection('replies')
+        .orderBy('timestamp', descending: false)
+        .limit(30)
+        .get();
+  }
+
+  Future<void> toggleReplyLike(
+    String postId,
+    String commentId,
+    String replyId,
+    String replyOwnerId,
+    bool isLiked, {
+    String? notificationTitle,
+    String? notificationBody,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final docRef = _firestore
+        .collection('discussions')
+        .doc(postId)
+        .collection('comments')
+        .doc(commentId)
+        .collection('replies')
+        .doc(replyId);
+    if (isLiked) {
+      await docRef.update({
+        'likes': FieldValue.arrayRemove([user.uid])
+      });
+    } else {
+      await docRef.update({
+        'likes': FieldValue.arrayUnion([user.uid])
+      });
+      if (replyOwnerId.isNotEmpty && replyOwnerId != user.uid) {
+        final userDoc =
+            await _firestore.collection('users').doc(user.uid).get();
+        final userData = userDoc.data() ?? {};
+        final resolved = _resolveCurrentUserIdentity(userData, user);
+        NotificationService.sendInAppNotification(
+          targetUserId: replyOwnerId,
+          title: notificationTitle ?? 'Reply Like',
+          body: notificationBody ?? '${resolved['name']} liked your reply.',
+          type: 'like_comment',
+          senderName: resolved['name'],
+          senderImg: resolved['image'],
+          relatedId: postId,
+        );
+      }
+    }
+  }
+
+  Future<void> deleteComment(String postId, String commentId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await _firestore
+        .collection('discussions')
+        .doc(postId)
+        .collection('comments')
+        .doc(commentId)
+        .delete();
+    await _firestore.collection('discussions').doc(postId).update({
+      'commentCount': FieldValue.increment(-1),
+    }).catchError((_) {});
+  }
+
+  Future<void> deleteReply(
+    String postId,
+    String commentId,
+    String replyId,
+  ) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await _firestore
+        .collection('discussions')
+        .doc(postId)
+        .collection('comments')
+        .doc(commentId)
+        .collection('replies')
+        .doc(replyId)
+        .delete();
+    await _firestore
+        .collection('discussions')
+        .doc(postId)
+        .collection('comments')
+        .doc(commentId)
+        .update({'replyCount': FieldValue.increment(-1)}).catchError((_) {});
   }
 
   Future<void> replyToComment(
@@ -992,9 +1152,9 @@ class DiscussionService {
       final data = doc.data();
       return {
         'uid': doc.id,
-        'name': data['userName'] ?? 'Unknown User',
+        'name': (data['userName'] ?? '').toString().trim(),
         'profilePic': data['profilePic'] ?? '',
-        'username': '', // Username subcollectionda yoksa boş kalsın
+        'username': (data['username'] ?? '').toString().trim(),
       };
     }).toList();
   }
@@ -1007,8 +1167,11 @@ class DiscussionService {
       'userId': user.uid,
       'reporterId': user.uid,
       'reportedUserId': reportedUserId,
+      'targetId': reportedUserId,
+      'targetType': 'user',
       'reason': reason,
       'timestamp': FieldValue.serverTimestamp(),
+      'createdAt': FieldValue.serverTimestamp(),
       'type': 'user_report',
       'status': 'pending'
     });

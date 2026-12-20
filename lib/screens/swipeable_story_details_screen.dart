@@ -12,6 +12,7 @@ import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/common/codex_cached_image.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
 import 'reading_screen.dart';
+import 'story_detail_screen.dart';
 import 'public_profile_screen.dart';
 import '../providers/story_provider.dart';
 
@@ -159,9 +160,13 @@ class _SwipeableStoryDetailsState extends State<SwipeableStoryDetails> {
               children: [
                 Align(
                   alignment: Alignment.topLeft,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12, top: 6),
+                    child: FolioIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      size: 40,
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -280,6 +285,94 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
         .collection('chapters')
         .orderBy('publishedDate')
         .get();
+  }
+
+  List<QueryDocumentSnapshot> _filterPublishedChapters(
+      List<QueryDocumentSnapshot> docs) {
+    final now = DateTime.now();
+    return docs.where((d) {
+      final m = d.data() as Map<String, dynamic>? ?? const {};
+      if (m['isPublished'] == false || m['moderationHidden'] == true) {
+        return false;
+      }
+      final sched = m['scheduledPublishAt'];
+      if (sched is Timestamp && sched.toDate().isAfter(now)) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  bool _requiresFullStoryReader({
+    required Map<String, dynamic> storyData,
+    required Map<String, dynamic> chapterData,
+    required int chapterIndex,
+  }) {
+    final bool isOriginal = storyData['isOriginal'] == true;
+    final bool isPaid = storyData['isPaid'] != false;
+    final int freeChapters = (storyData['freeChapters'] as num?)?.toInt() ?? 3;
+    final String authorId = (storyData['authorId'] ?? '').toString();
+    final List coAuthors = (storyData['coAuthorIds'] as List?) ?? const [];
+    final bool isCreator = currentUserId.isNotEmpty &&
+        (currentUserId == authorId || coAuthors.contains(currentUserId));
+    if (isOriginal && isPaid && !isCreator && chapterIndex >= freeChapters) {
+      return true;
+    }
+    final content = (chapterData['content'] ?? '').toString().trim();
+    final isAudio = chapterData['isAudioChapter'] == true ||
+        (chapterData['audioUrl'] ?? '').toString().trim().isNotEmpty;
+    if (content.isEmpty && !isAudio) {
+      return true;
+    }
+    return false;
+  }
+
+  void _openChapterSafely({
+    required String storyId,
+    required String storyTitle,
+    required String authorId,
+    required String authorName,
+    required String coverUrl,
+    required Map<String, dynamic> storyData,
+    required QueryDocumentSnapshot chapterDoc,
+    required int index,
+    required AppLocalizations l10n,
+  }) {
+    final cData = chapterDoc.data() as Map<String, dynamic>? ?? const {};
+    if (_requiresFullStoryReader(
+      storyData: storyData,
+      chapterData: cData,
+      chapterIndex: index,
+    )) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => StoryDetailScreen(
+            storyId: storyId,
+            storyTitle: storyTitle,
+            imageUrl: coverUrl,
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReadingScreen(
+          storyTitle: storyTitle,
+          chapterTitle: cData['title'] ?? l10n.chapter,
+          chapterContent: cData['content'] ?? "",
+          storyId: storyId,
+          chapterId: chapterDoc.id,
+          imageUrl: coverUrl,
+          authorId: authorId,
+          authorName: authorName,
+          chapterIndex: index,
+          authorNoteAudioUrl: cData['authorNoteAudioUrl'],
+        ),
+      ),
+    );
   }
 
   @override
@@ -402,85 +495,87 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
               ),
               textAlign: TextAlign.center,
             ),
-            StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(currentUserId)
-                  .collection('library')
-                  .doc(storyId)
-                  .snapshots(),
-              builder: (context, libSnap) {
-                if (libSnap.hasData && libSnap.data!.exists) {
-                  final libData =
-                      libSnap.data!.data() as Map<String, dynamic>;
-                  final lastChapterId = libData['lastChapterId'];
-                  final lastChapterTitle = libData['lastChapterTitle'];
-                  if (lastChapterId != null) {
-                    return FutureBuilder<QuerySnapshot>(
-                      future: _chaptersFuture,
-                      builder: (context, chaptersSnap) {
-                        bool isAudio = false;
-                        if (chaptersSnap.hasData &&
-                            chaptersSnap.data!.docs.isNotEmpty) {
-                          try {
-                            final chapterDoc = chaptersSnap.data!.docs
-                                .firstWhere((d) => d.id == lastChapterId);
-                            final cData =
-                                chapterDoc.data() as Map<String, dynamic>;
-                            isAudio = cData['isAudioChapter'] == true ||
-                                cData.containsKey('audioUrl');
-                          } catch (_) {}
-                        }
+            if (currentUserId.isNotEmpty)
+              StreamBuilder<DocumentSnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(currentUserId)
+                    .collection('library')
+                    .doc(storyId)
+                    .snapshots(),
+                builder: (context, libSnap) {
+                  if (libSnap.hasData && libSnap.data!.exists) {
+                    final libData =
+                        libSnap.data!.data() as Map<String, dynamic>;
+                    final lastChapterId = libData['lastChapterId'];
+                    final lastChapterTitle = libData['lastChapterTitle'];
+                    if (lastChapterId != null) {
+                      return FutureBuilder<QuerySnapshot>(
+                        future: _chaptersFuture,
+                        builder: (context, chaptersSnap) {
+                          bool isAudio = false;
+                          if (chaptersSnap.hasData &&
+                              chaptersSnap.data!.docs.isNotEmpty) {
+                            try {
+                              final chapterDoc = chaptersSnap.data!.docs
+                                  .firstWhere((d) => d.id == lastChapterId);
+                              final cData =
+                                  chapterDoc.data() as Map<String, dynamic>;
+                              isAudio = cData['isAudioChapter'] == true ||
+                                  cData.containsKey('audioUrl');
+                            } catch (_) {}
+                          }
 
-                        final textPrefix = isAudio
-                            ? l10n.continueListening
-                            : l10n.continueReadingPrefix;
-                        final icon =
-                            isAudio ? Icons.headphones : Icons.history_rounded;
+                          final textPrefix = isAudio
+                              ? l10n.continueListening
+                              : l10n.continueReadingPrefix;
+                          final icon =
+                              isAudio ? Icons.headphones : Icons.history_rounded;
 
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: TextButton.icon(
-                            onPressed: () => _continueReading(
-                              storyId,
-                              title,
-                              authorId,
-                              authorName,
-                              lastChapterId,
-                              lastChapterTitle,
-                              data['coverUrl'] ?? "",
-                            ),
-                            icon:
-                                Icon(icon, size: 17, color: t.signalCoral),
-                            label: Text(
-                              "$textPrefix: $lastChapterTitle",
-                              style: FolioTypography.body(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: t.signalCoral,
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: TextButton.icon(
+                              onPressed: () => _continueReading(
+                                storyId,
+                                title,
+                                authorId,
+                                authorName,
+                                lastChapterId,
+                                lastChapterTitle,
+                                data['coverUrl'] ?? "",
+                                data,
+                              ),
+                              icon:
+                                  Icon(icon, size: 17, color: t.signalCoral),
+                              label: Text(
+                                "$textPrefix: $lastChapterTitle",
+                                style: FolioTypography.body(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.signalCoral,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    );
+                          );
+                        },
+                      );
+                    }
                   }
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+                  return const SizedBox.shrink();
+                },
+              ),
             const SizedBox(height: 24),
             Row(
               children: [
                 Expanded(
                   child: FolioTactileButton(
-                    label: l10n.startReading.toUpperCase(),
+                    label: folioUpper(context, l10n.startReading),
                     leadingIcon: Icons.play_arrow_rounded,
                     variant: FolioButtonVariant.primaryCoral,
                     expanded: true,
                     trailingArrow: true,
-                    onPressed: () =>
-                        _startReading(storyId, title, authorId, authorName),
+                    onPressed: () => _startReading(
+                        storyId, title, authorId, authorName, data['coverUrl'] ?? "", data),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -516,7 +611,12 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
                           fontSize: 13, color: t.inkMuted));
                 }
 
-                final chapters = snap.data!.docs;
+                final chapters = _filterPublishedChapters(snap.data!.docs);
+                if (chapters.isEmpty) {
+                  return Text(l10n.noChapters,
+                      style: FolioTypography.body(
+                          fontSize: 13, color: t.inkMuted));
+                }
                 return ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -528,31 +628,28 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
                         chapters[index].data() as Map<String, dynamic>;
                     final int wordCount = cData['wordCount'] ?? 0;
                     final int minutes = (wordCount / 200).ceil();
+                    final bool isLockedPreview = _requiresFullStoryReader(
+                      storyData: data,
+                      chapterData: cData,
+                      chapterIndex: index,
+                    );
                     return FolioBentoCard(
                       borderRadius: FolioMetrics.midRadius,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 12),
                       backgroundColor: t.surfaceCard,
                       borderColor: t.borderSubtle,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ReadingScreen(
-                              storyTitle: title,
-                              chapterTitle: cData['title'] ?? l10n.chapter,
-                              chapterContent: cData['content'] ?? "",
-                              storyId: storyId,
-                              chapterId: chapters[index].id,
-                              imageUrl: "",
-                              authorId: authorId,
-                              authorName: authorName,
-                              chapterIndex: index,
-                              authorNoteAudioUrl: cData['authorNoteAudioUrl'],
-                            ),
-                          ),
-                        );
-                      },
+                      onTap: () => _openChapterSafely(
+                        storyId: storyId,
+                        storyTitle: title,
+                        authorId: authorId,
+                        authorName: authorName,
+                        coverUrl: (data['coverUrl'] ?? '').toString(),
+                        storyData: data,
+                        chapterDoc: chapters[index],
+                        index: index,
+                        l10n: l10n,
+                      ),
                       child: Row(
                         children: [
                           Container(
@@ -611,8 +708,13 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
                               ],
                             ),
                           ),
-                          Icon(Icons.play_arrow_rounded,
-                              color: t.signalCoral, size: 22),
+                          Icon(
+                            isLockedPreview
+                                ? Icons.lock_outline_rounded
+                                : Icons.play_arrow_rounded,
+                            color: isLockedPreview ? t.inkMuted : t.signalCoral,
+                            size: 20,
+                          ),
                         ],
                       ),
                     );
@@ -633,59 +735,46 @@ class _SwipeableContentBodyState extends ConsumerState<_SwipeableContentBody> {
       String authorName,
       String chapterId,
       String chapterTitle,
-      String coverUrl) async {
+      String coverUrl,
+      Map<String, dynamic> storyData) async {
     final snapshot = await _chaptersFuture;
-    final index = snapshot.docs.indexWhere((doc) => doc.id == chapterId);
+    final published = _filterPublishedChapters(snapshot.docs);
+    final index = published.indexWhere((doc) => doc.id == chapterId);
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
 
     if (index != -1) {
-      final cData = snapshot.docs[index].data() as Map<String, dynamic>;
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ReadingScreen(
-            storyTitle: storyTitle,
-            chapterTitle: chapterTitle,
-            chapterContent: cData['content'] ?? "",
-            storyId: storyId,
-            chapterId: chapterId,
-            imageUrl: coverUrl,
-            authorId: authorId,
-            authorName: authorName,
-            chapterIndex: index,
-            authorNoteAudioUrl: cData['authorNoteAudioUrl'],
-          ),
-        ),
+      _openChapterSafely(
+        storyId: storyId,
+        storyTitle: storyTitle,
+        authorId: authorId,
+        authorName: authorName,
+        coverUrl: coverUrl,
+        storyData: storyData,
+        chapterDoc: published[index],
+        index: index,
+        l10n: l10n,
       );
     }
   }
 
   void _startReading(String storyId, String storyTitle, String authorId,
-      String authorName) async {
+      String authorName, String coverUrl, Map<String, dynamic> storyData) async {
     final snapshot = await _chaptersFuture;
-    if (snapshot.docs.isNotEmpty) {
-      final firstChapter = snapshot.docs.first;
-      final cData = firstChapter.data() as Map<String, dynamic>;
-
+    final published = _filterPublishedChapters(snapshot.docs);
+    if (published.isNotEmpty) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ReadingScreen(
-            storyTitle: storyTitle,
-            chapterTitle: cData['title'] ?? l10n.chapter,
-            chapterContent: cData['content'] ?? "",
-            storyId: storyId,
-            chapterId: firstChapter.id,
-            imageUrl: "",
-            authorId: authorId,
-            authorName: authorName,
-            chapterIndex: 0,
-            authorNoteAudioUrl: cData['authorNoteAudioUrl'],
-          ),
-        ),
+      _openChapterSafely(
+        storyId: storyId,
+        storyTitle: storyTitle,
+        authorId: authorId,
+        authorName: authorName,
+        coverUrl: coverUrl,
+        storyData: storyData,
+        chapterDoc: published.first,
+        index: 0,
+        l10n: l10n,
       );
     }
   }

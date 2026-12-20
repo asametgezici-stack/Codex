@@ -5,10 +5,15 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    // Super Admin only (aligned with RBAC custom claims; scoped staff never receive god-mode Storage delete/overwrite)
     function isAdminToken() {
       return isSignedIn() && (
-        request.auth.token.admin == true ||
-        request.auth.token.role == 'admin'
+        request.auth.token.get('isSuperAdmin', false) == true ||
+        ('adminRoles' in request.auth.token &&
+          request.auth.token.adminRoles is list &&
+          'super_admin' in request.auth.token.adminRoles) ||
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('role', '') == 'admin'
       );
     }
 
@@ -19,7 +24,7 @@ service firebase.storage {
     function isValidImage(maxBytes) {
       return request.resource != null &&
         request.resource.size > 0 &&
-        request.resource.size < maxBytes &&
+        request.resource.size <= maxBytes &&
         request.resource.contentType != null &&
         request.resource.contentType.matches('image/.*');
     }
@@ -27,7 +32,7 @@ service firebase.storage {
     function isValidAudio(maxBytes) {
       return request.resource != null &&
         request.resource.size > 0 &&
-        request.resource.size < maxBytes &&
+        request.resource.size <= maxBytes &&
         request.resource.contentType != null &&
         request.resource.contentType.matches('audio/.*');
     }
@@ -106,7 +111,10 @@ service firebase.storage {
 
     match /story_teasers_media/{allPaths=**} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow create: if isSignedIn() && (
+        isValidImage(10 * 1024 * 1024) ||
+        isValidAudio(5 * 1024 * 1024)
+      );
       allow update, delete: if isAdminToken();
     }
 
@@ -163,16 +171,29 @@ service firebase.storage {
       allow update, delete: if isAdminToken();
     }
 
+    match /chat_audio/{chatId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create: if isOwnerFile(fileName) && isValidAudio(15 * 1024 * 1024);
+      allow update: if false;
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
     match /channels/{channelId}/media/{allPaths=**} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && isValidChatMedia(25 * 1024 * 1024);
       allow update, delete: if isAdminToken();
     }
 
-    // Global App Assets (Logo, Branding): Public Read, Admin Only Write
+    // Global App Assets & Branding (Logo, Branding): Public Read, Super Admin Only Write
     match /app_assets/{allPaths=**} {
       allow read: if true;
       allow write: if isAdminToken();
+    }
+
+    match /app_branding/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdminToken() && isValidImage(10 * 1024 * 1024);
+      allow delete: if isAdminToken();
     }
 
     // Explicit Deny Fallback

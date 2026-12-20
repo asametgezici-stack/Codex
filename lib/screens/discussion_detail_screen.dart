@@ -47,9 +47,18 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
   bool _isSendingComment = false;
   bool _hasCommentText = false;
 
+  late final Stream<DocumentSnapshot> _postStream;
+  late final Stream<QuerySnapshot> _commentsStream;
+  final Map<String, Future<QuerySnapshot>> _repliesFutures = {};
+
   @override
   void initState() {
     super.initState();
+    _postStream = FirebaseFirestore.instance
+        .collection('discussions')
+        .doc(widget.postId)
+        .snapshots();
+    _commentsStream = _service.getComments(widget.postId);
     _service.incrementViewCount(widget.postId);
     _commentController.addListener(() {
       final hasText = _commentController.text.trim().isNotEmpty;
@@ -57,6 +66,178 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         setState(() => _hasCommentText = hasText);
       }
     });
+  }
+
+  Future<QuerySnapshot> _getRepliesFuture(String commentId) {
+    return _repliesFutures.putIfAbsent(
+      commentId,
+      () => _service.getRepliesOnce(widget.postId, commentId),
+    );
+  }
+
+  void _refreshReplies(String commentId) {
+    setState(() {
+      _repliesFutures[commentId] =
+          _service.getRepliesOnce(widget.postId, commentId);
+    });
+  }
+
+  Future<void> _repostCommentAsQuote(
+    String authorName,
+    String commentContent,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final trimmed = commentContent.trim();
+    if (trimmed.isEmpty) return;
+    final ctrl = TextEditingController();
+    final note = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.quote,
+                  style: FolioTypography.display(
+                    fontSize: 16,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: t.surfaceElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: t.borderSubtle),
+                  ),
+                  child: Text(
+                    '“$trimmed” — $authorName',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.body(
+                      fontSize: 12.5,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: ctrl,
+                  maxLines: 3,
+                  minLines: 1,
+                  style: FolioTypography.body(
+                    fontSize: 14,
+                    color: t.inkPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.discussionPlaceholder,
+                    hintStyle: FolioTypography.body(
+                      fontSize: 13.5,
+                      color: t.inkMuted,
+                    ),
+                    filled: true,
+                    fillColor: t.bgCanvas,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: t.borderSubtle),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FolioTactileButton(
+                    label: l10n.repost,
+                    height: 44,
+                    onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    ctrl.dispose();
+    if (note == null) return;
+    final quoted = note.isNotEmpty
+        ? '$note\n\n“$trimmed” — $authorName'
+        : '“$trimmed” — $authorName';
+    await _service.createPost(quoted);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.repost)),
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteComment(String commentId) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteConfirmationTitle),
+        content: Text(l10n.delete),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.delete,
+              style: TextStyle(color: ctx.folio.statusDanger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _service.deleteComment(widget.postId, commentId);
+    _repliesFutures.remove(commentId);
+  }
+
+  Future<void> _confirmDeleteReply(String commentId, String replyId) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteConfirmationTitle),
+        content: Text(l10n.delete),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.delete,
+              style: TextStyle(color: ctx.folio.statusDanger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _service.deleteReply(widget.postId, commentId, replyId);
+    if (mounted) _refreshReplies(commentId);
   }
 
   @override
@@ -103,8 +284,8 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
           .get();
       final myName = userDoc.data()?['name'] ?? l10n.defaultUserName;
 
+      final repliedParentId = _replyToCommentId;
       if (_replyToCommentId != null) {
-          final l10n = AppLocalizations.of(context)!;
         await _service.replyToComment(
           widget.postId,
           _replyToCommentId!,
@@ -128,6 +309,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
       if (mounted) {
         setState(() {
+          if (repliedParentId != null) {
+            _repliesFutures[repliedParentId] =
+                _service.getRepliesOnce(widget.postId, repliedParentId);
+          }
           _replyToCommentId = null;
           _replyToUserName = null;
           _replyToAuthorId = null;
@@ -194,10 +379,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         children: [
           Expanded(
             child: StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('discussions')
-                  .doc(widget.postId)
-                  .snapshots(),
+              stream: _postStream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
@@ -470,15 +652,13 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                 bottom: BorderSide(color: t.borderSubtle),
                               ),
                             ),
-                            child: Row(
+                            child: Wrap(
+                              spacing: 20,
+                              runSpacing: 8,
                               children: [
                                 _buildStatItem(reposts.length, l10n.repost),
-                                const SizedBox(width: 20),
-                                _buildStatItem(
-                                    likes.length, l10n.socialLikeNotifTitle),
-                                const SizedBox(width: 20),
-                                _buildStatItem(
-                                    commentCount, l10n.discussionDetailTitle),
+                                _buildStatItem(likes.length, l10n.likes),
+                                _buildStatItem(commentCount, l10n.comments),
                               ],
                             ),
                           ),
@@ -580,7 +760,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
       AppLocalizations l10n, bool isDark, String currentUserId) {
     final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
-      stream: _service.getComments(widget.postId),
+      stream: _commentsStream,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const CommentListSkeleton(count: 4);
@@ -779,6 +959,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                               _buildCommentAction(
                                 Icons.repeat_rounded,
                                 '',
+                                onTap: () => _repostCommentAsQuote(
+                                  resolvedName,
+                                  (commentData['content'] ?? '').toString(),
+                                ),
                               ),
                               const SizedBox(width: 24),
                               _buildCommentAction(
@@ -824,6 +1008,18 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                       text: commentData['content'] ?? ""),
                                 ),
                               ),
+                              if (currentUserId.isNotEmpty &&
+                                  (cAuthorId == currentUserId ||
+                                      _postOwnerId == currentUserId)) ...[
+                                const SizedBox(width: 20),
+                                _buildCommentAction(
+                                  Icons.delete_outline_rounded,
+                                  '',
+                                  color: t.statusDanger,
+                                  onTap: () =>
+                                      _confirmDeleteComment(commentDoc.id),
+                                ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -855,8 +1051,8 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     AppLocalizations l10n,
   ) {
     final t = context.folio;
-    return StreamBuilder<QuerySnapshot>(
-      stream: _service.getReplies(widget.postId, commentId),
+    return FutureBuilder<QuerySnapshot>(
+      future: _getRepliesFuture(commentId),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return const SizedBox.shrink();
@@ -981,6 +1177,36 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                     size: 14,
                                     color:
                                         isReplyLiked ? t.signalCoral : null,
+                                    onTap: () async {
+                                      String? notifTitle;
+                                      String? notifBody;
+                                      if (!isReplyLiked &&
+                                          currentUserId.isNotEmpty) {
+                                        final uDoc = await FirebaseFirestore
+                                            .instance
+                                            .collection('users')
+                                            .doc(currentUserId)
+                                            .get();
+                                        final myName = uDoc.data()?['name'] ??
+                                            l10n.defaultUserName;
+                                        notifTitle = l10n.socialLikeNotifTitle;
+                                        notifBody = l10n.socialLikeNotifBody(
+                                          myName,
+                                          (replyData['content'] ?? '')
+                                              .toString(),
+                                        );
+                                      }
+                                      await _service.toggleReplyLike(
+                                        widget.postId,
+                                        commentId,
+                                        replyDoc.id,
+                                        rAuthorId,
+                                        isReplyLiked,
+                                        notificationTitle: notifTitle,
+                                        notificationBody: notifBody,
+                                      );
+                                      if (mounted) _refreshReplies(commentId);
+                                    },
                                   ),
                                   const SizedBox(width: 16),
                                   _buildCommentAction(
@@ -996,6 +1222,21 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                       _commentFocusNode.requestFocus();
                                     },
                                   ),
+                                  if (currentUserId.isNotEmpty &&
+                                      (rAuthorId == currentUserId ||
+                                          _postOwnerId == currentUserId)) ...[
+                                    const SizedBox(width: 16),
+                                    _buildCommentAction(
+                                      Icons.delete_outline_rounded,
+                                      '',
+                                      size: 14,
+                                      color: t.statusDanger,
+                                      onTap: () => _confirmDeleteReply(
+                                        commentId,
+                                        replyDoc.id,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],
@@ -1238,44 +1479,75 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
       backgroundColor: t.surfaceElevated,
       borderRadius: FolioMetrics.midRadius,
       padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CodexAvatar(
-                imageUrl: data['originalAuthorImage']?.toString(),
-                name: (data['originalAuthorName'] ?? l10n.anonymous).toString(),
-                radius: 12,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                data['originalAuthorName'] ?? l10n.anonymous,
-                style: FolioTypography.display(
-                  fontSize: 13.5,
-                  color: t.inkPrimary,
+      child: Builder(builder: (context) {
+        final nestedOrig = data['originalPostData'] is Map
+            ? Map<String, dynamic>.from(data['originalPostData'] as Map)
+            : const <String, dynamic>{};
+        final origImg =
+            (data['originalAuthorImage'] ?? nestedOrig['authorImage'])
+                ?.toString();
+        final origName = (data['originalAuthorName'] ??
+                nestedOrig['authorName'] ??
+                l10n.anonymous)
+            .toString();
+        final origUsername = (data['originalAuthorUsername'] ??
+                nestedOrig['authorUsername'] ??
+                '')
+            .toString()
+            .replaceAll('@', '');
+        final origContent =
+            (data['originalContent'] ?? nestedOrig['content'] ?? '').toString();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CodexAvatar(
+                  imageUrl: origImg,
+                  name: origName,
+                  radius: 12,
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                "@${data['originalAuthorUsername']?.replaceAll('@', '') ?? ''}",
-                style: FolioTypography.mono(color: t.inkMuted, fontSize: 11),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            data['originalContent'] ?? "",
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: FolioTypography.body(
-              fontSize: 13.5,
-              height: 1.4,
-              color: t.inkSecondary,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    origName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.display(
+                      fontSize: 13.5,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                ),
+                if (origUsername.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      "@$origUsername",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          FolioTypography.mono(color: t.inkMuted, fontSize: 11),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: 8),
+            Text(
+              origContent,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.body(
+                fontSize: 13.5,
+                height: 1.4,
+                color: t.inkSecondary,
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 

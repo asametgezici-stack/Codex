@@ -163,7 +163,7 @@ class CommunityPollService {
     if (optionIndex < 0) return false;
 
     try {
-      final res = await FirebaseFunctions.instance
+      final res = await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('castStoryPollVote')
           .call({
         'storyId': storyId,

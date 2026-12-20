@@ -1,7 +1,64 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/firebase-config";
 
+const ADSENSE_BOTS = [
+  "Mediapartners-Google",
+  "AdsBot-Google",
+  "AdsBot-Google-Mobile",
+];
+
+const BLOCKED_SEO_AND_AI_BOTS = [
+  "AhrefsBot",
+  "SemrushBot",
+  "MJ12bot",
+  "DotBot",
+  "BLEXBot",
+  "DataForSeoBot",
+  "PetalBot",
+  "Bytespider",
+  "TikTokSpider",
+  "GPTBot",
+  "ChatGPT-User",
+  "OAI-SearchBot",
+  "ClaudeBot",
+  "Claude-Web",
+  "Claude-SearchBot",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Google-Extended",
+  "Applebot-Extended",
+  "CCBot",
+  "Amazonbot",
+  "meta-externalagent",
+  "meta-externalfetcher",
+  "meta-webindexer",
+  "FacebookBot",
+  "Diffbot",
+  "omgili",
+  "omgilibot",
+  "KeenableBot",
+  "AI2Bot",
+  "YouBot",
+  "Timpibot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "cohere-ai",
+  "cohere-training-data-crawler",
+  "Webzio-Extended",
+  "FriendlyCrawler",
+  "img2dataset",
+  "PanguBot",
+  "Baiduspider",
+  "Sogou",
+  "Yeti",
+  "SeznamBot",
+  "Scrapy",
+  "IbouBot",
+];
+
 const DISALLOWED_PRIVATE_PATHS = [
+  "/read",
+  "/read/",
   "/admin",
   "/admin/",
   "/studio",
@@ -22,13 +79,26 @@ const DISALLOWED_PRIVATE_PATHS = [
   "/quote-studio",
   "/store",
   "/api/",
+  "/explore?",
+  "/explore?category=*&",
+  "/explore?tag=*&",
+  "/explore?*&",
   "/explore?*q=",
+  "/explore?*mood=",
+  "/explore?*collection=",
+  "/explore?*format=",
+  "/explore?*status=",
+  "/explore?*sort=",
+  "/explore?*mode=",
   "/discussions?*q=",
+  "/discussions?*sort=",
 ];
 
 const ALLOWED_PUBLIC_PATHS = [
   "/",
   "/explore",
+  "/explore?category=",
+  "/explore?tag=",
   "/story/",
   "/user/",
   "/discussions",
@@ -49,16 +119,53 @@ const ALLOWED_PUBLIC_PATHS = [
   "/opensearch.xml",
 ];
 
-/**
- * RFC 9309 compliant robots.txt rules for Google, Bing, Yahoo (Slurp),
- * DuckDuckGo, Apple (Safari/Spotlight), Yandex, and all standard crawlers.
- */
+// Synchronized with functions-web/index.js: AdSense + major search engines allowed on clean public URLs;
+// AI/SEO scrapers blocked completely; private/facet-trap URLs disallowed.
+const TEMPORARY_BLOCK_ALL_NON_ADSENSE = false;
+
 export default function robots(): MetadataRoute.Robots {
+  if (TEMPORARY_BLOCK_ALL_NON_ADSENSE) {
+    return {
+      rules: [
+        {
+          userAgent: ADSENSE_BOTS,
+          allow: "/",
+        },
+        {
+          userAgent: "*",
+          disallow: "/",
+        },
+      ],
+      sitemap: `${SITE_URL}/sitemap.xml`,
+      host: SITE_URL,
+    };
+  }
+
   return {
     rules: [
       {
-        userAgent: "Mediapartners-Google",
+        userAgent: ADSENSE_BOTS,
         allow: "/",
+        disallow: [
+          "/read",
+          "/read/",
+          "/admin",
+          "/admin/",
+          "/studio",
+          "/studio/",
+          "/settings",
+          "/settings/",
+          "/messages",
+          "/messages/",
+          "/wallet",
+          "/library",
+          "/library/",
+          "/api/",
+        ],
+      },
+      {
+        userAgent: BLOCKED_SEO_AND_AI_BOTS,
+        disallow: "/",
       },
       {
         userAgent: [

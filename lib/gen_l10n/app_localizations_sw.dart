@@ -2290,7 +2290,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Kwenye ukurasa wa kina wa hadithi';
 
   @override
-  String get birKanalSecin => 'Chagua Kituo';
+  String get birKanalSecin => 'Chagua Klabu ya Vitabu';
 
   @override
   String get birKullanici => 'mtumiaji';
@@ -2998,47 +2998,47 @@ class AppLocalizationsSw extends AppLocalizations {
   String get changeProfilePhoto => 'Badilisha Picha ya Wasifu';
 
   @override
-  String get channelCreated => 'Kituo kimeundwa';
+  String get channelCreated => 'Klabu ya Vitabu imeundwa kwa mafanikio';
 
   @override
-  String get channelDeleted => 'Kituo kimefutwa';
+  String get channelDeleted => 'Klabu ya Vitabu imefutwa';
 
   @override
   String get channelDesc => 'Maelezo';
 
   @override
-  String get channelDescription => 'Maelezo ya Kituo';
+  String get channelDescription => 'Maelezo ya Klabu';
 
   @override
-  String get channelId => 'Kitambulisho cha Kituo';
+  String get channelId => 'Kitambulisho cha Klabu ya Vitabu';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Kitambulisho cha kituo kimenakiliwa kwenye ubao wa kunakili';
+      'Kitambulisho cha Klabu ya Vitabu kimenakiliwa';
 
   @override
   String get channelMembers => 'Wanachama';
 
   @override
-  String get channelName => 'Jina la Kituo';
+  String get channelName => 'Jina la Klabu';
 
   @override
   String get channelNameHint => 'Kwa mfano: Klabu ya Vitabu';
 
   @override
-  String get channelNameOnProfile => 'Jina la Kituo kwenye Wasifu';
+  String get channelNameOnProfile => 'Jina la Klabu ya Vitabu kwenye Wasifu';
 
   @override
-  String get channelOwner => 'MMILIKI WA KITUO';
+  String get channelOwner => 'MWANZILISHI WA KLABU';
 
   @override
-  String get channelTitle => 'Channel';
+  String get channelTitle => 'Klabu ya Vitabu';
 
   @override
-  String get channelType => 'Aina ya Kituo';
+  String get channelType => 'Aina ya Klabu ya Vitabu';
 
   @override
-  String get channels => 'Vituo';
+  String get channels => 'Vilabu vya Vitabu';
 
   @override
   String get chapter => 'Sura';
@@ -3540,7 +3540,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nNiligundua Cody huyu mzuri kwenye programu ya Codex! ✨\nPakua sasa: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nNiligundua Cody huyu mzuri kwenye programu ya Codex! ✨\nPakua sasa: https://codexstories.com';
   }
 
   @override
@@ -4053,10 +4053,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get createButton => 'Unda';
 
   @override
-  String get createChannel => 'Unda Kituo';
+  String get createChannel => 'Unda Klabu ya Vitabu';
 
   @override
-  String get createChannelTitle => 'Unda Kituo';
+  String get createChannelTitle => 'Unda Klabu ya Vitabu';
 
   @override
   String get createCody => 'Unda Cody';
@@ -4095,7 +4095,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get createTestData => 'TUNZA DATA YA JARIBIO (WATUMIAJI 50)';
 
   @override
-  String get createTextChannel => 'Unda Idhaa ya Maandishi';
+  String get createTextChannel => 'Unda Chumba cha Maandishi';
 
   @override
   String get createdBoards => 'Bodi Zilizoundwa';
@@ -4306,14 +4306,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get deleteAllWarning => 'Arifa zote zitafutwa. Je, una uhakika?';
 
   @override
-  String get deleteChannel => 'Futa Kituo';
+  String get deleteChannel => 'Futa Klabu ya Vitabu';
 
   @override
-  String get deleteChannel1 => 'Ungependa kufuta Kituo?';
+  String get deleteChannel1 => 'Futa Klabu ya Vitabu?';
 
   @override
   String get deleteChannelConfirm =>
-      'Je, una uhakika unataka kufuta kituo hiki? Haiwezi kutenduliwa.';
+      'Una uhakika unataka kufuta klabu hii ya vitabu? Hatua hii haiwezi kutenduliwa.';
 
   @override
   String get deleteChapter => 'Futa Sura';
@@ -4837,10 +4837,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get editAudioChapter => 'Hariri Sura';
 
   @override
-  String get editChannel => 'Badilisha Kituo';
+  String get editChannel => 'Hariri Klabu ya Vitabu';
 
   @override
-  String get editChannel1 => 'Badilisha Kituo';
+  String get editChannel1 => 'Hariri Klabu ya Vitabu';
 
   @override
   String get editChapter => 'Hariri Sura';
@@ -6560,7 +6560,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Unaweza kuwa na mazungumzo ya moja kwa moja na watumiaji wengine ukitumia huduma ya ujumbe wa ndani ya programu. unaweza pia kujiunga na Vituo vya Jumuiya kwa mazungumzo ya kikundi yaliyoandaliwa karibu na mada maalum.';
+      'Unaweza kuzungumza ana kwa ana na watumiaji wengine kwa kutumia ujumbe ndani ya programu. Unaweza pia kujiunga na Vilabu vya Vitabu kwa mazungumzo ya kikundi kuhusu hadithi na mada mahususi.';
 
   @override
   String get helpFaq21Q => 'Jinsi gani chat/messaging kazi?';
@@ -7380,7 +7380,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get join => 'Jiunge';
 
   @override
-  String get joinChannel => 'Jiunge na Kituo';
+  String get joinChannel => 'Jiunge na Klabu';
 
   @override
   String get joinRoom => 'Jiunge na Chumba';
@@ -7431,17 +7431,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get kalpCarpintisi => 'Mapigo ya Moyo';
 
   @override
-  String get kanalBulunamadi => 'Kituo hakijapatikana.';
+  String get kanalBulunamadi => 'Klabu ya Vitabu haijapatikana.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Bado hakuna ujumbe uliotumwa kwa kituo.';
+      'Hakuna ujumbe wowote uliotumwa katika klabu hii ya vitabu bado.';
 
   @override
-  String get kanallar => 'Vituo';
+  String get kanallar => 'Vilabu vya Vitabu';
 
   @override
-  String get kanallardaAra => 'Tafuta katika vituo...';
+  String get kanallardaAra => 'Tafuta katika vilabu vya vitabu...';
 
   @override
   String get kapagiDegistir => 'Badilisha Jalada';
@@ -7547,7 +7547,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get kategoriZorunlu => 'KAtegoria *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategoria na Idhaa';
+  String get kategorilerVeKanallar => 'Kategoria na Vyumba';
 
   @override
   String get kategorisiz => 'Bila Kategoria';
@@ -7861,14 +7861,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Waandishi wa nafasi za juu, kazi zinazovuma, na wasomaji wengi wanaofanya kazi kwenye Codex';
 
   @override
-  String get leaveChannel => 'Ondoka kwenye Kituo';
+  String get leaveChannel => 'Ondoka kwenye Klabu ya Vitabu';
 
   @override
-  String get leaveChannel1 => 'Ungependa kuondoka kwenye Kituo?';
+  String get leaveChannel1 => 'Ondoka kwenye Klabu ya Vitabu?';
 
   @override
   String get leaveChannelConfirm =>
-      'Je, una uhakika unataka kuondoka kwenye kituo hiki?';
+      'Una uhakika unataka kuondoka kwenye klabu hii ya vitabu?';
 
   @override
   String get legalAndDisclaimer => 'kisheria na disclaimer';
@@ -8139,7 +8139,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get locked => 'IMEFUNGWA';
 
   @override
-  String get lockedChannel => 'Kituo Kilichofungwa (Kilichosimbwa)';
+  String get lockedChannel => 'Chumba Kilichofungwa (Kinalindwa kwa Nenosiri)';
 
   @override
   String get lockedChapter => 'Sura Iliyofungwa';
@@ -8950,7 +8950,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get noBookmarks => 'Bado hakuna alamisho.';
 
   @override
-  String get noChannels => 'Bado hakuna chaneli. Unda moja!';
+  String get noChannels => 'Hakuna vilabu vya vitabu bado.';
 
   @override
   String get noChapters => 'Bado hakuna sura.';
@@ -9495,7 +9495,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get onlineStatus => 'Mtandaoni';
 
   @override
-  String get onlyAdminsCanPost => 'Wasimamizi pekee ndio wanaoweza kuchapisha.';
+  String get onlyAdminsCanPost =>
+      'Wasimamizi wa klabu pekee ndio wanaweza kuchapisha katika chumba hiki.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9918,7 +9919,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get pleaseRecordAudio => 'Tafadhali rekodi sauti';
 
   @override
-  String get pleaseSelectAChannel => 'Tafadhali chagua picha ya kituo';
+  String get pleaseSelectAChannel =>
+      'Tafadhali chagua picha ya klabu ya vitabu';
 
   @override
   String get podcastAudioStudioHeader => 'Studio ya sauti // rec';
@@ -10326,7 +10328,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Jina la Kituo katika Wasifu';
+  String get profildekiKanalAdi => 'Jina la Klabu ya Vitabu kwenye Wasifu';
 
   @override
   String get profile => 'Wasifu';
@@ -11343,7 +11345,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get searchByUsername => 'Tafuta kwa jina la mtumiaji...';
 
   @override
-  String get searchChannels => 'Tafuta Vituo';
+  String get searchChannels => 'Tafuta vilabu vya vitabu...';
 
   @override
   String get searchChapterHint => 'Tafuta jina la sura au nambari ya sura...';
@@ -11731,7 +11733,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get shareAtTime => 'Shiriki kwa Wakati';
 
   @override
-  String get shareChannel => 'Shiriki Kituo';
+  String get shareChannel => 'Shiriki Klabu ya Vitabu';
 
   @override
   String get shareImage => 'Shiriki Picha';
@@ -11782,7 +11784,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Shiriki kwenye Kituo';
+  String get shareToChannel => 'Shiriki kwenye Klabu ya Vitabu';
 
   @override
   String get shareVideo => 'Shiriki Video';
@@ -13006,10 +13008,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get termsOfUseTitle => 'Masharti ya Matumizi';
 
   @override
-  String get textChannel => 'Idhaa ya maandishi';
+  String get textChannel => 'Chumba cha Maandishi';
 
   @override
-  String get textChannels => 'VITUO VYA MAANDISHI';
+  String get textChannels => 'VYUMBA VYA MAANDISHI';
 
   @override
   String get theme => 'Mandhari';
@@ -13941,7 +13943,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Unaweza kuzungumza moja kwa moja na watumiaji wengine kupitia ujumbe wa ndani ya programu. Unaweza pia kushiriki katika gumzo za kikundi kwa kujiunga na chaneli za jumuiya. Vituo vimepangwa kulingana na mada mahususi.';
+      'Unaweza kuzungumza ana kwa ana na watumiaji wengine kupitia ujumbe ndani ya programu. Unaweza pia kushiriki mazungumzo ya kikundi kwa kujiunga na Vilabu vya Vitabu vinavyohusu hadithi na mada mbalimbali.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14206,7 +14208,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Endelea kuingiliana kupitia vilabu vya vitabu, thread za majadiliano, njia za ujumbe na vibao vya kuongoza vya kila wiki.';
+      'Endelea kuwasiliana kupitia vilabu vya vitabu, mijadala, ujumbe na orodha za viongozi za kila wiki.';
 
   @override
   String get webAboutCard4Title => 'Jumuiya ya moja kwa moja ya kuishi';
@@ -14940,10 +14942,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Sasisha kwa usalama password ya akaunti yako';
 
   @override
-  String get webChannelDefault => 'Channel';
+  String get webChannelDefault => 'Klabu ya Vitabu';
 
   @override
-  String get webChannelImageSelected => 'Picha iliyochaguliwa Channel';
+  String get webChannelImageSelected => 'Picha ya Klabu ya Vitabu Imechaguliwa';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15105,7 +15107,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get webCommentsUpper => 'MAONI';
 
   @override
-  String get webCommunityChannelsFeature => 'Vituo vya Jumuiya';
+  String get webCommunityChannelsFeature => 'Vilabu vya Vitabu';
 
   @override
   String get webCommunityUpper => 'JAMII';
@@ -15936,7 +15938,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Ingia kuzungumza na wasomaji na waandishi na ujiunge na njia.';
+      'Ingia ili kuzungumza na wasomaji na waandishi na kujiunga na vilabu vya vitabu.';
 
   @override
   String get webMicPermissionDenied =>
@@ -16461,7 +16463,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Hotuba za chuki, kuhofia, vitisho na ushiriki usioidhinishwa wa habari za kibinafsi ni marufuku kabisa katika majadiliano, maoni na njia za ujumbe.';
+      'Kauli za chuki, unyanyasaji, vitisho na kushiriki taarifa za kibinafsi bila idhini vimepigwa marufuku kabisa katika mijadala, maoni na vilabu vya vitabu.';
 
   @override
   String get webRule1Title => '1. mawasiliano ya heshima & usalama';
@@ -16527,7 +16529,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Chagua mazungumzo au kituo kutoka orodha ya kushoto.';
+      'Chagua mazungumzo au klabu ya vitabu kutoka kwenye orodha.';
 
   @override
   String get webSelectCover => 'Chagua kifuniko';
@@ -17052,7 +17054,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Upload channel image';
+  String get webUploadChannelImage => 'Pakia Picha ya Klabu ya Vitabu';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17410,10 +17412,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Kalenda ya kuandika';
+  String get webWritingCalendar => 'Kalenda ya Uandishi';
 
   @override
-  String get webWritingStreak => 'Kuandika mtiririko';
+  String get webWritingStreak => 'Mfululizo wa Uandishi';
 
   @override
   String get webWritingStyleFieldLabel => 'Mtindo wa kuandika';
@@ -18184,7 +18186,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Tayari una kituo. Unaweza kuunda kituo kimoja pekee.';
+      'Tayari una klabu ya vitabu. Unaweza kuunda klabu moja tu ya bure.';
 
   @override
   String get zirveOdakClimax => 'Mkutano wa kilele (climax)';
@@ -18438,7 +18440,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get webManageInApp => 'Kuendesha mpango wa usimamizi';
 
   @override
-  String get webMessages => 'Ujumbe na njia';
+  String get webMessages => 'Ujumbe na Vilabu vya Vitabu';
 
   @override
   String get webMoodLabel => 'Kusoma mood';
@@ -19794,7 +19796,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get noDescriptionProvided => 'Hakuna maelezo yaliyotolewa.';
 
   @override
-  String get unnamedChannel => 'Kituo kisicho na jina';
+  String get unnamedChannel => 'Klabu ya Vitabu Isiyo na Jina';
 
   @override
   String get noDescriptionShort => 'Hakuna maelezo';
@@ -20257,4 +20259,2479 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Hiari';
+
+  @override
+  String get ageDeclarationTitle => 'Thibitisha umri wako';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Chagua tamko moja tu linalokuhusu. Lazima uchague moja ili uendelee.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Ninathibitisha kuwa nina umri wa miaka 13 au zaidi.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Unaweza kutumia programu, lakini hadithi zilizo na alama ya 18+ zitabaki zimefungwa.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Ninathibitisha kuwa nina umri wa miaka 18 au zaidi.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Hii hufungua hadithi zilizo na alama ya 18+. Chagua hili tu ikiwa ni kweli kwako.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Hadithi hii inaweza kuwa na lugha ya watu wazima inayohitaji lebo ya 18+. Iweke lebo ya 18+ au hariri maandishi kabla ya kuchapisha.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Ficha maudhui haya yaliyoripotiwa kutoka kwa wasomaji? Ripoti ya sura huficha hadithi nzima. Unaweza kuirejesha baadaye.';
+
+  @override
+  String get adminModerationRestore => 'Rejesha maudhui';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Fuata Orodha Inayolindwa';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Kwa usalama wa watumiaji walio na umri wa miaka 13-17, orodha za wanaofuata na wanaofuata ni za faragha na zinaonekana kwa mwenye akaunti pekee.';
+
+  @override
+  String get updatesAndNews => 'Taarifa na Habari';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Mabadiliko ya jukwaa, matoleo na matangazo rasmi';
+
+  @override
+  String get updatesFilterAll => 'Wote';
+
+  @override
+  String get updatesCategoryUpdate => 'Sasisha';
+
+  @override
+  String get updatesCategoryFeature => 'Kipengele Kipya';
+
+  @override
+  String get updatesCategoryNews => 'Habari';
+
+  @override
+  String get updatesCategoryMaintenance => 'Taarifa';
+
+  @override
+  String get updatesEmptyTitle => 'Wote mmeshikwa';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Masasisho mapya ya jukwaa, vipengele na matangazo rasmi yataonekana hapa.';
+
+  @override
+  String get updatesNewBadge => 'MPYA';
+
+  @override
+  String get updatesPinnedBadge => 'IMEBIRI';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Imetafsiriwa kiotomatiki kwa lugha yako';
+
+  @override
+  String get updatesMarkAllRead => 'Weka alama kuwa zote zimesomwa';
+
+  @override
+  String get updatesSendPushToggleTitle => 'Tuma arifa kwa watumiaji wote';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Hutoa arifa iliyojanibishwa kwa kushinikiza katika lugha zote 60';
+
+  @override
+  String get updatesPublishButton => 'Chapisha na Utafsiri (Lugha 60)';
+
+  @override
+  String get updatesTranslatingProgress => 'Inatafsiriwa hadi lugha 60...';
+
+  @override
+  String get updatesAdminTabFeed => 'Habari na Taarifa';
+
+  @override
+  String get updatesAdminTabPopups => 'Mabango Ibukizi';
+
+  @override
+  String get updatesVersionTagHint => 'Lebo ya toleo (si lazima, k.m. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Bandika juu';
+
+  @override
+  String get updatesPushSentLabel => 'Push imetumwa';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Ujumbe wa moja kwa moja umezuiwa na sheria za usalama wa mtoto au mipangilio ya faragha ya mtumiaji.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Faragha na Usalama';
+
+  @override
+  String get dmPolicyTitle => 'Nani anaweza kukutumia ujumbe wa moja kwa moja?';
+
+  @override
+  String get dmPolicyEveryone => 'Kila mtu';
+
+  @override
+  String get dmPolicyFollowing => 'Watu ninaowafuata';
+
+  @override
+  String get dmPolicyNone => 'Hakuna mtu';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Ficha wafuasi wangu na orodha zifuatazo';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Ni wewe tu unayeweza kuona orodha zako za kufuata (kila wakati huwashwa kwa watu wenye umri wa miaka 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Lebo Zilizonyamazishwa';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Ficha hadithi zilizo na lebo hizi kutoka kwa milisho yako ya ugunduzi.';
+
+  @override
+  String get mutedTagsInputHint => 'Ongeza lebo (k.m. kutisha, kiharibifu)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Kumbukumbu ya Kudhibiti';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-QUARANTINE';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Ficha na Uhifadhi kwenye Kumbukumbu';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Rejesha kutoka kwa Karantini';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Maudhui yamefichwa na kuwekwa kwenye kumbukumbu.';
+
+  @override
+  String get adminContentRestored =>
+      'Maudhui yamerejeshwa kutoka kwa karantini.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Unda Upya Mbao za Wanaoongoza';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Ubao wa wanaoongoza umeonyeshwa upya kwa njia safi.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Arifa ya Mtumiaji wa moja kwa moja na Urekebishaji wa Wasifu';
+
+  @override
+  String get adminRepairProfilesBtn => 'Rekebisha Wasifu Uliokosekana';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Safisha Vitambulisho Vilivyoangaziwa Batili';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Usafishaji ulioangaziwa umekamilika';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Onyesha sehemu ya Chaguo za Mhariri kwenye Nyumbani';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Ingiza kutoka kwa Orodha za Kusoma kwa Watumiaji';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Toleo la Programu, Viungo vya Duka na Chapa';
+
+  @override
+  String get adminEconomySettingsTitle => 'Mipangilio ya Uchumi';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Sanidi Vifurushi Chaguomsingi';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Hamisha Sura Zinazolipwa';
+
+  @override
+  String get accountSuspendedTitle => 'Akaunti Imesimamishwa';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Akaunti yako imesimamishwa kwa sababu ya ukiukaji wa miongozo ya jumuiya ya Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Kituo cha Amri';
+
+  @override
+  String get adminCmdStories => 'Hadithi';
+
+  @override
+  String get adminCmdCommunity => 'Jumuiya';
+
+  @override
+  String get adminCmdRegistries => 'Majina ya mtumiaji & Lebo';
+
+  @override
+  String get adminCmdLedger => 'Leja ya Sarafu';
+
+  @override
+  String get adminCmdAuditLogs => 'Kumbukumbu za Ukaguzi';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Vikwazo vya Mtumiaji na Usalama wa Umri';
+
+  @override
+  String get adminDeletedUsersTab => 'Watumiaji Waliofutwa';
+
+  @override
+  String get adminManageUserBtn => 'Dhibiti';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Akaunti imesimamishwa na Uthibitishaji kufutwa.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Kusimamishwa kumeondolewa na Uthibitishaji kurejeshwa.';
+
+  @override
+  String get storePackDesc50 =>
+      'Fungua sura zako za kwanza za kulipia na uwasaidie waandishi uwapendao.';
+
+  @override
+  String get storePackDesc100 =>
+      'Soma majarida yanayoendelea kwa urahisi na uokoaji wa 5% kwa kila sarafu.';
+
+  @override
+  String get storePackDesc500 =>
+      'Inafaa kwa riwaya kamili na usajili wa waandishi na akiba ya 10%.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Kifurushi bora cha kukusanya thamani kwa wasomaji makini wenye akiba ya 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Usomaji bila matangazo, +45 sarafu za bonasi za kila mwezi na manufaa ya kipekee ya PRO.';
+
+  @override
+  String get storePerMonth => '/ mwezi';
+
+  @override
+  String get chatV2PrimaryTab => 'Msingi';
+
+  @override
+  String get chatV2RequestsTab => 'Maombi';
+
+  @override
+  String get chatV2UnreadFilter => 'Hazijasomwa';
+
+  @override
+  String get chatV2ArchivedFilter => 'Zilizohifadhiwa';
+
+  @override
+  String get chatV2SearchChatsHint => 'Tafuta gumzo au watu...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Tafuta kwenye mazungumzo...';
+
+  @override
+  String get chatV2Online => 'Mtandaoni sasa';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Alionekana mwisho $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Bandika gumzo';
+
+  @override
+  String get chatV2UnpinChat => 'Bandua gumzo';
+
+  @override
+  String get chatV2MuteChat => 'Zima sauti';
+
+  @override
+  String get chatV2UnmuteChat => 'Washa sauti';
+
+  @override
+  String get chatV2ArchiveChat => 'Hifadhi';
+
+  @override
+  String get chatV2UnarchiveChat => 'Ondoa kwenye hifadhi';
+
+  @override
+  String get chatV2MarkRead => 'Weka kama imesomwa';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Ombi la Ujumbe';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Kubali ili kuhamishia gumzo hili kwenye Msingi na kushiriki uthibitisho wa kusomwa.';
+
+  @override
+  String get chatV2AcceptRequest => 'Kubali';
+
+  @override
+  String get chatV2DeclineRequest => 'Kataa';
+
+  @override
+  String get chatV2DeleteForMe => 'Futa kwangu';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Futa kwa wote';
+
+  @override
+  String get chatV2ShareStory => 'Shiriki Hadithi';
+
+  @override
+  String get chatV2ShareQuote => 'Shiriki Nukuu';
+
+  @override
+  String get chatV2PickStoryTitle => 'Chagua hadithi ya kushiriki';
+
+  @override
+  String get chatV2QuoteHint => 'Andika mstari au nukuu uipendayo...';
+
+  @override
+  String get chatV2CaptionHint => 'Ongeza maelezo...';
+
+  @override
+  String get chatV2RecordingVoice => 'Inarekodi...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Ruhusa ya maikrofoni inahitajika kwa ujumbe wa sauti.';
+
+  @override
+  String get chatV2ChatInfo => 'Maelezo ya Gumzo';
+
+  @override
+  String get chatV2SharedMedia => 'Midia na Hadithi Zilizoshirikiwa';
+
+  @override
+  String get chatV2NoSharedMedia => 'Bado hakuna midia iliyoshirikiwa.';
+
+  @override
+  String get chatV2Copied => 'Imenakiliwa kwenye ubao wa kunakili';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count mpya';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Ujumbe wa moja kwa moja haupatikani kutokana na mipangilio ya usalama au faragha ya akaunti.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Kwa usalama wako, hairuhusiwi kushiriki nambari za simu au viungo vya gumzo za nje.';
+
+  @override
+  String get chatV2LoadOlder => 'Pakia ujumbe wa zamani';
+
+  @override
+  String get audioV2StudioTitle => 'Studio ya Sauti';
+
+  @override
+  String get audioV2StepRecord => 'Rekodi';
+
+  @override
+  String get audioV2StepMaster => 'Mchanganyiko wa Studio';
+
+  @override
+  String get audioV2StepPublish => 'Chapisha';
+
+  @override
+  String get audioV2ImportAudio => 'Leta Sauti';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — hariri na uboreshe kabla ya kuchapisha';
+
+  @override
+  String get audioV2PresetsTitle => 'Mipangilio ya Studio ya Mguso Mmoja';
+
+  @override
+  String get audioV2PresetOriginal => 'Asili';
+
+  @override
+  String get audioV2PresetBroadcast => 'Matangazo Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Kitabu cha Sauti Chanya';
+
+  @override
+  String get audioV2PresetDeepClean => 'Usafishaji wa Kina';
+
+  @override
+  String get audioV2PresetCinematic => 'Ya Sinema';
+
+  @override
+  String get audioV2CompareOriginal => 'Asili';
+
+  @override
+  String get audioV2CompareMastered => 'Iliyoboreshwa';
+
+  @override
+  String get audioV2NoiseLevel => 'Usafishaji wa Kelele za Nyuma';
+
+  @override
+  String get audioV2NoiseOff => 'Zima';
+
+  @override
+  String get audioV2NoiseLight => 'Nyepesi';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Juu Zaidi';
+
+  @override
+  String get audioV2LoudnessNorm => 'Sauti Otomatiki (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Usawazishaji wa sauti ya matangazo na kizuia kukatika';
+
+  @override
+  String get audioV2TrimSection => 'Punguza Mwanzo na Mwisho';
+
+  @override
+  String get audioV2TrimStart => 'Mwanzo';
+
+  @override
+  String get audioV2TrimEnd => 'Mwisho';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Kiwango cha Kuingiza';
+
+  @override
+  String get audioV2SelectMic => 'Maikrofoni';
+
+  @override
+  String get audioV2MasteringApplied => 'Uboreshaji wa studio umetumika';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Uchakataji wa sauti umeshindikana: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Sauti';
+
+  @override
+  String get audioV2ReadAlongMode => 'Soma Pamoja';
+
+  @override
+  String get audioV2SleepTimer => 'Kipima Muda cha Kulala';
+
+  @override
+  String get audioV2NarratorSelect => 'Msimulizi';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Studio ya Sauti';
+
+  @override
+  String get audioV2ResetEffects => 'Weka Upya';
+
+  @override
+  String get audioV2RenderPreview => 'Chakata na Hakiki';
+
+  @override
+  String get commentV2Title => 'Maoni';
+
+  @override
+  String get commentV2FilterAll => 'Yote';
+
+  @override
+  String get commentV2FilterQuoted => 'Yaliyonukuliwa';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Aya ya $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Chagua maandishi katika sura ili kunukuu, au shiriki wazo...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Andika maoni...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Mjibu $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Unamjibu $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Kifungu kilichochaguliwa';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Toa maoni';
+
+  @override
+  String get commentV2ActionLike => 'Penda';
+
+  @override
+  String get commentV2ActionReply => 'Jibu';
+
+  @override
+  String get commentV2ActionReport => 'Ripoti';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Tazama majibu ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Ficha majibu';
+
+  @override
+  String get commentV2LoadMore => 'Pakia maoni ya zamani';
+
+  @override
+  String get commentV2AuthorBadge => 'Mwandishi';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Tafadhali subiri kidogo kabla ya kuchapisha tena.';
+
+  @override
+  String get commentV2ReportTitle => 'Ripoti Maoni';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Barua taka au matangazo';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Unyanyasaji au matamshi ya chuki';
+
+  @override
+  String get commentV2ReportReasonSpoiler =>
+      'Kifichua hadithi kisicho na alama';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Maudhui yasiyofaa';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Asante. Maoni yameripotiwa kwa ukaguzi.';
+
+  @override
+  String get clubV2TabTitle => 'Klabu ya Vitabu';
+
+  @override
+  String get clubV2MyClubs => 'Ulivyojiunga';
+
+  @override
+  String get clubV2Discover => 'Gundua';
+
+  @override
+  String get clubV2CatAll => 'Zote';
+
+  @override
+  String get clubV2CatGeneral => 'Jumla';
+
+  @override
+  String get clubV2CatFantasy => 'Ndoto';
+
+  @override
+  String get clubV2CatRomance => 'Mahaba';
+
+  @override
+  String get clubV2CatSciFi => 'Sayansi ya Kubuni';
+
+  @override
+  String get clubV2CatMystery => 'Siri';
+
+  @override
+  String get clubV2CatWriters => 'Waandishi';
+
+  @override
+  String get clubV2CategoryLabel => 'Kategoria ya Klabu';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Hakuna vilabu vya vitabu vilivyopatikana kwa \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Umejiunga';
+
+  @override
+  String get clubV2LoadMore => 'Pakia vilabu zaidi';
+
+  @override
+  String get clubV2CurrentBook => 'Kinachosomwa Sasa';
+
+  @override
+  String get clubV2SetBook => 'Bandika Kitabu cha Klabu';
+
+  @override
+  String get clubV2ClearBook => 'Ondoa Kitabu';
+
+  @override
+  String get clubV2BookPlaceholder => 'Tafuta jina la hadithi...';
+
+  @override
+  String get clubV2RoomsTitle => 'Vyumba';
+
+  @override
+  String get clubV2CreateRoom => 'Chumba Kipya';
+
+  @override
+  String get clubV2RoomGeneral => 'jumla';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Tafadhali subiri sekunde 2 kati ya ujumbe.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Kwa usalama wako, viungo vya nje na nambari za simu zimezuiwa kwenye gumzo la klabu.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Pakia ujumbe wa zamani';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Hakuna sauti iliyorekodiwa kutoka kwenye maikrofoni (rekodi kimya). Tafadhali kagua maikrofoni ya mfumo wako au chagua maikrofoni nyingine katika Studio ya Sauti.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Hakuna sauti iliyogunduliwa kutoka kwenye maikrofoni hii. Jaribu kubadilisha kwenda Maikrofoni nyingine hapo juu au kagua mipangilio ya maikrofoni ya mfumo wako.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Matukio';
+
+  @override
+  String get interactiveV2MapTab => 'Ramani ya Mtiririko';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Jaribio la Mchezo';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Jenga Hadithi Yako Shirikishi';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Andika matukio, ongeza hadi chaguo 4 za msomaji, na unganisha kila chaguo na tukio linalofuata au mwisho.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Mwanzo wa Haraka wa Matukio 3';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Huunda tukio la Mwanzo lililo tayari lenye chaguo 2 na miisho 2 unayoweza kuhariri mara moja.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Andika Tukio la Kwanza';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Tukio Jipya';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Tayari kuchapishwa';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return 'Chaguo $count ambazo hazijaunganishwa';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Ongeza angalau tukio 1 la mwisho';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Jukumu la Tukio';
+
+  @override
+  String get interactiveV2RoleStart => 'Mwanzo';
+
+  @override
+  String get interactiveV2RoleScene => 'Tukio';
+
+  @override
+  String get interactiveV2RoleEnding => 'Mwisho';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Aina ya Mwisho';
+
+  @override
+  String get interactiveV2EndingGood => 'Mwisho Mzuri';
+
+  @override
+  String get interactiveV2EndingBad => 'Mwisho wa Giza';
+
+  @override
+  String get interactiveV2EndingSecret => 'Mwisho wa Siri';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Mwisho wa Kawaida';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Unda na Andika Tukio Linalofuata';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Unganisha Lililopo';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Fungua Tukio';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Miisho $found/$total Imegunduliwa';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Hatua $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Matukio Yasiyounganishwa';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Hadi chaguo 4 kwa kila tukio';
+
+  @override
+  String get settingsV2SearchHint => 'Tafuta mipangilio...';
+
+  @override
+  String get settingsV2SectionAccount => 'Akaunti na Wasifu';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Lugha na Maudhui';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Muonekano na Usomaji';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => 'Faragha, Usalama na Arifa';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Hifadhi, Msaada na Sheria';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Lugha ya Programu';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Lugha ya Kifaa (Otomatiki)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Lugha ya Maudhui ya Hadithi';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Lugha Zote';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Imelindwa kwa umri wa miaka 13–17. Maudhui ya watu wazima (+18) yamefichwa kabisa.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Mapendeleo ya Arifa';
+
+  @override
+  String get settingsV2NotificationsSubtitle => 'Chagua arifa unazopokea';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Sura Mpya na Masasisho';
+
+  @override
+  String get settingsV2NotifComments => 'Maoni na Majibu';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Ujumbe wa Moja kwa Moja';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Klabu za Vitabu';
+
+  @override
+  String get settingsV2NotifFollowers => 'Wafuasi Wapya na Vipendwa';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Habari na Masasisho ya Jukwaa';
+
+  @override
+  String get settingsV2NotifStreak => 'Vikumbusho vya Kusoma na Kuandika';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Ukubwa Chaguomsingi wa Herufi za Kusoma';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Kila hadithi hufungua ulimwengu mpya.';
+
+  @override
+  String get settingsV2CacheTitle => 'Hifadhi na Akiba ya Muda';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Futa picha zilizohifadhiwa kwenye akiba na faili za muda';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Futa Akiba';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Akiba imefutwa kwa mafanikio.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Pakua Data Yangu (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Hamisha wasifu na mapendeleo yako kama JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Uhamishaji wa data ya akaunti yako uko tayari.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Tuma Ombi la Msaada au Ripoti ya Hitilafu';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Mada (mf. Uchezaji wa sauti, Akaunti)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Eleza tatizo au pendekezo lako kwa kina...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Tiketi yako ya msaada imetumwa. Tutakujibu hivi karibuni!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Tafuta maswali 30 yanayoulizwa mara kwa mara...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Nakili Barua Pepe';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Nenosiri lako limesasishwa.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'DAWATI LA MSOMAJI';
+
+  @override
+  String get libraryV2ResumeReading => 'Endelea Kusoma';
+
+  @override
+  String get libraryV2ResumeAudio => 'Endelea Kusikiliza';
+
+  @override
+  String get libraryV2StatSaved => 'Zilizohifadhiwa';
+
+  @override
+  String get libraryV2StatInProgress => 'Zinazoendelea';
+
+  @override
+  String get libraryV2StatCompleted => 'Zilizokamilika';
+
+  @override
+  String get libraryV2TabSaved => 'Zilizohifadhiwa';
+
+  @override
+  String get libraryV2TabHistory => 'Historia';
+
+  @override
+  String get libraryV2TabLists => 'Orodha';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Nje ya Mtandao';
+
+  @override
+  String get libraryV2FilterAll => 'Zote';
+
+  @override
+  String get libraryV2FilterAudio => 'Sauti';
+
+  @override
+  String get libraryV2FilterInteractive => 'Shirikishi';
+
+  @override
+  String get libraryV2SortRecent => 'Zilizosomwa Hivi Karibuni';
+
+  @override
+  String get libraryV2SortAdded => 'Zilizoongezwa Hivi Karibuni';
+
+  @override
+  String get libraryV2SortTitle => 'Kichwa A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'LEO';
+
+  @override
+  String get libraryV2GroupThisWeek => 'WIKI HII';
+
+  @override
+  String get libraryV2GroupEarlier => 'AWALI';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Ondoa kwenye Historia';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Futa Historia ya Usomaji';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Hatua hii inafuta historia yako ya usomaji huku ikihifadhi vitabu vyako vilivyohifadhiwa maktabani.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Hakuna hadithi zinazolingana zilizopatikana kwenye maktaba yako.';
+
+  @override
+  String get libraryV2ResetFilters => 'Weka Upya Vichujio';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Sura Zilizopakuliwa';
+
+  @override
+  String get helpV2Badge => 'KITUO CHA MSAADA';
+
+  @override
+  String get helpV2Headline => 'Tunawezaje kukusaidia leo?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Tafuta miongozo, vipengele, au maswali...';
+
+  @override
+  String get helpV2CatAll => 'Mada Zote';
+
+  @override
+  String get helpV2CatReading => 'Usomaji & Maktaba';
+
+  @override
+  String get helpV2CatWriting => 'Uandishi & Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Sauti & Shirikishi';
+
+  @override
+  String get helpV2CatMonetization => 'Sarafu & Malipo';
+
+  @override
+  String get helpV2CatAccountSafety => 'Akaunti & Usalama 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Klabu & Jamii';
+
+  @override
+  String get helpV2CatTechnical => 'Kiufundi & Usimamizi';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Hadithi shirikishi zenye matawi hufanyaje kazi?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Kwenye Studio, chagua muundo shirikishi ili kuunda matukio yenye chaguo, ramani ya mtiririko ya moja kwa moja, hakikisho la majaribio na miisho mingi (Mzuri, Giza, Siri, au wa Kawaida).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Klabu za Vitabu ni nini na ninajiungaje?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Klabu za Vitabu huwaruhusu wasomaji kupigia kura Kitabu cha Wiki, kujadili sura pamoja, na kufuatilia matangazo ya klabu kutoka kwenye menyu ya Klabu za Vitabu.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex inawalindaje watumiaji wenye umri wa miaka 13–17?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Kwa umri wa miaka 13–17, maudhui ya watu wazima (+18) yamefungwa kabisa, orodha za wafuasi na wanaofuatwa ni za faragha kabisa, na ujumbe wa moja kwa moja na akaunti za 18+ umezuiwa.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Usajili wa Waandishi na bei maalum za sura hufanyaje kazi?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Waandishi wanaostahiki wanaweza kuwasha sura za kulipia zenye punguzo la kufungua kwa wingi katika Mipangilio ya Hadithi na kuomba Usajili wa Kila Mwezi wa Mwandishi wenye bei maalum ya sarafu na faida za ufikiaji wa mapema.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Ninarekodi au kupakiaje masimulizi ya sauti?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Fungua Studio ya Sauti ndani ya kihariri chako cha sura ili kurekodi kwa uondoaji wa kelele na mawimbi ya sauti ya moja kwa moja, au pakia faili yako ya MP3/WAV/M4A.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Je, waandishi wengi wanaweza kuandika hadithi kwa pamoja?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ndiyo! Alika waandishi wenza kutoka kichupo cha Waandishi Wenza kwenye Studio ili waandishi walioalikwa waweze kusaidia kuandaa rasimu za sura huku ukihifadhi umiliki na udhibiti wa historia ya matoleo.';
+
+  @override
+  String get liveSupportTitle => 'Msaada wa Moja kwa Moja';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Ungana moja kwa moja na timu sahihi ya wataalamu';
+
+  @override
+  String get liveSupportStartBtn => 'Anza Msaada wa Moja kwa Moja';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Una mazungumzo ya msaada wa moja kwa moja yanayoendelea';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Fungua Gumzo la Moja kwa Moja';
+
+  @override
+  String get liveSupportSelectCategory => 'Chagua Kategoria ya Msaada';
+
+  @override
+  String get liveSupportCatAccount => 'Akaunti, Kuingia & Usalama';
+
+  @override
+  String get liveSupportCatBilling => 'Sarafu, Usajili & Malipo';
+
+  @override
+  String get liveSupportCatModeration => 'Ripoti, Hakimiliki (DMCA) & Rufaa';
+
+  @override
+  String get liveSupportCatTechnical =>
+      'Hitilafu ya Kiufundi & Studio ya Sauti';
+
+  @override
+  String get liveSupportCatCommunity => 'Klabu za Vitabu, Majadiliano & Beji';
+
+  @override
+  String get liveSupportCatGeneral => 'Swali la Jumla & Pendekezo';
+
+  @override
+  String get liveSupportStatusWaiting => 'Inamsubiri Mtaalamu';
+
+  @override
+  String get liveSupportStatusInProgress => 'Mhudumu Ameunganishwa';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Imejibiwa — Inakusubiri';
+
+  @override
+  String get liveSupportStatusClosed => 'Imefungwa';
+
+  @override
+  String get liveSupportStatusResolved => 'Imetatuliwa';
+
+  @override
+  String get liveSupportMessageHint => 'Andika ujumbe wako kwa msaada...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Maliza Gumzo';
+
+  @override
+  String get liveSupportRatePrompt => 'Uzoefu wako wa msaada ulikuwaje?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Tiketi Zangu';
+
+  @override
+  String get liveSupportFaqTab => 'Msingi wa Maarifa';
+
+  @override
+  String get liveSupportEmptyTickets => 'Bado huna tiketi zozote za msaada.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Studio ya Amri ya Codex';
+
+  @override
+  String get adminV2ModOverview => 'Muhtasari & Afya';
+
+  @override
+  String get adminV2ModLiveSupport => 'Dawati la Msaada wa Moja kwa Moja';
+
+  @override
+  String get adminV2ModModeration => 'Uaminifu & Usimamizi';
+
+  @override
+  String get adminV2ModFinance => 'Fedha & Duka';
+
+  @override
+  String get adminV2ModEditorial => 'Uhariri & Idhini';
+
+  @override
+  String get adminV2ModCommunity => 'Jamii & Klabu';
+
+  @override
+  String get adminV2ModUsers => 'Watumiaji & Takwimu';
+
+  @override
+  String get adminV2ModSystemRbac => 'Mfumo, Majukumu & Ukaguzi';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Msimamizi Mkuu';
+
+  @override
+  String get adminV2RoleSupport => 'Mtaalamu wa Msaada';
+
+  @override
+  String get adminV2RoleModeration => 'Msimamizi wa Maudhui';
+
+  @override
+  String get adminV2RoleFinance => 'Msimamizi wa Fedha na Malipo';
+
+  @override
+  String get adminV2RoleEditorial => 'Msimamizi wa Uhariri';
+
+  @override
+  String get adminV2RoleCommunity => 'Msimamizi wa Jamii';
+
+  @override
+  String get adminV2ClaimTicket => 'Chukua Tiketi';
+
+  @override
+  String get adminV2TransferTicket => 'Hamisha Kategoria';
+
+  @override
+  String get adminV2ResolveTicket => 'Weka Kama Imetatuliwa';
+
+  @override
+  String get adminV2InspectRequester => 'Uchunguzi wa Mwombaji';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Ufikiaji Wenye Mipaka: Inaonekana tu unaposhughulikia tiketi hii inayotumika. Kila mtazamo unarekodiwa.';
+
+  @override
+  String get adminV2WaitingQueue => 'Foleni ya Kusubiri';
+
+  @override
+  String get adminV2MyActiveTickets => 'Zangu Zinazoendelea';
+
+  @override
+  String get adminV2ClosedTickets => 'Zilizotatuliwa / Zilizofungwa';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Majukumu ya Wafanyakazi & Kategoria za Msaada';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Wape majukumu yenye mamlaka ya chini kabisa ili kila msimamizi aone eneo lake la kazi lililoidhinishwa pekee.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Hifadhi Majukumu ya Wafanyakazi';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Majukumu ya wafanyakazi yamesasishwa na tokeni za usalama zimesawazishwa.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Huna ruhusa ya kufikia moduli hii.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Onyesha Upya Takwimu za Pamoja';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Hamisha CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Kila Mwezi';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Kila Mwaka';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Aina ya Msomaji';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Mgeuza Kurasa wa Usiku';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Mwanariadha wa Sura';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Mbunifu wa Dunia';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Mlinzi wa Mwenge';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Bingwa wa Aina Nyingi';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Mtafiti wa Hadithi';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Sawa na riwaya kamili $count';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Waumbaji Walioungwa Mkono';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Uliunga mkono waumbaji $authors kwa Codex Coins $coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn =>
+      'Shiriki na Upate Sarafu +5 za Bonasi';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Bonasi ya Kushiriki Wrapped Imedaiwa';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Mwandishi Pendwa';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA ya Hadithi';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'dak';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'saa';
+
+  @override
+  String get ecoV2LbWeekly => 'Wiki Hii';
+
+  @override
+  String get ecoV2LbMonthly => 'Mwezi Huu';
+
+  @override
+  String get ecoV2LbAllTime => 'Wakati Wote';
+
+  @override
+  String get ecoV2LbTabXp => 'XP na Kiwango';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Mfululizo Bora';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Wafadhili Wakuu';
+
+  @override
+  String get ecoV2LbYourRank => 'Nafasi Yako';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      '10 Bora wa Wiki hupata Sarafu za Bonasi na Fremu ya Ushindi ya Siku 7 kila Jumapili';
+
+  @override
+  String get ecoV2LbNewBadge => 'MPYA';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Ukuaji na Motisha';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Kazi za Kila Siku';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Dai Sanduku la Kila Siku (Sarafu +2 za Bonasi)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Soma kwa dakika 10 leo';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Maliza sura 1 leo';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Andika maneno 150 au toa maoni 1';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Mfululizo wa Kusoma';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Mfululizo wa Kuandika';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Tumia Kugandisha Mfululizo Bure ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn =>
+      'Kichocheo cha 2x XP kwa saa 48 (Sarafu 15)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Lengo la Kila Siku';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Unda Tukio la Marathoni';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Mbio za Kusoma Moja kwa Moja';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Anza Mbio';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Jisajili (+1 Sarafu ya Bonasi)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Kura za Klabu';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Unda Kura';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Kura ya Kitabu cha Mwezi';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Gusa kufichua siri';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Weka nenosiri la chumba kufungua';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Nenosiri la chumba si sahihi';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Mpe Tunzo Mwandishi Aliyechaguliwa';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Chapisha kwa Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Hifadhi kwenye Picha';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Mandharinyuma ya Jalada la Kitabu';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Hadithi';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Mlisho';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Mraba';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Kuza Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'MAALUM';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Ripoti Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Mpe Mwandishi Tunzo';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Unaowafuata';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Kwa Ajili Yako';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Sauti na Vidokezo vya Sauti';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Panga Sura Upya';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Panga Muda wa Kuchapisha';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit =>
+      'Mgawanyo wa Mapato wa Mwandishi Mwenza (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Historia ya Ziada (PRO / Pasi)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Fungua katika Sura #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Mtandao wa Mahusiano';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Ondoa Ramani';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'TAKWIMU HALISI ZA USOMAJI 1';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Sawazisha Data ya Zamani';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Kiwango cha Kukamilisha';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Wastani wa Muda wa Kusoma';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Mapato Halisi ya Sarafu';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Uhifadhi wa Sura na Mfereji wa Malipo';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Sarafu za Kulipia (70%) dhidi ya Bonasi (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Majukwaa na Mbinu za Kusoma';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Saa za Kilele za Kusoma (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Fungua Pochi';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Ombi la Msaada wa Moja kwa Moja Linasubiri!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Wakala wa Msaada wa Moja kwa Moja Amejiunga';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName sasa anakusaidia na ombi lako.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Jibu la Msaada wa Moja kwa Moja';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle =>
+      'Ujumbe wa Msaada wa Moja kwa Moja';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Tiketi ya Msaada wa Moja kwa Moja Imehamishwa';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Beji ya Mwandishi Aliyethibitishwa Imeidhinishwa!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Usajili wa Mwandishi Umewashwa!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Hongera! Ombi lako limeidhinishwa na kuwashwa.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Taarifa ya Ombi';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Ombi lako halikuweza kuidhinishwa kwa wakati huu.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Orodha ya Viongozi ya Wiki #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Hongera! Umeshinda Sarafu za Bonasi +$coins na Fremu ya Laureli ya siku 7.';
+  }
+
+  @override
+  String get active => 'Inatumika';
+
+  @override
+  String get adminV2CannedChecking => 'Tunakagua maelezo ya akaunti yako sasa.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Je, unaweza kushiriki picha ya skrini au hatua kamili za kuonyesha tatizo?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Hili limetatuliwa upande wetu — tafadhali onyesha upya na uhakikishe.';
+
+  @override
+  String get adminV2KpiCommunity => 'VILABU VYA VITABU NA MIJADALA';
+
+  @override
+  String get adminV2KpiPendingReports => 'RIPOTI ZINAZOSUBIRI';
+
+  @override
+  String get adminV2KpiTotalUsers => 'JUMLA YA WATUMIAJI';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'MSAADA WA MOJA KWA MOJA UNAOSUBIRI';
+
+  @override
+  String get adultContentLabel => 'Ufikiaji Kamili';
+
+  @override
+  String get audioEqMid => 'Kati';
+
+  @override
+  String get audioV2CountdownToggle => 'Kuhesabu 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Maikrofoni Chaguomsingi';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Maikrofoni $n';
+  }
+
+  @override
+  String get audioVolume => 'Sauti';
+
+  @override
+  String get block => 'Zuia';
+
+  @override
+  String get codexWrappedTitle => 'Mwaka Wako wa Fasihi kwa Muhtasari';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Pakia majibu zaidi';
+
+  @override
+  String get contents => 'Yaliyomo';
+
+  @override
+  String get currentBalance => 'Salio la Sasa';
+
+  @override
+  String get deletedAccount => 'Akaunti Iliyofutwa';
+
+  @override
+  String get dismissed => 'Ripoti imetupiliwa mbali na kukaguliwa.';
+
+  @override
+  String get followersRequirement => 'Wafuasi';
+
+  @override
+  String get free => 'Bure';
+
+  @override
+  String get girisYap => 'Ingia';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Ungana moja kwa moja na mawakala wataalamu wa msaada kulingana na kategoria na ufuatilie tiketi zako papo hapo.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Kituo cha Msaada na Msaada wa Moja kwa Moja cha Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'MSAADA WA MOJA KWA MOJA';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Anza Msaada wa Moja kwa Moja';
+
+  @override
+  String get hidePassword => 'Ficha nenosiri';
+
+  @override
+  String get leaderboardKeepReading => 'Endelea kusoma ili kufikia Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Zilizohifadhiwa';
+
+  @override
+  String get liveSupport => 'Kituo cha Msaada wa Moja kwa Moja';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Hali Salama';
+
+  @override
+  String get myFeedback => 'Ujumbe Wako wa Hivi Karibuni';
+
+  @override
+  String get noReadingHistory => 'Hakuna historia ya usomaji bado';
+
+  @override
+  String get optional => 'Si lazima';
+
+  @override
+  String get paid => 'Inalipiwa';
+
+  @override
+  String get pending => 'Inasubiri';
+
+  @override
+  String get profileUnavailable => 'Wasifu Haupatikani';
+
+  @override
+  String get refresh => 'Onyesha upya';
+
+  @override
+  String get resolved => 'Ripoti imetatuliwa na kukaguliwa.';
+
+  @override
+  String get retry => 'Jaribu tena';
+
+  @override
+  String get showPassword => 'Onyesha nenosiri';
+
+  @override
+  String get storyRequirement => 'Hadithi Zilizochapishwa';
+
+  @override
+  String get topUp => 'Ongeza Salio';
+
+  @override
+  String get updatesSubtitle =>
+      'Masasisho rasmi ya jukwaa la Codex, vipengele vipya, maelezo ya toleo na matangazo ya jamii katika lugha 60.';
+
+  @override
+  String get updatesTitle => 'Masasisho na Habari';
+
+  @override
+  String get viewsRequirement => 'Jumla ya Mionekano';
+
+  @override
+  String get webAddedLabel => 'Imeongezwa';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Hadithi tayari ipo katika Chaguo za Mhariri kwa lugha hii.';
+
+  @override
+  String get webAdminAppVersionTab => 'Toleo la Programu na Uendeshaji';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Ombi limeidhinishwa, mtumiaji amearifiwa na limekaguliwa.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Ombi limekataliwa, mtumiaji amearifiwa na limekaguliwa.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Rekodi hii ya zamani ya kumbukumbu haina reportId iliyounganishwa kwa urejeshaji wa seva.';
+
+  @override
+  String get webAdminBanAppealTag => 'Rufaa ya Kufungiwa';
+
+  @override
+  String get webAdminBanUserBtn => 'Fungia Mtumiaji';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Fungia / Simamisha Mtumiaji Aliyeripotiwa';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Endesha migrateBookClubsToChannels upande wa seva? Vilabu vilivyopo vyenye kitambulisho sawa vitarukwa kwa usalama.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Vilabu vya vitabu vilivyohamishwa: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Hamisha Vilabu vya Zamani vya Vitabu';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Imezuiwa: Huwezi kufuta akaunti yako mwenyewe au akaunti yoyote ya wafanyakazi/msimamizi.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Mabadiliko ya Sarafu (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Futa rekodi hii ya kumbukumbu ya usimamizi?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Futa ripoti hii kabisa (inakaguliwa upande wa seva)?';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Unda Tukio la Marathoni ya Uandishi';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Una uhakika unataka kuondoa kabisa kifurushi hiki cha duka?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Futa Kipengee cha Foleni ya Kujaribu Tena';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Hadithi imeongezwa kwenye Chaguo za Mhariri.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Hadithi imeondolewa kwenye Chaguo za Mhariri.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Mpangilio wa Chaguo za Mhariri umehifadhiwa.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Chaguo za Mhariri kwa Kila Lugha';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Lazimisha Usasishaji (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Kagua Foleni';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Unda Tukio la Marathoni';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Pakia Orodha za Usomaji';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Tukio la marathoni ya uandishi limeundwa ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Marathoni';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Hamisha Vilabu vya Vitabu';
+
+  @override
+  String get webAdminModerationNote => 'Dokezo';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Dokezo la usimamizi / sababu ya onyo (si lazima)...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Hakuna vitambulisho vya hadithi vya Chaguo za Mhariri vilivyowekwa kwa lugha hii bado.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Hakuna UID ya mtumiaji lengwa iliyopatikana kwenye ripoti hii.';
+
+  @override
+  String get webAdminPackageUpdated => 'Kifurushi cha sarafu kimesasishwa.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Bandika Kitambulisho cha Hadithi ili kuongeza...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Anzisha kitendakazi cha seva migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Uhamishaji wa taarifa za kibinafsi (PII) umekamilika upande wa seva.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Hamisha PII ya Wasifu wa Kibinafsi';
+
+  @override
+  String get webAdminPushRetryQueueLabel =>
+      'Foleni ya Kujaribu Tena Arifa za Push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Idhinisha malipo, kagua mauzo ya duka na uchumi';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Pokea na suluhisha tiketi za msaada za wasomaji na waandishi';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Mapato Ghafi Yaliyorekodiwa (Mauzo ya Duka + Ununuzi) ukitoa Malipo Yaliyolipwa na Yanayosubiri:';
+
+  @override
+  String get webAdminReconciliationTab => 'Upatanisho wa Kifedha';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Sababu ya kukataa (si lazima)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Toleo la Programu na Swichi ya Usasishaji wa Lazima';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Ufutaji wa moja kwa moja kwenye notification_retry_queue umefungwa na sheria za Firestore (foleni inayosimamiwa na seva).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Kuandika moja kwa moja kwenye foleni kumefungwa na seva; arifa mpya ya push imetumwa kwa mtumiaji.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Foleni ya kujaribu tena inasimamiwa na seva (huchakatwa kiotomatiki kila dakika 30).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Foleni ya Kujaribu Tena Push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Kipengee cha foleni kimepangwa kujaribiwa tena.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Endesha Uhamishaji';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Tafuta hadithi kwenye seva kwa kichwa au Kitambulisho...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Huwezi kufungia akaunti yako mwenyewe.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Vitendakazi vya Uhamishaji vya Seva (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Muda wa Kusimamishwa';
+
+  @override
+  String get webAdminSystemLogsTab => 'Kumbukumbu za Mfumo (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Nambari ya kumbukumbu ya uhamisho / risiti (si lazima)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Mtumiaji amefungiwa kabisa na ripoti imetatuliwa.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Onyo limetumwa kwa mtumiaji na kurekodiwa.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Mipangilio ya toleo la programu na mustUpdate imehifadhiwa.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Onya Mtumiaji';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Huwezi kutazama wasifu huu kwa wakati huu.';
+
+  @override
+  String get webCoinStoreTab => 'Duka la Sarafu';
+
+  @override
+  String get webDailyViewsTitle => 'Mwenendo wa Utendaji wa Siku 30';
+
+  @override
+  String get webDeletedAccountDesc => 'Akaunti hii ya Codex haitumiki tena.';
+
+  @override
+  String get webExploreStoriesCta => 'Gundua Hadithi';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Ingia ili kusawazisha hadithi ulizohifadhi, orodha za usomaji na maendeleo yako kwenye vifaa vyote.';
+
+  @override
+  String get webLoadError =>
+      'Haikuweza kupakia maktaba yako. Tafadhali jaribu tena.';
+
+  @override
+  String get webLockedRoomBadge => 'CHUMBA KILICHOFUNGWA';
+
+  @override
+  String get webNoChaptersYet => 'Hakuna takwimu za sura bado.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Orodha hii ya usomaji ni ya faragha au haipatikani tena. Ingia kama mmiliki ili kutazama orodha za faragha.';
+
+  @override
+  String get webResetSearchBtn => 'Weka Upya Utafutaji';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Ufikiaji umekataliwa au umepigwa marufuku kwenye klabu hii.';
+
+  @override
+  String get webRoomNotFound => 'Chumba hiki hakikupatikana.';
+
+  @override
+  String get webRoomUnlocked => 'Chumba kimefunguliwa!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Haikuweza kuthibitisha nenosiri. Tafadhali jaribu tena.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Beji maalum ya mfuasi mteja kwenye maoni na vilabu.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Ufikiaji wa papo hapo kwa sura za wateja pekee na za mapema.';
+
+  @override
+  String get webSubBenefitSupport => 'Muunge mkono mwandishi moja kwa moja';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Soma hadithi ili kufungua Codex Wrapped yako!';
+
+  @override
+  String get writeYourScript =>
+      'Andika au bandika maandishi ya sura yako hapa...';
+
+  @override
+  String get writer => 'yameandikwa';
+
+  @override
+  String get yourRank => 'Nafasi Yako';
+
+  @override
+  String get getCoins => 'Pata Sarafu';
+
+  @override
+  String get webAudioPlaybackError => 'Haikuweza kucheza klipu ya sauti.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Pandisha nukuu yako juu zaidi kwenye mlisho wa ugunduzi.';
+
+  @override
+  String get webBoostShort => 'Pandisha';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Cody yako sasa imepandishwa kwa $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody imefutwa.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Hadithi ya $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Haikuweza kupakia Codys zaidi.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Hakuna Codys zilizolingana na kichujio hiki bado.';
+
+  @override
+  String get webPauseAudioCody => 'Sitisha Sauti';
+
+  @override
+  String get webPlayAudioCody => 'Sikiliza Cody ya Sauti';
+
+  @override
+  String get webTipShort => 'Zawadi';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Ongeza Maarifa ya Bonasi';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Vidokezo maalum vya nyuma ya pazia, matukio yaliyofutwa, au maarifa ya siri ya ulimwengu *';
+
+  @override
+  String get worldBonusLoreDeleted =>
+      'Kipengee cha maarifa ya bonasi kimefutwa.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Vidokezo vya nyuma ya pazia vya mwandishi, matukio yaliyofutwa na maarifa ya siri ya ujenzi wa ulimwengu ni mahususi kwa waliojisajili kwa mwandishi, wanachama wa Codex PRO na wenye Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Maarifa Maalum ya Bonasi';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Bei ya Lore Pass (Sarafu 5–25)';
+
+  @override
+  String get worldBonusLoreSaved =>
+      'Kipengee cha maarifa ya bonasi kimehifadhiwa.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'MSAJILI · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Kichwa *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Sura $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Mhusika amefutwa.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Hariri Maarifa ya Bonasi';
+
+  @override
+  String get worldHideSpoilerBtn => 'Ficha Kufichua Hadithi';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return 'Sarafu $price';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Haikuweza kufungua Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass imefunguliwa! Sasa una ufikiaji wa maarifa maalum.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Maarifa Mapya ya Bonasi';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Hakuna maarifa ya bonasi bado. Chapisha vidokezo vya nyuma ya pazia kwa waliojisajili na wenye Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Mwandishi hajachapisha maarifa ya bonasi bado.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Maendeleo: Sura $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Onyesha Upya Ufikiaji';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Onyesha Kufichua Hadithi';
+
+  @override
+  String get worldSignInToUnlockLore => 'Ingia ili Kufungua Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Acha 0 au tupu ili kuonyesha kwa wasomaji wote mara moja.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Kinga ya Kufichua Hadithi · Sura $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Fungua Lore Pass (Sarafu $price)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Inafungua...';
+
+  @override
+  String get foundingAuthorBadge => 'Mwandishi Mwanzilishi Aliyethibitishwa';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Mwandishi Mwanzilishi #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Maombi ya Mwandishi Mwanzilishi';
+
+  @override
+  String get foundingAuthorMenuSub => 'Kwanza 100 · 0% Tume';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'MPANGO WA WAANDISHI 100 WA KWANZA';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Kuwa Mwandishi Mwanzilishi Aliyethibitishwa';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Jiunge na waandishi 100 wa kwanza waliothibitishwa wa Codex. Weka 100% ya mapato ya baada ya duka na ushuru kwa 0% tume ya jukwaa ya Codex, furahia matumizi bila matangazo na uweke muhuri wa kudumu wa Mwandishi Mwanzilishi kwenye wasifu wako.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining kati ya nafasi za $max zimesalia';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Imethibitishwa';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'All 100 Mwanzilishi Mwandishi Slots Je Kujazwa';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Asante kwa nia yako. Maeneo yote 100 ya Waandishi Waanzilishi yamedaiwa.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Ada ya Mfumo wa Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Baada ya duka la lazima (Apple/Google) na ushuru wa kisheria, 100% ya mapato yote yaliyosalia ni yako.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Uzoefu Bila Matangazo';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Soma na uandike kwenye rununu na wavuti bila matangazo kabisa.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Muhuri wa Kuanzisha Uliothibitishwa (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Jitokeze ukiwa na beji yenye nambari ya dhahabu ya Mwanzilishi Mwanzilishi kwenye wasifu na hadithi zako.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Omba ili Uwe Mwandishi Mwanzilishi (100 wa Kwanza)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% ya malipo ya jukwaa baada ya duka/kodi, matumizi bila matangazo na beji iliyothibitishwa ya Mwandishi Mwanzilishi.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Vitabu / Hadithi Zilizoandikwa Hapo awali *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Orodhesha mada za vitabu/riwaya zako zilizochapishwa au zinazoendelea...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel =>
+      'Akaunti za Mitandao ya Kijamii *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube au viungo vya tovuti (kimoja kwa kila mstari au kutengwa kwa koma)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Majukwaa Ambapo Vitabu Vyako Vimechapishwa *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Mfumo mwingine au jina la mchapishaji (si lazima)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Kiungo cha Mauzo ya Vitabu vilivyochapishwa (ikiwa kimechapishwa kwa kuchapishwa)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, n.k.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Wasifu / Dokezo la Mwandishi Fupi (Si lazima)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Iambie timu ya wahariri kwa ufupi kuhusu safari yako ya uandishi...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Wasilisha Ombi la Mwandishi Mwanzilishi';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Sasisha na Utume Upya Maombi';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Ombi lako la Mwandishi Mwanzilishi limepokelewa! Timu yetu ya wahariri itakagua na kuthibitisha maelezo yako.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Maombi Yanayokaguliwa';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Timu yetu ya wahariri inathibitisha vitabu vyako, viungo vya kijamii na historia ya uchapishaji wako. Utaarifiwa mara baada ya kukaguliwa.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Wewe Ni Mwandishi Mwanzilishi Aliyethibitishwa!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Karibu kwenye Founding 100 (#$num). 0% Tume yako ya jukwaa la Codex, ufikiaji bila matangazo, na beji ya Mwandishi Mwanzilishi zinatumika.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Maombi Hayajaidhinishwa';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Unaweza kusasisha viungo vyako vya uthibitishaji na kutuma maombi tena huku nafasi zikiendelea kufunguliwa.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Tafadhali ingiza angalau kitabu kimoja au kichwa cha hadithi.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Tafadhali ingiza angalau akaunti moja ya mitandao ya kijamii.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Tafadhali chagua au ingiza angalau jukwaa moja la uchapishaji.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Kiungo cha mauzo lazima kianze na https:// au http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Waandishi Waanzilishi';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Hakuna programu za Mwandishi Mwanzilishi katika kichujio hiki.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Thibitisha na Uidhinishe';
+
+  @override
+  String get foundingAuthorAdminReject => 'Kataa';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Batilisha Hali';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Sababu ya hiari iliyoonyeshwa kwa mwombaji...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Chanzo: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Ungependa kuidhinisha mwandishi huyu kama Mwandishi Mwanzilishi Aliyethibitishwa? Watapokea nafasi ya kudumu (kati ya 100), 0% ya tume ya jukwaa ya Codex, na ufikiaji bila matangazo.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Je, ungependa kubatilisha hali ya Mwanzilishi wa Mwandishi kutoka kwa mtumiaji huyu na ufungue nafasi yake?';
+
+  @override
+  String get walletV3Eyebrow => 'MWANDISHI HAZINA & MAPATO';
+
+  @override
+  String get walletV3Title => 'Mwandishi Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'KUANZISHA #$num · 0% ADA YA JUKWAA';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'KAWAIDA · 70% SHIRIKI MWANDISHI';
+
+  @override
+  String get walletV3WithdrawableLabel => 'USAWA WA WAVU UNAOWEZA KUONDOLEWA';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Kiwango cha chini cha lengo la malipo: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Tayari kujiondoa';
+
+  @override
+  String get walletV3WithdrawCta => 'Omba Malipo';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Manufaa ya Mwandishi Mwanzilishi: Umehifadhi $amount katika ada za jukwaa la Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Mapato halisi ya Maisha';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Inasubiri Malipo';
+
+  @override
+  String get walletV3StatPaidOut => 'Jumla Imelipwa';
+
+  @override
+  String get walletV3StatReaderCoins => 'Mkoba wa Sarafu ya Msomaji';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Imelipwa · $bonus Bonasi';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparent Unit Economics';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Duka la TR: Sarafu 1 = 3.00 ₺ → Duka la posta/chavu cha ushuru 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Duka la Kimataifa: Sarafu 1 = \$0.25 → Duka la posta/hali ya kodi \$0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Kama Mwandishi Mwanzilishi Aliyethibitishwa, Codex inatoza 0% ada ya mfumo. Baada ya tume ya lazima ya duka la Apple/Google na ushuru wa kisheria, 100% ya mapato yote huenda kwako.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Baada ya tume ya lazima ya duka la Apple/Google na ushuru wa kisheria, 70% ya mapato yote huenda kwa mwandishi na 30% hulipa ada ya jukwaa ya Codex. 0% ada ya ziada ya uondoaji.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Uchanganuzi wa Mapato ya Maisha';
+
+  @override
+  String get walletV3CatSales => 'Mauzo ya Sura na Hadithi';
+
+  @override
+  String get walletV3CatSubs => 'Usajili wa Waandishi';
+
+  @override
+  String get walletV3CatTips => 'Vidokezo na Ufadhili';
+
+  @override
+  String get walletV3CatCoAuthor => 'Hisa za Mwandishi Mwenza';
+
+  @override
+  String get walletV3CatLegacy => 'Salio Lililofungwa Kabla ya v3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Mchanganyiko Asili wa Kisomaji: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Maombi ya Malipo';
+
+  @override
+  String get walletV3LedgerTitle => 'Leja ya Muamala';
+
+  @override
+  String get walletV3FilterAll => 'Wote';
+
+  @override
+  String get walletV3FilterSales => 'Mauzo';
+
+  @override
+  String get walletV3FilterSubs => 'Usajili';
+
+  @override
+  String get walletV3FilterTips => 'Vidokezo';
+
+  @override
+  String get walletV3FilterPayouts => 'Malipo';
+
+  @override
+  String get walletV3OriginTr => 'Dimbwi la TR';
+
+  @override
+  String get walletV3OriginUsd => 'Global USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonasi';
+
+  @override
+  String get walletV3OriginMixed => 'Imechanganywa';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Ada ya Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Ada ya Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Barua pepe ya Wise, barua pepe ya PayPal, au maelezo ya SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Ghairi Ombi';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Rejea ya Uhamisho: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Bado hakuna miamala ya kifedha inayolingana na kichujio hiki.';
 }

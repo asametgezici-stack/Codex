@@ -278,7 +278,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                             _buildHeaderAction(
                               context,
                               Icons.edit_outlined,
-                              l10n.edit.toUpperCase(),
+                              folioUpper(context, l10n.edit),
                               () => _openEditProfile(context, widget.userData),
                               isPrimary: true,
                             ),
@@ -325,6 +325,10 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                     UserBadgeWidget(userData: widget.userData, iconSize: 19),
                   ],
                 ),
+                if (widget.userData['isFoundingAuthor'] == true) ...[
+                  const SizedBox(height: 6),
+                  _buildFoundingAuthorSealPill(l10n),
+                ],
                   const SizedBox(height: 3),
 
                   Wrap(
@@ -408,6 +412,51 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFoundingAuthorSealPill(AppLocalizations l10n) {
+    final dynamic rawNum = widget.userData['foundingAuthorNumber'];
+    final int? numVal = rawNum is num
+        ? rawNum.toInt()
+        : (rawNum is String ? int.tryParse(rawNum) : null);
+    final String label = (numVal != null && numVal > 0)
+        ? l10n.foundingAuthorBadgeNum('$numVal')
+        : l10n.foundingAuthorBadge;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1017),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.7),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.workspace_premium_rounded,
+            size: 13.5,
+            color: Color(0xFFF59E0B),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.mono(
+                color: const Color(0xFFFDE68A),
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.35,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -596,50 +645,57 @@ class _ProfileHeaderState extends State<ProfileHeader> {
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       borderRadius: FolioMetrics.midRadius,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _buildCompactStat(
-            context,
-            l10n.followers,
-            widget.userData['followerCount'] ?? 0,
-            () => Navigator.push(
+          Expanded(
+            child: _buildCompactStat(
               context,
-              MaterialPageRoute(
-                builder: (c) => FollowListScreen(
-                  userId: widget.currentUserId,
-                  isFollowers: true,
+              l10n.followers,
+              widget.userData['followerCount'] ?? 0,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => FollowListScreen(
+                    userId: widget.currentUserId,
+                    isFollowers: true,
+                  ),
                 ),
               ),
             ),
           ),
           _buildCompactDivider(t),
-          _buildCompactStat(
-            context,
-            l10n.following,
-            stats['following'] ?? 0,
-            () => Navigator.push(
+          Expanded(
+            child: _buildCompactStat(
               context,
-              MaterialPageRoute(
-                builder: (c) => FollowListScreen(
-                  userId: widget.currentUserId,
-                  isFollowers: false,
+              l10n.following,
+              stats['following'] ?? 0,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => FollowListScreen(
+                    userId: widget.currentUserId,
+                    isFollowers: false,
+                  ),
                 ),
               ),
             ),
           ),
           _buildCompactDivider(t),
-          _buildCompactStat(
-            context,
-            l10n.works,
-            stats['works'] ?? 0,
-            widget.onTapStories,
+          Expanded(
+            child: _buildCompactStat(
+              context,
+              l10n.works,
+              stats['works'] ?? 0,
+              widget.onTapStories,
+            ),
           ),
           _buildCompactDivider(t),
-          _buildCompactStat(
-            context,
-            l10n.metricReads,
-            stats['views'] ?? 0,
-            widget.onTapReads,
+          Expanded(
+            child: _buildCompactStat(
+              context,
+              l10n.metricReads,
+              stats['views'] ?? 0,
+              widget.onTapReads,
+            ),
           ),
         ],
       ),
@@ -868,10 +924,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
       'channelDisplayName': result['channelDisplayName'],
     };
 
-    if (result['latitude'] != null && result['longitude'] != null) {
-      updates['latitude'] = result['latitude'];
-      updates['longitude'] = result['longitude'];
-    }
+    // Never write raw GPS latitude/longitude onto public user documents
     if (result['newProfileImage'] != null) {
       updates['profilePic'] = result['newProfileImage'];
     }
@@ -880,10 +933,36 @@ class _ProfileHeaderState extends State<ProfileHeader> {
       updates['coverPic'] = result['newCoverImage'];
     }
 
-    await userRef.update(updates);
-
     // Only write birthDate if non-empty (prevents blanking out stored birthDate!)
     final newBirthDate = (result['birthDate'] ?? '').toString().trim();
+    if (newBirthDate.isNotEmpty) {
+      final parsedDob = DateTime.tryParse(newBirthDate);
+      if (parsedDob != null) {
+        final now = DateTime.now();
+        int age = now.year - parsedDob.year;
+        if (now.month < parsedDob.month ||
+            (now.month == parsedDob.month && now.day < parsedDob.day)) {
+          age--;
+        }
+        if (age < 18) {
+          updates['hideFollowLists'] = true;
+        }
+      }
+    }
+
+    await userRef.update(updates);
+
+    // Keep public user_stats mirror synchronized for Web SSR & search
+    FirebaseFirestore.instance.collection('user_stats').doc(widget.currentUserId).set({
+      'name': cleanName,
+      'name_lowercase': cleanName.toLowerCase(),
+      if (result['newProfileImage'] != null)
+        'profilePic': result['newProfileImage'],
+      if (updates.containsKey('hideFollowLists'))
+        'hideFollowLists': updates['hideFollowLists'],
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true)).catchError((_) {});
+
     if (newBirthDate.isNotEmpty) {
       await userRef.collection('private').doc('account').set({
         'birthDate': newBirthDate,

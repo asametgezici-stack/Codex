@@ -10,7 +10,7 @@ import '../../skeleton/skeleton_loaders.dart';
 
 /// Publicly visible "Abonelikleri" (Subscriptions) profile tab.
 /// Lists every writer that `userId` currently holds an active, unexpired subscription to.
-class SubscriptionsTab extends StatelessWidget {
+class SubscriptionsTab extends StatefulWidget {
   final String userId;
   final bool isOwnProfile;
 
@@ -19,6 +19,44 @@ class SubscriptionsTab extends StatelessWidget {
     required this.userId,
     this.isOwnProfile = false,
   });
+
+  @override
+  State<SubscriptionsTab> createState() => _SubscriptionsTabState();
+}
+
+class _SubscriptionsTabState extends State<SubscriptionsTab> {
+  Stream<QuerySnapshot>? _subsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _initStream();
+  }
+
+  @override
+  void didUpdateWidget(covariant SubscriptionsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId) {
+      _initStream();
+    }
+  }
+
+  void _initStream() {
+    if (widget.userId.isEmpty) {
+      _subsStream = null;
+      return;
+    }
+    _subsStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.userId)
+        .collection('activeSubscriptions')
+        .orderBy('subscribedAt', descending: true)
+        .limit(50)
+        .snapshots();
+  }
+
+  String get userId => widget.userId;
+  bool get isOwnProfile => widget.isOwnProfile;
 
   String _formatDate(Timestamp? timestamp) {
     if (timestamp == null) return '';
@@ -31,18 +69,12 @@ class SubscriptionsTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
 
-    if (userId.isEmpty) {
+    if (userId.isEmpty || _subsStream == null) {
       return const SizedBox.shrink();
     }
 
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .collection('activeSubscriptions')
-          .orderBy('subscribedAt', descending: true)
-          .limit(100)
-          .snapshots(),
+      stream: _subsStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const SingleChildScrollView(

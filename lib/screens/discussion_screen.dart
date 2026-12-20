@@ -134,7 +134,7 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
               ),
               actions: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: 14),
                   child: Center(
                     child: FolioIconButton(
                       icon: Icons.search_rounded,
@@ -146,19 +146,6 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                           searchHint: l10n.searchBook,
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 14),
-                  child: Center(
-                    child: FolioIconButton(
-                      icon: Icons.edit_note_rounded,
-                      size: 40,
-                      iconColor: Colors.white,
-                      backgroundColor: t.signalCoral,
-                      borderColor: t.signalCoral,
-                      onPressed: _showCreatePostDialog,
                     ),
                   ),
                 ),
@@ -175,21 +162,6 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
         },
         body: _buildFeed(l10n, Theme.of(context).brightness == Brightness.dark),
       ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(
-            bottom: 85 + MediaQuery.of(context).padding.bottom),
-        child: FloatingActionButton(
-          onPressed: _showCreatePostDialog,
-          backgroundColor: t.signalCoral,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-          ),
-          child: const Icon(Icons.edit_rounded, size: 22),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 

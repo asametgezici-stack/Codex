@@ -2296,7 +2296,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Trên trang chi tiết của một câu chuyện';
 
   @override
-  String get birKanalSecin => 'Chọn một kênh';
+  String get birKanalSecin => 'Chọn một Câu lạc bộ sách';
 
   @override
   String get birKullanici => 'một người dùng';
@@ -3009,47 +3009,47 @@ class AppLocalizationsVi extends AppLocalizations {
   String get changeProfilePhoto => 'Thay đổi ảnh hồ sơ';
 
   @override
-  String get channelCreated => 'Kênh được tạo thành công';
+  String get channelCreated => 'Đã tạo Câu lạc bộ sách thành công';
 
   @override
-  String get channelDeleted => 'Đã xóa kênh';
+  String get channelDeleted => 'Đã xóa Câu lạc bộ sách';
 
   @override
   String get channelDesc => 'Mô tả';
 
   @override
-  String get channelDescription => 'Mô tả kênh';
+  String get channelDescription => 'Mô tả câu lạc bộ';
 
   @override
-  String get channelId => 'ID kênh';
+  String get channelId => 'ID Câu lạc bộ sách';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Đã sao chép ID kênh vào bảng nhớ tạm';
+      'Đã sao chép ID Câu lạc bộ sách vào khay nhớ tạm';
 
   @override
   String get channelMembers => 'Thành viên';
 
   @override
-  String get channelName => 'Tên kênh';
+  String get channelName => 'Tên câu lạc bộ';
 
   @override
   String get channelNameHint => 'Ví dụ: Câu lạc bộ sách';
 
   @override
-  String get channelNameOnProfile => 'Tên kênh trên hồ sơ';
+  String get channelNameOnProfile => 'Tên Câu lạc bộ sách trên hồ sơ';
 
   @override
-  String get channelOwner => 'CHỦ SỞ HỮU KÊNH';
+  String get channelOwner => 'NGƯỜI SÁNG LẬP CÂU LẠC BỘ';
 
   @override
-  String get channelTitle => 'Channel';
+  String get channelTitle => 'Câu lạc bộ sách';
 
   @override
-  String get channelType => 'Loại kênh';
+  String get channelType => 'Loại Câu lạc bộ sách';
 
   @override
-  String get channels => 'Kênh';
+  String get channels => 'Câu lạc bộ sách';
 
   @override
   String get chapter => 'chương';
@@ -3552,7 +3552,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nTôi đã phát hiện ra Cody tuyệt vời này trên ứng dụng Codex! ✨\nTải xuống ngay: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nTôi đã phát hiện ra Cody tuyệt vời này trên ứng dụng Codex! ✨\nTải xuống ngay: https://codexstories.com';
   }
 
   @override
@@ -4068,10 +4068,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createButton => 'Tạo';
 
   @override
-  String get createChannel => 'Tạo kênh';
+  String get createChannel => 'Tạo câu lạc bộ sách';
 
   @override
-  String get createChannelTitle => 'Tạo kênh';
+  String get createChannelTitle => 'Tạo câu lạc bộ sách';
 
   @override
   String get createCody => 'Tạo Cody';
@@ -4111,7 +4111,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createTestData => 'TẠO DỮ LIỆU KIỂM TRA (50 NGƯỜI DÙNG)';
 
   @override
-  String get createTextChannel => 'Tạo kênh văn bản';
+  String get createTextChannel => 'Tạo phòng văn bản';
 
   @override
   String get createdBoards => 'Bảng đã tạo';
@@ -4193,7 +4193,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String dailyReadingStreak(int count) {
-    return '${count}day reading streak';
+    return 'Chuỗi đọc $count ngày';
   }
 
   @override
@@ -4324,14 +4324,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tất cả các thông báo sẽ bị xóa. Bạn có chắc không?';
 
   @override
-  String get deleteChannel => 'Xóa kênh';
+  String get deleteChannel => 'Xóa câu lạc bộ sách';
 
   @override
-  String get deleteChannel1 => 'Xóa kênh?';
+  String get deleteChannel1 => 'Xóa Câu lạc bộ sách?';
 
   @override
   String get deleteChannelConfirm =>
-      'Bạn có chắc chắn muốn xóa kênh này không? Không thể hoàn tác.';
+      'Bạn có chắc chắn muốn xóa câu lạc bộ sách này không? Hành động này không thể hoàn tác.';
 
   @override
   String get deleteChapter => 'Xóa chương';
@@ -4853,10 +4853,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editAudioChapter => 'Chỉnh sửa chương';
 
   @override
-  String get editChannel => 'Chỉnh sửa kênh';
+  String get editChannel => 'Chỉnh sửa câu lạc bộ sách';
 
   @override
-  String get editChannel1 => 'Chỉnh sửa kênh';
+  String get editChannel1 => 'Chỉnh sửa câu lạc bộ sách';
 
   @override
   String get editChapter => 'Chỉnh sửa chương';
@@ -6571,7 +6571,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Bạn có thể trò chuyện trực tiếp với người dùng khác bằng cách sử dụng tính năng nhắn tin trong ứng dụng, bạn cũng có thể tham gia các kênh cộng đồng cho các cuộc trò chuyện nhóm được tổ chức xung quanh các chủ đề cụ thể.';
+      'Bạn có thể trò chuyện riêng tư một-một với người dùng khác bằng tính năng nhắn tin trong ứng dụng. Bạn cũng có thể tham gia các Câu lạc bộ sách để trò chuyện nhóm xoay quanh những câu chuyện và chủ đề cụ thể.';
 
   @override
   String get helpFaq21Q => 'Làm thế nào để chat / nhắn tin hoạt động?';
@@ -7394,7 +7394,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get join => 'Tham gia';
 
   @override
-  String get joinChannel => 'Tham gia kênh';
+  String get joinChannel => 'Tham gia câu lạc bộ';
 
   @override
   String get joinRoom => 'Tham gia phòng';
@@ -7445,17 +7445,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kalpCarpintisi => 'Tim đập nhanh';
 
   @override
-  String get kanalBulunamadi => 'Không tìm thấy kênh.';
+  String get kanalBulunamadi => 'Không tìm thấy Câu lạc bộ sách.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Chưa có tin nhắn nào được gửi đến kênh.';
+      'Chưa có tin nhắn nào được gửi trong câu lạc bộ sách này.';
 
   @override
-  String get kanallar => 'Kênh';
+  String get kanallar => 'Câu lạc bộ sách';
 
   @override
-  String get kanallardaAra => 'Tìm kiếm trong các kênh...';
+  String get kanallardaAra => 'Tìm kiếm trong câu lạc bộ sách...';
 
   @override
   String get kapagiDegistir => 'Thay thế bìa';
@@ -7561,7 +7561,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kategoriZorunlu => 'LOẠI *';
 
   @override
-  String get kategorilerVeKanallar => 'Danh mục và Kênh';
+  String get kategorilerVeKanallar => 'Danh mục và Phòng';
 
   @override
   String get kategorisiz => 'Chưa phân loại';
@@ -7877,14 +7877,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các nhà văn được xếp hạng hàng đầu, các tác phẩm thịnh hành và độc giả tích cực nhất trên Codex';
 
   @override
-  String get leaveChannel => 'Rời khỏi kênh';
+  String get leaveChannel => 'Rời Câu lạc bộ sách';
 
   @override
-  String get leaveChannel1 => 'Rời khỏi kênh?';
+  String get leaveChannel1 => 'Rời Câu lạc bộ sách?';
 
   @override
   String get leaveChannelConfirm =>
-      'Bạn có chắc chắn muốn rời khỏi kênh này không?';
+      'Bạn có chắc chắn muốn rời khỏi câu lạc bộ sách này không?';
 
   @override
   String get legalAndDisclaimer =>
@@ -8158,7 +8158,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get locked => 'ĐÃ KHÓA';
 
   @override
-  String get lockedChannel => 'Kênh bị khóa (Đã mã hóa)';
+  String get lockedChannel => 'Phòng bị khóa (bảo vệ bằng mật khẩu)';
 
   @override
   String get lockedChapter => 'Chương bị khóa';
@@ -8972,7 +8972,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noBookmarks => 'Chưa có dấu trang nào.';
 
   @override
-  String get noChannels => 'Chưa có kênh nào. Tạo một cái!';
+  String get noChannels => 'Chưa có câu lạc bộ sách nào.';
 
   @override
   String get noChapters => 'Chưa có chương nào.';
@@ -9520,7 +9520,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onlineStatus => 'Trực tuyến';
 
   @override
-  String get onlyAdminsCanPost => 'Chỉ quản trị viên mới có thể đăng bài.';
+  String get onlyAdminsCanPost =>
+      'Chỉ quản trị viên câu lạc bộ mới có thể đăng bài trong phòng này.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9944,7 +9945,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pleaseRecordAudio => 'Vui lòng ghi lại âm thanh';
 
   @override
-  String get pleaseSelectAChannel => 'Vui lòng chọn một hình ảnh kênh';
+  String get pleaseSelectAChannel => 'Vui lòng chọn ảnh cho câu lạc bộ sách';
 
   @override
   String get podcastAudioStudioHeader => 'Studio âm thanh // rec';
@@ -10352,7 +10353,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Tên kênh trong hồ sơ';
+  String get profildekiKanalAdi => 'Tên Câu lạc bộ sách trong hồ sơ';
 
   @override
   String get profile => 'Hồ sơ';
@@ -11371,7 +11372,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchByUsername => 'Tìm kiếm theo tên người dùng...';
 
   @override
-  String get searchChannels => 'Tìm kiếm kênh';
+  String get searchChannels => 'Tìm kiếm câu lạc bộ sách...';
 
   @override
   String get searchChapterHint => 'Tìm kiếm tên chương hoặc số chương...';
@@ -11758,7 +11759,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shareAtTime => 'Chia sẻ vào thời điểm';
 
   @override
-  String get shareChannel => 'Chia sẻ kênh';
+  String get shareChannel => 'Chia sẻ Câu lạc bộ sách';
 
   @override
   String get shareImage => 'Chia sẻ hình ảnh';
@@ -11810,7 +11811,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Chia sẻ lên kênh';
+  String get shareToChannel => 'Chia sẻ đến Câu lạc bộ sách';
 
   @override
   String get shareVideo => 'Chia sẻ video';
@@ -13036,10 +13037,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get termsOfUseTitle => 'Điều khoản sử dụng';
 
   @override
-  String get textChannel => 'Kênh văn bản';
+  String get textChannel => 'Phòng văn bản';
 
   @override
-  String get textChannels => 'KÊNH VĂN BẢN';
+  String get textChannels => 'PHÒNG VĂN BẢN';
 
   @override
   String get theme => 'chủ đề';
@@ -13975,7 +13976,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Bạn có thể trò chuyện trực tiếp với những người dùng khác thông qua tin nhắn trong ứng dụng. Bạn cũng có thể tham gia trò chuyện nhóm bằng cách tham gia các kênh cộng đồng. Các kênh được tổ chức xung quanh các chủ đề cụ thể.';
+      'Bạn có thể trò chuyện một-một với người dùng khác qua tin nhắn trong ứng dụng. Bạn cũng có thể tham gia trò chuyện nhóm bằng cách gia nhập các Câu lạc bộ sách được tổ chức theo truyện và chủ đề.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14240,7 +14241,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Hãy tiếp tục tương tác thông qua các câu lạc bộ sách, các chủ đề thảo luận, các kênh nhắn tin và bảng xếp hạng hàng tuần.';
+      'Tiếp tục tương tác qua câu lạc bộ sách, chủ đề thảo luận, tin nhắn và bảng xếp hạng hằng tuần.';
 
   @override
   String get webAboutCard4Title => 'Cộng đồng Live Community';
@@ -14976,10 +14977,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tốt nhất là cập nhật mật khẩu tài khoản của bạn một cách an toàn.';
 
   @override
-  String get webChannelDefault => 'Channel';
+  String get webChannelDefault => 'Câu lạc bộ sách';
 
   @override
-  String get webChannelImageSelected => 'Hình ảnh được chọn cho kênh';
+  String get webChannelImageSelected => 'Đã chọn ảnh Câu lạc bộ sách';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15139,7 +15140,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get webCommentsUpper => 'COMMENTS';
 
   @override
-  String get webCommunityChannelsFeature => 'Các kênh của cộng đồng';
+  String get webCommunityChannelsFeature => 'Câu lạc bộ sách';
 
   @override
   String get webCommunityUpper => 'CỘNG ĐỒNG';
@@ -15966,7 +15967,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Đăng nhập để trò chuyện với độc giả và nhà văn và tham gia các kênh.';
+      'Đăng nhập để trò chuyện với độc giả, tác giả và tham gia các câu lạc bộ sách.';
 
   @override
   String get webMicPermissionDenied => 'Cho phép microphone bị từ chối.';
@@ -16492,7 +16493,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Những lời nói thù ghét, quấy rối, đe dọa và chia sẻ thông tin cá nhân không được phép bị cấm nghiêm ngặt trong các cuộc thảo luận, bình luận và các kênh nhắn tin.';
+      'Ngôn từ thù ghét, quấy rối, đe dọa và chia sẻ trái phép thông tin cá nhân bị nghiêm cấm trong các cuộc thảo luận, bình luận và câu lạc bộ sách.';
 
   @override
   String get webRule1Title => '1. giao tiếp tôn trọng & an toàn';
@@ -16559,7 +16560,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Chọn một cuộc trò chuyện hoặc kênh từ danh sách bên trái.';
+      'Chọn một cuộc trò chuyện hoặc câu lạc bộ sách từ danh sách.';
 
   @override
   String get webSelectCover => 'Chọn trang bìa';
@@ -17084,7 +17085,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Lên lên hình ảnh kênh';
+  String get webUploadChannelImage => 'Tải lên ảnh Câu lạc bộ sách';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17441,10 +17442,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Writing calendar';
+  String get webWritingCalendar => 'Lịch viết lách';
 
   @override
-  String get webWritingStreak => 'Writing streak';
+  String get webWritingStreak => 'Chuỗi ngày viết';
 
   @override
   String get webWritingStyleFieldLabel => 'Phong cách viết';
@@ -17673,7 +17674,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wrappedWriterSoul => 'Tâm hồn nhà văn';
 
   @override
-  String get wrappedWriterSoulDesc => 'từ viết';
+  String get wrappedWriterSoulDesc => 'từ đã viết';
 
   @override
   String wrappedYourYear(int year) {
@@ -18212,7 +18213,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Bạn đã có một kênh. Bạn chỉ có thể tạo một kênh.';
+      'Bạn đã có một câu lạc bộ sách rồi. Bạn chỉ có thể tạo một câu lạc bộ miễn phí.';
 
   @override
   String get zirveOdakClimax => 'TẬP TRUNG THƯỢNG ĐỈNH (CLIMAX)';
@@ -18466,7 +18467,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get webManageInApp => 'Quản lý kế hoạch';
 
   @override
-  String get webMessages => 'Thông điệp & kênh';
+  String get webMessages => 'Tin nhắn & Câu lạc bộ sách';
 
   @override
   String get webMoodLabel => 'Tâm trạng đọc sách';
@@ -19820,7 +19821,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noDescriptionProvided => 'Chưa có mô tả.';
 
   @override
-  String get unnamedChannel => 'Kênh chưa đặt tên';
+  String get unnamedChannel => 'Câu lạc bộ sách chưa đặt tên';
 
   @override
   String get noDescriptionShort => 'Không có mô tả';
@@ -20280,4 +20281,2460 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Không bắt buộc';
+
+  @override
+  String get ageDeclarationTitle => 'Xác nhận độ tuổi';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Chỉ chọn một tuyên bố phù hợp với bạn. Bạn phải chọn một mục để tiếp tục.';
+
+  @override
+  String get ageDeclaration13Plus => 'Tôi xác nhận mình từ 13 tuổi trở lên.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Bạn có thể sử dụng ứng dụng, nhưng các truyện được đánh dấu 18+ vẫn bị khóa.';
+
+  @override
+  String get ageDeclaration18Plus => 'Tôi xác nhận mình từ 18 tuổi trở lên.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Lựa chọn này mở khóa truyện 18+. Chỉ chọn nếu điều này đúng với bạn.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Truyện này có thể chứa ngôn từ dành cho người lớn và cần nhãn 18+. Hãy gắn nhãn 18+ hoặc chỉnh sửa văn bản trước khi xuất bản.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Ẩn nội dung bị báo cáo này khỏi độc giả? Báo cáo chương sẽ ẩn toàn bộ truyện. Bạn có thể khôi phục sau.';
+
+  @override
+  String get adminModerationRestore => 'Khôi phục nội dung';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Theo dõi Danh sách được bảo vệ';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Vì sự an toàn của người dùng trong độ tuổi 13-17, người theo dõi và danh sách theo dõi là riêng tư và chỉ chủ tài khoản mới được xem.';
+
+  @override
+  String get updatesAndNews => 'Cập nhật & Tin tức';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Nhật ký thay đổi nền tảng, bản phát hành và thông báo chính thức';
+
+  @override
+  String get updatesFilterAll => 'Tất cả';
+
+  @override
+  String get updatesCategoryUpdate => 'cập nhật';
+
+  @override
+  String get updatesCategoryFeature => 'Tính năng mới';
+
+  @override
+  String get updatesCategoryNews => 'Tin tức';
+
+  @override
+  String get updatesCategoryMaintenance => 'thông báo';
+
+  @override
+  String get updatesEmptyTitle => 'Tất cả các bạn đều bị cuốn theo';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Các bản cập nhật, tính năng và thông báo chính thức mới của nền tảng sẽ xuất hiện tại đây.';
+
+  @override
+  String get updatesNewBadge => 'MỚI';
+
+  @override
+  String get updatesPinnedBadge => 'ĐƯỢC ĐÁNH DẤU';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Tự động dịch cho ngôn ngữ của bạn';
+
+  @override
+  String get updatesMarkAllRead => 'Đánh dấu tất cả đã đọc';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Gửi thông báo đẩy tới tất cả người dùng';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Cung cấp thông báo đẩy được bản địa hóa bằng tất cả 60 ngôn ngữ';
+
+  @override
+  String get updatesPublishButton => 'Xuất bản & Dịch (60 ngôn ngữ)';
+
+  @override
+  String get updatesTranslatingProgress => 'Dịch sang 60 ngôn ngữ...';
+
+  @override
+  String get updatesAdminTabFeed => 'Tin tức & Cập nhật';
+
+  @override
+  String get updatesAdminTabPopups => 'Biểu ngữ bật lên';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Thẻ phiên bản (tùy chọn, ví dụ: v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Ghim lên đầu';
+
+  @override
+  String get updatesPushSentLabel => 'Đẩy gửi';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Nhắn tin trực tiếp bị hạn chế bởi các quy tắc an toàn cho trẻ em hoặc cài đặt quyền riêng tư của người dùng.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Quyền riêng tư & An toàn';
+
+  @override
+  String get dmPolicyTitle => 'Ai có thể gửi tin nhắn trực tiếp cho bạn?';
+
+  @override
+  String get dmPolicyEveryone => 'mọi người';
+
+  @override
+  String get dmPolicyFollowing => 'Những người tôi theo dõi';
+
+  @override
+  String get dmPolicyNone => 'không có ai';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Ẩn người theo dõi và danh sách theo dõi của tôi';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Chỉ bạn mới có thể xem danh sách theo dõi của mình (luôn được bật cho độ tuổi 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Thẻ bị tắt tiếng';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Ẩn những câu chuyện có chứa các thẻ này khỏi nguồn cấp dữ liệu khám phá của bạn.';
+
+  @override
+  String get mutedTagsInputHint => 'Thêm thẻ (ví dụ: kinh dị, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Lưu trữ kiểm duyệt';
+
+  @override
+  String get adminAutoQuarantineBadge => 'TỰ ĐỘNG KIỂM SOÁT';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Ẩn & Lưu trữ';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Khôi phục từ vùng cách ly';
+
+  @override
+  String get adminContentHiddenArchived => 'Nội dung bị ẩn và lưu trữ.';
+
+  @override
+  String get adminContentRestored => 'Nội dung được khôi phục từ vùng cách ly.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Xây dựng lại bảng xếp hạng';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Bảng xếp hạng được làm mới rõ ràng.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Thông báo trực tiếp cho người dùng và sửa chữa hồ sơ';
+
+  @override
+  String get adminRepairProfilesBtn => 'Sửa chữa hồ sơ bị thiếu';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Làm sạch ID nổi bật không hợp lệ';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Đã hoàn tất dọn dẹp nổi bật';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Hiển thị phần Lựa chọn của biên tập viên trên Trang chủ';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Nhập từ Danh sách đọc của người dùng';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Phiên bản ứng dụng, liên kết cửa hàng & xây dựng thương hiệu';
+
+  @override
+  String get adminEconomySettingsTitle => 'Cài đặt tiết kiệm';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Thiết lập gói mặc định';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Di chuyển các chương trả phí';
+
+  @override
+  String get accountSuspendedTitle => 'Tài khoản bị đình chỉ';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Tài khoản của bạn đã bị đình chỉ do vi phạm nguyên tắc cộng đồng Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Trung tâm chỉ huy';
+
+  @override
+  String get adminCmdStories => 'Truyện';
+
+  @override
+  String get adminCmdCommunity => 'cộng đồng';
+
+  @override
+  String get adminCmdRegistries => 'Tên người dùng & Thẻ';
+
+  @override
+  String get adminCmdLedger => 'Sổ cái tiền xu';
+
+  @override
+  String get adminCmdAuditLogs => 'Nhật ký kiểm tra';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Biện pháp trừng phạt người dùng & An toàn độ tuổi';
+
+  @override
+  String get adminDeletedUsersTab => 'Người dùng đã xóa';
+
+  @override
+  String get adminManageUserBtn => 'Quản lý';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Tài khoản bị đình chỉ và xác thực bị thu hồi.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Đã dỡ bỏ tạm ngưng và khôi phục xác thực.';
+
+  @override
+  String get storePackDesc50 =>
+      'Mở khóa các chương trả phí đầu tiên của bạn và hỗ trợ các tác giả yêu thích.';
+
+  @override
+  String get storePackDesc100 =>
+      'Đọc các sê-ri đang diễn ra một cách suôn sẻ với mức tiết kiệm 5% cho mỗi xu.';
+
+  @override
+  String get storePackDesc500 =>
+      'Lý tưởng cho việc đăng ký tiểu thuyết đầy đủ và nhà văn với mức tiết kiệm 10%.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Gói thu thập giá trị tốt nhất dành cho độc giả cuồng nhiệt với mức tiết kiệm 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Đọc không có quảng cáo, +45 xu thưởng hàng tháng và đặc quyền PRO độc quyền.';
+
+  @override
+  String get storePerMonth => '/ tháng';
+
+  @override
+  String get chatV2PrimaryTab => 'Chính';
+
+  @override
+  String get chatV2RequestsTab => 'Tin nhắn chờ';
+
+  @override
+  String get chatV2UnreadFilter => 'Chưa đọc';
+
+  @override
+  String get chatV2ArchivedFilter => 'Đã lưu trữ';
+
+  @override
+  String get chatV2SearchChatsHint =>
+      'Tìm kiếm cuộc trò chuyện hoặc mọi người...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Tìm trong cuộc trò chuyện...';
+
+  @override
+  String get chatV2Online => 'Đang hoạt động';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Hoạt động lần cuối $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Ghim cuộc trò chuyện';
+
+  @override
+  String get chatV2UnpinChat => 'Bỏ ghim cuộc trò chuyện';
+
+  @override
+  String get chatV2MuteChat => 'Tắt thông báo';
+
+  @override
+  String get chatV2UnmuteChat => 'Bật thông báo';
+
+  @override
+  String get chatV2ArchiveChat => 'Lưu trữ';
+
+  @override
+  String get chatV2UnarchiveChat => 'Bỏ lưu trữ';
+
+  @override
+  String get chatV2MarkRead => 'Đánh dấu là đã đọc';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Yêu cầu tin nhắn';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Chấp nhận để chuyển cuộc trò chuyện này sang mục Chính và chia sẻ trạng thái đã xem.';
+
+  @override
+  String get chatV2AcceptRequest => 'Chấp nhận';
+
+  @override
+  String get chatV2DeclineRequest => 'Từ chối';
+
+  @override
+  String get chatV2DeleteForMe => 'Xóa ở phía tôi';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Thu hồi với mọi người';
+
+  @override
+  String get chatV2ShareStory => 'Chia sẻ truyện';
+
+  @override
+  String get chatV2ShareQuote => 'Chia sẻ trích dẫn';
+
+  @override
+  String get chatV2PickStoryTitle => 'Chọn một truyện để chia sẻ';
+
+  @override
+  String get chatV2QuoteHint => 'Viết một câu hoặc trích dẫn yêu thích...';
+
+  @override
+  String get chatV2CaptionHint => 'Thêm chú thích...';
+
+  @override
+  String get chatV2RecordingVoice => 'Đang ghi âm...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Cần quyền truy cập micro để gửi tin nhắn thoại.';
+
+  @override
+  String get chatV2ChatInfo => 'Thông tin cuộc trò chuyện';
+
+  @override
+  String get chatV2SharedMedia => 'Phương tiện & Truyện đã chia sẻ';
+
+  @override
+  String get chatV2NoSharedMedia => 'Chưa có phương tiện nào được chia sẻ.';
+
+  @override
+  String get chatV2Copied => 'Đã sao chép vào bảng nhớ tạm';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count tin mới';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Tính năng nhắn tin trực tiếp không khả dụng do cài đặt an toàn hoặc quyền riêng tư của tài khoản.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Vì sự an toàn của bạn, không được phép chia sẻ số điện thoại hoặc liên kết trò chuyện bên ngoài.';
+
+  @override
+  String get chatV2LoadOlder => 'Tải tin nhắn cũ hơn';
+
+  @override
+  String get audioV2StudioTitle => 'Phòng thu âm thanh';
+
+  @override
+  String get audioV2StepRecord => 'Ghi âm';
+
+  @override
+  String get audioV2StepMaster => 'Trộn âm Studio';
+
+  @override
+  String get audioV2StepPublish => 'Xuất bản';
+
+  @override
+  String get audioV2ImportAudio => 'Nhập âm thanh';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — chỉnh sửa & master trước khi xuất bản';
+
+  @override
+  String get audioV2PresetsTitle => 'Cài đặt sẵn Studio một chạm';
+
+  @override
+  String get audioV2PresetOriginal => 'Bản gốc';
+
+  @override
+  String get audioV2PresetBroadcast => 'Phát thanh Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Sách nói ấm áp';
+
+  @override
+  String get audioV2PresetDeepClean => 'Làm sạch sâu';
+
+  @override
+  String get audioV2PresetCinematic => 'Điện ảnh';
+
+  @override
+  String get audioV2CompareOriginal => 'Bản gốc';
+
+  @override
+  String get audioV2CompareMastered => 'Đã master';
+
+  @override
+  String get audioV2NoiseLevel => 'Lọc tạp âm nền';
+
+  @override
+  String get audioV2NoiseOff => 'Tắt';
+
+  @override
+  String get audioV2NoiseLight => 'Nhẹ';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Tối đa';
+
+  @override
+  String get audioV2LoudnessNorm => 'Âm lượng tự động (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Cân bằng độ lớn phát sóng & bộ giới hạn chống vỡ tiếng';
+
+  @override
+  String get audioV2TrimSection => 'Cắt đầu & cuối';
+
+  @override
+  String get audioV2TrimStart => 'Bắt đầu';
+
+  @override
+  String get audioV2TrimEnd => 'Kết thúc';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Mức đầu vào';
+
+  @override
+  String get audioV2SelectMic => 'Micrô';
+
+  @override
+  String get audioV2MasteringApplied => 'Đã áp dụng mastering phòng thu';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Xử lý âm thanh thất bại: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Âm thanh';
+
+  @override
+  String get audioV2ReadAlongMode => 'Đọc theo';
+
+  @override
+  String get audioV2SleepTimer => 'Hẹn giờ ngủ';
+
+  @override
+  String get audioV2NarratorSelect => 'Người dẫn chuyện';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Phòng thu âm thanh';
+
+  @override
+  String get audioV2ResetEffects => 'Đặt lại';
+
+  @override
+  String get audioV2RenderPreview => 'Xử lý & Nghe thử';
+
+  @override
+  String get commentV2Title => 'Bình luận';
+
+  @override
+  String get commentV2FilterAll => 'Tất cả';
+
+  @override
+  String get commentV2FilterQuoted => 'Trích dẫn';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Đoạn $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Chọn văn bản trong chương để trích dẫn, hoặc chia sẻ suy nghĩ...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Viết bình luận...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Trả lời $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Đang trả lời $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Đoạn đã chọn';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Bình luận';
+
+  @override
+  String get commentV2ActionLike => 'Thích';
+
+  @override
+  String get commentV2ActionReply => 'Trả lời';
+
+  @override
+  String get commentV2ActionReport => 'Báo cáo';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Xem phản hồi ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Ẩn phản hồi';
+
+  @override
+  String get commentV2LoadMore => 'Tải bình luận cũ hơn';
+
+  @override
+  String get commentV2AuthorBadge => 'Tác giả';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Vui lòng đợi một lát trước khi đăng lại.';
+
+  @override
+  String get commentV2ReportTitle => 'Báo cáo bình luận';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam hoặc quảng cáo';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Quấy rối hoặc ngôn từ thù ghét';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Tiết lộ nội dung không cảnh báo';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Nội dung không phù hợp';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Cảm ơn bạn. Bình luận đã được báo cáo để xem xét.';
+
+  @override
+  String get clubV2TabTitle => 'Câu lạc bộ sách';
+
+  @override
+  String get clubV2MyClubs => 'Đã tham gia';
+
+  @override
+  String get clubV2Discover => 'Khám phá';
+
+  @override
+  String get clubV2CatAll => 'Tất cả';
+
+  @override
+  String get clubV2CatGeneral => 'Chung';
+
+  @override
+  String get clubV2CatFantasy => 'Kỳ ảo';
+
+  @override
+  String get clubV2CatRomance => 'Lãng mạn';
+
+  @override
+  String get clubV2CatSciFi => 'Khoa học viễn tưởng';
+
+  @override
+  String get clubV2CatMystery => 'Bí ẩn';
+
+  @override
+  String get clubV2CatWriters => 'Tác giả';
+
+  @override
+  String get clubV2CategoryLabel => 'Danh mục câu lạc bộ';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Không tìm thấy câu lạc bộ sách nào cho \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Đã tham gia';
+
+  @override
+  String get clubV2LoadMore => 'Tải thêm câu lạc bộ';
+
+  @override
+  String get clubV2CurrentBook => 'Đang đọc';
+
+  @override
+  String get clubV2SetBook => 'Ghim sách câu lạc bộ';
+
+  @override
+  String get clubV2ClearBook => 'Gỡ sách';
+
+  @override
+  String get clubV2BookPlaceholder => 'Tìm kiếm tên truyện...';
+
+  @override
+  String get clubV2RoomsTitle => 'Phòng';
+
+  @override
+  String get clubV2CreateRoom => 'Phòng mới';
+
+  @override
+  String get clubV2RoomGeneral => 'chung';
+
+  @override
+  String get clubV2FloodCooldown => 'Vui lòng đợi 2 giây giữa các tin nhắn.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Vì sự an toàn của bạn, liên kết ngoài và số điện thoại bị chặn trong trò chuyện câu lạc bộ.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Tải tin nhắn cũ hơn';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Không thu được âm thanh nào từ micrô (bản ghi im lặng). Vui lòng kiểm tra micrô hệ thống hoặc chọn micrô khác trong Phòng thu âm thanh.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Không phát hiện thấy âm thanh từ micrô này. Hãy thử chuyển sang micrô khác ở trên hoặc kiểm tra cài đặt micrô hệ thống của bạn.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Cảnh';
+
+  @override
+  String get interactiveV2MapTab => 'Sơ đồ luồng';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Chơi thử';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Xây dựng câu chuyện tương tác của bạn';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Viết các cảnh, thêm tối đa 4 lựa chọn cho người đọc và liên kết từng lựa chọn với cảnh tiếp theo hoặc một kết thúc.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Mẫu khởi đầu nhanh 3 cảnh';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Tạo sẵn cảnh Bắt đầu với 2 lựa chọn và 2 kết thúc để bạn có thể chỉnh sửa ngay lập tức.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Viết cảnh đầu tiên';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Cảnh mới';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Sẵn sàng xuất bản';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count lựa chọn chưa liên kết';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Thêm ít nhất 1 cảnh kết thúc';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Vai trò của cảnh';
+
+  @override
+  String get interactiveV2RoleStart => 'Bắt đầu';
+
+  @override
+  String get interactiveV2RoleScene => 'Cảnh';
+
+  @override
+  String get interactiveV2RoleEnding => 'Kết thúc';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Loại kết thúc';
+
+  @override
+  String get interactiveV2EndingGood => 'Kết thúc có hậu';
+
+  @override
+  String get interactiveV2EndingBad => 'Kết thúc u tối';
+
+  @override
+  String get interactiveV2EndingSecret => 'Kết thúc bí mật';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Kết thúc kinh điển';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Tạo & Viết cảnh tiếp theo';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Liên kết cảnh hiện có';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Mở cảnh';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Đã khám phá $found/$total kết thúc';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Bước $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Cảnh chưa kết nối';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Tối đa 4 lựa chọn mỗi cảnh';
+
+  @override
+  String get settingsV2SearchHint => 'Tìm kiếm cài đặt...';
+
+  @override
+  String get settingsV2SectionAccount => 'Tài khoản & Hồ sơ';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Ngôn ngữ & Nội dung';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Giao diện & Đọc truyện';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Quyền riêng tư, An toàn & Thông báo';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Lưu trữ, Trợ giúp & Pháp lý';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Ngôn ngữ ứng dụng';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Ngôn ngữ thiết bị (Tự động)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Ngôn ngữ nội dung truyện';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Tất cả ngôn ngữ';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Được bảo vệ cho độ tuổi 13–17. Nội dung người lớn (+18) được ẩn vĩnh viễn.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Tùy chọn thông báo';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Chọn những thông báo bạn muốn nhận';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Chương mới & Cập nhật';
+
+  @override
+  String get settingsV2NotifComments => 'Bình luận & Trả lời';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Tin nhắn trực tiếp';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Câu lạc bộ sách';
+
+  @override
+  String get settingsV2NotifFollowers => 'Người theo dõi mới & Lượt thích';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Tin tức & Cập nhật nền tảng';
+
+  @override
+  String get settingsV2NotifStreak => 'Nhắc nhở đọc & viết';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Cỡ chữ đọc mặc định';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Mỗi câu chuyện mở ra một vũ trụ mới.';
+
+  @override
+  String get settingsV2CacheTitle => 'Lưu trữ & Bộ nhớ đệm';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Xóa hình ảnh đã lưu đệm và tệp tạm thời';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Xóa bộ nhớ đệm';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Đã xóa bộ nhớ đệm thành công.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Tải xuống dữ liệu của tôi (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Xuất hồ sơ và tùy chọn của bạn dưới dạng JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Bản xuất dữ liệu tài khoản của bạn đã sẵn sàng.';
+
+  @override
+  String get settingsV2SupportFormTitle => 'Gửi yêu cầu hỗ trợ hoặc báo lỗi';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Chủ đề (vd: Phát âm thanh, Tài khoản)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Mô tả chi tiết sự cố hoặc đề xuất của bạn...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Yêu cầu hỗ trợ của bạn đã được gửi. Chúng tôi sẽ phản hồi sớm!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Tìm kiếm 30 câu hỏi thường gặp...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Sao chép email';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Mật khẩu của bạn đã được cập nhật.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'BÀN ĐỌC SÁCH';
+
+  @override
+  String get libraryV2ResumeReading => 'Đọc tiếp';
+
+  @override
+  String get libraryV2ResumeAudio => 'Nghe tiếp';
+
+  @override
+  String get libraryV2StatSaved => 'Đã lưu';
+
+  @override
+  String get libraryV2StatInProgress => 'Đang đọc';
+
+  @override
+  String get libraryV2StatCompleted => 'Đã hoàn thành';
+
+  @override
+  String get libraryV2TabSaved => 'Đã lưu';
+
+  @override
+  String get libraryV2TabHistory => 'Lịch sử';
+
+  @override
+  String get libraryV2TabLists => 'Danh sách';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Ngoại tuyến';
+
+  @override
+  String get libraryV2FilterAll => 'Tất cả';
+
+  @override
+  String get libraryV2FilterAudio => 'Âm thanh';
+
+  @override
+  String get libraryV2FilterInteractive => 'Tương tác';
+
+  @override
+  String get libraryV2SortRecent => 'Đọc gần đây';
+
+  @override
+  String get libraryV2SortAdded => 'Thêm gần đây';
+
+  @override
+  String get libraryV2SortTitle => 'Tiêu đề A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'HÔM NAY';
+
+  @override
+  String get libraryV2GroupThisWeek => 'TUẦN NÀY';
+
+  @override
+  String get libraryV2GroupEarlier => 'TRƯỚC ĐÓ';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Xóa khỏi lịch sử';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Xóa lịch sử đọc';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Thao tác này sẽ xóa lịch sử đọc nhưng vẫn giữ nguyên các sách đã lưu trong thư viện của bạn.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Không tìm thấy truyện phù hợp trong thư viện của bạn.';
+
+  @override
+  String get libraryV2ResetFilters => 'Đặt lại bộ lọc';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Các chương đã tải xuống';
+
+  @override
+  String get helpV2Badge => 'TRUNG TÂM TRỢ GIÚP';
+
+  @override
+  String get helpV2Headline => 'Hôm nay chúng tôi có thể giúp gì cho bạn?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Tìm kiếm hướng dẫn, tính năng hoặc câu hỏi...';
+
+  @override
+  String get helpV2CatAll => 'Tất cả chủ đề';
+
+  @override
+  String get helpV2CatReading => 'Đọc & Thư viện';
+
+  @override
+  String get helpV2CatWriting => 'Viết & Xưởng sáng tác';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Âm thanh & Tương tác';
+
+  @override
+  String get helpV2CatMonetization => 'Xu & Thanh toán';
+
+  @override
+  String get helpV2CatAccountSafety => 'Tài khoản & An toàn 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Câu lạc bộ & Cộng đồng';
+
+  @override
+  String get helpV2CatTechnical => 'Kỹ thuật & Kiểm duyệt';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Truyện tương tác phân nhánh hoạt động như thế nào?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Trong Xưởng sáng tác, hãy chọn định dạng Tương tác để xây dựng các cảnh phân nhánh kèm lựa chọn, Sơ đồ luồng trực tiếp, bản xem trước Chơi thử và nhiều kết thúc (Tốt đẹp, U tối, Bí mật hoặc Cổ điển).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Câu lạc bộ Sách là gì và làm sao để tham gia?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Câu lạc bộ Sách cho phép độc giả bình chọn Cuốn sách của Tuần, cùng nhau thảo luận các chương và theo dõi thông báo từ menu Câu lạc bộ Sách.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex bảo vệ người dùng từ 13–17 tuổi như thế nào?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Đối với độ tuổi 13–17, nội dung trưởng thành (+18) bị khóa vĩnh viễn, danh sách người theo dõi và đang theo dõi được giữ riêng tư tuyệt đối, đồng thời tin nhắn trực tiếp với tài khoản 18+ bị chặn.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Gói đăng ký tác giả và định giá chương tùy chỉnh hoạt động ra sao?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Các tác giả đủ điều kiện có thể bật chương trả phí kèm ưu đãi mở khóa hàng loạt trong Cài đặt truyện và đăng ký gói Đăng ký tác giả hằng tháng với mức giá xu tùy chỉnh cùng quyền đọc sớm.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Làm thế nào để ghi âm hoặc tải lên bản thu giọng đọc?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Mở Phòng thu âm thanh bên trong trình chỉnh sửa chương để ghi âm với tính năng lọc tạp âm chuẩn phòng thu và hiển thị sóng âm trực tiếp, hoặc tải lên tệp thu âm MP3/WAV/M4A của riêng bạn.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Nhiều tác giả có thể đồng sáng tác một truyện không?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Có! Hãy mời đồng tác giả từ thẻ Đồng tác giả trong Xưởng sáng tác để họ có thể hỗ trợ viết bản thảo các chương trong khi bạn vẫn giữ quyền sở hữu và kiểm soát lịch sử phiên bản.';
+
+  @override
+  String get liveSupportTitle => 'Hỗ trợ trực tiếp';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Kết nối trực tiếp với đúng đội ngũ chuyên viên';
+
+  @override
+  String get liveSupportStartBtn => 'Bắt đầu hỗ trợ trực tiếp';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Bạn đang có một cuộc trò chuyện hỗ trợ trực tiếp';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Mở trò chuyện trực tiếp';
+
+  @override
+  String get liveSupportSelectCategory => 'Chọn danh mục hỗ trợ';
+
+  @override
+  String get liveSupportCatAccount => 'Tài khoản, Đăng nhập & Bảo mật';
+
+  @override
+  String get liveSupportCatBilling => 'Xu, Gói đăng ký & Thanh toán';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Báo cáo, Bản quyền (DMCA) & Khiếu nại';
+
+  @override
+  String get liveSupportCatTechnical => 'Lỗi kỹ thuật & Phòng thu âm thanh';
+
+  @override
+  String get liveSupportCatCommunity => 'Câu lạc bộ Sách, Thảo luận & Huy hiệu';
+
+  @override
+  String get liveSupportCatGeneral => 'Câu hỏi chung & Đề xuất';
+
+  @override
+  String get liveSupportStatusWaiting => 'Đang chờ chuyên viên';
+
+  @override
+  String get liveSupportStatusInProgress => 'Nhân viên đã kết nối';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Đã phản hồi — Đang chờ bạn';
+
+  @override
+  String get liveSupportStatusClosed => 'Đã đóng';
+
+  @override
+  String get liveSupportStatusResolved => 'Đã giải quyết';
+
+  @override
+  String get liveSupportMessageHint =>
+      'Nhập tin nhắn của bạn gửi bộ phận hỗ trợ...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Kết thúc trò chuyện';
+
+  @override
+  String get liveSupportRatePrompt => 'Trải nghiệm hỗ trợ của bạn thế nào?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Phiếu hỗ trợ của tôi';
+
+  @override
+  String get liveSupportFaqTab => 'Cơ sở tri thức';
+
+  @override
+  String get liveSupportEmptyTickets => 'Bạn chưa có phiếu hỗ trợ nào.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Trung tâm Điều hành Codex';
+
+  @override
+  String get adminV2ModOverview => 'Tổng quan & Tình trạng';
+
+  @override
+  String get adminV2ModLiveSupport => 'Bàn hỗ trợ trực tiếp';
+
+  @override
+  String get adminV2ModModeration => 'Tin cậy & Kiểm duyệt';
+
+  @override
+  String get adminV2ModFinance => 'Tài chính & Cửa hàng';
+
+  @override
+  String get adminV2ModEditorial => 'Biên tập & Phê duyệt';
+
+  @override
+  String get adminV2ModCommunity => 'Cộng đồng & Câu lạc bộ';
+
+  @override
+  String get adminV2ModUsers => 'Người dùng & Phân tích';
+
+  @override
+  String get adminV2ModSystemRbac => 'Hệ thống, Vai trò & Kiểm toán';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Quản trị viên cấp cao';
+
+  @override
+  String get adminV2RoleSupport => 'Chuyên viên hỗ trợ';
+
+  @override
+  String get adminV2RoleModeration => 'Quản trị viên kiểm duyệt';
+
+  @override
+  String get adminV2RoleFinance => 'Quản trị viên tài chính & chi trả';
+
+  @override
+  String get adminV2RoleEditorial => 'Quản trị viên biên tập';
+
+  @override
+  String get adminV2RoleCommunity => 'Quản trị viên cộng đồng';
+
+  @override
+  String get adminV2ClaimTicket => 'Tiếp nhận phiếu';
+
+  @override
+  String get adminV2TransferTicket => 'Chuyển danh mục';
+
+  @override
+  String get adminV2ResolveTicket => 'Đánh dấu đã giải quyết';
+
+  @override
+  String get adminV2InspectRequester => 'Chẩn đoán người yêu cầu';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Quyền truy cập giới hạn: Chỉ hiển thị khi bạn đang xử lý phiếu hoạt động này. Mọi lượt xem đều được ghi nhật ký.';
+
+  @override
+  String get adminV2WaitingQueue => 'Hàng đợi';
+
+  @override
+  String get adminV2MyActiveTickets => 'Đang xử lý của tôi';
+
+  @override
+  String get adminV2ClosedTickets => 'Đã giải quyết / Đã đóng';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Vai trò nhân sự & Danh mục hỗ trợ';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Phân công vai trò đặc quyền tối thiểu để mỗi quản trị viên chỉ xem được không gian làm việc được cấp phép.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Lưu vai trò nhân sự';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Đã cập nhật vai trò nhân sự và đồng bộ mã bảo mật.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Bạn không có quyền truy cập mô-đun này.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Làm mới thống kê tổng hợp';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Xuất CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Hàng tháng';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Hàng năm';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Hình mẫu Độc giả';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Cú đêm Lật trang';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Vận động viên Chương truyện';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Kiến trúc sư Thế giới';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Người giữ Ngọn lửa';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Người am hiểu Đa thể loại';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Nhà thám hiểm Câu chuyện';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Tương đương $count tiểu thuyết trọn vẹn';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Tác giả đã Ủng hộ';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Bạn đã ủng hộ $authors tác giả với $coins Codex Coin';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Chia sẻ & Nhận +5 Xu Thưởng';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Đã nhận Thưởng Chia sẻ Wrapped';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Tác giả Yêu thích';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA Câu chuyện';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'phút';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'giờ';
+
+  @override
+  String get ecoV2LbWeekly => 'Tuần này';
+
+  @override
+  String get ecoV2LbMonthly => 'Tháng này';
+
+  @override
+  String get ecoV2LbAllTime => 'Mọi thời đại';
+
+  @override
+  String get ecoV2LbTabXp => 'XP & Cấp độ';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Chuỗi dài nhất';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Nhà tài trợ Hàng đầu';
+
+  @override
+  String get ecoV2LbYourRank => 'Hạng của bạn';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Top 10 hàng tuần nhận Xu Thưởng & Khung Nguyệt quế 7 ngày vào mỗi Chủ nhật';
+
+  @override
+  String get ecoV2LbNewBadge => 'MỚI';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Phát triển & Động lực';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Nhiệm vụ Hàng ngày';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Nhận Rương Hàng ngày (+2 Xu Thưởng)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Đọc 10 phút hôm nay';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Hoàn thành 1 chương hôm nay';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Viết 150 từ hoặc gửi 1 bình luận';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Chuỗi Đọc';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Chuỗi Viết';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Dùng Đóng băng Chuỗi Miễn phí ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Tăng 2x XP 48 giờ (15 Xu)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Mục tiêu Hàng ngày';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Tạo Sự kiện Marathon';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Đọc Tốc độ Trực tiếp';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Bắt đầu Đọc tốc độ';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Điểm danh (+1 Xu Thưởng)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Bình chọn Câu lạc bộ';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Tạo Bình chọn';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Bình chọn Sách của Tháng';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Chạm để xem tiết lộ nội dung';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Nhập mật khẩu phòng để mở khóa';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Mật khẩu phòng không đúng';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Tặng thưởng Tác giả Nổi bật';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Đăng lên Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Lưu vào Ảnh';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Nền Bìa Sách';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Tin';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Bảng tin';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Vuông';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Đẩy Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'NỔI BẬT';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Báo cáo Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Tặng Xu Tác giả';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Đang theo dõi';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Dành cho bạn';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Âm thanh & Ghi chú Giọng nói';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Sắp xếp lại Chương';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Lên lịch Xuất bản';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Chia sẻ Doanh thu Đồng tác giả (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Thiết lập Bổ sung (PRO / Vé)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Mở khóa ở Chương #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Mạng lưới Quan hệ';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Xóa Bản đồ';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'PHÂN TÍCH THỰC TẾ 1-LƯỢT ĐỌC';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Đồng bộ Dữ liệu Cũ';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Tỷ lệ Hoàn thành';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Thời gian Đọc TB';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Doanh thu Xu Ròng';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Giữ chân theo Chương & Phễu Trả phí';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Xu Trả phí (70%) so với Xu Thưởng (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Nền tảng & Chế độ Đọc';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Giờ Đọc Cao điểm (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Mở Ví';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Có yêu cầu Hỗ trợ trực tuyến đang chờ!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Nhân viên Hỗ trợ trực tuyến đã tham gia';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName hiện đang hỗ trợ yêu cầu của bạn.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Phản hồi từ Hỗ trợ trực tuyến';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Tin nhắn Hỗ trợ trực tuyến';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Yêu cầu Hỗ trợ trực tuyến đã được chuyển tiếp';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Huy hiệu Tác giả đã xác minh đã được duyệt!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Gói đăng ký Tác giả đã được bật!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Chúc mừng! Đơn đăng ký của bạn đã được phê duyệt và kích hoạt.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Cập nhật đơn đăng ký';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Rất tiếc, đơn đăng ký của bạn chưa thể được duyệt vào lúc này.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Bảng xếp hạng tuần #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Chúc mừng! Bạn đã nhận được +$coins Xu thưởng và Khung Nguyệt Quế 7 ngày.';
+  }
+
+  @override
+  String get active => 'Đang hoạt động';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Chúng tôi hiện đang kiểm tra thông tin tài khoản của bạn.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Bạn có thể chia sẻ ảnh chụp màn hình hoặc các bước chính xác để tái hiện lỗi không?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Vấn đề này đã được khắc phục từ phía chúng tôi — vui lòng tải lại trang và kiểm tra.';
+
+  @override
+  String get adminV2KpiCommunity => 'CÂU LẠC BỘ SÁCH & THẢO LUẬN';
+
+  @override
+  String get adminV2KpiPendingReports => 'BÁO CÁO ĐANG CHỜ';
+
+  @override
+  String get adminV2KpiTotalUsers => 'TỔNG SỐ NGƯỜI DÙNG';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'HỖ TRỢ TRỰC TUYẾN ĐANG CHỜ';
+
+  @override
+  String get adultContentLabel => 'Quyền truy cập đầy đủ';
+
+  @override
+  String get audioEqMid => 'Âm trung';
+
+  @override
+  String get audioV2CountdownToggle => 'Đếm ngược 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Micrô mặc định';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Micrô $n';
+  }
+
+  @override
+  String get audioVolume => 'Âm lượng';
+
+  @override
+  String get block => 'Chặn';
+
+  @override
+  String get codexWrappedTitle => 'Nhìn lại năm văn chương của bạn';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Tải thêm phản hồi';
+
+  @override
+  String get contents => 'Mục lục';
+
+  @override
+  String get currentBalance => 'Số dư hiện tại';
+
+  @override
+  String get deletedAccount => 'Tài khoản đã xóa';
+
+  @override
+  String get dismissed => 'Báo cáo đã bị bác bỏ và ghi nhận kiểm tra.';
+
+  @override
+  String get followersRequirement => 'Người theo dõi';
+
+  @override
+  String get free => 'Miễn phí';
+
+  @override
+  String get girisYap => 'Đăng nhập';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Kết nối trực tiếp với chuyên viên hỗ trợ theo từng danh mục và theo dõi phiếu yêu cầu của bạn theo thời gian thực.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Trung tâm Trợ giúp & Hỗ trợ trực tuyến Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'HỖ TRỢ TRỰC TUYẾN';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Bắt đầu Hỗ trợ trực tuyến';
+
+  @override
+  String get hidePassword => 'Ẩn mật khẩu';
+
+  @override
+  String get leaderboardKeepReading => 'Tiếp tục nhé để vươn tới Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Đã lưu';
+
+  @override
+  String get liveSupport => 'Trung tâm Hỗ trợ trực tuyến';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Chế độ An toàn';
+
+  @override
+  String get myFeedback => 'Tin nhắn gần đây của bạn';
+
+  @override
+  String get noReadingHistory => 'Chưa có lịch sử đọc';
+
+  @override
+  String get optional => 'Tùy chọn';
+
+  @override
+  String get paid => 'Trả phí';
+
+  @override
+  String get pending => 'Đang chờ';
+
+  @override
+  String get profileUnavailable => 'Hồ sơ không khả dụng';
+
+  @override
+  String get refresh => 'Làm mới';
+
+  @override
+  String get resolved => 'Báo cáo đã được giải quyết và ghi nhận kiểm tra.';
+
+  @override
+  String get retry => 'Thử lại';
+
+  @override
+  String get showPassword => 'Hiện mật khẩu';
+
+  @override
+  String get storyRequirement => 'Truyện đã xuất bản';
+
+  @override
+  String get topUp => 'Nạp thêm';
+
+  @override
+  String get updatesSubtitle =>
+      'Cập nhật chính thức từ nền tảng Codex, tính năng mới, ghi chú phát hành và thông báo cộng đồng bằng 60 ngôn ngữ.';
+
+  @override
+  String get updatesTitle => 'Cập nhật & Tin tức';
+
+  @override
+  String get viewsRequirement => 'Tổng lượt xem';
+
+  @override
+  String get webAddedLabel => 'Đã thêm';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Truyện đã có trong mục Biên tập viên đề xuất của ngôn ngữ này.';
+
+  @override
+  String get webAdminAppVersionTab => 'Phiên bản ứng dụng & Vận hành';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Đơn đã được duyệt, đã thông báo cho người dùng và ghi nhật ký kiểm tra.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Đơn đã bị từ chối, đã thông báo cho người dùng và ghi nhật ký kiểm tra.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Mục lưu trữ cũ này không có reportId liên kết để khôi phục trên máy chủ.';
+
+  @override
+  String get webAdminBanAppealTag => 'Kháng nghị lệnh cấm';
+
+  @override
+  String get webAdminBanUserBtn => 'Cấm người dùng';
+
+  @override
+  String get webAdminBanUserTitle => 'Cấm / Đình chỉ người dùng bị báo cáo';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Chạy migrateBookClubsToChannels phía máy chủ? Các câu lạc bộ hiện có cùng ID sẽ được bỏ qua an toàn.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Số câu lạc bộ sách đã di chuyển: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Di chuyển Câu lạc bộ sách cũ';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Đã chặn: Không thể xóa tài khoản của chính bạn hoặc bất kỳ tài khoản nhân viên/quản trị viên nào.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Thay đổi Xu (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Xóa bản ghi lưu trữ kiểm duyệt này?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Xóa vĩnh viễn báo cáo này (được kiểm tra phía máy chủ)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Tạo sự kiện Marathon viết lách';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Bạn có chắc chắn muốn xóa vĩnh viễn gói cửa hàng này không?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Xóa mục khỏi hàng đợi thử lại';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Đã thêm truyện vào mục Biên tập viên đề xuất.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Đã xóa truyện khỏi mục Biên tập viên đề xuất.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Đã lưu thứ tự mục Biên tập viên đề xuất.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Biên tập viên đề xuất theo ngôn ngữ';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Bắt buộc cập nhật (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Kiểm tra hàng đợi';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Tạo sự kiện Marathon';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Tải danh sách đọc';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Đã tạo sự kiện marathon viết lách ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Marathon';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Di chuyển Câu lạc bộ sách';
+
+  @override
+  String get webAdminModerationNote => 'Ghi chú';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Ghi chú kiểm duyệt / lý do cảnh cáo (tùy chọn)...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Chưa có ID truyện Biên tập viên đề xuất nào được cấu hình cho ngôn ngữ này.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Không tìm thấy UID người dùng mục tiêu trong báo cáo này.';
+
+  @override
+  String get webAdminPackageUpdated => 'Đã cập nhật gói xu.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder => 'Dán ID truyện để thêm...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Kích hoạt hàm callable migratePrivateProfileData phía máy chủ?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Quá trình di chuyển dữ liệu cá nhân (PII) đã hoàn tất phía máy chủ.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Di chuyển PII hồ sơ riêng tư';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Hàng đợi thử lại thông báo đẩy';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Phê duyệt thanh toán, kiểm tra doanh số cửa hàng và nền kinh tế';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Tiếp nhận và xử lý phiếu hỗ trợ từ độc giả và tác giả';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Tổng doanh thu ghi nhận (Doanh số cửa hàng + Giao dịch mua) trừ Các khoản chi trả đã thanh toán & đang chờ:';
+
+  @override
+  String get webAdminReconciliationTab => 'Đối soát tài chính';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => 'Lý do từ chối (tùy chọn)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Phiên bản ứng dụng & Công tắc cập nhật bắt buộc';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Việc xóa trực tiếp trên notification_retry_queue bị khóa bởi quy tắc Firestore (hàng đợi do máy chủ quản lý).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Ghi trực tiếp vào hàng đợi bị máy chủ khóa; đã gửi thông báo đẩy mới đến người dùng.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Hàng đợi thử lại do máy chủ quản lý (tự động xử lý mỗi 30 phút).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Hàng đợi thử lại Push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Mục trong hàng đợi đã được lên lịch thử lại.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Chạy di chuyển';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Tìm truyện trên máy chủ theo tiêu đề hoặc ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Bạn không thể tự cấm tài khoản của mình.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Hàm callable di chuyển trên máy chủ (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Thời hạn đình chỉ';
+
+  @override
+  String get webAdminSystemLogsTab => 'Nhật ký hệ thống (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Mã tham chiếu chuyển khoản / biên lai (tùy chọn)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Đã cấm vĩnh viễn người dùng và giải quyết báo cáo.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Đã gửi cảnh cáo đến người dùng và ghi nhật ký.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Đã lưu cấu hình phiên bản ứng dụng và mustUpdate.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Cảnh cáo người dùng';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Bạn không thể xem hồ sơ này vào lúc này.';
+
+  @override
+  String get webCoinStoreTab => 'Cửa hàng Xu';
+
+  @override
+  String get webDailyViewsTitle => 'Xu hướng hiệu suất 30 ngày';
+
+  @override
+  String get webDeletedAccountDesc =>
+      'Tài khoản Codex này không còn hoạt động.';
+
+  @override
+  String get webExploreStoriesCta => 'Khám phá truyện';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Đăng nhập để đồng bộ truyện đã lưu, danh sách đọc và tiến độ đọc trên mọi thiết bị.';
+
+  @override
+  String get webLoadError =>
+      'Không thể tải thư viện của bạn. Vui lòng thử lại.';
+
+  @override
+  String get webLockedRoomBadge => 'PHÒNG BỊ KHÓA';
+
+  @override
+  String get webNoChaptersYet => 'Chưa có số liệu thống kê chương.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Danh sách đọc này ở chế độ riêng tư hoặc không còn khả dụng. Đăng nhập bằng tài khoản chủ sở hữu để xem danh sách riêng tư.';
+
+  @override
+  String get webResetSearchBtn => 'Đặt lại tìm kiếm';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Truy cập bị từ chối hoặc bạn đã bị cấm khỏi câu lạc bộ này.';
+
+  @override
+  String get webRoomNotFound => 'Không tìm thấy phòng này.';
+
+  @override
+  String get webRoomUnlocked => 'Đã mở khóa phòng!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Không thể xác minh mật khẩu. Vui lòng thử lại.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Huy hiệu người ủng hộ đăng ký độc quyền trong bình luận và câu lạc bộ.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Truy cập ngay lập tức các chương dành riêng cho người đăng ký và đọc sớm.';
+
+  @override
+  String get webSubBenefitSupport => 'Ủng hộ trực tiếp cho tác giả';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Hãy đọc một câu chuyện để mở khóa Codex Wrapped của bạn!';
+
+  @override
+  String get writeYourScript =>
+      'Viết hoặc dán bản thảo chương của bạn tại đây...';
+
+  @override
+  String get writer => 'đã viết';
+
+  @override
+  String get yourRank => 'Thứ hạng của bạn';
+
+  @override
+  String get getCoins => 'Nhận Xu';
+
+  @override
+  String get webAudioPlaybackError => 'Không thể phát đoạn âm thanh.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Đẩy trích dẫn của bạn lên cao hơn trên bảng tin khám phá.';
+
+  @override
+  String get webBoostShort => 'Đẩy tin';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Cody của bạn hiện đang được đẩy trong $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Đã xóa Cody.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Truyện của $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Không thể tải thêm Cody.';
+
+  @override
+  String get webNoCodysInFilter => 'Chưa có Cody nào khớp với bộ lọc này.';
+
+  @override
+  String get webPauseAudioCody => 'Tạm dừng âm thanh';
+
+  @override
+  String get webPlayAudioCody => 'Nghe Audio Cody';
+
+  @override
+  String get webTipShort => 'Tặng thưởng';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Thêm tư liệu hậu trường';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Ghi chú hậu trường độc quyền, cảnh bị cắt hoặc bí mật thế giới *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Đã xóa mục tư liệu hậu trường.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Ghi chú hậu trường của tác giả, cảnh bị cắt và bí mật xây dựng thế giới chỉ dành riêng cho người đăng ký tác giả, thành viên Codex PRO và người sở hữu Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Tư liệu hậu trường độc quyền';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Giá Lore Pass (5–25 Xu)';
+
+  @override
+  String get worldBonusLoreSaved => 'Đã lưu mục tư liệu hậu trường.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'NGƯỜI ĐĂNG KÝ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Tiêu đề *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Ch. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Đã xóa nhân vật.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Chỉnh sửa tư liệu hậu trường';
+
+  @override
+  String get worldHideSpoilerBtn => 'Ẩn tiết lộ nội dung';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price Xu';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Không thể mở khóa Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Đã mở khóa Lore Pass! Giờ bạn có thể truy cập tư liệu độc quyền.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Tư liệu hậu trường mới';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Chưa có tư liệu hậu trường nào. Hãy xuất bản ghi chú hậu trường cho người đăng ký & người sở hữu Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Tác giả chưa xuất bản tư liệu hậu trường nào.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Tiến độ: Ch. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Làm mới quyền truy cập';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Hiện tiết lộ nội dung';
+
+  @override
+  String get worldSignInToUnlockLore => 'Đăng nhập để mở khóa Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Để 0 hoặc bỏ trống để hiển thị ngay cho tất cả độc giả.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Lá chắn chống spoil · Ch. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Mở khóa Lore Pass ($price Xu)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Đang mở khóa...';
+
+  @override
+  String get foundingAuthorBadge => 'Tác giả sáng lập đã được xác minh';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Tác giả sáng lập #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Ứng dụng tác giả sáng lập';
+
+  @override
+  String get foundingAuthorMenuSub => '100 đầu tiên · 0% hoa hồng';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'CHƯƠNG TRÌNH 100 TÁC GIẢ ĐẦU TIÊN';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Trở thành tác giả sáng lập đã được xác minh';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Tham gia cùng 100 tác giả được xác minh đầu tiên của Codex. Giữ 100% doanh thu thuần sau cửa hàng và thuế với 0% hoa hồng nền tảng Codex, tận hưởng trải nghiệm không có quảng cáo và mang con dấu Tác giả sáng lập vĩnh viễn trên hồ sơ của bạn.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return 'Còn lại $remaining trong số $max';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max đã được xác minh';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Tất cả 100 vị trí tác giả sáng lập đã được lấp đầy';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Cảm ơn bạn đã quan tâm. Tất cả 100 vị trí Tác giả sáng lập đã được xác nhận.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => 'Phí nền tảng Codex 0%';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Sau thuế cửa hàng bắt buộc (Apple/Google) và thuế theo luật định, 100% doanh thu ròng còn lại là của bạn.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Trải nghiệm không có quảng cáo';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Đọc và viết trên thiết bị di động và web hoàn toàn không có quảng cáo.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Con dấu thành lập đã được xác minh (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Nổi bật với huy hiệu Tác giả sáng lập màu vàng được đánh số trên hồ sơ và câu chuyện của bạn.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Đăng ký trở thành tác giả sáng lập (100 đầu tiên)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Hoa hồng nền tảng 0% sau cửa hàng/thuế, trải nghiệm không có quảng cáo và huy hiệu Tác giả sáng lập đã được xác minh.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      '(Các) Sách / Truyện đã viết trước đây *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Liệt kê tên các cuốn sách/tiểu thuyết đã xuất bản hoặc đang được xuất bản của bạn...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel =>
+      'Tài khoản truyền thông xã hội *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Các liên kết Instagram, X, TikTok, YouTube hoặc trang web (một liên kết trên mỗi dòng hoặc được phân tách bằng dấu phẩy)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Nền tảng nơi sách của bạn được xuất bản *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Tên nền tảng hoặc nhà xuất bản khác (tùy chọn)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Link bán sách in (nếu xuất bản dưới dạng in)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, v.v.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Tiểu sử tác giả ngắn / Ghi chú (Tùy chọn)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Hãy kể ngắn gọn cho nhóm biên tập về hành trình viết lách của bạn...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Gửi đơn đăng ký tác giả sáng lập';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Cập nhật và gửi lại đơn đăng ký';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Đơn đăng ký Tác giả sáng lập của bạn đã được nhận! Nhóm biên tập của chúng tôi sẽ xem xét và xác minh thông tin chi tiết của bạn.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle =>
+      'Đơn đăng ký đang được xem xét';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Nhóm biên tập của chúng tôi đang xác minh sách, liên kết xã hội và lịch sử xuất bản của bạn. Bạn sẽ được thông báo sau khi xem xét.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Bạn là một tác giả sáng lập đã được xác minh!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Chào mừng đến với Sáng lập 100 (#$num). Hoa hồng nền tảng Codex 0%, quyền truy cập không có quảng cáo và huy hiệu Tác giả sáng lập của bạn đang hoạt động.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle =>
+      'Đơn đăng ký không được phê duyệt';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Bạn có thể cập nhật các liên kết xác minh của mình và đăng ký lại trong khi vẫn còn chỗ trống.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Vui lòng nhập ít nhất một tên sách hoặc câu chuyện.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Vui lòng nhập ít nhất một tài khoản truyền thông xã hội.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Vui lòng chọn hoặc nhập ít nhất một nền tảng xuất bản.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Liên kết bán hàng phải bắt đầu bằng https:// hoặc http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'tác giả sáng lập';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Không có ứng dụng Tác giả sáng lập nào trong bộ lọc này.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Xác minh & phê duyệt';
+
+  @override
+  String get foundingAuthorAdminReject => 'Từ chối';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Thu hồi trạng thái';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Lý do tùy chọn được hiển thị cho người nộp đơn...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Nguồn: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Phê duyệt tác giả này làm Tác giả sáng lập đã được xác minh? Họ sẽ nhận được một suất cố định (trong số 100), hoa hồng nền tảng Codex 0% và quyền truy cập không có quảng cáo.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Thu hồi trạng thái Tác giả sáng lập khỏi người dùng này và giải phóng vị trí của họ?';
+
+  @override
+  String get walletV3Eyebrow => 'TÀI KHOẢN & THU NHẬP CỦA TÁC GIẢ';
+
+  @override
+  String get walletV3Title => 'Ví tác giả';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'SÁNG LẬP #$num · 0% PHÍ NỀN TẢNG';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'TIÊU CHUẨN · 70% CHIA SẺ CỦA TÁC GIẢ';
+
+  @override
+  String get walletV3WithdrawableLabel => 'SỐ DƯ THỰC CÓ THỂ RÚT ĐƯỢC';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Mục tiêu thanh toán tối thiểu: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Sẵn sàng rút tiền';
+
+  @override
+  String get walletV3WithdrawCta => 'Yêu cầu thanh toán';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Lợi thế của tác giả sáng lập: Bạn đã tiết kiệm được $amount phí nền tảng Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Thu nhập ròng trọn đời';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Đang chờ thanh toán';
+
+  @override
+  String get walletV3StatPaidOut => 'Tổng số tiền đã thanh toán';
+
+  @override
+  String get walletV3StatReaderCoins => 'Ví tiền Reader';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid có trả phí · Tiền thưởng $bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Đơn vị minh bạch kinh tế';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Cửa hàng TR: 1 xu = 3,00 ₺ → Sau khi lưu trữ/thuế ròng 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Cửa hàng toàn cầu: 1 xu = 0,25 USD → Sau khi lưu trữ/thuế ròng 0,145 USD';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Với tư cách là Tác giả sáng lập đã được xác minh, Codex tính phí nền tảng 0%. Sau hoa hồng bắt buộc của cửa hàng Apple/Google và các khoản thuế theo luật định, 100% số tiền thu được sẽ thuộc về bạn.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Sau hoa hồng bắt buộc của cửa hàng Apple/Google và các khoản thuế theo luật định, 70% số tiền thu được sẽ thuộc về tác giả và 30% bao gồm phí nền tảng Codex. Thêm 0% phí rút tiền.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Phân tích doanh thu trọn đời';
+
+  @override
+  String get walletV3CatSales => 'Bán chương & câu chuyện';
+
+  @override
+  String get walletV3CatSubs => 'Đăng ký nhà văn';
+
+  @override
+  String get walletV3CatTips => 'Lời khuyên & Bảo trợ';
+
+  @override
+  String get walletV3CatCoAuthor => 'Đồng tác giả chia sẻ';
+
+  @override
+  String get walletV3CatLegacy => 'Số dư bị khóa trước phiên bản 3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Danh sách kết hợp nguồn gốc của độc giả: TR $trAmt · USD toàn cầu $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Yêu cầu thanh toán';
+
+  @override
+  String get walletV3LedgerTitle => 'Sổ cái giao dịch';
+
+  @override
+  String get walletV3FilterAll => 'Tất cả';
+
+  @override
+  String get walletV3FilterSales => 'bán hàng';
+
+  @override
+  String get walletV3FilterSubs => 'Đăng ký';
+
+  @override
+  String get walletV3FilterTips => 'Mẹo';
+
+  @override
+  String get walletV3FilterPayouts => 'Xuất chi';
+
+  @override
+  String get walletV3OriginTr => 'Bể bơi TR';
+
+  @override
+  String get walletV3OriginUsd => 'USD toàn cầu';
+
+  @override
+  String get walletV3OriginBonus => 'Tiền thưởng';
+
+  @override
+  String get walletV3OriginMixed => 'Hỗn hợp';
+
+  @override
+  String get walletV3PlatformFeeZero => 'Phí Codex 0%';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Phí Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Tối đa';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Chi tiết email Wise, email PayPal hoặc SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Hủy yêu cầu';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Chuyển khoản: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Chưa có giao dịch tài chính nào phù hợp với bộ lọc này.';
 }

@@ -262,7 +262,7 @@ class _ManageSubscriptionDialogState extends State<ManageSubscriptionDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.aylikAbonelikUcretiCodex.toUpperCase(),
+                folioUpper(context, l10n.aylikAbonelikUcretiCodex),
                 style: FolioTypography.mono(
                   fontSize: 10.5,
                   color: t.inkSecondary,
@@ -273,7 +273,7 @@ class _ManageSubscriptionDialogState extends State<ManageSubscriptionDialog> {
               _buildPriceControls(context, t),
               const SizedBox(height: 16),
               Text(
-                l10n.abonelereSunulanAvantajlar.toUpperCase(),
+                folioUpper(context, l10n.abonelereSunulanAvantajlar),
                 style: FolioTypography.mono(
                   fontSize: 10.5,
                   color: t.inkSecondary,
@@ -307,7 +307,7 @@ class _ManageSubscriptionDialogState extends State<ManageSubscriptionDialog> {
         ),
         actions: [
           FolioTactileButton(
-            label: l10n.cancel.toUpperCase(),
+            label: folioUpper(context, l10n.cancel),
             variant: FolioButtonVariant.outlineHairline,
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -354,7 +354,7 @@ class _ManageSubscriptionDialogState extends State<ManageSubscriptionDialog> {
       actions: [
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.pop(context),
-          child: Text(l10n.cancel.toUpperCase()),
+          child: Text(folioUpper(context, l10n.cancel)),
         ),
         ElevatedButton(
           onPressed: _isLoading ? null : _saveSubscriptionSettings,

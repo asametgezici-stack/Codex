@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
+import 'user_session_stream.dart';
 
 /// Service for one-time story purchases (e-book model)
 class PurchaseService {
@@ -11,27 +12,43 @@ class PurchaseService {
 
   final _firestore = FirebaseFirestore.instance;
 
-  /// Calculate full story price (all premium chapters)
+  /// Calculate remaining full story price (only locked paid chapters)
   Future<int> calculateStoryPrice(String storyId) async {
     try {
       final storyDoc = await _firestore.collection('stories').doc(storyId).get();
       if (!storyDoc.exists) return 0;
 
       final data = storyDoc.data()!;
-      final isOriginal = data['isOriginal'] ?? false;
-      if (!isOriginal) return 0; // Free stories
+      final isOriginal = data['isOriginal'] == true;
+      final isPaid = data['isPaid'] != false;
+      if (!isOriginal || !isPaid) return 0; // Free or non-paid stories
 
-      final freeChapters = (data['freeChapters'] as num?)?.toInt() ?? 3;
+      final freeChapters = ((data['freeChapters'] as num?)?.toInt() ?? 3).clamp(0, 50);
       final totalChapters = ((data['stats'] as Map?)?['chapters'] as num?)?.toInt() ?? 0;
-      final premiumChapters = (totalChapters - freeChapters).clamp(0, 999);
-      
-      final int customChapterPrice = (data['customChapterPrice'] as num?)?.toInt() ?? 5;
-      final int buyAllDiscount = (data['buyAllDiscount'] as num?)?.toInt() ?? 20;
+      int unlockedForThisStory = 0;
+      final cachedMe = UserSessionStream.instance.latestData;
+      final unlockedMap = cachedMe?['unlockedChapters'];
+      if (unlockedMap is Map) {
+        final prefix = '${storyId}_';
+        for (final entry in unlockedMap.entries) {
+          if (entry.key.toString().startsWith(prefix) && entry.value != null && entry.value != false) {
+            unlockedForThisStory++;
+          }
+        }
+      }
+      final premiumChapters =
+          (totalChapters - freeChapters - unlockedForThisStory).clamp(0, 999);
+      if (premiumChapters <= 0) return 0;
+
+      final int customChapterPrice =
+          ((data['customChapterPrice'] as num?)?.toInt() ?? 5).clamp(1, 100);
+      final int buyAllDiscount =
+          ((data['buyAllDiscount'] as num?)?.toInt() ?? 20).clamp(0, 50);
       final double discountMultiplier = 1.0 - (buyAllDiscount / 100.0);
-      
+
       final basePrice = premiumChapters * customChapterPrice;
       final discountedPrice = (basePrice * discountMultiplier).round();
-      
+
       return discountedPrice > 0 ? discountedPrice : 0;
     } catch (e) {
       debugPrint('PurchaseService price error: $e');
@@ -39,7 +56,7 @@ class PurchaseService {
     }
   }
 
-  /// Purchase entire story (unlock all chapters at once)
+  /// Purchase entire story (unlock all remaining chapters at once)
   Future<PurchaseResult> purchaseStory({
     required String storyId,
     required String storyTitle,
@@ -48,7 +65,7 @@ class PurchaseService {
     if (uid == null) return PurchaseResult.notLoggedIn;
 
     try {
-      final response = await FirebaseFunctions.instance
+      final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('purchaseStory')
           .call({'storyId': storyId});
       final data = response.data as Map;

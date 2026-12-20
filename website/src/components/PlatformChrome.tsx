@@ -6,15 +6,18 @@ import { usePathname } from "next/navigation";
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   increment,
-  onSnapshot,
+  limit,
   query,
   updateDoc,
   where,
 } from "firebase/firestore";
-import { ArrowUpRight, Megaphone, Sparkles, Wrench, X } from "lucide-react";
-import { db } from "@/lib/firebase-client";
+import { signOut } from "firebase/auth";
+import { ArrowUpRight, Ban, LogOut, Megaphone, Sparkles, Wrench, X } from "lucide-react";
+import { auth, db } from "@/lib/firebase-client";
+import { parseTimestampMs } from "@/lib/auth-helpers";
 import { useAuth } from "./AuthProvider";
 import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
@@ -87,110 +90,161 @@ function resolveLocalizedMapValue(
   return fallback;
 }
 
+const PLATFORM_CONFIG_TTL_MS = 10 * 60 * 1000;
+const POPUPS_TTL_MS = 15 * 60 * 1000;
+
+let cachedPlatformConfig: PlatformConfigState | null = null;
+let cachedPlatformConfigAt = 0;
+let inFlightPlatformConfig: Promise<PlatformConfigState> | null = null;
+
+function fetchPlatformConfigOnce(): Promise<PlatformConfigState> {
+  const now = Date.now();
+  if (cachedPlatformConfig && now - cachedPlatformConfigAt < PLATFORM_CONFIG_TTL_MS) {
+    return Promise.resolve(cachedPlatformConfig);
+  }
+  if (inFlightPlatformConfig) return inFlightPlatformConfig;
+
+  inFlightPlatformConfig = getDoc(doc(db, "app_config", "general"))
+    .then((snap) => {
+      if (!snap.exists()) {
+        cachedPlatformConfig = DEFAULT_CONFIG;
+        cachedPlatformConfigAt = Date.now();
+        return DEFAULT_CONFIG;
+      }
+      const d = snap.data() as Record<string, unknown>;
+      const rawLogo = d.logoUrl ? String(d.logoUrl) : "";
+      const parsed: PlatformConfigState = {
+        logoUrl: rawLogo.startsWith("http") ? rawLogo : null,
+        logoSize: Number(d.logoSize || 40),
+        isAppleAuthEnabled: d.isAppleAuthEnabled !== false,
+        adsEnabled: d.adsEnabled !== false,
+        adBannerImageUrl: d.adBannerImageUrl ? String(d.adBannerImageUrl) : null,
+        adBannerTitle: d.adBannerTitle ? String(d.adBannerTitle) : null,
+        adBannerDescription: d.adBannerDescription ? String(d.adBannerDescription) : null,
+        adBannerTargetUrl: d.adBannerTargetUrl ? String(d.adBannerTargetUrl) : null,
+        maintenanceMode: d.maintenanceMode === true,
+        maintenanceMessage: String(d.maintenanceMessage || "").trim(),
+      };
+      cachedPlatformConfig = parsed;
+      cachedPlatformConfigAt = Date.now();
+      return parsed;
+    })
+    .catch(() => cachedPlatformConfig || DEFAULT_CONFIG)
+    .finally(() => {
+      inFlightPlatformConfig = null;
+    });
+
+  return inFlightPlatformConfig;
+}
+
+let cachedPopups: PopupDoc[] | null = null;
+let cachedPopupsAt = 0;
+let inFlightPopups: Promise<PopupDoc[]> | null = null;
+
+function fetchActivePopupsOnce(): Promise<PopupDoc[]> {
+  const now = Date.now();
+  if (cachedPopups && now - cachedPopupsAt < POPUPS_TTL_MS) {
+    return Promise.resolve(cachedPopups);
+  }
+  if (inFlightPopups) return inFlightPopups;
+
+  inFlightPopups = getDocs(
+    query(collection(db, "app_popups"), where("isActive", "==", true), limit(10))
+  )
+    .then((snap) => {
+      const fetchNow = Date.now();
+      const docs: PopupDoc[] = snap.docs.map((d) => {
+        const data = d.data() as Record<string, unknown>;
+        const created =
+          (data.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? fetchNow;
+        const expires =
+          (data.expiresAt as { toMillis?: () => number } | undefined)?.toMillis?.() ??
+          undefined;
+        const toMap = (raw: unknown): Record<string, string> => {
+          if (!raw || typeof raw !== "object") return {};
+          const out: Record<string, string> = {};
+          for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+            if (v != null && String(v).trim()) out[k] = String(v);
+          }
+          return out;
+        };
+        return {
+          id: d.id,
+          title: String(data.title || ""),
+          message: String(data.message || ""),
+          imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
+          actionButtonText: data.actionButtonText
+            ? String(data.actionButtonText)
+            : undefined,
+          actionUrl: data.actionUrl ? String(data.actionUrl) : undefined,
+          announcementType: String(data.announcementType || "info"),
+          updateVersion: data.updateVersion ? String(data.updateVersion) : undefined,
+          isForceUpdate: data.isForceUpdate === true,
+          revision: Number(data.revision || 1),
+          activeDays: Number(data.activeDays ?? 7),
+          createdAtMs: created,
+          expiresAtMs: expires,
+          targetPlatform: String(data.targetPlatform || "all").toLowerCase(),
+          targetLanguage: String(data.targetLanguage || "all").toLowerCase(),
+          titles: toMap(data.titles),
+          messages: toMap(data.messages),
+          actionButtonTexts: toMap(data.actionButtonTexts),
+        };
+      });
+      docs.sort((a, b) => b.createdAtMs - a.createdAtMs);
+      cachedPopups = docs;
+      cachedPopupsAt = fetchNow;
+      return docs;
+    })
+    .catch(() => cachedPopups || [])
+    .finally(() => {
+      inFlightPopups = null;
+    });
+
+  return inFlightPopups;
+}
+
 export function PlatformChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, isAdmin } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
   const { locale, t } = useI18n();
-  const [config, setConfig] = useState<PlatformConfigState>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<PlatformConfigState>(
+    () => cachedPlatformConfig || DEFAULT_CONFIG
+  );
   const [activePopup, setActivePopup] = useState<PopupDoc | null>(null);
   const viewedPopupIdRef = useRef<string>("");
 
   useEffect(() => {
-    const unsub = onSnapshot(
-      doc(db, "app_config", "general"),
-      (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data() as Record<string, unknown>;
-        const rawLogo = d.logoUrl ? String(d.logoUrl) : "";
-        setConfig({
-          logoUrl: rawLogo.startsWith("http") ? rawLogo : null,
-          logoSize: Number(d.logoSize || 40),
-          isAppleAuthEnabled: d.isAppleAuthEnabled !== false,
-          adsEnabled: d.adsEnabled !== false,
-          adBannerImageUrl: d.adBannerImageUrl ? String(d.adBannerImageUrl) : null,
-          adBannerTitle: d.adBannerTitle ? String(d.adBannerTitle) : null,
-          adBannerDescription: d.adBannerDescription ? String(d.adBannerDescription) : null,
-          adBannerTargetUrl: d.adBannerTargetUrl ? String(d.adBannerTargetUrl) : null,
-          maintenanceMode: d.maintenanceMode === true,
-          maintenanceMessage: String(d.maintenanceMessage || "").trim(),
-        });
-      },
-      () => {
-        // Keep defaults on listener error
-      }
-    );
-    return () => unsub();
+    let active = true;
+    fetchPlatformConfigOnce().then((cfg) => {
+      if (active) setConfig(cfg);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     let active = true;
-    const loadPopup = async () => {
-      try {
-        const snap = await getDocs(
-          query(collection(db, "app_popups"), where("isActive", "==", true))
-        );
-        if (!active || snap.empty) return;
-        const now = Date.now();
-        const docs: PopupDoc[] = snap.docs.map((d) => {
-          const data = d.data() as Record<string, unknown>;
-          const created =
-            (data.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? now;
-          const expires =
-            (data.expiresAt as { toMillis?: () => number } | undefined)?.toMillis?.() ??
-            undefined;
-          const toMap = (raw: unknown): Record<string, string> => {
-            if (!raw || typeof raw !== "object") return {};
-            const out: Record<string, string> = {};
-            for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-              if (v != null && String(v).trim()) out[k] = String(v);
-            }
-            return out;
-          };
-          return {
-            id: d.id,
-            title: String(data.title || ""),
-            message: String(data.message || ""),
-            imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
-            actionButtonText: data.actionButtonText
-              ? String(data.actionButtonText)
-              : undefined,
-            actionUrl: data.actionUrl ? String(data.actionUrl) : undefined,
-            announcementType: String(data.announcementType || "info"),
-            updateVersion: data.updateVersion ? String(data.updateVersion) : undefined,
-            isForceUpdate: data.isForceUpdate === true,
-            revision: Number(data.revision || 1),
-            activeDays: Number(data.activeDays ?? 7),
-            createdAtMs: created,
-            expiresAtMs: expires,
-            targetPlatform: String(data.targetPlatform || "all").toLowerCase(),
-            targetLanguage: String(data.targetLanguage || "all").toLowerCase(),
-            titles: toMap(data.titles),
-            messages: toMap(data.messages),
-            actionButtonTexts: toMap(data.actionButtonTexts),
-          };
-        });
-
-        // Sort newest first
-        docs.sort((a, b) => b.createdAtMs - a.createdAtMs);
-
-        for (const p of docs) {
-          if (p.targetPlatform !== "all" && p.targetPlatform !== "web") continue;
-          if (p.targetLanguage !== "all" && p.targetLanguage !== locale) continue;
-          if (p.activeDays > 0 && p.expiresAtMs && p.expiresAtMs < now) continue;
-          if (!p.isForceUpdate) {
-            try {
-              const seenKey = `codex_popup_dismissed_${p.id}_v${p.revision}`;
-              if (localStorage.getItem(seenKey) === "1") continue;
-            } catch {}
-          }
-          setActivePopup(p);
-          break;
+    fetchActivePopupsOnce().then((docs) => {
+      if (!active || docs.length === 0) return;
+      const now = Date.now();
+      for (const p of docs) {
+        if (p.targetPlatform !== "all" && p.targetPlatform !== "web") continue;
+        // Mobile app store force-update popups should NEVER lock out web visitors
+        if (p.isForceUpdate && p.targetPlatform !== "web") continue;
+        if (p.targetLanguage !== "all" && p.targetLanguage !== locale) continue;
+        if (p.activeDays > 0 && p.expiresAtMs && p.expiresAtMs < now) continue;
+        if (!p.isForceUpdate) {
+          try {
+            const seenKey = `codex_popup_dismissed_${p.id}_v${p.revision}`;
+            if (localStorage.getItem(seenKey) === "1") continue;
+          } catch {}
         }
-      } catch {
-        // Non-fatal if rules restrict or offline
+        setActivePopup(p);
+        break;
       }
-    };
-    loadPopup();
+    });
     return () => {
       active = false;
     };
@@ -199,6 +253,11 @@ export function PlatformChrome({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!activePopup || !user || viewedPopupIdRef.current === activePopup.id) return;
     viewedPopupIdRef.current = activePopup.id;
+    const viewSessionKey = `codex_popup_viewed_${activePopup.id}_v${activePopup.revision}`;
+    try {
+      if (sessionStorage.getItem(viewSessionKey) === "1") return;
+      sessionStorage.setItem(viewSessionKey, "1");
+    } catch {}
     updateDoc(doc(db, "app_popups", activePopup.id), {
       viewCount: increment(1),
     }).catch(() => {});
@@ -227,6 +286,58 @@ export function PlatformChrome({ children }: { children: React.ReactNode }) {
   const allowMaintenanceBypass =
     isAdmin || pathname === "/login" || pathname === "/verify-email";
 
+  const bannedUntilMs = parseTimestampMs(profile?.bannedUntil);
+  const isActivelyBanned =
+    Boolean(user) &&
+    !isAdmin &&
+    profile?.isBanned === true &&
+    (bannedUntilMs == null || bannedUntilMs > Date.now());
+
+  if (isActivelyBanned) {
+    const bannedReason =
+      typeof profile?.bannedReason === "string" && profile.bannedReason.trim()
+        ? profile.bannedReason.trim()
+        : t(
+            "accountSuspendedSubtitle",
+            "Your account has been suspended due to a violation of Codex community guidelines."
+          );
+    const untilLabel =
+      bannedUntilMs != null ? new Date(bannedUntilMs).toLocaleDateString() : null;
+    return (
+      <PlatformConfigContext.Provider value={config}>
+        <div className="min-h-screen w-full bg-canvas flex items-center justify-center p-6">
+          <div className="folio-bento max-w-lg w-full p-8 text-center space-y-5">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-red-500/12 border border-red-500/35 flex items-center justify-center">
+              <Ban className="h-7 w-7 text-red-500" />
+            </div>
+            <div className="space-y-2">
+              <span className="folio-badge !border-red-500/40 !text-red-500">CODEX</span>
+              <h1 className="folio-display text-2xl sm:text-3xl font-extrabold text-ink-primary">
+                {t("accountSuspendedTitle", "Account Suspended")}
+              </h1>
+              <p className="text-sm text-ink-secondary leading-relaxed">{bannedReason}</p>
+              {untilLabel && (
+                <p className="text-xs font-mono text-red-500 font-semibold pt-1">
+                  {untilLabel}
+                </p>
+              )}
+            </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => signOut(auth).catch(() => {})}
+                className="folio-btn folio-btn-coral !text-xs inline-flex items-center gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                {t("logout", "Sign Out")}
+              </button>
+            </div>
+          </div>
+        </div>
+      </PlatformConfigContext.Provider>
+    );
+  }
+
   if (config.maintenanceMode && !allowMaintenanceBypass) {
     return (
       <PlatformConfigContext.Provider value={config}>
@@ -250,6 +361,7 @@ export function PlatformChrome({ children }: { children: React.ReactNode }) {
             </div>
             <div className="pt-2">
               <Link
+                prefetch={false}
                 href="/login"
                 className="folio-btn folio-btn-outline !text-xs"
               >
@@ -349,10 +461,12 @@ export function PlatformChrome({ children }: { children: React.ReactNode }) {
                     {t("updateLaterButton", "Later")}
                   </button>
                 )}
-                {activePopup.actionUrl ? (
+                {activePopup.actionUrl &&
+                (/^(https?:\/\/|\/)/i.test(activePopup.actionUrl.trim()) &&
+                  !activePopup.actionUrl.trim().startsWith("//")) ? (
                   <a
-                    href={activePopup.actionUrl}
-                    target="_blank"
+                    href={activePopup.actionUrl.trim()}
+                    target={activePopup.actionUrl.trim().startsWith("/") ? undefined : "_blank"}
                     rel="noopener noreferrer"
                     onClick={() => {
                       trackClick();

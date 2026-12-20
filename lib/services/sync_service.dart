@@ -28,8 +28,8 @@ class SyncService {
   static StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   // Sync intervals
-  static const Duration _incrementalSyncInterval = Duration(minutes: 30);
-  static const Duration _fullSyncInterval = Duration(hours: 6);
+  static const Duration _incrementalSyncInterval = Duration(hours: 2);
+  static const Duration _fullSyncInterval = Duration(hours: 24);
   
   // Background task identifiers
   static const String _backgroundSyncTaskName = 'codex_background_sync';
@@ -346,18 +346,29 @@ class SyncService {
       final List<CachedStory> storiesToCache = [];
       for (var i = 0; i < storyIds.length; i += 10) {
         final batchIds = storyIds.sublist(i, (i + 10).clamp(0, storyIds.length));
-        final storySnap = await _firestore
-            .collection('stories')
-            .where(FieldPath.documentId, whereIn: batchIds)
-            .get();
-        
-        final rawData = storySnap.docs.map((doc) => {
-          'id': doc.id,
-          'data': doc.data(),
-        }).toList();
+        final storyDocs = await Future.wait(
+          batchIds.map(
+            (id) => _firestore
+                .collection('stories')
+                .doc(id)
+                .get()
+                .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                .catchError((_) => null),
+          ),
+        );
 
-        final converted = await compute(_convertStories, rawData);
-        storiesToCache.addAll(converted);
+        final rawData = storyDocs
+            .where((doc) => doc != null && doc.exists && doc.data() != null)
+            .map((doc) => {
+                  'id': doc!.id,
+                  'data': doc.data()!,
+                })
+            .toList();
+
+        if (rawData.isNotEmpty) {
+          final converted = await compute(_convertStories, rawData);
+          storiesToCache.addAll(converted);
+        }
       }
 
       if (storiesToCache.isNotEmpty) {
@@ -416,7 +427,7 @@ class SyncService {
           .collection('stories')
           .where('updatedAt', isGreaterThan: Timestamp.fromDate(since))
           .where('isPublished', isEqualTo: true)
-          .limit(100)
+          .limit(30)
           .get();
 
       final List<CachedStory> storiesToCache = [];
@@ -449,6 +460,7 @@ class SyncService {
           .doc(user.uid)
           .collection('library')
           .where('savedAt', isGreaterThan: Timestamp.fromDate(since))
+          .limit(25)
           .get();
 
       // Collect all story IDs first
@@ -461,16 +473,26 @@ class SyncService {
 
       if (storyIds.isEmpty) return 0;
 
-      // Batch fetch stories using whereIn (max 10 per query)
+      // Fetch library stories via individual doc gets (allow get compatible)
       final List<CachedStory> storiesToCache = [];
       for (var i = 0; i < storyIds.length; i += 10) {
         final batch = storyIds.sublist(i, (i + 10).clamp(0, storyIds.length));
-        final storySnap = await _firestore
-            .collection('stories')
-            .where(FieldPath.documentId, whereIn: batch)
-            .get();
-        for (var storyDoc in storySnap.docs) {
-          storiesToCache.add(CachedStory.fromFirestore(storyDoc.data(), storyDoc.id));
+        final storyDocs = await Future.wait(
+          batch.map(
+            (id) => _firestore
+                .collection('stories')
+                .doc(id)
+                .get()
+                .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                .catchError((_) => null),
+          ),
+        );
+        for (final storyDoc in storyDocs) {
+          if (storyDoc == null || !storyDoc.exists || storyDoc.data() == null) {
+            continue;
+          }
+          storiesToCache.add(
+              CachedStory.fromFirestore(storyDoc.data()!, storyDoc.id));
         }
         if (kIsWeb) await Future.delayed(Duration.zero);
       }
@@ -504,20 +526,24 @@ class SyncService {
       final storyList = targetStoryIds.take(15).toList();
       
       for (var storyId in storyList) {
-        final snapshot = await _firestore
-            .collection('stories')
-            .doc(storyId)
-            .collection('chapters')
-            .where('publishedDate', isGreaterThan: Timestamp.fromDate(since))
-            .limit(5)
-            .get();
+        try {
+          final snapshot = await _firestore
+              .collection('stories')
+              .doc(storyId)
+              .collection('chapters')
+              .where('publishedDate', isGreaterThan: Timestamp.fromDate(since))
+              .limit(5)
+              .get();
 
-        for (var doc in snapshot.docs) {
-          chaptersToCache.add(CachedChapter.fromFirestore(
-            doc.data(),
-            doc.id,
-            storyId,
-          ));
+          for (var doc in snapshot.docs) {
+            chaptersToCache.add(CachedChapter.fromFirestore(
+              doc.data(),
+              doc.id,
+              storyId,
+            ));
+          }
+        } catch (_) {
+          // Skip stories that are no longer publicly readable
         }
         // Micro-delay between story queries
         await Future.delayed(const Duration(milliseconds: 100));
@@ -545,11 +571,14 @@ class SyncService {
           results.isNotEmpty && results.first != ConnectivityResult.none;
 
       if (hasNetwork) {
+        if (!_shouldPerformIncrementalSync()) return;
         debugPrint('🌐 Network available - triggering sync');
 
         // Wait a bit for connection to stabilize
         Future.delayed(const Duration(seconds: 3), () {
-          incrementalSync();
+          if (_shouldPerformIncrementalSync()) {
+            incrementalSync();
+          }
         });
       } else {
         debugPrint('📵 Network lost');

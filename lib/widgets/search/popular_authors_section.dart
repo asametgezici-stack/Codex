@@ -1,9 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../screens/public_profile_screen.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../common/codex_cached_image.dart';
 import '../mobile/folio_bento.dart';
 
 /// Horizontal carousel of popular authors rendered as Kinetic Folio Bento cards.
@@ -25,16 +26,18 @@ class _PopularAuthorsSectionState extends State<PopularAuthorsSection> {
   }
 
   Future<void> _fetchPopularAuthors() async {
+    final bool isSignedIn = FirebaseAuth.instance.currentUser != null;
+    final String col = isSignedIn ? 'users' : 'user_stats';
     try {
       final snapshot = await FirebaseFirestore.instance
-          .collection('users')
+          .collection(col)
           .orderBy('followerCount', descending: true)
           .limit(15)
           .get();
 
       final authors = snapshot.docs.where((doc) {
         final data = doc.data();
-        final followerCount = data['followerCount'] ?? 0;
+        final followerCount = (data['followerCount'] as num?)?.toInt() ?? 0;
         return followerCount > 0;
       }).toList();
 
@@ -48,14 +51,14 @@ class _PopularAuthorsSectionState extends State<PopularAuthorsSection> {
       debugPrint('Error fetching popular authors: $e');
       try {
         final snapshot = await FirebaseFirestore.instance
-            .collection('users')
+            .collection('user_stats')
             .limit(20)
             .get();
 
         final sorted = snapshot.docs.toList()
           ..sort((a, b) {
-            final fa = (a.data()['followerCount'] ?? 0) as int;
-            final fb = (b.data()['followerCount'] ?? 0) as int;
+            final fa = (a.data()['followerCount'] as num?)?.toInt() ?? 0;
+            final fb = (b.data()['followerCount'] as num?)?.toInt() ?? 0;
             return fb.compareTo(fa);
           });
 
@@ -139,11 +142,8 @@ class _PopularAuthorsSectionState extends State<PopularAuthorsSection> {
                         child: CircleAvatar(
                           radius: 26,
                           backgroundColor: t.surfaceElevated,
-                          backgroundImage:
-                              photoUrl != null && photoUrl.isNotEmpty
-                                  ? CachedNetworkImageProvider(photoUrl)
-                                  : null,
-                          child: photoUrl == null || photoUrl.isEmpty
+                          backgroundImage: CodexCachedImage.safeProvider(photoUrl),
+                          child: CodexCachedImage.safeProvider(photoUrl) == null
                               ? Text(
                                   name.isNotEmpty ? name[0].toUpperCase() : '?',
                                   style: FolioTypography.display(

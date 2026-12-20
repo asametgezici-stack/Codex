@@ -21,7 +21,81 @@ class TeaserCommentsSheet extends StatefulWidget {
 
 class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
   final TextEditingController _commentController = TextEditingController();
-  final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+  final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
+
+  bool _loading = true;
+  bool _submitting = false;
+  List<Map<String, dynamic>> _comments = [];
+  final Map<String, Map<String, dynamic>> _userBadges = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCommentsOnce();
+  }
+
+  /// BILLING-SAFE:
+  /// Single one-shot `.limit(40).get()` + chunked `whereIn` badge fetch
+  /// (eliminates live `.snapshots()` + up to 60 individual N+1 `.get()` calls).
+  Future<void> _loadCommentsOnce() async {
+    try {
+      final db = FirebaseFirestore.instance;
+      final snap = await db
+          .collection('story_teasers')
+          .doc(widget.teaserId)
+          .collection('comments')
+          .orderBy('createdAt', descending: true)
+          .limit(40)
+          .get();
+
+      final list = snap.docs.map((d) {
+        final data = Map<String, dynamic>.from(d.data());
+        data['id'] = d.id;
+        return data;
+      }).toList();
+
+      final uidsToFetch = list
+          .map((c) => (c['userId'] ?? '').toString().trim())
+          .where((uid) => uid.isNotEmpty && !_userBadges.containsKey(uid))
+          .toSet()
+          .toList();
+
+      if (uidsToFetch.isNotEmpty) {
+        final chunks = <List<String>>[];
+        for (var i = 0; i < uidsToFetch.length; i += 10) {
+          final end =
+              (i + 10 > uidsToFetch.length) ? uidsToFetch.length : i + 10;
+          chunks.add(uidsToFetch.sublist(i, end));
+        }
+        final userSnaps = await Future.wait(
+          chunks.map(
+            (chunk) => db
+                .collection('users')
+                .where(FieldPath.documentId, whereIn: chunk)
+                .get()
+                .catchError((_) => db
+                    .collection('users')
+                    .where(FieldPath.documentId, isEqualTo: '__none__')
+                    .get()),
+          ),
+        );
+        for (final uSnap in userSnaps) {
+          for (final uDoc in uSnap.docs) {
+            _userBadges[uDoc.id] = Map<String, dynamic>.from(uDoc.data());
+          }
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          _comments = list;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -30,26 +104,65 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
   }
 
   Future<void> _submitComment() async {
-    if (_commentController.text.trim().isEmpty) return;
+    final commentText = _commentController.text.trim();
+    if (commentText.isEmpty || _submitting) return;
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     final unknownUser = AppLocalizations.of(context)!.bilinmeyenKullanici;
+    final displayName =
+        (user.displayName ?? '').trim().isNotEmpty ? user.displayName! : unknownUser;
 
-    final commentText = _commentController.text.trim();
+    setState(() => _submitting = true);
     _commentController.clear();
 
-    await FirebaseFirestore.instance
-        .collection('story_teasers')
-        .doc(widget.teaserId)
-        .collection('comments')
-        .add({
-      'userId': user.uid,
-      'userName': user.displayName ?? unknownUser,
-      'userPic': user.photoURL,
-      'text': commentText,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    try {
+      final docRef = await FirebaseFirestore.instance
+          .collection('story_teasers')
+          .doc(widget.teaserId)
+          .collection('comments')
+          .add({
+        'userId': user.uid,
+        'userName': displayName,
+        'userPic': user.photoURL,
+        'text': commentText,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      if (mounted) {
+        setState(() {
+          _comments.insert(0, {
+            'id': docRef.id,
+            'userId': user.uid,
+            'userName': displayName,
+            'userPic': user.photoURL,
+            'text': commentText,
+          });
+          _submitting = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
+  }
+
+  Future<void> _deleteComment(String commentId) async {
+    if (commentId.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('story_teasers')
+          .doc(widget.teaserId)
+          .collection('comments')
+          .doc(commentId)
+          .delete();
+      if (mounted) {
+        setState(() {
+          _comments.removeWhere((c) => c['id'] == commentId);
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -121,134 +234,139 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
                 ),
                 Divider(height: 1, color: t.borderSubtle),
                 Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: FirebaseFirestore.instance
-                        .collection('story_teasers')
-                        .doc(widget.teaserId)
-                        .collection('comments')
-                        .orderBy('createdAt', descending: true)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                        final l10n = AppLocalizations.of(context)!;
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                size: 36,
-                                color: t.inkMuted,
+                  child: _loading
+                      ? Center(
+                          child: CircularProgressIndicator(color: t.signalCoral),
+                        )
+                      : _comments.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 36,
+                                    color: t.inkMuted,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    l10n.beFirstToComment,
+                                    style: FolioTypography.body(
+                                      color: t.inkSecondary,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 10),
-                              Text(
-                                l10n.beFirstToComment,
-                                style: FolioTypography.body(
-                                  color: t.inkSecondary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      final comments = snapshot.data!.docs;
-                      return ListView.separated(
-                        padding: const EdgeInsets.all(14),
-                        itemCount: comments.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final comment =
-                              comments[index].data() as Map<String, dynamic>;
-                          final userPic = comment['userPic']?.toString() ?? '';
-                          final hasValidPic = userPic.startsWith('http') &&
-                              !userPic.contains('picsum.photos');
-                          return FolioBentoCard(
-                            padding: const EdgeInsets.all(12),
-                            borderRadius: FolioMetrics.midRadius,
-                            backgroundColor: t.surfaceElevated,
-                            enableHaptics: false,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                CircleAvatar(
-                                  radius: 18,
-                                  backgroundColor: t.surfaceCard,
-                                  backgroundImage: hasValidPic
-                                      ? NetworkImage(userPic)
-                                      : null,
-                                  child: !hasValidPic
-                                      ? Icon(
-                                          Icons.person_rounded,
-                                          size: 18,
-                                          color: t.inkSecondary,
-                                        )
-                                      : null,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.all(14),
+                              itemCount: _comments.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, index) {
+                                final comment = _comments[index];
+                                final commentId =
+                                    (comment['id'] ?? '').toString();
+                                final uid =
+                                    (comment['userId'] ?? '').toString();
+                                final userPic =
+                                    comment['userPic']?.toString() ?? '';
+                                final hasValidPic =
+                                    userPic.startsWith('http') &&
+                                        !userPic.contains('picsum.photos');
+                                final badgeData = _userBadges[uid];
+                                final canDelete = _currentUserId.isNotEmpty &&
+                                    uid == _currentUserId;
+
+                                return FolioBentoCard(
+                                  padding: const EdgeInsets.all(12),
+                                  borderRadius: FolioMetrics.midRadius,
+                                  backgroundColor: t.surfaceElevated,
+                                  enableHaptics: false,
+                                  child: Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              comment['userName'] ??
-                                                  l10n.userColumn,
-                                              style: FolioTypography.body(
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 13.5,
-                                                color: t.inkPrimary,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          if (comment['userId'] != null) ...[
-                                            const SizedBox(width: 4),
-                                            FutureBuilder<DocumentSnapshot>(
-                                              future: FirebaseFirestore.instance
-                                                  .collection('users')
-                                                  .doc(comment['userId'])
-                                                  .get(),
-                                              builder: (context, snap) {
-                                                if (snap.hasData &&
-                                                    snap.data?.data() != null) {
-                                                  return UserBadgeWidget(
-                                                    userData: snap.data!.data()
-                                                        as Map<String, dynamic>,
-                                                    userId: comment['userId']?.toString(),
+                                      CircleAvatar(
+                                        radius: 18,
+                                        backgroundColor: t.surfaceCard,
+                                        backgroundImage: hasValidPic
+                                            ? NetworkImage(userPic)
+                                            : null,
+                                        child: !hasValidPic
+                                            ? Icon(
+                                                Icons.person_rounded,
+                                                size: 18,
+                                                color: t.inkSecondary,
+                                              )
+                                            : null,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    (comment['userName'] ??
+                                                            l10n.userColumn)
+                                                        .toString(),
+                                                    style: FolioTypography.body(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      fontSize: 13.5,
+                                                      color: t.inkPrimary,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                if (badgeData != null) ...[
+                                                  const SizedBox(width: 4),
+                                                  UserBadgeWidget(
+                                                    userData: badgeData,
+                                                    userId: uid,
                                                     iconSize: 14,
-                                                  );
-                                                }
-                                                return const SizedBox.shrink();
-                                              },
+                                                  ),
+                                                ],
+                                                if (canDelete) ...[
+                                                  const Spacer(),
+                                                  GestureDetector(
+                                                    onTap: () => _deleteComment(
+                                                        commentId),
+                                                    child: Icon(
+                                                      Icons
+                                                          .delete_outline_rounded,
+                                                      size: 16,
+                                                      color: t.inkMuted,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              (comment['text'] ?? '')
+                                                  .toString(),
+                                              style: FolioTypography.body(
+                                                color: t.inkPrimary,
+                                                fontSize: 13.5,
+                                                height: 1.4,
+                                              ),
                                             ),
                                           ],
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        comment['text'] ?? "",
-                                        style: FolioTypography.body(
-                                          color: t.inkPrimary,
-                                          fontSize: 13.5,
-                                          height: 1.4,
                                         ),
                                       ),
                                     ],
                                   ),
-                                ),
-                              ],
+                                );
+                              },
                             ),
-                          );
-                        },
-                      );
-                    },
-                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -289,7 +407,7 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
                         backgroundColor: t.signalCoral,
                         borderColor: t.signalCoral,
                         iconColor: Colors.white,
-                        onPressed: _submitComment,
+                        onPressed: _submitting ? null : _submitComment,
                       ),
                     ],
                   ),

@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:crypto/crypto.dart';
+import 'age_eligibility_service.dart';
 import 'firestore_helper.dart';
 import 'notification_service.dart';
 import 'username_service.dart';
@@ -625,11 +626,14 @@ class AuthService {
           updates['email'] = FieldValue.delete();
         }
 
-        await _writePrivateAccount(
-          userRef,
-          email: resolvedEmail,
-          birthDate: legacyBirthDate,
-        );
+        // Only write private/account when actually migrating legacy PII fields
+        if (legacyBirthDate != null || existingData.containsKey('email')) {
+          await _writePrivateAccount(
+            userRef,
+            email: resolvedEmail,
+            birthDate: legacyBirthDate,
+          );
+        }
 
         if (updates.isNotEmpty) {
           await userRef.set(updates, SetOptions(merge: true));
@@ -738,6 +742,40 @@ class AuthService {
     );
   }
 
+  Future<void> recordAgeDeclaration(
+    String uid, {
+    required int minimumAge,
+  }) async {
+    final normalizedUid = uid.trim();
+    if (normalizedUid.isEmpty) {
+      throw ArgumentError.value(uid, 'uid', 'A user ID is required.');
+    }
+    if (minimumAge != 13 && minimumAge != 18) {
+      throw ArgumentError.value(
+        minimumAge,
+        'minimumAge',
+        'Only 13+ and 18+ declarations are supported.',
+      );
+    }
+    await _firestore
+        .collection('users')
+        .doc(normalizedUid)
+        .collection('private')
+        .doc('account')
+        .set({
+      'ageDeclarationAccepted': true,
+      'ageDeclarationVersion': 2,
+      'ageDeclarationMinimum': minimumAge,
+      'ageDeclarationLevel': minimumAge == 18 ? '18_plus' : '13_plus',
+      'ageDeclarationAcceptedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    await _firestore.collection('users').doc(normalizedUid).set({
+      'hideFollowLists': minimumAge < 18,
+    }, SetOptions(merge: true)).catchError((_) {});
+  }
+
   Future<void> _createUserProfileInternal({
     required String uid,
     required String email,
@@ -828,7 +866,24 @@ class AuthService {
       birthDate: birthDate,
     );
 
-    await userRef.set({'isProfileSetupDone': true}, SetOptions(merge: true));
+    final parsedAge =
+        AgeEligibilityService.calculateAgeFromBirthDate(birthDate);
+    final bool isMinorSignup = parsedAge != null && parsedAge < 18;
+    await userRef.set({
+      'isProfileSetupDone': true,
+      if (parsedAge != null) 'hideFollowLists': isMinorSignup,
+    }, SetOptions(merge: true));
+
+    // Mirror basic public display fields to user_stats so Web SSR never falls back to generic label
+    await _firestore.collection('user_stats').doc(uid).set({
+      'uid': uid,
+      'name': cleanName,
+      'name_lowercase': cleanName.toLowerCase(),
+      'username': '@$slug',
+      'username_lowercase': slug,
+      if (parsedAge != null) 'hideFollowLists': isMinorSignup,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true)).catchError((_) {});
 
     if (currentUser != null && cleanName.isNotEmpty) {
       try {

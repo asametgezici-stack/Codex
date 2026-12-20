@@ -5,11 +5,11 @@ import '../utils/firestore_constants.dart';
 import 'economy_config_service.dart';
 
 class WalletService {
-  // Seçenek A defaults (can be overridden by dynamic EconomyConfig from app_config/economy)
-  static const double giftTax = 0.0; // %30 platform payı satış anında kesilir (çifte kesinti yok)
+  // Dual-Region Economy v3 defaults (can be overridden by dynamic EconomyConfig from app_config/economy)
+  static const double giftTax = 0.0; // Çekimde ek kesinti yok (%0)
   static const double subTax = 0.30; // Legacy abonelik kesintisi
-  static const double coinToTLRate = 1.00; // 1 earnedCoin = 1.00 TL
-  static const double coinToUSDRate = 0.025; // 1 earnedCoin = $0.025
+  static const double coinToTLRate = 1.225; // Standard TR net per paid coin (1.75 * 0.70)
+  static const double coinToUSDRate = 0.1015; // Standard Global net per paid coin (0.145 * 0.70)
 
   static Future<void> createWallet(
       String uid, String email, String? name) async {
@@ -29,8 +29,7 @@ class WalletService {
         (name != null && name.trim().isNotEmpty && name != 'User')
             ? name.trim()
             : (data['name'] ?? 'Reader');
-    final effectiveUsername =
-        data['username'] ?? FirestoreConstants.defaultUsername;
+    final existingUsername = (data['username'] ?? '').toString().trim();
 
     if (!userSnap.exists) {
       await userRef.set({
@@ -53,7 +52,7 @@ class WalletService {
           'library_count': 0,
           'written_words': 0,
         },
-        'username': effectiveUsername,
+        'username': '',
         'bio': FirestoreConstants.defaultBio,
         'profilePic': FirestoreConstants.defaultProfilePic,
         'coverPic': FirestoreConstants.defaultCoverPic,
@@ -66,7 +65,9 @@ class WalletService {
 
     await userRef.set({
       'name': effectiveName,
-      'username': effectiveUsername,
+      if (existingUsername.isNotEmpty &&
+          existingUsername != FirestoreConstants.defaultUsername)
+        'username': existingUsername,
       'bio': data['bio'] ?? FirestoreConstants.defaultBio,
       'profilePic': data['profilePic'] ?? FirestoreConstants.defaultProfilePic,
       'coverPic': data['coverPic'] ?? FirestoreConstants.defaultCoverPic,
@@ -83,7 +84,7 @@ class WalletService {
     required double amount,
     required String currency,
   }) async {
-    final res = await FirebaseFunctions.instance
+    final res = await FirebaseFunctions.instanceFor(region: 'us-central1')
         .httpsCallable('requestWithdrawal')
         .call({
       'fullName': fullName.trim(),
@@ -95,7 +96,7 @@ class WalletService {
   }
 
   static Future<bool> cancelWithdrawalRequest(String requestId) async {
-    final res = await FirebaseFunctions.instance
+    final res = await FirebaseFunctions.instanceFor(region: 'us-central1')
         .httpsCallable('cancelWithdrawalRequest')
         .call({'requestId': requestId});
     final data = res.data as Map?;
@@ -124,7 +125,7 @@ class WalletService {
       return {'success': false, 'error': 'INVALID_ARGUMENT'};
     }
     try {
-      final result = await FirebaseFunctions.instance
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('subscribeToWriter')
           .call({
         'writerId': writerId,

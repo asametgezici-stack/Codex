@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -15,6 +17,7 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import {
   ArrowDown,
   ArrowUp,
@@ -22,14 +25,21 @@ import {
   Castle,
   Clock,
   Compass,
+  Crown,
   Edit3,
+  Eye,
   EyeOff,
+  FileText,
+  Film,
   GitFork,
   Globe,
   ImagePlus,
   Link2,
+  Lock,
+  LockOpen,
   MapPin,
   Plus,
+  RefreshCw,
   Search,
   Shield,
   Sparkles,
@@ -46,8 +56,9 @@ import {
 import { useAuth } from "./AuthProvider";
 import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
+import { isActivePremiumUser } from "@/lib/auth-helpers";
 import { sanitizeCoverUrl } from "@/lib/content-parser";
-import { db } from "@/lib/firebase-client";
+import { db, functions } from "@/lib/firebase-client";
 import { uploadCompressedWebImage } from "@/lib/image-compression";
 
 type WorldTabKey =
@@ -56,7 +67,8 @@ type WorldTabKey =
   | "timeline"
   | "map"
   | "family"
-  | "factions";
+  | "factions"
+  | "bonus_lore";
 
 export interface WorldCharacter {
   id: string;
@@ -68,6 +80,7 @@ export interface WorldCharacter {
   status: "alive" | "dead" | "missing" | "unknown";
   imageUrl: string;
   isHidden: boolean;
+  unlocksAtChapterIndex: number;
   traits: Record<string, number>;
 }
 
@@ -76,6 +89,7 @@ interface WorldGlossaryItem {
   term: string;
   definition: string;
   type: "location" | "term" | "item" | "magic";
+  unlocksAtChapterIndex: number;
 }
 
 interface WorldTimelineEvent {
@@ -84,6 +98,22 @@ interface WorldTimelineEvent {
   date: string;
   description: string;
   order: number;
+  unlocksAtChapterIndex: number;
+}
+
+type BonusLoreCategory =
+  | "behind_the_scenes"
+  | "deleted_scene"
+  | "secret_lore"
+  | "author_note";
+
+interface WorldBonusLoreItem {
+  id: string;
+  title: string;
+  content: string;
+  category: BonusLoreCategory;
+  priceCoins: number;
+  unlocksAtChapterIndex: number;
 }
 
 interface WorldMapPin {
@@ -192,6 +222,52 @@ function normalizeStatus(raw: unknown): WorldCharacter["status"] {
   if (s === "missing" || s === "kayıp") return "missing";
   if (s === "unknown" || s === "bilinmiyor") return "unknown";
   return "alive";
+}
+
+const BONUS_LORE_CATEGORIES: Array<{
+  key: BonusLoreCategory;
+  labelKey: string;
+  fallback: string;
+  color: string;
+}> = [
+  {
+    key: "behind_the_scenes",
+    labelKey: "worldBonusCatBehindScenes",
+    fallback: "Behind the Scenes",
+    color: "#D97706",
+  },
+  {
+    key: "deleted_scene",
+    labelKey: "worldBonusCatDeletedScene",
+    fallback: "Deleted Scene",
+    color: "#DB2777",
+  },
+  {
+    key: "secret_lore",
+    labelKey: "worldBonusCatSecretLore",
+    fallback: "Secret Lore",
+    color: "#7C3AED",
+  },
+  {
+    key: "author_note",
+    labelKey: "worldBonusCatAuthorNote",
+    fallback: "Author Note",
+    color: "#0F766E",
+  },
+];
+
+function normalizeBonusLoreCategory(raw: unknown): BonusLoreCategory {
+  const s = String(raw || "behind_the_scenes").trim().toLowerCase();
+  if (s === "deleted_scene" || s === "secret_lore" || s === "author_note") {
+    return s;
+  }
+  return "behind_the_scenes";
+}
+
+function parseUnlockChapter(raw: unknown): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.floor(n);
 }
 
 function normalizePinType(raw: unknown): WorldMapPin["type"] {
@@ -502,6 +578,7 @@ export interface StoryWorldWorkspaceProps {
   coAuthorIds?: string[];
   mainCharacters?: string[];
   initialWorldMapUrl?: string;
+  initialReaderChapterProgress?: number;
   mode?: "reader" | "editor";
   onMapUrlChanged?: (url: string) => void;
 }
@@ -513,16 +590,20 @@ export function StoryWorldWorkspace({
   coAuthorIds = [],
   mainCharacters = [],
   initialWorldMapUrl = "",
+  initialReaderChapterProgress,
   mode = "reader",
   onMapUrlChanged,
 }: StoryWorldWorkspaceProps) {
-  const { user, profile } = useAuth();
+  const { user, profile, myActiveSubscriberIds } = useAuth();
   const { locale, t } = useI18n();
+
+  const [resolvedAuthorId, setResolvedAuthorId] = useState(authorId);
 
   const isEditorCapable = Boolean(
     user &&
       (mode === "editor" ||
         user.uid === authorId ||
+        (resolvedAuthorId && user.uid === resolvedAuthorId) ||
         coAuthorIds.includes(user.uid) ||
         profile?.isAdmin === true ||
         profile?.role === "admin")
@@ -532,8 +613,19 @@ export function StoryWorldWorkspace({
 
   const [activeTab, setActiveTab] = useState<WorldTabKey>("characters");
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [tabLoading, setTabLoading] = useState<Partial<Record<WorldTabKey, boolean>>>({});
+  const [loadedTabs, setLoadedTabs] = useState<Set<WorldTabKey>>(() => new Set());
+  const loadedTabsRef = useRef<Set<WorldTabKey>>(new Set());
+  const inFlightTabsRef = useRef<Set<WorldTabKey>>(new Set());
+  const storyMetaFetchedRef = useRef<string>("");
+  const lastStoryIdRef = useRef<string>(storyId);
   const [toast, setToast] = useState("");
+
+  // Spoiler shield state (reader chapter progress & explicit reveal toggles)
+  const [readerChapterProgress, setReaderChapterProgress] = useState<number>(
+    initialReaderChapterProgress ?? 0
+  );
+  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(() => new Set());
 
   // Data state
   const [characters, setCharacters] = useState<WorldCharacter[]>([]);
@@ -546,6 +638,15 @@ export function StoryWorldWorkspace({
   const [treeMembers, setTreeMembers] = useState<WorldFamilyMember[]>([]);
   const [relations, setRelations] = useState<WorldCharacterRelation[]>([]);
   const [factions, setFactions] = useState<WorldFaction[]>([]);
+  const [bonusLore, setBonusLore] = useState<WorldBonusLoreItem[]>([]);
+
+  // Bonus Lore access & unlock state
+  const [hasBonusLoreAccess, setHasBonusLoreAccess] = useState(false);
+  const [lorePassPrice, setLorePassPrice] = useState(10);
+  const [unlockingLorePass, setUnlockingLorePass] = useState(false);
+  const [lorePassInsufficientFunds, setLorePassInsufficientFunds] = useState(false);
+  const [bonusLoreFilter, setBonusLoreFilter] = useState<string>("all");
+  const [deletingCharId, setDeletingCharId] = useState<string | null>(null);
 
   // Filters & interactive UI state
   const [charStatusFilter, setCharStatusFilter] = useState<string>("all");
@@ -569,6 +670,7 @@ export function StoryWorldWorkspace({
     status: WorldCharacter["status"];
     imageUrl: string;
     isHidden: boolean;
+    unlocksAtChapterIndex: number;
     traits: Record<string, number>;
     uploading: boolean;
   } | null>(null);
@@ -578,6 +680,7 @@ export function StoryWorldWorkspace({
     term: string;
     definition: string;
     type: WorldGlossaryItem["type"];
+    unlocksAtChapterIndex: number;
   } | null>(null);
 
   const [timelineModal, setTimelineModal] = useState<{
@@ -586,6 +689,16 @@ export function StoryWorldWorkspace({
     date: string;
     description: string;
     order: number;
+    unlocksAtChapterIndex: number;
+  } | null>(null);
+
+  const [bonusLoreModal, setBonusLoreModal] = useState<{
+    id?: string;
+    title: string;
+    content: string;
+    category: BonusLoreCategory;
+    priceCoins: number;
+    unlocksAtChapterIndex: number;
   } | null>(null);
 
   const [pinModal, setPinModal] = useState<{
@@ -624,83 +737,202 @@ export function StoryWorldWorkspace({
     influence: number;
   } | null>(null);
 
-  const flash = (msg: string) => {
+  const flash = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(""), 2800);
-  };
+    window.setTimeout(() => setToast(""), 3200);
+  }, []);
 
+  const toggleSpoilerReveal = useCallback((key: string) => {
+    setRevealedSpoilers((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const isSpoilerLocked = useCallback(
+    (key: string, unlocksAt: number) =>
+      !canEdit &&
+      unlocksAt > 0 &&
+      unlocksAt > readerChapterProgress &&
+      !revealedSpoilers.has(key),
+    [canEdit, readerChapterProgress, revealedSpoilers]
+  );
+
+  const isSpoilerRevealed = useCallback(
+    (key: string, unlocksAt: number) =>
+      !canEdit &&
+      unlocksAt > 0 &&
+      unlocksAt > readerChapterProgress &&
+      revealedSpoilers.has(key),
+    [canEdit, readerChapterProgress, revealedSpoilers]
+  );
+
+  // Sync reader chapter progress (1 single doc read only in reader mode when signed in)
   useEffect(() => {
+    if (typeof initialReaderChapterProgress === "number") {
+      const timer = window.setTimeout(
+        () => setReaderChapterProgress(initialReaderChapterProgress),
+        0
+      );
+      return () => window.clearTimeout(timer);
+    }
+    if (!user || mode === "editor") return;
     let cancelled = false;
+    getDoc(doc(db, "users", user.uid, "library", storyId))
+      .then((snap) => {
+        if (cancelled || !snap.exists()) return;
+        const lData = snap.data() as Record<string, unknown>;
+        const readList = Array.isArray(lData.readChapters)
+          ? lData.readChapters.length
+          : 0;
+        const readCount = Number.isFinite(Number(lData.readChaptersCount))
+          ? Number(lData.readChaptersCount)
+          : readList;
+        const lastIdx = Number.isFinite(Number(lData.lastChapterIndex))
+          ? Number(lData.lastChapterIndex)
+          : -1;
+        const progress = Math.max(readCount, lastIdx >= 0 ? lastIdx + 1 : 0);
+        setReaderChapterProgress(progress);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [storyId, user, mode, initialReaderChapterProgress]);
 
-    const loadAll = async () => {
-      await Promise.resolve();
-      if (cancelled) return;
-      setLoading(true);
-      return Promise.all([
-      getDoc(doc(db, "stories", storyId)).catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "characters"), limit(120))).catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "glossary"), limit(150))).catch(() => null),
-      getDocs(
-        query(
-          collection(db, "stories", storyId, "timeline"),
-          orderBy("order", "asc"),
-          limit(100)
-        )
-      )
-        .catch(() =>
-          getDocs(query(collection(db, "stories", storyId, "timeline"), limit(100)))
-        )
-        .catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "map_pins"), limit(100))).catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "family_trees"), limit(30))).catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "character_relations"), limit(100))).catch(() => null),
-      getDocs(query(collection(db, "stories", storyId, "factions"), limit(60))).catch(() => null),
-    ]).then(
-      ([
-        storySnap,
-        charSnap,
-        glossSnap,
-        timeSnap,
-        pinSnap,
-        treeSnap,
-        relSnap,
-        facSnap,
-      ]) => {
-        if (cancelled) return;
-        if (storySnap?.exists()) {
-          const wUrl = sanitizeCoverUrl(storySnap.data()?.worldMapUrl);
-          if (wUrl) setWorldMapUrl(wUrl);
-        }
-        if (charSnap) {
-          setCharacters(
-            charSnap.docs.map((d) => {
-              const data = d.data() as Record<string, unknown>;
-              const rawTraits =
-                data.traits && typeof data.traits === "object"
-                  ? (data.traits as Record<string, unknown>)
-                  : {};
-              return {
-                id: d.id,
-                name: String(data.name || ""),
-                role: String(data.role || ""),
-                description: String(data.description || data.bio || ""),
-                quote: String(data.quote || ""),
-                firstAppearance: String(data.firstAppearance || ""),
-                status: normalizeStatus(data.status),
-                imageUrl: sanitizeCoverUrl(data.imageUrl),
-                isHidden: data.isHidden === true,
-                traits: {
-                  strength: Number(rawTraits.strength ?? 50) || 50,
-                  intelligence: Number(rawTraits.intelligence ?? 50) || 50,
-                  charisma: Number(rawTraits.charisma ?? 50) || 50,
-                  courage: Number(rawTraits.courage ?? 50) || 50,
-                  magic: Number(rawTraits.magic ?? 50) || 50,
-                },
-              };
-            })
+  // Reset per-tab caches cleanly if storyId changes
+  useEffect(() => {
+    if (lastStoryIdRef.current === storyId) return;
+    lastStoryIdRef.current = storyId;
+    loadedTabsRef.current = new Set();
+    inFlightTabsRef.current = new Set();
+    storyMetaFetchedRef.current = "";
+    const timer = window.setTimeout(() => {
+      setLoadedTabs(new Set());
+      setTabLoading({});
+      setCharacters([]);
+      setGlossary([]);
+      setTimeline([]);
+      setMapPins([]);
+      setFamilyTrees([]);
+      setSelectedTreeId("");
+      setTreeMembers([]);
+      setRelations([]);
+      setFactions([]);
+      setBonusLore([]);
+      setWorldMapUrl(initialWorldMapUrl);
+      setResolvedAuthorId(authorId);
+      setHasBonusLoreAccess(false);
+      setRevealedSpoilers(new Set());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [storyId, initialWorldMapUrl, authorId]);
+
+  const ensureStoryMeta = useCallback(async (): Promise<{
+    authorId: string;
+    worldMapUrl: string;
+    lorePassPrice: number;
+  }> => {
+    if (storyMetaFetchedRef.current === storyId) {
+      return {
+        authorId: resolvedAuthorId || authorId,
+        worldMapUrl,
+        lorePassPrice,
+      };
+    }
+    try {
+      const snap = await getDoc(doc(db, "stories", storyId));
+      storyMetaFetchedRef.current = storyId;
+      if (snap.exists()) {
+        const d = snap.data() as Record<string, unknown>;
+        const wUrl = sanitizeCoverUrl(d.worldMapUrl);
+        const aId = String(d.authorId || authorId || "");
+        const rawPrice = Number(d.lorePassPrice ?? 10);
+        const safePrice = Number.isFinite(rawPrice)
+          ? Math.max(5, Math.min(25, Math.round(rawPrice)))
+          : 10;
+        if (wUrl) setWorldMapUrl(wUrl);
+        if (aId) setResolvedAuthorId(aId);
+        setLorePassPrice(safePrice);
+        return {
+          authorId: aId,
+          worldMapUrl: wUrl || worldMapUrl,
+          lorePassPrice: safePrice,
+        };
+      }
+    } catch {
+      // ignore fallback
+    }
+    return {
+      authorId: resolvedAuthorId || authorId,
+      worldMapUrl,
+      lorePassPrice,
+    };
+  }, [storyId, resolvedAuthorId, authorId, worldMapUrl, lorePassPrice]);
+
+  const loadCharactersData = useCallback(async () => {
+    const charSnap = await getDocs(
+      query(collection(db, "stories", storyId, "characters"), limit(120))
+    );
+    setCharacters(
+      charSnap.docs.map((d) => {
+        const data = d.data() as Record<string, unknown>;
+        const rawTraits =
+          data.traits && typeof data.traits === "object"
+            ? (data.traits as Record<string, unknown>)
+            : {};
+        return {
+          id: d.id,
+          name: String(data.name || ""),
+          role: String(data.role || ""),
+          description: String(data.description || data.bio || ""),
+          quote: String(data.quote || ""),
+          firstAppearance: String(data.firstAppearance || ""),
+          status: normalizeStatus(data.status),
+          imageUrl: sanitizeCoverUrl(data.imageUrl),
+          isHidden: data.isHidden === true,
+          unlocksAtChapterIndex: parseUnlockChapter(data.unlocksAtChapterIndex),
+          traits: {
+            strength: Number.isFinite(Number(rawTraits.strength))
+              ? Number(rawTraits.strength)
+              : 50,
+            intelligence: Number.isFinite(Number(rawTraits.intelligence))
+              ? Number(rawTraits.intelligence)
+              : 50,
+            charisma: Number.isFinite(Number(rawTraits.charisma))
+              ? Number(rawTraits.charisma)
+              : 50,
+            courage: Number.isFinite(Number(rawTraits.courage))
+              ? Number(rawTraits.courage)
+              : 50,
+            magic: Number.isFinite(Number(rawTraits.magic))
+              ? Number(rawTraits.magic)
+              : 50,
+          },
+        };
+      })
+    );
+    loadedTabsRef.current.add("characters");
+  }, [storyId]);
+
+  // Lazy per-tab loader: loads ONLY the active tab's subcollection(s) on demand and caches in loadedTabsRef
+  const loadTab = useCallback(
+    async (tab: WorldTabKey, force = false) => {
+      if (!force && (loadedTabsRef.current.has(tab) || inFlightTabsRef.current.has(tab))) {
+        return;
+      }
+      inFlightTabsRef.current.add(tab);
+      setTabLoading((prev) => ({ ...prev, [tab]: true }));
+
+      try {
+        if (tab === "characters") {
+          await loadCharactersData();
+        } else if (tab === "glossary") {
+          const glossSnap = await getDocs(
+            query(collection(db, "stories", storyId, "glossary"), limit(150))
           );
-        }
-        if (glossSnap) {
           setGlossary(
             glossSnap.docs
               .map((d) => {
@@ -710,12 +942,21 @@ export function StoryWorldWorkspace({
                   term: String(data.term || ""),
                   definition: String(data.definition || ""),
                   type: normalizeGlossaryType(data.type),
+                  unlocksAtChapterIndex: parseUnlockChapter(data.unlocksAtChapterIndex),
                 };
               })
               .sort((a, b) => a.term.localeCompare(b.term, locale))
           );
-        }
-        if (timeSnap) {
+        } else if (tab === "timeline") {
+          const timeSnap = await getDocs(
+            query(
+              collection(db, "stories", storyId, "timeline"),
+              orderBy("order", "asc"),
+              limit(100)
+            )
+          ).catch(() =>
+            getDocs(query(collection(db, "stories", storyId, "timeline"), limit(100)))
+          );
           setTimeline(
             timeSnap.docs
               .map((d, idx) => {
@@ -725,13 +966,17 @@ export function StoryWorldWorkspace({
                   title: String(data.title || ""),
                   date: String(data.date || ""),
                   description: String(data.description || ""),
-                  order: Number(data.order ?? idx) || idx,
+                  order: Number.isFinite(Number(data.order)) ? Number(data.order) : idx,
+                  unlocksAtChapterIndex: parseUnlockChapter(data.unlocksAtChapterIndex),
                 };
               })
               .sort((a, b) => a.order - b.order)
           );
-        }
-        if (pinSnap) {
+        } else if (tab === "map") {
+          const [, pinSnap] = await Promise.all([
+            !worldMapUrl ? ensureStoryMeta() : Promise.resolve(null),
+            getDocs(query(collection(db, "stories", storyId, "map_pins"), limit(100))),
+          ]);
           setMapPins(
             pinSnap.docs.map((d) => {
               const data = d.data() as Record<string, unknown>;
@@ -739,16 +984,30 @@ export function StoryWorldWorkspace({
               const rawY = Number(data.y ?? 0.5);
               return {
                 id: d.id,
-                x: rawX > 1 ? Math.min(0.95, Math.max(0.05, rawX / 400)) : Math.min(0.98, Math.max(0.02, rawX)),
-                y: rawY > 1 ? Math.min(0.95, Math.max(0.05, rawY / 400)) : Math.min(0.98, Math.max(0.02, rawY)),
+                x:
+                  rawX > 1
+                    ? Math.min(0.95, Math.max(0.05, rawX / 400))
+                    : Math.min(0.98, Math.max(0.02, rawX)),
+                y:
+                  rawY > 1
+                    ? Math.min(0.95, Math.max(0.05, rawY / 400))
+                    : Math.min(0.98, Math.max(0.02, rawY)),
                 title: String(data.title || ""),
                 description: String(data.description || ""),
                 type: normalizePinType(data.type),
               };
             })
           );
-        }
-        if (treeSnap) {
+        } else if (tab === "family") {
+          const [treeSnap, relSnap] = await Promise.all([
+            getDocs(query(collection(db, "stories", storyId, "family_trees"), limit(30))),
+            getDocs(
+              query(collection(db, "stories", storyId, "character_relations"), limit(100))
+            ),
+            !loadedTabsRef.current.has("characters")
+              ? loadCharactersData()
+              : Promise.resolve(),
+          ]);
           const loadedTrees = treeSnap.docs.map((d) => ({
             id: d.id,
             name: String(d.data().name || t("webWorldFamilyTreeDefault", "Family Tree")),
@@ -757,22 +1016,25 @@ export function StoryWorldWorkspace({
           if (loadedTrees.length > 0) {
             setSelectedTreeId((prev) => prev || loadedTrees[0].id);
           }
-        }
-        if (relSnap) {
           setRelations(
             relSnap.docs.map((d) => {
               const data = d.data() as Record<string, unknown>;
               return {
                 id: d.id,
-                sourceId: String(data.sourceId || ""),
-                targetId: String(data.targetId || ""),
+                sourceId: String(data.sourceId || data.fromId || ""),
+                targetId: String(data.targetId || data.toId || ""),
                 type: String(data.type || "ally"),
                 label: String(data.label || ""),
               };
             })
           );
-        }
-        if (facSnap) {
+        } else if (tab === "factions") {
+          const [facSnap] = await Promise.all([
+            getDocs(query(collection(db, "stories", storyId, "factions"), limit(60))),
+            !loadedTabsRef.current.has("characters")
+              ? loadCharactersData()
+              : Promise.resolve(),
+          ]);
           setFactions(
             facSnap.docs.map((d) => {
               const data = d.data() as Record<string, unknown>;
@@ -782,7 +1044,7 @@ export function StoryWorldWorkspace({
                 motto: String(data.motto || ""),
                 description: String(data.description || ""),
                 colorHex: parseColorHex(data.color),
-                leader: String(data.leader || ""),
+                leader: String(data.leader || data.leaderId || ""),
                 members: Array.isArray(data.members)
                   ? data.members.map(String).filter(Boolean)
                   : [],
@@ -791,17 +1053,110 @@ export function StoryWorldWorkspace({
               };
             })
           );
+        } else if (tab === "bonus_lore") {
+          const meta = !resolvedAuthorId && !authorId ? await ensureStoryMeta() : null;
+          const effAuthorId = meta?.authorId || resolvedAuthorId || authorId;
+          let allowed = isEditorCapable;
+          if (!allowed && user) {
+            if (
+              isActivePremiumUser(profile) ||
+              (effAuthorId && myActiveSubscriberIds.has(effAuthorId))
+            ) {
+              allowed = true;
+            } else {
+              const unlockSnap = await getDoc(
+                doc(db, "users", user.uid, "unlocked_lore", storyId)
+              ).catch(() => null);
+              if (unlockSnap?.exists()) {
+                allowed = true;
+              }
+            }
+          }
+          setHasBonusLoreAccess(allowed);
+          if (allowed) {
+            try {
+              const loreSnap = await getDocs(
+                query(
+                  collection(db, "stories", storyId, "bonus_lore"),
+                  orderBy("createdAt", "desc"),
+                  limit(60)
+                )
+              ).catch(() =>
+                getDocs(
+                  query(collection(db, "stories", storyId, "bonus_lore"), limit(60))
+                )
+              );
+              const items: WorldBonusLoreItem[] = loreSnap.docs.map((d) => {
+                const data = d.data() as Record<string, unknown>;
+                const rawPrice = Number(data.priceCoins ?? 10);
+                return {
+                  id: d.id,
+                  title: String(data.title || ""),
+                  content: String(data.content || ""),
+                  category: normalizeBonusLoreCategory(data.category),
+                  priceCoins: Number.isFinite(rawPrice)
+                    ? Math.max(5, Math.min(25, Math.round(rawPrice)))
+                    : 10,
+                  unlocksAtChapterIndex: parseUnlockChapter(data.unlocksAtChapterIndex),
+                };
+              });
+              setBonusLore(items);
+              if (items.length > 0 && items[0].priceCoins > 0) {
+                setLorePassPrice(items[0].priceCoins);
+              }
+            } catch {
+              // Permission denied (e.g. expired subscription) -> cleanly render locked card
+              if (!isEditorCapable) {
+                setHasBonusLoreAccess(false);
+                setBonusLore([]);
+              }
+            }
+          } else {
+            setBonusLore([]);
+          }
         }
-        setLoading(false);
-      }
-    );
-    };
-    void loadAll();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [storyId, locale, t]);
+        loadedTabsRef.current.add(tab);
+        setLoadedTabs(new Set(loadedTabsRef.current));
+      } catch {
+        // Keep UI graceful on network/permission errors
+      } finally {
+        inFlightTabsRef.current.delete(tab);
+        setTabLoading((prev) => ({ ...prev, [tab]: false }));
+      }
+    },
+    [
+      storyId,
+      locale,
+      t,
+      worldMapUrl,
+      resolvedAuthorId,
+      authorId,
+      isEditorCapable,
+      user,
+      profile,
+      myActiveSubscriberIds,
+      ensureStoryMeta,
+      loadCharactersData,
+    ]
+  );
+
+  // Load ONLY the active tab lazily on mount or tab switch
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadTab(activeTab);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, storyId, loadTab]);
+
+  // Re-verify Bonus Lore access when user auth/subscription state updates while on bonus_lore tab
+  useEffect(() => {
+    if (activeTab !== "bonus_lore") return;
+    const timer = window.setTimeout(() => {
+      void loadTab("bonus_lore", true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, user?.uid, isEditorCapable, loadTab]);
 
   // Load selected family tree's members
   useEffect(() => {
@@ -882,6 +1237,23 @@ export function StoryWorldWorkspace({
     );
   }, [timeline, searchQuery]);
 
+  const filteredBonusLore = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return bonusLore.filter((item) => {
+      if (bonusLoreFilter !== "all" && item.category !== bonusLoreFilter) {
+        return false;
+      }
+      if (
+        q &&
+        !item.title.toLowerCase().includes(q) &&
+        !item.content.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [bonusLore, bonusLoreFilter, searchQuery]);
+
   const totalItemsCount =
     (canEdit ? characters.length : characters.filter((c) => !c.isHidden).length) +
     glossary.length +
@@ -890,7 +1262,8 @@ export function StoryWorldWorkspace({
     (worldMapUrl ? 1 : 0) +
     familyTrees.length +
     relations.length +
-    factions.length;
+    factions.length +
+    bonusLore.length;
 
   const charById = useMemo(
     () => new Map(characters.map((c) => [c.id, c])),
@@ -934,6 +1307,7 @@ export function StoryWorldWorkspace({
         status: "alive",
         imageUrl: "",
         isHidden: false,
+        unlocksAtChapterIndex: 0,
         traits: { strength: 50, intelligence: 50, charisma: 50, courage: 50, magic: 50 },
       });
     }
@@ -943,12 +1317,14 @@ export function StoryWorldWorkspace({
         count: created.length,
       })
     );
+    void loadTab("characters", true);
   };
 
   const handleSaveCharacter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!charModal || !charModal.name.trim()) return;
-    const payload = {
+    const unlockIdx = parseUnlockChapter(charModal.unlocksAtChapterIndex);
+    const baseFields = {
       name: charModal.name.trim(),
       role: charModal.role.trim(),
       description: charModal.description.trim(),
@@ -958,90 +1334,177 @@ export function StoryWorldWorkspace({
       imageUrl: charModal.imageUrl.trim(),
       isHidden: charModal.isHidden,
       traits: charModal.traits,
+    };
+    const firestorePayload: Record<string, unknown> = {
+      ...baseFields,
       updatedAt: serverTimestamp(),
     };
+    if (unlockIdx > 0) {
+      firestorePayload.unlocksAtChapterIndex = unlockIdx;
+    } else if (charModal.id) {
+      firestorePayload.unlocksAtChapterIndex = deleteField();
+    }
+
     if (charModal.id) {
-      await updateDoc(doc(db, "stories", storyId, "characters", charModal.id), payload);
+      await updateDoc(
+        doc(db, "stories", storyId, "characters", charModal.id),
+        firestorePayload
+      );
       setCharacters((prev) =>
         prev.map((c) =>
-          c.id === charModal.id ? { ...c, ...payload, id: charModal.id! } : c
+          c.id === charModal.id
+            ? {
+                ...c,
+                ...baseFields,
+                unlocksAtChapterIndex: unlockIdx,
+                id: charModal.id!,
+              }
+            : c
         )
       );
       flash(t("worldCharUpdated", "Character updated."));
     } else {
       const ref = await addDoc(collection(db, "stories", storyId, "characters"), {
-        ...payload,
+        ...firestorePayload,
         createdAt: serverTimestamp(),
       });
-      setCharacters((prev) => [...prev, { ...payload, id: ref.id }]);
+      setCharacters((prev) => [
+        ...prev,
+        { ...baseFields, unlocksAtChapterIndex: unlockIdx, id: ref.id },
+      ]);
       flash(t("worldCharAdded", "Character added."));
     }
     setCharModal(null);
+    void loadTab("characters", true);
   };
 
   const handleDeleteCharacter = async (id: string) => {
-    await deleteDoc(doc(db, "stories", storyId, "characters", id));
-    setCharacters((prev) => prev.filter((c) => c.id !== id));
-    if (selectedChar?.id === id) setSelectedChar(null);
+    if (!canEdit || deletingCharId) return;
+    setDeletingCharId(id);
+    try {
+      const deleteFn = httpsCallable<
+        { storyId: string; characterId: string },
+        { success: boolean; cleanedRelations?: number }
+      >(functions, "deleteStoryCharacter");
+      await deleteFn({ storyId, characterId: id });
+      setCharacters((prev) => prev.filter((c) => c.id !== id));
+      setRelations((prev) =>
+        prev.filter((r) => r.sourceId !== id && r.targetId !== id)
+      );
+      setFactions((prev) =>
+        prev.map((f) => ({
+          ...f,
+          leader: f.leader === id ? "" : f.leader,
+          members: f.members.filter((m) => m !== id),
+        }))
+      );
+      if (selectedChar?.id === id) setSelectedChar(null);
+      flash(t("worldCharDeleted", "Character deleted."));
+      void loadTab("characters", true);
+    } catch (err) {
+      flash(
+        err instanceof Error
+          ? err.message
+          : t("birHataOlustu", "An error occurred")
+      );
+    } finally {
+      setDeletingCharId(null);
+    }
   };
 
   const handleSaveGlossary = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!glossaryModal || !glossaryModal.term.trim()) return;
-    const payload = {
+    const unlockIdx = parseUnlockChapter(glossaryModal.unlocksAtChapterIndex);
+    const baseFields = {
       term: glossaryModal.term.trim(),
       definition: glossaryModal.definition.trim(),
       type: glossaryModal.type,
     };
+    const firestorePayload: Record<string, unknown> = { ...baseFields };
+    if (unlockIdx > 0) {
+      firestorePayload.unlocksAtChapterIndex = unlockIdx;
+    } else if (glossaryModal.id) {
+      firestorePayload.unlocksAtChapterIndex = deleteField();
+    }
+
     if (glossaryModal.id) {
-      await updateDoc(doc(db, "stories", storyId, "glossary", glossaryModal.id), payload);
+      await updateDoc(
+        doc(db, "stories", storyId, "glossary", glossaryModal.id),
+        firestorePayload
+      );
       setGlossary((prev) =>
         prev
-          .map((g) => (g.id === glossaryModal.id ? { ...g, ...payload } : g))
+          .map((g) =>
+            g.id === glossaryModal.id
+              ? { ...g, ...baseFields, unlocksAtChapterIndex: unlockIdx }
+              : g
+          )
           .sort((a, b) => a.term.localeCompare(b.term, locale))
       );
     } else {
       const ref = await addDoc(collection(db, "stories", storyId, "glossary"), {
-        ...payload,
+        ...firestorePayload,
         createdAt: serverTimestamp(),
       });
       setGlossary((prev) =>
-        [...prev, { id: ref.id, ...payload }].sort((a, b) =>
-          a.term.localeCompare(b.term, locale)
-        )
+        [
+          ...prev,
+          { id: ref.id, ...baseFields, unlocksAtChapterIndex: unlockIdx },
+        ].sort((a, b) => a.term.localeCompare(b.term, locale))
       );
     }
     setGlossaryModal(null);
     flash(t("worldGlossarySaved", "Glossary entry saved."));
+    void loadTab("glossary", true);
   };
 
   const handleSaveTimeline = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!timelineModal || !timelineModal.title.trim()) return;
-    const payload = {
+    const unlockIdx = parseUnlockChapter(timelineModal.unlocksAtChapterIndex);
+    const baseFields = {
       title: timelineModal.title.trim(),
       date: timelineModal.date.trim(),
       description: timelineModal.description.trim(),
       order: timelineModal.order,
     };
+    const firestorePayload: Record<string, unknown> = { ...baseFields };
+    if (unlockIdx > 0) {
+      firestorePayload.unlocksAtChapterIndex = unlockIdx;
+    } else if (timelineModal.id) {
+      firestorePayload.unlocksAtChapterIndex = deleteField();
+    }
+
     if (timelineModal.id) {
-      await updateDoc(doc(db, "stories", storyId, "timeline", timelineModal.id), payload);
+      await updateDoc(
+        doc(db, "stories", storyId, "timeline", timelineModal.id),
+        firestorePayload
+      );
       setTimeline((prev) =>
         prev
-          .map((ev) => (ev.id === timelineModal.id ? { ...ev, ...payload } : ev))
+          .map((ev) =>
+            ev.id === timelineModal.id
+              ? { ...ev, ...baseFields, unlocksAtChapterIndex: unlockIdx }
+              : ev
+          )
           .sort((a, b) => a.order - b.order)
       );
     } else {
       const ref = await addDoc(collection(db, "stories", storyId, "timeline"), {
-        ...payload,
+        ...firestorePayload,
         createdAt: serverTimestamp(),
       });
       setTimeline((prev) =>
-        [...prev, { id: ref.id, ...payload }].sort((a, b) => a.order - b.order)
+        [
+          ...prev,
+          { id: ref.id, ...baseFields, unlocksAtChapterIndex: unlockIdx },
+        ].sort((a, b) => a.order - b.order)
       );
     }
     setTimelineModal(null);
     flash(t("worldTimelineSaved", "Timeline event saved."));
+    void loadTab("timeline", true);
   };
 
   const handleMoveTimeline = async (idx: number, dir: -1 | 1) => {
@@ -1124,6 +1587,7 @@ export function StoryWorldWorkspace({
     }
     setPinModal(null);
     flash(t("worldMapPinSaved", "Map pin saved."));
+    void loadTab("map", true);
   };
 
   const handleCreateTree = async (e: React.FormEvent) => {
@@ -1138,6 +1602,7 @@ export function StoryWorldWorkspace({
     setSelectedTreeId(ref.id);
     setNewTreeName("");
     flash(t("worldFamilyTreeCreated", "Family tree created."));
+    void loadTab("family", true);
   };
 
   const handleDeleteTree = async (treeId: string) => {
@@ -1151,6 +1616,7 @@ export function StoryWorldWorkspace({
     const remaining = familyTrees.filter((tr) => tr.id !== treeId);
     setFamilyTrees(remaining);
     setSelectedTreeId(remaining[0]?.id || "");
+    void loadTab("family", true);
   };
 
   const handleSaveMember = async (e: React.FormEvent) => {
@@ -1179,7 +1645,12 @@ export function StoryWorldWorkspace({
       setTreeMembers((prev) =>
         prev.map((m) =>
           m.id === memberModal.id
-            ? { ...m, name: payload.name, parentId: payload.parentId, relationLabel: payload.relationLabel }
+            ? {
+                ...m,
+                name: payload.name,
+                parentId: payload.parentId,
+                relationLabel: payload.relationLabel,
+              }
             : m
         )
       );
@@ -1209,7 +1680,9 @@ export function StoryWorldWorkspace({
     }
     const payload = {
       sourceId: relationDraft.sourceId,
+      fromId: relationDraft.sourceId,
       targetId: relationDraft.targetId,
+      toId: relationDraft.targetId,
       type: relationDraft.type,
       label: relationDraft.label.trim(),
       createdAt: serverTimestamp(),
@@ -1229,6 +1702,7 @@ export function StoryWorldWorkspace({
       },
     ]);
     setRelationDraft({ sourceId: "", targetId: "", type: "ally", label: "" });
+    void loadTab("family", true);
   };
 
   const handleSaveFaction = async (e: React.FormEvent) => {
@@ -1240,6 +1714,7 @@ export function StoryWorldWorkspace({
       description: factionModal.description.trim(),
       color: hexToArgb32(factionModal.colorHex),
       leader: factionModal.leader || null,
+      leaderId: factionModal.leader || "",
       members: factionModal.members,
       power: factionModal.power,
       influence: factionModal.influence,
@@ -1285,6 +1760,140 @@ export function StoryWorldWorkspace({
     }
     setFactionModal(null);
     flash(t("worldFactionSaved", "Faction saved."));
+    void loadTab("factions", true);
+  };
+
+  const handleSaveBonusLore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bonusLoreModal || !bonusLoreModal.title.trim()) return;
+    const unlockIdx = parseUnlockChapter(bonusLoreModal.unlocksAtChapterIndex);
+    const safePrice = Math.max(
+      5,
+      Math.min(25, Math.round(Number(bonusLoreModal.priceCoins || 10)))
+    );
+    const baseFields = {
+      title: bonusLoreModal.title.trim(),
+      content: bonusLoreModal.content.trim(),
+      category: bonusLoreModal.category,
+      priceCoins: safePrice,
+    };
+    const firestorePayload: Record<string, unknown> = {
+      ...baseFields,
+      updatedAt: serverTimestamp(),
+    };
+    if (unlockIdx > 0) {
+      firestorePayload.unlocksAtChapterIndex = unlockIdx;
+    } else if (bonusLoreModal.id) {
+      firestorePayload.unlocksAtChapterIndex = deleteField();
+    }
+
+    try {
+      if (bonusLoreModal.id) {
+        await updateDoc(
+          doc(db, "stories", storyId, "bonus_lore", bonusLoreModal.id),
+          firestorePayload
+        );
+        setBonusLore((prev) =>
+          prev.map((item) =>
+            item.id === bonusLoreModal.id
+              ? { ...item, ...baseFields, unlocksAtChapterIndex: unlockIdx }
+              : item
+          )
+        );
+      } else {
+        const ref = await addDoc(
+          collection(db, "stories", storyId, "bonus_lore"),
+          {
+            ...firestorePayload,
+            createdAt: serverTimestamp(),
+          }
+        );
+        setBonusLore((prev) => [
+          { id: ref.id, ...baseFields, unlocksAtChapterIndex: unlockIdx },
+          ...prev,
+        ]);
+      }
+      setLorePassPrice(safePrice);
+      setBonusLoreModal(null);
+      flash(t("worldBonusLoreSaved", "Bonus lore entry saved."));
+      void loadTab("bonus_lore", true);
+    } catch (err) {
+      flash(
+        err instanceof Error
+          ? err.message
+          : t("birHataOlustu", "An error occurred")
+      );
+    }
+  };
+
+  const handleDeleteBonusLore = async (loreId: string) => {
+    try {
+      await deleteDoc(doc(db, "stories", storyId, "bonus_lore", loreId));
+      setBonusLore((prev) => prev.filter((item) => item.id !== loreId));
+      flash(t("worldBonusLoreDeleted", "Bonus lore entry deleted."));
+      void loadTab("bonus_lore", true);
+    } catch (err) {
+      flash(
+        err instanceof Error
+          ? err.message
+          : t("birHataOlustu", "An error occurred")
+      );
+    }
+  };
+
+  const handleUnlockLorePass = async () => {
+    if (unlockingLorePass) return;
+    if (!user) {
+      flash(t("pleaseLogin", "Please sign in first."));
+      return;
+    }
+    setUnlockingLorePass(true);
+    setLorePassInsufficientFunds(false);
+    try {
+      const purchaseFn = httpsCallable<
+        {
+          itemType: "lore_pass";
+          itemId: string;
+          storyId: string;
+          price: number;
+        },
+        { success?: boolean; error?: string; required?: number }
+      >(functions, "purchaseGrowthItem");
+      const res = await purchaseFn({
+        itemType: "lore_pass",
+        itemId: storyId,
+        storyId,
+        price: lorePassPrice,
+      });
+      if (res.data?.success === true) {
+        setHasBonusLoreAccess(true);
+        flash(
+          t(
+            "worldLorePassUnlockedMsg",
+            "Lore Pass unlocked! You now have access to exclusive lore."
+          )
+        );
+        await loadTab("bonus_lore", true);
+      } else if (res.data?.error === "INSUFFICIENT_FUNDS") {
+        setLorePassInsufficientFunds(true);
+        flash(t("insufficientCoins", "Insufficient Codex Coins."));
+      } else {
+        flash(
+          String(
+            res.data?.error ||
+              t("worldLorePassUnlockFailed", "Could not unlock Lore Pass.")
+          )
+        );
+      }
+    } catch (err) {
+      flash(
+        err instanceof Error
+          ? err.message
+          : t("worldLorePassUnlockFailed", "Could not unlock Lore Pass.")
+      );
+    } finally {
+      setUnlockingLorePass(false);
+    }
   };
 
   const tabs: Array<{
@@ -1331,7 +1940,15 @@ export function StoryWorldWorkspace({
       count: factions.length,
       icon: <Shield className="h-3.5 w-3.5" />,
     },
+    {
+      key: "bonus_lore",
+      label: t("ecoV2WorldBonusLoreTag", "Bonus Lore (PRO / Pass)"),
+      count: bonusLore.length,
+      icon: <Crown className="h-3.5 w-3.5 text-amber-500" />,
+    },
   ];
+
+  const activeTabLoading = Boolean(tabLoading[activeTab]);
 
   const statusBadge = (status: WorldCharacter["status"]) => {
     const map = {
@@ -1367,10 +1984,10 @@ export function StoryWorldWorkspace({
       id="story-world-section"
       className="folio-bento overflow-hidden border-[var(--petrol-teal)]/35"
     >
-      {/* Editorial Story World Header Banner */}
-      <div className="bg-[var(--contrast-block)] text-[var(--contrast-ink)] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      {/* Editorial Nocturnal Story World Header Banner (fixed dark-mode contrast!) */}
+      <div className="bg-[#0E1017] text-[#FAF7F2] px-6 py-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27]/20 border border-[#E84A27]/45 px-2.5 py-0.5 folio-mono text-[10px] font-bold uppercase tracking-wider text-[#FF8A65]">
               <Globe className="h-3 w-3" />
               {t("storyWorldTitle", "Story World")}
@@ -1378,6 +1995,14 @@ export function StoryWorldWorkspace({
             <span className="folio-mono text-[11px] opacity-70">
               {t("worldEntriesCount", "{count} entries", { count: totalItemsCount })}
             </span>
+            {!canEdit && readerChapterProgress > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 folio-mono text-[10px] font-bold text-amber-300">
+                <Shield className="h-2.5 w-2.5" />
+                {t("worldReaderProgressBadge", "Ch. {chapter} progress", {
+                  chapter: readerChapterProgress,
+                })}
+              </span>
+            )}
           </div>
           <h2 className="folio-display text-xl sm:text-2xl font-bold">
             {storyTitle
@@ -1399,6 +2024,17 @@ export function StoryWorldWorkspace({
               className="h-9 w-44 sm:w-56 rounded-full border border-white/15 bg-white/10 pl-8 pr-3 text-xs text-white placeholder:text-white/55 focus:outline-none focus:border-[#E84A27]"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => void loadTab(activeTab, true)}
+            disabled={activeTabLoading}
+            title={t("refresh", "Refresh")}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/85 hover:bg-white/20 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${activeTabLoading ? "animate-spin" : ""}`}
+            />
+          </button>
           {isEditorCapable && mode === "reader" && (
             <button
               type="button"
@@ -1426,10 +2062,11 @@ export function StoryWorldWorkspace({
         </div>
       )}
 
-      {/* 6-Tab Navigation */}
+      {/* 7-Tab Lazy Navigation */}
       <div className="border-b border-border-subtle bg-elevated/50 px-4 py-2.5 flex flex-wrap gap-1.5">
         {tabs.map((tb) => {
           const active = activeTab === tb.key;
+          const isTabLoaded = loadedTabs.has(tb.key);
           return (
             <button
               key={tb.key}
@@ -1443,13 +2080,15 @@ export function StoryWorldWorkspace({
             >
               {tb.icon}
               <span>{tb.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                  active ? "bg-white/15" : "bg-canvas text-ink-muted"
-                }`}
-              >
-                {tb.count}
-              </span>
+              {isTabLoaded && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                    active ? "bg-white/15" : "bg-canvas text-ink-muted"
+                  }`}
+                >
+                  {tb.count}
+                </span>
+              )}
             </button>
           );
         })}
@@ -1457,9 +2096,9 @@ export function StoryWorldWorkspace({
 
       {/* Tab Body */}
       <div className="p-5 sm:p-6">
-        {loading ? (
+        {activeTabLoading ? (
           <div className="py-12 text-center text-sm text-ink-muted">
-            {t("loading", "Yükleniyor...")}
+            {t("loading", "Loading...")}
           </div>
         ) : (
           <>
@@ -1515,6 +2154,7 @@ export function StoryWorldWorkspace({
                             status: "alive",
                             imageUrl: "",
                             isHidden: false,
+                            unlocksAtChapterIndex: 0,
                             traits: {
                               strength: 50,
                               intelligence: 50,
@@ -1545,91 +2185,151 @@ export function StoryWorldWorkspace({
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {visibleCharacters.map((c) => {
                       const sb = statusBadge(c.status);
+                      const spoilerKey = `char:${c.id}`;
+                      const locked = isSpoilerLocked(spoilerKey, c.unlocksAtChapterIndex);
+                      const revealed = isSpoilerRevealed(spoilerKey, c.unlocksAtChapterIndex);
                       return (
                         <div
                           key={c.id}
-                          onClick={() => setSelectedChar(c)}
-                          className="group rounded-[18px] border border-border-subtle bg-canvas p-4 hover:border-coral transition-all cursor-pointer flex flex-col justify-between gap-3"
+                          onClick={() => {
+                            if (!locked) setSelectedChar(c);
+                          }}
+                          className="relative overflow-hidden group rounded-[18px] border border-border-subtle bg-canvas p-4 hover:border-coral transition-all cursor-pointer flex flex-col justify-between gap-3"
                         >
-                          <div className="flex items-start gap-3.5">
-                            <div className="h-16 w-16 rounded-[14px] overflow-hidden border border-border-subtle bg-gradient-to-br from-[#141413] to-[#E84A27]/70 shrink-0 flex items-center justify-center text-white font-bold text-xl">
-                              <SafeImg
-                                src={c.imageUrl}
-                                alt={c.name}
-                                className="h-full w-full object-cover"
-                                fallback={c.name.slice(0, 1).toUpperCase() || "?"}
-                              />
-                            </div>
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <h3 className="folio-display font-bold text-base truncate">
-                                  {c.name}
-                                </h3>
-                                {c.isHidden && (
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-600">
-                                    <EyeOff className="h-2.5 w-2.5" />
-                                    {t("worldHiddenBadge", "Hidden")}
-                                  </span>
-                                )}
+                          <div
+                            className={`flex flex-col justify-between gap-3 flex-1 transition-all ${
+                              locked ? "blur-md select-none pointer-events-none opacity-60" : ""
+                            }`}
+                          >
+                            <div className="flex items-start gap-3.5">
+                              <div className="h-16 w-16 rounded-[14px] overflow-hidden border border-border-subtle bg-gradient-to-br from-[#141413] to-[#E84A27]/70 shrink-0 flex items-center justify-center text-white font-bold text-xl">
+                                <SafeImg
+                                  src={c.imageUrl}
+                                  alt={c.name}
+                                  className="h-full w-full object-cover"
+                                  fallback={c.name.slice(0, 1).toUpperCase() || "?"}
+                                />
                               </div>
-                              {c.role && (
-                                <div className="text-xs font-semibold text-coral truncate">
-                                  {c.role}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <h3 className="folio-display font-bold text-base truncate">
+                                    {c.name}
+                                  </h3>
+                                  {c.isHidden && (
+                                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-600">
+                                      <EyeOff className="h-2.5 w-2.5" />
+                                      {t("worldHiddenBadge", "Hidden")}
+                                    </span>
+                                  )}
+                                  {c.unlocksAtChapterIndex > 0 && (
+                                    <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-1.5 py-0.5 folio-mono text-[9.5px] font-bold text-amber-600 dark:text-amber-300">
+                                      {t("worldChapterPlusBadge", "Ch. {chapter}+", {
+                                        chapter: c.unlocksAtChapterIndex,
+                                      })}
+                                    </span>
+                                  )}
                                 </div>
-                              )}
-                              <span
-                                className={`inline-block rounded-full border px-2 py-0.5 folio-mono text-[9.5px] font-bold ${sb.cls}`}
-                              >
-                                {sb.label}
-                              </span>
+                                {c.role && (
+                                  <div className="text-xs font-semibold text-coral truncate">
+                                    {c.role}
+                                  </div>
+                                )}
+                                <span
+                                  className={`inline-block rounded-full border px-2 py-0.5 folio-mono text-[9.5px] font-bold ${sb.cls}`}
+                                >
+                                  {sb.label}
+                                </span>
+                              </div>
                             </div>
+
+                            {c.quote && (
+                              <p className="text-xs italic text-ink-secondary border-l-2 border-coral/50 pl-2.5 line-clamp-2">
+                                “{c.quote}”
+                              </p>
+                            )}
+                            {c.description && (
+                              <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+                                {c.description}
+                              </p>
+                            )}
+
+                            {revealed && (
+                              <div
+                                className="flex justify-end pt-1"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                  className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-600 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                                >
+                                  <EyeOff className="h-3 w-3" />
+                                  <span>{t("worldHideSpoilerBtn", "Hide Spoiler")}</span>
+                                </button>
+                              </div>
+                            )}
+
+                            {canEdit && (
+                              <div
+                                className="flex justify-end gap-1.5 pt-2 border-t border-border-subtle"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCharModal({
+                                      open: true,
+                                      id: c.id,
+                                      name: c.name,
+                                      role: c.role,
+                                      description: c.description,
+                                      quote: c.quote,
+                                      firstAppearance: c.firstAppearance,
+                                      status: c.status,
+                                      imageUrl: c.imageUrl,
+                                      isHidden: c.isHidden,
+                                      unlocksAtChapterIndex: c.unlocksAtChapterIndex,
+                                      traits: { ...c.traits },
+                                      uploading: false,
+                                    })
+                                  }
+                                  className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-[11px] cursor-pointer"
+                                >
+                                  <Edit3 className="h-3 w-3" />
+                                  <span>{t("edit", "Edit")}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={deletingCharId === c.id}
+                                  onClick={() => handleDeleteCharacter(c.id)}
+                                  className="rounded-[9px] border border-border-subtle p-1.5 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer disabled:opacity-40"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            )}
                           </div>
 
-                          {c.quote && (
-                            <p className="text-xs italic text-ink-secondary border-l-2 border-coral/50 pl-2.5 line-clamp-2">
-                              “{c.quote}”
-                            </p>
-                          )}
-                          {c.description && (
-                            <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed">
-                              {c.description}
-                            </p>
-                          )}
-
-                          {canEdit && (
+                          {locked && (
                             <div
-                              className="flex justify-end gap-1.5 pt-2 border-t border-border-subtle"
                               onClick={(e) => e.stopPropagation()}
+                              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0E1017]/80 p-4 text-center backdrop-blur-[2px]"
                             >
+                              <EyeOff className="h-6 w-6 text-amber-400" />
+                              <div className="folio-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-300">
+                                {t(
+                                  "worldSpoilerLockedTitle",
+                                  "Spoiler Shield · Ch. {chapter}",
+                                  { chapter: c.unlocksAtChapterIndex }
+                                )}
+                              </div>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setCharModal({
-                                    open: true,
-                                    id: c.id,
-                                    name: c.name,
-                                    role: c.role,
-                                    description: c.description,
-                                    quote: c.quote,
-                                    firstAppearance: c.firstAppearance,
-                                    status: c.status,
-                                    imageUrl: c.imageUrl,
-                                    isHidden: c.isHidden,
-                                    traits: { ...c.traits },
-                                    uploading: false,
-                                  })
-                                }
-                                className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-[11px] cursor-pointer"
+                                onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27] px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-[#d63e1d] transition-colors cursor-pointer"
                               >
-                                <Edit3 className="h-3 w-3" />
-                                <span>{t("edit", "Edit")}</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteCharacter(c.id)}
-                                className="rounded-[9px] border border-border-subtle p-1.5 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>{t("worldRevealSpoilerBtn", "Reveal Spoiler")}</span>
                               </button>
                             </div>
                           )}
@@ -1667,7 +2367,12 @@ export function StoryWorldWorkspace({
                     <button
                       type="button"
                       onClick={() =>
-                        setGlossaryModal({ term: "", definition: "", type: "term" })
+                        setGlossaryModal({
+                          term: "",
+                          definition: "",
+                          type: "term",
+                          unlocksAtChapterIndex: 0,
+                        })
                       }
                       className="folio-btn folio-btn-coral !py-1.5 !px-3.5 !text-xs cursor-pointer"
                     >
@@ -1683,51 +2388,103 @@ export function StoryWorldWorkspace({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {filteredGlossary.map((g) => (
-                      <div
-                        key={g.id}
-                        className="rounded-[16px] border border-border-subtle bg-canvas p-4 space-y-2"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="folio-display font-bold text-base">
-                              {g.term}
-                            </h3>
-                            <span className="folio-badge folio-badge-petrol !text-[10px]">
-                              {glossaryTypeLabel(g.type)}
-                            </span>
+                    {filteredGlossary.map((g) => {
+                      const spoilerKey = `gloss:${g.id}`;
+                      const locked = isSpoilerLocked(spoilerKey, g.unlocksAtChapterIndex);
+                      const revealed = isSpoilerRevealed(spoilerKey, g.unlocksAtChapterIndex);
+                      return (
+                        <div
+                          key={g.id}
+                          className="relative overflow-hidden rounded-[16px] border border-border-subtle bg-canvas p-4 space-y-2"
+                        >
+                          <div
+                            className={`space-y-2 transition-all ${
+                              locked ? "blur-md select-none pointer-events-none opacity-60" : ""
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="folio-display font-bold text-base">
+                                  {g.term}
+                                </h3>
+                                <span className="folio-badge folio-badge-petrol !text-[10px]">
+                                  {glossaryTypeLabel(g.type)}
+                                </span>
+                                {g.unlocksAtChapterIndex > 0 && (
+                                  <span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 folio-mono text-[9.5px] font-bold text-amber-600 dark:text-amber-300">
+                                    {t("worldChapterPlusBadge", "Ch. {chapter}+", {
+                                      chapter: g.unlocksAtChapterIndex,
+                                    })}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                {revealed && (
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 cursor-pointer"
+                                  >
+                                    <EyeOff className="h-3 w-3" />
+                                    <span>{t("worldHideSpoilerBtn", "Hide Spoiler")}</span>
+                                  </button>
+                                )}
+                                {canEdit && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => setGlossaryModal({ ...g })}
+                                      className="p-1 text-ink-muted hover:text-coral cursor-pointer"
+                                    >
+                                      <Edit3 className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        await deleteDoc(
+                                          doc(db, "stories", storyId, "glossary", g.id)
+                                        );
+                                        setGlossary((prev) =>
+                                          prev.filter((x) => x.id !== g.id)
+                                        );
+                                        void loadTab("glossary", true);
+                                      }}
+                                      className="p-1 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
+                              {g.definition}
+                            </p>
                           </div>
-                          {canEdit && (
-                            <div className="flex items-center gap-1 shrink-0">
+
+                          {locked && (
+                            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0E1017]/80 p-4 text-center backdrop-blur-[2px]">
+                              <EyeOff className="h-5 w-5 text-amber-400" />
+                              <div className="folio-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-300">
+                                {t(
+                                  "worldSpoilerLockedTitle",
+                                  "Spoiler Shield · Ch. {chapter}",
+                                  { chapter: g.unlocksAtChapterIndex }
+                                )}
+                              </div>
                               <button
                                 type="button"
-                                onClick={() => setGlossaryModal({ ...g })}
-                                className="p-1 text-ink-muted hover:text-coral cursor-pointer"
+                                onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27] px-3 py-1 text-xs font-bold text-white hover:bg-[#d63e1d] cursor-pointer"
                               >
-                                <Edit3 className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await deleteDoc(
-                                    doc(db, "stories", storyId, "glossary", g.id)
-                                  );
-                                  setGlossary((prev) =>
-                                    prev.filter((x) => x.id !== g.id)
-                                  );
-                                }}
-                                className="p-1 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>{t("worldRevealSpoilerBtn", "Reveal Spoiler")}</span>
                               </button>
                             </div>
                           )}
                         </div>
-                        <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
-                          {g.definition}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1752,6 +2509,7 @@ export function StoryWorldWorkspace({
                           date: "",
                           description: "",
                           order: timeline.length,
+                          unlocksAtChapterIndex: 0,
                         })
                       }
                       className="folio-btn folio-btn-coral !py-1.5 !px-3.5 !text-xs cursor-pointer"
@@ -1768,75 +2526,129 @@ export function StoryWorldWorkspace({
                   </div>
                 ) : (
                   <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-[#E84A27] before:via-[#0F766E] before:to-[#2563EB]/40">
-                    {filteredTimeline.map((ev, idx) => (
-                      <div key={ev.id} className="relative">
-                        <span className="absolute -left-[22px] sm:-left-[26px] top-4 h-4 w-4 rounded-full bg-[#E84A27] ring-4 ring-[var(--surface-card)] shadow-sm" />
-                        <div className="rounded-[16px] border border-border-subtle bg-canvas p-4 space-y-2 hover:border-coral/50 transition-colors">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="space-y-1">
-                              {ev.date && (
-                                <span className="folio-mono inline-block rounded-full bg-[#E84A27]/12 text-[#E84A27] px-2.5 py-0.5 text-[10.5px] font-bold">
-                                  {ev.date}
-                                </span>
+                    {filteredTimeline.map((ev, idx) => {
+                      const spoilerKey = `time:${ev.id}`;
+                      const locked = isSpoilerLocked(spoilerKey, ev.unlocksAtChapterIndex);
+                      const revealed = isSpoilerRevealed(spoilerKey, ev.unlocksAtChapterIndex);
+                      return (
+                        <div key={ev.id} className="relative">
+                          <span className="absolute -left-[22px] sm:-left-[26px] top-4 h-4 w-4 rounded-full bg-[#E84A27] ring-4 ring-[var(--surface-card)] shadow-sm" />
+                          <div className="relative overflow-hidden rounded-[16px] border border-border-subtle bg-canvas p-4 space-y-2 hover:border-coral/50 transition-colors">
+                            <div
+                              className={`space-y-2 transition-all ${
+                                locked ? "blur-md select-none pointer-events-none opacity-60" : ""
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="space-y-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {ev.date && (
+                                      <span className="folio-mono inline-block rounded-full bg-[#E84A27]/12 text-[#E84A27] px-2.5 py-0.5 text-[10.5px] font-bold">
+                                        {ev.date}
+                                      </span>
+                                    )}
+                                    {ev.unlocksAtChapterIndex > 0 && (
+                                      <span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 folio-mono text-[9.5px] font-bold text-amber-600 dark:text-amber-300">
+                                        {t("worldChapterPlusBadge", "Ch. {chapter}+", {
+                                          chapter: ev.unlocksAtChapterIndex,
+                                        })}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <h3 className="folio-display font-bold text-base">
+                                    {ev.title}
+                                  </h3>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  {revealed && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                      className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 cursor-pointer"
+                                    >
+                                      <EyeOff className="h-3 w-3" />
+                                      <span>{t("worldHideSpoilerBtn", "Hide Spoiler")}</span>
+                                    </button>
+                                  )}
+                                  {canEdit && (
+                                    <>
+                                      {!searchQuery && (
+                                        <>
+                                          <button
+                                            type="button"
+                                            disabled={idx === 0}
+                                            onClick={() => handleMoveTimeline(idx, -1)}
+                                            className="p-1 text-ink-muted hover:text-coral disabled:opacity-30 cursor-pointer"
+                                          >
+                                            <ArrowUp className="h-3.5 w-3.5" />
+                                          </button>
+                                          <button
+                                            type="button"
+                                            disabled={idx === timeline.length - 1}
+                                            onClick={() => handleMoveTimeline(idx, 1)}
+                                            className="p-1 text-ink-muted hover:text-coral disabled:opacity-30 cursor-pointer"
+                                          >
+                                            <ArrowDown className="h-3.5 w-3.5" />
+                                          </button>
+                                        </>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => setTimelineModal({ ...ev })}
+                                        className="p-1 text-ink-muted hover:text-coral cursor-pointer"
+                                      >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={async () => {
+                                          await deleteDoc(
+                                            doc(db, "stories", storyId, "timeline", ev.id)
+                                          );
+                                          setTimeline((prev) =>
+                                            prev.filter((x) => x.id !== ev.id)
+                                          );
+                                          void loadTab("timeline", true);
+                                        }}
+                                        className="p-1 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              {ev.description && (
+                                <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
+                                  {ev.description}
+                                </p>
                               )}
-                              <h3 className="folio-display font-bold text-base">
-                                {ev.title}
-                              </h3>
                             </div>
-                            {canEdit && (
-                              <div className="flex items-center gap-1">
-                                {!searchQuery && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={idx === 0}
-                                      onClick={() => handleMoveTimeline(idx, -1)}
-                                      className="p-1 text-ink-muted hover:text-coral disabled:opacity-30 cursor-pointer"
-                                    >
-                                      <ArrowUp className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={idx === timeline.length - 1}
-                                      onClick={() => handleMoveTimeline(idx, 1)}
-                                      className="p-1 text-ink-muted hover:text-coral disabled:opacity-30 cursor-pointer"
-                                    >
-                                      <ArrowDown className="h-3.5 w-3.5" />
-                                    </button>
-                                  </>
-                                )}
+
+                            {locked && (
+                              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0E1017]/80 p-4 text-center backdrop-blur-[2px]">
+                                <EyeOff className="h-5 w-5 text-amber-400" />
+                                <div className="folio-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-300">
+                                  {t(
+                                    "worldSpoilerLockedTitle",
+                                    "Spoiler Shield · Ch. {chapter}",
+                                    { chapter: ev.unlocksAtChapterIndex }
+                                  )}
+                                </div>
                                 <button
                                   type="button"
-                                  onClick={() => setTimelineModal({ ...ev })}
-                                  className="p-1 text-ink-muted hover:text-coral cursor-pointer"
+                                  onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27] px-3 py-1 text-xs font-bold text-white hover:bg-[#d63e1d] cursor-pointer"
                                 >
-                                  <Edit3 className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={async () => {
-                                    await deleteDoc(
-                                      doc(db, "stories", storyId, "timeline", ev.id)
-                                    );
-                                    setTimeline((prev) =>
-                                      prev.filter((x) => x.id !== ev.id)
-                                    );
-                                  }}
-                                  className="p-1 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>{t("worldRevealSpoilerBtn", "Reveal Spoiler")}</span>
                                 </button>
                               </div>
                             )}
                           </div>
-                          {ev.description && (
-                            <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
-                              {ev.description}
-                            </p>
-                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -2490,6 +3302,335 @@ export function StoryWorldWorkspace({
                 )}
               </div>
             )}
+
+            {/* ── TAB 7: BONUS LORE (SERVER-GATED SUBCOLLECTION) ── */}
+            {activeTab === "bonus_lore" && (
+              <div className="space-y-5">
+                {!hasBonusLoreAccess && !canEdit ? (
+                  <div className="mx-auto max-w-xl rounded-[22px] border border-amber-500/40 bg-gradient-to-br from-[#0E1017] via-[#151320] to-[#1C1626] p-6 sm:p-8 text-center text-[#FAF7F2] space-y-4 shadow-xl">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/15 text-amber-400">
+                      <Crown className="h-7 w-7" />
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 folio-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      <Lock className="h-3 w-3" />
+                      <span>
+                        {t(
+                          "worldBonusLoreTierBadge",
+                          "SUBSCRIBER · CODEX PRO · LORE PASS"
+                        )}
+                      </span>
+                    </div>
+                    <h3 className="folio-display text-xl sm:text-2xl font-bold text-[#FAF7F2]">
+                      {t("worldBonusLoreLockedTitle", "Exclusive Bonus Lore")}
+                    </h3>
+                    <p className="text-xs sm:text-sm leading-relaxed text-[#FAF7F2]/75">
+                      {t(
+                        "worldBonusLoreLockedDesc",
+                        "Behind-the-scenes author notes, deleted scenes, and secret worldbuilding lore are exclusive to writer subscribers, Codex PRO members, and Lore Pass holders."
+                      )}
+                    </p>
+
+                    <div className="pt-2 space-y-2.5">
+                      {user ? (
+                        <button
+                          type="button"
+                          disabled={unlockingLorePass}
+                          onClick={handleUnlockLorePass}
+                          className="folio-btn folio-btn-coral w-full justify-center !py-3 !text-sm cursor-pointer disabled:opacity-50"
+                        >
+                          <LockOpen className="h-4 w-4" />
+                          <span>
+                            {unlockingLorePass
+                              ? t("worldUnlockingLorePass", "Unlocking...")
+                              : t(
+                                  "worldUnlockLorePassBtn",
+                                  "Unlock Lore Pass ({price} Coins)",
+                                  { price: lorePassPrice }
+                                )}
+                          </span>
+                        </button>
+                      ) : (
+                        <Link
+                          href="/login"
+                          className="folio-btn folio-btn-coral w-full justify-center !py-3 !text-sm"
+                        >
+                          <LockOpen className="h-4 w-4" />
+                          <span>
+                            {t(
+                              "worldSignInToUnlockLore",
+                              "Sign in to Unlock Lore Pass"
+                            )}
+                          </span>
+                        </Link>
+                      )}
+
+                      {lorePassInsufficientFunds && (
+                        <div className="rounded-[12px] border border-amber-400/40 bg-amber-500/15 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {t("insufficientCoins", "Insufficient Codex Coins.")}
+                          </span>
+                          <Link
+                            href="/store"
+                            className="font-bold underline text-amber-300 hover:text-white"
+                          >
+                            {t("getCoins", "Get Coins")} →
+                          </Link>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                        <Link
+                          href="/store"
+                          className="inline-flex items-center gap-1.5 rounded-[12px] border border-amber-400/45 px-4 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10 transition-colors"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Codex PRO</span>
+                        </Link>
+                        {(resolvedAuthorId || authorId) && (
+                          <Link
+                            href={`/user/${resolvedAuthorId || authorId}`}
+                            className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/25 px-4 py-2 text-xs font-bold text-[#FAF7F2] hover:bg-white/10 transition-colors"
+                          >
+                            <Crown className="h-3.5 w-3.5 text-[#FF8A65]" />
+                            <span>{t("subscribe", "Subscribe")}</span>
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void loadTab("bonus_lore", true)}
+                          className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 px-3.5 py-2 folio-mono text-[11px] text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
+                        >
+                          <RefreshCw className="h-3 w-3" />
+                          <span>{t("worldRefreshAccessBtn", "Refresh Access")}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setBonusLoreFilter("all")}
+                          className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                            bonusLoreFilter === "all"
+                              ? "border-coral bg-[#E84A27]/12 text-coral"
+                              : "border-border-subtle bg-canvas text-ink-secondary"
+                          }`}
+                        >
+                          {t("all", "All")}
+                        </button>
+                        {BONUS_LORE_CATEGORIES.map((cat) => (
+                          <button
+                            key={cat.key}
+                            type="button"
+                            onClick={() => setBonusLoreFilter(cat.key)}
+                            className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                              bonusLoreFilter === cat.key
+                                ? "border-coral bg-[#E84A27]/12 text-coral"
+                                : "border-border-subtle bg-canvas text-ink-secondary"
+                            }`}
+                          >
+                            {t(cat.labelKey, cat.fallback)}
+                          </button>
+                        ))}
+                      </div>
+
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBonusLoreModal({
+                              title: "",
+                              content: "",
+                              category: "behind_the_scenes",
+                              priceCoins: lorePassPrice,
+                              unlocksAtChapterIndex: 0,
+                            })
+                          }
+                          className="folio-btn folio-btn-coral !py-1.5 !px-3.5 !text-xs cursor-pointer"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>{t("worldAddBonusLoreBtn", "Add Bonus Lore")}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {filteredBonusLore.length === 0 ? (
+                      <div className="rounded-[16px] border border-dashed border-border-subtle p-10 text-center space-y-2">
+                        <Crown className="h-8 w-8 mx-auto text-amber-500/60" />
+                        <p className="text-sm text-ink-muted">
+                          {canEdit
+                            ? t(
+                                "worldNoBonusLoreAuthorEmpty",
+                                "No bonus lore yet. Publish behind-the-scenes notes for subscribers & Lore Pass holders!"
+                              )
+                            : t(
+                                "worldNoBonusLoreReaderEmpty",
+                                "The author has not published bonus lore yet."
+                              )}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {filteredBonusLore.map((item) => {
+                          const catMeta =
+                            BONUS_LORE_CATEGORIES.find(
+                              (c) => c.key === item.category
+                            ) || BONUS_LORE_CATEGORIES[0];
+                          const spoilerKey = `lore:${item.id}`;
+                          const locked = isSpoilerLocked(
+                            spoilerKey,
+                            item.unlocksAtChapterIndex
+                          );
+                          const revealed = isSpoilerRevealed(
+                            spoilerKey,
+                            item.unlocksAtChapterIndex
+                          );
+                          return (
+                            <div
+                              key={item.id}
+                              style={{ borderColor: `${catMeta.color}55` }}
+                              className="relative overflow-hidden rounded-[18px] border bg-canvas p-5 space-y-3"
+                            >
+                              <div
+                                className={`space-y-3 transition-all ${
+                                  locked
+                                    ? "blur-md select-none pointer-events-none opacity-60"
+                                    : ""
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-start gap-3 min-w-0">
+                                    <span
+                                      style={{
+                                        backgroundColor: `${catMeta.color}20`,
+                                        color: catMeta.color,
+                                      }}
+                                      className="h-10 w-10 rounded-[12px] flex items-center justify-center shrink-0"
+                                    >
+                                      {item.category === "deleted_scene" ? (
+                                        <Film className="h-4.5 w-4.5" />
+                                      ) : item.category === "secret_lore" ? (
+                                        <Sparkles className="h-4.5 w-4.5" />
+                                      ) : item.category === "author_note" ? (
+                                        <FileText className="h-4.5 w-4.5" />
+                                      ) : (
+                                        <Crown className="h-4.5 w-4.5" />
+                                      )}
+                                    </span>
+                                    <div className="min-w-0 space-y-1">
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <span
+                                          style={{
+                                            backgroundColor: `${catMeta.color}18`,
+                                            color: catMeta.color,
+                                            borderColor: `${catMeta.color}45`,
+                                          }}
+                                          className="inline-block rounded-full border px-2 py-0.5 folio-mono text-[9.5px] font-bold uppercase"
+                                        >
+                                          {t(catMeta.labelKey, catMeta.fallback)}
+                                        </span>
+                                        {item.unlocksAtChapterIndex > 0 && (
+                                          <span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 folio-mono text-[9.5px] font-bold text-amber-600 dark:text-amber-300">
+                                            {t("worldChapterPlusBadge", "Ch. {chapter}+", {
+                                              chapter: item.unlocksAtChapterIndex,
+                                            })}
+                                          </span>
+                                        )}
+                                        {canEdit && (
+                                          <span className="inline-flex items-center rounded-full border border-border-subtle bg-elevated px-2 py-0.5 folio-mono text-[9.5px] font-bold text-ink-secondary">
+                                            {t(
+                                              "worldLorePassCoinsBadge",
+                                              "{price} Coins",
+                                              { price: item.priceCoins }
+                                            )}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <h3 className="folio-display text-base font-bold">
+                                        {item.title}
+                                      </h3>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {revealed && (
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                        className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 cursor-pointer"
+                                      >
+                                        <EyeOff className="h-3 w-3" />
+                                        <span>
+                                          {t("worldHideSpoilerBtn", "Hide Spoiler")}
+                                        </span>
+                                      </button>
+                                    )}
+                                    {canEdit && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setBonusLoreModal({ ...item })
+                                          }
+                                          className="p-1 text-ink-muted hover:text-coral cursor-pointer"
+                                        >
+                                          <Edit3 className="h-3.5 w-3.5" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleDeleteBonusLore(item.id)
+                                          }
+                                          className="p-1 text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
+                                        >
+                                          <Trash2 className="h-3.5 w-3.5" />
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {item.content && (
+                                  <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
+                                    {item.content}
+                                  </p>
+                                )}
+                              </div>
+
+                              {locked && (
+                                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#0E1017]/80 p-4 text-center backdrop-blur-[2px]">
+                                  <EyeOff className="h-6 w-6 text-amber-400" />
+                                  <div className="folio-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-300">
+                                    {t(
+                                      "worldSpoilerLockedTitle",
+                                      "Spoiler Shield · Ch. {chapter}",
+                                      { chapter: item.unlocksAtChapterIndex }
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleSpoilerReveal(spoilerKey)}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27] px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-[#d63e1d] cursor-pointer"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                    <span>
+                                      {t("worldRevealSpoilerBtn", "Reveal Spoiler")}
+                                    </span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
@@ -2758,6 +3899,32 @@ export function StoryWorldWorkspace({
               ))}
             </div>
 
+            <label className="block space-y-1">
+              <span className="folio-mono text-[10.5px] font-bold uppercase text-ink-muted">
+                {t("ecoV2WorldSpoilerChapterLabel", "Unlock at Chapter #")}
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={9999}
+                value={charModal.unlocksAtChapterIndex || ""}
+                onChange={(e) =>
+                  setCharModal({
+                    ...charModal,
+                    unlocksAtChapterIndex: parseUnlockChapter(e.target.value),
+                  })
+                }
+                placeholder="0"
+                className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+              />
+              <span className="block text-[11px] text-ink-muted">
+                {t(
+                  "worldSpoilerChapterHint",
+                  "Leave 0 or blank to show to all readers immediately."
+                )}
+              </span>
+            </label>
+
             <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
               <input
                 type="checkbox"
@@ -2839,6 +4006,31 @@ export function StoryWorldWorkspace({
               placeholder={t("worldDefinitionRequired", "Definition *")}
               className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-sm"
             />
+            <label className="block space-y-1">
+              <span className="folio-mono text-[10.5px] font-bold uppercase text-ink-muted">
+                {t("ecoV2WorldSpoilerChapterLabel", "Unlock at Chapter #")}
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={9999}
+                value={glossaryModal.unlocksAtChapterIndex || ""}
+                onChange={(e) =>
+                  setGlossaryModal({
+                    ...glossaryModal,
+                    unlocksAtChapterIndex: parseUnlockChapter(e.target.value),
+                  })
+                }
+                placeholder="0"
+                className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+              />
+              <span className="block text-[11px] text-ink-muted">
+                {t(
+                  "worldSpoilerChapterHint",
+                  "Leave 0 or blank to show to all readers immediately."
+                )}
+              </span>
+            </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -2899,6 +4091,31 @@ export function StoryWorldWorkspace({
               placeholder={t("worldEventDetailsPlaceholder", "Event details...")}
               className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-sm"
             />
+            <label className="block space-y-1">
+              <span className="folio-mono text-[10.5px] font-bold uppercase text-ink-muted">
+                {t("ecoV2WorldSpoilerChapterLabel", "Unlock at Chapter #")}
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={9999}
+                value={timelineModal.unlocksAtChapterIndex || ""}
+                onChange={(e) =>
+                  setTimelineModal({
+                    ...timelineModal,
+                    unlocksAtChapterIndex: parseUnlockChapter(e.target.value),
+                  })
+                }
+                placeholder="0"
+                className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+              />
+              <span className="block text-[11px] text-ink-muted">
+                {t(
+                  "worldSpoilerChapterHint",
+                  "Leave 0 or blank to show to all readers immediately."
+                )}
+              </span>
+            </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -3203,6 +4420,146 @@ export function StoryWorldWorkspace({
               </button>
               <button type="submit" className="folio-btn folio-btn-coral !text-xs cursor-pointer">
                 {t("save", "Kaydet")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {/* ── BONUS LORE MODAL ── */}
+      {bonusLoreModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          onClick={() => setBonusLoreModal(null)}
+        >
+          <form
+            onSubmit={handleSaveBonusLore}
+            onClick={(e) => e.stopPropagation()}
+            className="folio-bento w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="folio-display text-lg font-bold">
+                {bonusLoreModal.id
+                  ? t("worldEditBonusLoreTitle", "Edit Bonus Lore")
+                  : t("worldNewBonusLoreTitle", "New Bonus Lore")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setBonusLoreModal(null)}
+                className="cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <input
+              type="text"
+              required
+              value={bonusLoreModal.title}
+              onChange={(e) =>
+                setBonusLoreModal({ ...bonusLoreModal, title: e.target.value })
+              }
+              placeholder={t("worldBonusLoreTitleRequired", "Title *")}
+              className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+            />
+
+            <div className="flex flex-wrap gap-1.5">
+              {BONUS_LORE_CATEGORIES.map((cat) => {
+                const selected = bonusLoreModal.category === cat.key;
+                return (
+                  <button
+                    key={cat.key}
+                    type="button"
+                    onClick={() =>
+                      setBonusLoreModal({ ...bonusLoreModal, category: cat.key })
+                    }
+                    style={
+                      selected
+                        ? { backgroundColor: cat.color, borderColor: cat.color }
+                        : undefined
+                    }
+                    className={`rounded-full border px-3 py-1 text-xs font-bold cursor-pointer transition-colors ${
+                      selected
+                        ? "text-white"
+                        : "border-border-subtle bg-canvas text-ink-secondary"
+                    }`}
+                  >
+                    {t(cat.labelKey, cat.fallback)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <textarea
+              rows={5}
+              required
+              value={bonusLoreModal.content}
+              onChange={(e) =>
+                setBonusLoreModal({ ...bonusLoreModal, content: e.target.value })
+              }
+              placeholder={t(
+                "worldBonusLoreContentRequired",
+                "Exclusive behind-the-scenes notes, deleted scenes, or secret lore *"
+              )}
+              className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-sm"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="folio-mono text-[10.5px] font-bold uppercase text-ink-muted">
+                  {t("worldBonusLorePriceLabel", "Lore Pass Price (5–25 Coins)")}
+                </span>
+                <input
+                  type="number"
+                  min={5}
+                  max={25}
+                  value={bonusLoreModal.priceCoins}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    setBonusLoreModal({
+                      ...bonusLoreModal,
+                      priceCoins: Number.isFinite(n)
+                        ? Math.max(5, Math.min(25, Math.round(n)))
+                        : 10,
+                    });
+                  }}
+                  className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="folio-mono text-[10.5px] font-bold uppercase text-ink-muted">
+                  {t("ecoV2WorldSpoilerChapterLabel", "Unlock at Chapter #")}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={9999}
+                  value={bonusLoreModal.unlocksAtChapterIndex || ""}
+                  onChange={(e) =>
+                    setBonusLoreModal({
+                      ...bonusLoreModal,
+                      unlocksAtChapterIndex: parseUnlockChapter(e.target.value),
+                    })
+                  }
+                  placeholder="0"
+                  className="h-10 w-full rounded-[10px] border border-border-subtle bg-canvas px-3 text-sm"
+                />
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setBonusLoreModal(null)}
+                className="folio-btn folio-btn-outline !text-xs cursor-pointer"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="submit"
+                className="folio-btn folio-btn-coral !text-xs cursor-pointer"
+              >
+                {t("save", "Save")}
               </button>
             </div>
           </form>

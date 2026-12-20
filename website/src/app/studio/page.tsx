@@ -5,12 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   collection,
-  deleteDoc,
-  doc,
-  increment,
+  limit,
   onSnapshot,
   query,
-  updateDoc,
   where,
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
@@ -205,7 +202,7 @@ export default function WriterStudioPortalPage() {
     };
 
     const unsubOwn = onSnapshot(
-      query(collection(db, "stories"), where("authorId", "==", user.uid)),
+      query(collection(db, "stories"), where("authorId", "==", user.uid), limit(100)),
       (snap) => {
         ownDocs = snap.docs.map((d) => mapDoc(d.id, d.data(), user.uid));
         gotOwn = true;
@@ -216,7 +213,8 @@ export default function WriterStudioPortalPage() {
     const unsubCo = onSnapshot(
       query(
         collection(db, "stories"),
-        where("coAuthorIds", "array-contains", user.uid)
+        where("coAuthorIds", "array-contains", user.uid),
+        limit(50)
       ),
       (snap) => {
         coDocs = snap.docs.map((d) => mapDoc(d.id, d.data(), user.uid));
@@ -232,7 +230,8 @@ export default function WriterStudioPortalPage() {
     const unsubInvites = onSnapshot(
       query(
         collection(db, "coauthor_invites"),
-        where("inviteeId", "==", user.uid)
+        where("inviteeId", "==", user.uid),
+        limit(25)
       ),
       (snap) => {
         const list = snap.docs
@@ -321,12 +320,11 @@ export default function WriterStudioPortalPage() {
       return;
     }
     try {
-      await deleteDoc(doc(db, "stories", story.id));
-      if (story.isPublished) {
-        await updateDoc(doc(db, "users", user.uid), {
-          "stats.works": increment(-1),
-        }).catch(() => {});
-      }
+      const delFn = httpsCallable<{ storyId: string }, { success: boolean }>(
+        functions,
+        "deleteStoryCascade"
+      );
+      await delFn({ storyId: story.id });
       showToast(t("webStoryDeletedSuccess", "Story deleted."), true);
     } catch {
       showToast(
@@ -429,7 +427,7 @@ export default function WriterStudioPortalPage() {
               "Sign in to write stories, manage your chapters, build your universe, and view reader analytics."
             )}
           </p>
-          <Link href="/login?next=%2Fstudio" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/login?next=%2Fstudio" className="folio-btn folio-btn-coral">
             {t("login", "Sign In")}
           </Link>
         </div>
@@ -571,6 +569,7 @@ export default function WriterStudioPortalPage() {
           </span>
         </div>
         <Link
+          prefetch={false}
           href="/challenges?tab=streak"
           className="flex flex-col items-center gap-1.5 py-1 border-l border-border-subtle group"
         >
@@ -585,6 +584,7 @@ export default function WriterStudioPortalPage() {
           </span>
         </Link>
         <Link
+          prefetch={false}
           href={user ? `/user/${user.uid}` : "/login"}
           className="flex flex-col items-center gap-1.5 py-1 border-l border-border-subtle group"
         >
@@ -668,6 +668,7 @@ export default function WriterStudioPortalPage() {
         (statusFilter === "all" || statusFilter === "drafts") &&
         !searchQuery && (
           <Link
+            prefetch={false}
             href={`/studio/${lastDraft.id}`}
             className="folio-bento folio-bento-interactive flex items-center gap-3.5 !bg-contrast-block !border-contrast-block p-3.5"
           >
@@ -885,6 +886,7 @@ export default function WriterStudioPortalPage() {
               className="folio-bento folio-bento-interactive p-4 flex gap-4"
             >
               <Link
+                prefetch={false}
                 href={`/studio/${s.id}`}
                 className="folio-cover-wrap h-40 w-28 shrink-0 flex items-center justify-center"
               >
@@ -937,6 +939,7 @@ export default function WriterStudioPortalPage() {
                     )}
                   </div>
                   <Link
+                    prefetch={false}
                     href={`/studio/${s.id}`}
                     className="folio-display text-base font-bold text-ink-primary hover:text-coral line-clamp-2 block"
                   >
@@ -968,6 +971,7 @@ export default function WriterStudioPortalPage() {
 
                 <div className="flex items-center gap-2 pt-3">
                   <Link
+                    prefetch={false}
                     href={`/studio/${s.id}`}
                     className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs flex-1"
                   >

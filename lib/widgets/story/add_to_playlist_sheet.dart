@@ -226,9 +226,9 @@ class AddToPlaylistSheet extends StatelessWidget {
             leading: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
+                  color: context.folio.signalCoral.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8)),
-              child: const Icon(Icons.add, color: Colors.orange),
+              child: Icon(Icons.add, color: context.folio.signalCoral),
             ),
             title: Text(l10n.createNewList),
             onTap: () {
@@ -266,7 +266,7 @@ class AddToPlaylistSheet extends StatelessWidget {
                     final bool isAdded = storyIds.contains(storyId);
 
                     return CheckboxListTile(
-                      activeColor: Colors.orange,
+                      activeColor: context.folio.signalCoral,
                       title: Text(listData['name'] ?? l10n.untitledList),
                       subtitle: Text(l10n.storiesInList(storyIds.length)),
                       value: isAdded,
@@ -366,7 +366,7 @@ class AddToPlaylistSheet extends StatelessWidget {
                       'name': nameController.text.trim(),
                       'creatorId': currentUserId,
                       'createdAt': FieldValue.serverTimestamp(),
-                      'storyIds': [],
+                      'storyIds': [storyId],
                       'isPublic': true,
                     });
                     if (ctx.mounted) Navigator.pop(ctx);
@@ -403,13 +403,16 @@ class AddToPlaylistSheet extends StatelessWidget {
                     'name': nameController.text.trim(),
                     'creatorId': currentUserId,
                     'createdAt': FieldValue.serverTimestamp(),
-                    'storyIds': [],
+                    'storyIds': [storyId],
                     'isPublic': true,
                   });
-                  if (context.mounted) Navigator.pop(ctx);
+                  if (ctx.mounted) Navigator.pop(ctx);
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ctx.folio.signalCoral,
+                foregroundColor: Colors.white,
+              ),
               child:
                   Text(l10n.create, style: const TextStyle(color: Colors.white)),
             ),

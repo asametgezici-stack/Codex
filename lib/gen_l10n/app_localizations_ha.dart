@@ -2301,7 +2301,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Akan cikakken shafi na labari';
 
   @override
-  String get birKanalSecin => 'Zaɓi Tashoshi';
+  String get birKanalSecin => 'Zaɓi Ƙungiyar Karatu';
 
   @override
   String get birKullanici => 'mai amfani';
@@ -3013,46 +3013,47 @@ class AppLocalizationsHa extends AppLocalizations {
   String get changeProfilePhoto => 'Canja Hoton Bayanan Bayani';
 
   @override
-  String get channelCreated => 'An ƙirƙiri tashar cikin nasara';
+  String get channelCreated => 'An ƙirƙiri Ƙungiyar Karatu cikin nasara';
 
   @override
-  String get channelDeleted => 'An share tashar';
+  String get channelDeleted => 'An goge Ƙungiyar Karatu';
 
   @override
   String get channelDesc => 'Bayani';
 
   @override
-  String get channelDescription => 'Bayanin tashar';
+  String get channelDescription => 'Bayanin Ƙungiya';
 
   @override
-  String get channelId => 'Tashar ID';
+  String get channelId => 'Lambar Ƙungiyar Karatu';
 
   @override
-  String get channelIdCopiedToClipboard => 'An kwafi ID na tashar zuwa allo';
+  String get channelIdCopiedToClipboard =>
+      'An kwafi lambar Ƙungiyar Karatu zuwa allo';
 
   @override
   String get channelMembers => 'Membobi';
 
   @override
-  String get channelName => 'Sunan tashar';
+  String get channelName => 'Sunan Ƙungiya';
 
   @override
   String get channelNameHint => 'Misali: Littafin Club';
 
   @override
-  String get channelNameOnProfile => 'Sunan tashar akan Bayanan martaba';
+  String get channelNameOnProfile => 'Sunan Ƙungiyar Karatu a Bayanan Martaba';
 
   @override
-  String get channelOwner => 'MAI CHANNEL';
+  String get channelOwner => 'WANDA YA KAFA ƘUNGIYA';
 
   @override
-  String get channelTitle => 'Channel';
+  String get channelTitle => 'Ƙungiyar Littattafai';
 
   @override
-  String get channelType => 'Nau\'in Tashoshi';
+  String get channelType => 'Nau\'in Ƙungiyar Karatu';
 
   @override
-  String get channels => 'Tashoshi';
+  String get channels => 'Ƙungiyoyin Littattafai';
 
   @override
   String get chapter => 'Babi';
@@ -3552,7 +3553,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nNa gano wannan babban Cody akan Codex app! ✨\nZazzage yanzu: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nNa gano wannan babban Cody akan Codex app! ✨\nZazzage yanzu: https://codexstories.com';
   }
 
   @override
@@ -4070,10 +4071,10 @@ class AppLocalizationsHa extends AppLocalizations {
   String get createButton => 'Ƙirƙiri';
 
   @override
-  String get createChannel => 'Ƙirƙiri Tashoshi';
+  String get createChannel => 'Ƙirƙiri Ƙungiyar Littattafai';
 
   @override
-  String get createChannelTitle => 'Ƙirƙiri Tashoshi';
+  String get createChannelTitle => 'Ƙirƙiri Ƙungiyar Littattafai';
 
   @override
   String get createCody => 'Ƙirƙiri Cody';
@@ -4112,7 +4113,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get createTestData => 'Ƙirƙiri BAYANIN GWAJI (MASU amfani da 50)';
 
   @override
-  String get createTextChannel => 'Ƙirƙiri Tashar Rubutu';
+  String get createTextChannel => 'Ƙirƙiri Ɗakin Rubutu';
 
   @override
   String get createdBoards => 'Ƙirƙirar Alloli';
@@ -4325,14 +4326,14 @@ class AppLocalizationsHa extends AppLocalizations {
   String get deleteAllWarning => 'Za a share duk sanarwar. Ka tabbata?';
 
   @override
-  String get deleteChannel => 'Share Channel';
+  String get deleteChannel => 'Goge Ƙungiyar Littattafai';
 
   @override
-  String get deleteChannel1 => 'Share Channel?';
+  String get deleteChannel1 => 'Goge Ƙungiyar Karatu?';
 
   @override
   String get deleteChannelConfirm =>
-      'Shin kun tabbata kuna son share wannan tashar? Ba za a iya sakewa ba.';
+      'Shin ka tabbata kana son goge wannan ƙungiyar karatu? Ba za a iya dawo da ita ba.';
 
   @override
   String get deleteChapter => 'Share Babi';
@@ -4858,10 +4859,10 @@ class AppLocalizationsHa extends AppLocalizations {
   String get editAudioChapter => 'Gyara Babi';
 
   @override
-  String get editChannel => 'Gyara Channel';
+  String get editChannel => 'Gyara Ƙungiyar Littattafai';
 
   @override
-  String get editChannel1 => 'Gyara Channel';
+  String get editChannel1 => 'Gyara Ƙungiyar Littattafai';
 
   @override
   String get editChapter => 'Gyara Babi';
@@ -6583,7 +6584,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Kuna iya yin hira ta mutum-zuwa-mutum tare da sauran masu amfani ta amfani da fasalin saƙon cikin-app. Hakanan zaka iya shiga cikin Tashoshin al\'umma don tattaunawar rukuni da aka shirya a kusa da takamaiman batutuwa.';
+      'Za ka iya tattaunawa kai-tsaye da sauran masu amfani ta saƙonnin cikin manhajar. Haka kuma za ka iya shiga Ƙungiyoyin Karatu don tattaunawar rukuni kan takamaiman labarai da batutuwa.';
 
   @override
   String get helpFaq21Q => 'Ta yaya hira / saƙon rubutu ke aiki?';
@@ -7404,7 +7405,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get join => 'Shiga';
 
   @override
-  String get joinChannel => 'Shiga Channel';
+  String get joinChannel => 'Shiga Ƙungiya';
 
   @override
   String get joinRoom => 'Shiga Daki';
@@ -7455,17 +7456,17 @@ class AppLocalizationsHa extends AppLocalizations {
   String get kalpCarpintisi => 'Ciwon Zuciya';
 
   @override
-  String get kanalBulunamadi => 'Ba a samo tashar ba.';
+  String get kanalBulunamadi => 'Ba a sami Ƙungiyar Karatu ba.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Har yanzu ba a aika saƙonni zuwa tashar ba.';
+      'Ba a tura saƙo a wannan ƙungiyar karatu ba tukuna.';
 
   @override
-  String get kanallar => 'Tashoshi';
+  String get kanallar => 'Ƙungiyoyin Karatu';
 
   @override
-  String get kanallardaAra => 'Bincika a cikin tashoshi...';
+  String get kanallardaAra => 'Bincika a ƙungiyoyin karatu...';
 
   @override
   String get kapagiDegistir => 'Sauya Murfin';
@@ -7571,7 +7572,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get kategoriZorunlu => 'KASHI*';
 
   @override
-  String get kategorilerVeKanallar => 'Categories da Tashoshi';
+  String get kategorilerVeKanallar => 'Rukuni da Ɗakuna';
 
   @override
   String get kategorisiz => 'Ba shi da rukuni';
@@ -7888,14 +7889,14 @@ class AppLocalizationsHa extends AppLocalizations {
       'Manyan marubutan martaba, ayyuka masu tasowa, da mafi yawan masu karatu akan Codex';
 
   @override
-  String get leaveChannel => 'Bar Channel';
+  String get leaveChannel => 'Fita daga Ƙungiyar Karatu';
 
   @override
-  String get leaveChannel1 => 'Bar Channel?';
+  String get leaveChannel1 => 'Fita daga Ƙungiyar Karatu?';
 
   @override
   String get leaveChannelConfirm =>
-      'Shin kun tabbata kuna son barin wannan tashar?';
+      'Shin ka tabbata kana son fita daga wannan ƙungiyar karatu?';
 
   @override
   String get legalAndDisclaimer => 'Shari\'a da kuma disclaimer';
@@ -8168,7 +8169,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get locked => 'KUlle';
 
   @override
-  String get lockedChannel => 'Tashar Kulle (Rufewa)';
+  String get lockedChannel => 'Ɗaki mai Kulle (Da Kalmar Sirri)';
 
   @override
   String get lockedChapter => 'Babin Kulle';
@@ -8983,7 +8984,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get noBookmarks => 'Babu alamun shafi tukuna.';
 
   @override
-  String get noChannels => 'Babu tashoshi tukuna. Ƙirƙiri ɗaya!';
+  String get noChannels => 'Babu ƙungiyoyin littattafai tukuna.';
 
   @override
   String get noChapters => 'Babu surori tukuna.';
@@ -9525,7 +9526,8 @@ class AppLocalizationsHa extends AppLocalizations {
   String get onlineStatus => 'Kan layi';
 
   @override
-  String get onlyAdminsCanPost => 'admins ne kawai zasu iya yin post.';
+  String get onlyAdminsCanPost =>
+      'Shugabannin ƙungiyar ne kawai za su iya wallafawa a wannan ɗakin.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9948,7 +9950,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get pleaseRecordAudio => 'Da fatan za a yi rikodin sauti';
 
   @override
-  String get pleaseSelectAChannel => 'Da fatan za a zaɓi hoton tashar';
+  String get pleaseSelectAChannel => 'Da fatan za a zaɓi hoton ƙungiyar karatu';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10356,7 +10358,7 @@ class AppLocalizationsHa extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Sunan tashar a cikin Bayanan martaba';
+  String get profildekiKanalAdi => 'Sunan Ƙungiyar Karatu a Bayanan Martaba';
 
   @override
   String get profile => 'Bayanan martaba';
@@ -11373,7 +11375,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get searchByUsername => 'Bincika da sunan mai amfani...';
 
   @override
-  String get searchChannels => 'Bincika Tashoshi';
+  String get searchChannels => 'Nemo ƙungiyoyin littattafai...';
 
   @override
   String get searchChapterHint => 'Bincika sunan babi ko lambar...';
@@ -11760,7 +11762,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get shareAtTime => 'Raba a Lokaci';
 
   @override
-  String get shareChannel => 'Share tashar';
+  String get shareChannel => 'Raba Ƙungiyar Karatu';
 
   @override
   String get shareImage => 'Raba Hoto';
@@ -11810,7 +11812,7 @@ class AppLocalizationsHa extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Share zuwa Channel';
+  String get shareToChannel => 'Raba zuwa Ƙungiyar Karatu';
 
   @override
   String get shareVideo => 'Raba Bidiyo';
@@ -13032,10 +13034,10 @@ class AppLocalizationsHa extends AppLocalizations {
   String get termsOfUseTitle => 'Sharuɗɗan Amfani';
 
   @override
-  String get textChannel => 'Tashar Rubutu';
+  String get textChannel => 'Ɗakin Rubutu';
 
   @override
-  String get textChannels => 'TASHIN RUBUTU';
+  String get textChannels => 'ƊAKUNAN RUBUTU';
 
   @override
   String get theme => 'Jigo';
@@ -13968,7 +13970,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Kuna iya yin taɗi ɗaya-ɗaya tare da sauran masu amfani ta hanyar saƙon in-app. Hakanan zaka iya shiga cikin tattaunawar rukuni ta shiga tashoshi na al\'umma. An tsara tashoshi akan takamaiman batutuwa.';
+      'Za ka iya hira kai-tsaye da sauran masu amfani ta saƙonnin cikin manhaja. Haka kuma za ka iya shiga tattaunawar rukuni ta hanyar shiga Ƙungiyoyin Karatu da aka tsara kan labarai da batutuwa.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14233,7 +14235,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Ka ci gaba da hulɗa ta hanyar kungiyoyin littattafai, jigogi na tattaunawa, tashoshin saƙonni da kuma jerin jagororin mako-mako.';
+      'Ci gaba da mu\'amala ta hanyar ƙungiyoyin karatu, zaren tattaunawa, saƙonni da jerin gwanaye na mako-mako.';
 
   @override
   String get webAboutCard4Title => 'Al\'umma mai rai';
@@ -14972,10 +14974,10 @@ class AppLocalizationsHa extends AppLocalizations {
       'A cikin tsaro sabunta kalmar sirri na asusunka';
 
   @override
-  String get webChannelDefault => 'Channel';
+  String get webChannelDefault => 'Ƙungiyar Karatu';
 
   @override
-  String get webChannelImageSelected => 'Hoton da aka zaɓa Channel';
+  String get webChannelImageSelected => 'An Zaɓi Hoton Ƙungiyar Karatu';
 
   @override
   String get webChapterContentPlaceholder => 'Rubuta rubutun babin ka a nan...';
@@ -15133,7 +15135,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get webCommentsUpper => 'Comments Comments Comments';
 
   @override
-  String get webCommunityChannelsFeature => 'Tashoshin al\'umma';
+  String get webCommunityChannelsFeature => 'Ƙungiyoyin Karatu';
 
   @override
   String get webCommunityUpper => 'AL\'UMMA';
@@ -15970,7 +15972,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Shiga cikin don hira tare da masu karatu da marubuta kuma shiga tashoshi.';
+      'Shiga domin yin hira da makaranta da marubuta da kuma shiga ƙungiyoyin karatu.';
 
   @override
   String get webMicPermissionDenied => 'An hana izinin microphone.';
@@ -16500,7 +16502,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'An haramta yin magana da ƙiyayya, cin zarafi, barazana da kuma raba bayanan sirri ba tare da izini ba a tattaunawar, tsokaci da tashoshin saƙon.';
+      'Kalaman ƙiyayya, cin zarafi, barazana da raba bayanan sirri ba tare da izini ba haramun ne ƙarara a tattaunawa, sharhi da ƙungiyoyin karatu.';
 
   @override
   String get webRule1Title => '1. sadarwa mai ladabi & aminci';
@@ -16565,7 +16567,8 @@ class AppLocalizationsHa extends AppLocalizations {
   String get webSelectChapter => 'Zaɓi babi';
 
   @override
-  String get webSelectChatOrChannel => 'Zaɓi hira ko tashar daga jerin hagu.';
+  String get webSelectChatOrChannel =>
+      'Zaɓi hira ko ƙungiyar karatu daga jerin.';
 
   @override
   String get webSelectCover => 'Zaɓi murfin murfin';
@@ -17086,7 +17089,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Loda hoton tashar tashar';
+  String get webUploadChannelImage => 'Ɗora Hoton Ƙungiyar Karatu';
 
   @override
   String get webUploadCoverImage => 'Loda hoton murfin hoto';
@@ -17444,10 +17447,10 @@ class AppLocalizationsHa extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Rubuta kalandar rubutu';
+  String get webWritingCalendar => 'Kalandar Rubutu';
 
   @override
-  String get webWritingStreak => 'Rubutun rubuce-rubuce';
+  String get webWritingStreak => 'Jerin Rubutu';
 
   @override
   String get webWritingStyleFieldLabel => 'Rubutun rubutu style';
@@ -17678,7 +17681,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get wrappedWriterSoul => 'Ruhin Marubuci';
 
   @override
-  String get wrappedWriterSoulDesc => 'kalmomin da aka rubuta';
+  String get wrappedWriterSoulDesc => 'kalmomi da aka rubuta';
 
   @override
   String wrappedYourYear(int year) {
@@ -18221,7 +18224,7 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Kun riga kuna da tashar. Zaku iya ƙirƙirar tashoshi ɗaya kawai.';
+      'Tuni kana da ƙungiyar karatu. Za ka iya ƙirƙirar ƙungiya kyauta guda ɗaya ne kawai.';
 
   @override
   String get zirveOdakClimax => 'SUMMIT MASANA (CLIMAX)';
@@ -18476,7 +18479,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get webManageInApp => 'Gudanar da shirin';
 
   @override
-  String get webMessages => 'Saƙonni & tashoshi';
+  String get webMessages => 'Saƙonni da Ƙungiyoyin Karatu';
 
   @override
   String get webMoodLabel => 'Karanta yanayi';
@@ -19825,7 +19828,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get noDescriptionProvided => 'Ba a bayar da bayani ba.';
 
   @override
-  String get unnamedChannel => 'Tashar da ba ta da suna';
+  String get unnamedChannel => 'Ƙungiyar Karatu marar Suna';
 
   @override
   String get noDescriptionShort => 'Babu bayani';
@@ -20285,4 +20288,2460 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Na zaɓi';
+
+  @override
+  String get ageDeclarationTitle => 'Tabbatar da shekarunka';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Zaɓi sanarwa guda ɗaya da ta shafe ka. Dole ne ka zaɓi ɗaya kafin ka ci gaba.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Na tabbatar cewa ina da shekaru 13 ko fiye.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Za ka iya amfani da manhajar, amma labaran da aka yi wa alamar 18+ za su kasance a kulle.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Na tabbatar cewa ina da shekaru 18 ko fiye.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Wannan yana buɗe labaran da aka yi wa alamar 18+. Zaɓi wannan ne kawai idan gaskiya ne a gare ka.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Wannan labari na iya ƙunsar kalaman manya da ke buƙatar alamar 18+. Sanya masa alamar 18+ ko gyara rubutun kafin wallafawa.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'A ɓoye wannan abin da aka kai rahoto ga masu karatu? Rahoton babi yana ɓoye labarin gaba ɗaya. Za ka iya dawo da shi daga baya.';
+
+  @override
+  String get adminModerationRestore => 'Dawo da abun ciki';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Bi Jerin Kare';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Don amincin masu amfani masu shekaru 13-17, mabiyi da lissafin masu biyowa na sirri ne kuma mai shi kaɗai ke iya gani.';
+
+  @override
+  String get updatesAndNews => 'Sabuntawa & Labarai';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Canjin dandamali, sakewa da sanarwar hukuma';
+
+  @override
+  String get updatesFilterAll => 'Duka';
+
+  @override
+  String get updatesCategoryUpdate => 'Sabuntawa';
+
+  @override
+  String get updatesCategoryFeature => 'Sabon Siffa';
+
+  @override
+  String get updatesCategoryNews => 'Labarai';
+
+  @override
+  String get updatesCategoryMaintenance => 'Sanarwa';
+
+  @override
+  String get updatesEmptyTitle => 'An kama ku duka';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Sabbin sabuntawar dandamali, fasali, da sanarwar hukuma za su bayyana a nan.';
+
+  @override
+  String get updatesNewBadge => 'SABO';
+
+  @override
+  String get updatesPinnedBadge => 'NUFI';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Fassara ta atomatik don harshen ku';
+
+  @override
+  String get updatesMarkAllRead => 'Alama duka karanta';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Aika sanarwar turawa ga duk masu amfani';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Yana isar da sanarwar turawa a cikin duk harsuna 60';
+
+  @override
+  String get updatesPublishButton => 'Buga & Fassara (harsuna 60)';
+
+  @override
+  String get updatesTranslatingProgress => 'Fassara zuwa harsuna 60...';
+
+  @override
+  String get updatesAdminTabFeed => 'Labarai & Sabuntawa';
+
+  @override
+  String get updatesAdminTabPopups => 'Banners na Pop-up';
+
+  @override
+  String get updatesVersionTagHint => 'Alamar sigar (na zaɓi, misali v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Fina zuwa sama';
+
+  @override
+  String get updatesPushSentLabel => 'Tura tura';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'An taƙaita saƙon kai tsaye ta dokokin amincin yara ko saitunan keɓaɓɓen mai amfani.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Keɓantawa & Tsaro';
+
+  @override
+  String get dmPolicyTitle => 'Wanene zai iya aiko muku da saƙonni kai tsaye?';
+
+  @override
+  String get dmPolicyEveryone => 'Kowa';
+
+  @override
+  String get dmPolicyFollowing => 'Mutanen da nake bi';
+
+  @override
+  String get dmPolicyNone => 'Babu kowa';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Ɓoye masu bina & lissafin masu biyowa';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Kai kaɗai ne za ka iya duba jerin abubuwan da kake bi (koyaushe ana kunna su don shekaru 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Rage Tags';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Ɓoye labarun da ke ɗauke da waɗannan alamun daga ciyarwar bincikenku.';
+
+  @override
+  String get mutedTagsInputHint => 'Ƙara alamar (misali tsoro, mai ɓarna)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Taskar Magana';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-QURANTINE';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Boye & Ajiye';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Dawo daga keɓe masu ciwo';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Abubuwan da ke ɓoye kuma an adana su.';
+
+  @override
+  String get adminContentRestored => 'An dawo da abun ciki daga keɓe.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Sake Gina Allolin Shugabanci';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Allolin jagora sun wartsake da tsafta.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Sanarwa Mai Amfani kai tsaye & Gyaran Bayanan Bayani';
+
+  @override
+  String get adminRepairProfilesBtn => 'Gyara Bayanan Bayanan da suka ɓace';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Tsaftace Fitattun ID marasa inganci';
+
+  @override
+  String get adminFeaturedCleanupDone => 'An gama tsaftacewa da aka nuna';
+
+  @override
+  String get adminShowEditorPicksToggle => 'Nuna sashin Zaɓen Edita akan Gida';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Shigo daga Lissafin Karatun Mai amfani';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Siffar App, Haɗin Rubuce-rubuce & Sa alama';
+
+  @override
+  String get adminEconomySettingsTitle => 'Saitunan Tattalin Arziƙi';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Saita Tsoffin Fakitin';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Babi na Biyan Hijira';
+
+  @override
+  String get accountSuspendedTitle => 'An dakatar da asusun';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'An dakatar da asusun ku saboda keta dokokin al\'umma na Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Cibiyar Umurni';
+
+  @override
+  String get adminCmdStories => 'Labari';
+
+  @override
+  String get adminCmdCommunity => 'Al\'umma';
+
+  @override
+  String get adminCmdRegistries => 'Sunayen mai amfani & Tags';
+
+  @override
+  String get adminCmdLedger => 'Coin Ledger';
+
+  @override
+  String get adminCmdAuditLogs => 'Logs na dubawa';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Takunkumin mai amfani & Tsaron Shekaru';
+
+  @override
+  String get adminDeletedUsersTab => 'Share Masu Amfani';
+
+  @override
+  String get adminManageUserBtn => 'Sarrafa';
+
+  @override
+  String get webAdminUserSuspendedMsg => 'An dakatar da asusun kuma an soke.';
+
+  @override
+  String get webAdminUserUnbannedMsg => 'An dage dakatarwa & An dawo da Auth.';
+
+  @override
+  String get storePackDesc50 =>
+      'Buɗe surori na farko da aka biya kuma ku goyi bayan marubutan da aka fi so.';
+
+  @override
+  String get storePackDesc100 =>
+      'Karanta jerin abubuwan da ke gudana a hankali tare da 5% kowace tsabar kuɗi.';
+
+  @override
+  String get storePackDesc500 =>
+      'Mafi dacewa don cikakkun litattafai da biyan kuɗi na marubuta tare da ajiyar 10%.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Mafi kyawun fakitin masu tara ƙima don masu karatu masu himma tare da tanadi 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Karatun kyauta, +45 tsabar kuɗi na wata-wata & fa\'idodin PRO na keɓaɓɓen.';
+
+  @override
+  String get storePerMonth => '/ wata';
+
+  @override
+  String get chatV2PrimaryTab => 'Babba';
+
+  @override
+  String get chatV2RequestsTab => 'Buƙatu';
+
+  @override
+  String get chatV2UnreadFilter => 'Waɗanda ba a karanta ba';
+
+  @override
+  String get chatV2ArchivedFilter => 'An adana';
+
+  @override
+  String get chatV2SearchChatsHint => 'Nemo hirarraki ko mutane...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Nemo a cikin hira...';
+
+  @override
+  String get chatV2Online => 'Yana kan layi yanzu';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'An gan shi ƙarshe $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Manne hira';
+
+  @override
+  String get chatV2UnpinChat => 'Cire manne hira';
+
+  @override
+  String get chatV2MuteChat => 'Kashe ƙara';
+
+  @override
+  String get chatV2UnmuteChat => 'Kunna ƙara';
+
+  @override
+  String get chatV2ArchiveChat => 'Adana';
+
+  @override
+  String get chatV2UnarchiveChat => 'Fitar daga ajiya';
+
+  @override
+  String get chatV2MarkRead => 'Alama a matsayin an karanta';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Buƙatar Saƙo';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Amince don matsar da wannan hira zuwa Babba da raba alamar karantawa.';
+
+  @override
+  String get chatV2AcceptRequest => 'Amince';
+
+  @override
+  String get chatV2DeclineRequest => 'Ƙi';
+
+  @override
+  String get chatV2DeleteForMe => 'Share min ni kaɗai';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Share wa kowa';
+
+  @override
+  String get chatV2ShareStory => 'Raba Labari';
+
+  @override
+  String get chatV2ShareQuote => 'Raba Faɗar Hikima';
+
+  @override
+  String get chatV2PickStoryTitle => 'Zaɓi labari don rabawa';
+
+  @override
+  String get chatV2QuoteHint => 'Rubuta layi ko zance da ka fi so...';
+
+  @override
+  String get chatV2CaptionHint => 'Ƙara bayani...';
+
+  @override
+  String get chatV2RecordingVoice => 'Ana ɗaukar murya...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Ana buƙatar izinin makirufo don saƙonnin murya.';
+
+  @override
+  String get chatV2ChatInfo => 'Bayanin Hira';
+
+  @override
+  String get chatV2SharedMedia => 'Kafafen Yaɗawa da Labaran da Aka Raba';
+
+  @override
+  String get chatV2NoSharedMedia => 'Babu kafafen da aka raba tukuna.';
+
+  @override
+  String get chatV2Copied => 'An kwafa zuwa allo';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count sabo';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Ba a samun saƙon kai-tsaye saboda saitunan tsaro ko sirrin asusu.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Don tsaronka, ba a yarda a raba lambobin waya ko hanyoyin hirar waje ba.';
+
+  @override
+  String get chatV2LoadOlder => 'Loda tsofaffin saƙonni';
+
+  @override
+  String get audioV2StudioTitle => 'Sitidiyon Sauti';
+
+  @override
+  String get audioV2StepRecord => 'Naɗa';
+
+  @override
+  String get audioV2StepMaster => 'Haɗin Sitidiyo';
+
+  @override
+  String get audioV2StepPublish => 'Wallafa';
+
+  @override
+  String get audioV2ImportAudio => 'Shigo da Sauti';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — gyara kuma inganta kafin wallafawa';
+
+  @override
+  String get audioV2PresetsTitle => 'Saitunan Sitidiyo na Taɓawa Ɗaya';
+
+  @override
+  String get audioV2PresetOriginal => 'Na Asali';
+
+  @override
+  String get audioV2PresetBroadcast => 'Watsa Shirye-shirye Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Littafin Sauti Mai Dumi';
+
+  @override
+  String get audioV2PresetDeepClean => 'Tsabtacewa Mai Zurfi';
+
+  @override
+  String get audioV2PresetCinematic => 'Kamar Fim';
+
+  @override
+  String get audioV2CompareOriginal => 'Na Asali';
+
+  @override
+  String get audioV2CompareMastered => 'An Inganta';
+
+  @override
+  String get audioV2NoiseLevel => 'Tace Hayaniyar Baya';
+
+  @override
+  String get audioV2NoiseOff => 'A kashe';
+
+  @override
+  String get audioV2NoiseLight => 'Kaɗan';
+
+  @override
+  String get audioV2NoiseStudio => 'Sitidiyo';
+
+  @override
+  String get audioV2NoiseMax => 'Mafi Girma';
+
+  @override
+  String get audioV2LoudnessNorm => 'Daidaita Sauti Kai Tsaye (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Daidaita ƙarar watsawa da mai hana yanke sauti';
+
+  @override
+  String get audioV2TrimSection => 'Yanke Farko da Ƙarshe';
+
+  @override
+  String get audioV2TrimStart => 'Farko';
+
+  @override
+  String get audioV2TrimEnd => 'Ƙarshe';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Matakin Shigarwa';
+
+  @override
+  String get audioV2SelectMic => 'Makirufo';
+
+  @override
+  String get audioV2MasteringApplied => 'An yi amfani da gyaran sitidiyo';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Sarrafa sauti ya ci tura: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Sauti';
+
+  @override
+  String get audioV2ReadAlongMode => 'Karanta Tare';
+
+  @override
+  String get audioV2SleepTimer => 'Mai Ƙidaya Barci';
+
+  @override
+  String get audioV2NarratorSelect => 'Mai Karatu';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Sitidiyon Sauti';
+
+  @override
+  String get audioV2ResetEffects => 'Sake saita';
+
+  @override
+  String get audioV2RenderPreview => 'Sarrafa & Duba';
+
+  @override
+  String get commentV2Title => 'Sharhi';
+
+  @override
+  String get commentV2FilterAll => 'Duka';
+
+  @override
+  String get commentV2FilterQuoted => 'Waɗanda aka ambato';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Sakin layi na $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Zaɓi rubutu a cikin babi don ambato, ko ka faɗi ra\'ayinka...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Rubuta sharhi...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Amsa wa $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Ana amsa wa $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Sashen da aka zaɓa';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Sharhi';
+
+  @override
+  String get commentV2ActionLike => 'So';
+
+  @override
+  String get commentV2ActionReply => 'Amsa';
+
+  @override
+  String get commentV2ActionReport => 'Kai ƙara';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Duba amsoshi ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Ɓoye amsoshi';
+
+  @override
+  String get commentV2LoadMore => 'Loda tsofaffin sharhi';
+
+  @override
+  String get commentV2AuthorBadge => 'Marubuci';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Da fatan za a jira kaɗan kafin sake wallafawa.';
+
+  @override
+  String get commentV2ReportTitle => 'Kai ƙarar sharhi';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Saƙonnin banza ko talla';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Cin zarafi ko kalaman ƙiyayya';
+
+  @override
+  String get commentV2ReportReasonSpoiler =>
+      'Bayyana labari ba tare da gargaɗi ba';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Abun da bai dace ba';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Mun gode. An kai ƙarar sharhin don dubawa.';
+
+  @override
+  String get clubV2TabTitle => 'Ƙungiyar Littattafai';
+
+  @override
+  String get clubV2MyClubs => 'Waɗanda Aka Shiga';
+
+  @override
+  String get clubV2Discover => 'Gano';
+
+  @override
+  String get clubV2CatAll => 'Duka';
+
+  @override
+  String get clubV2CatGeneral => 'Gabaɗaya';
+
+  @override
+  String get clubV2CatFantasy => 'Labarin Almara';
+
+  @override
+  String get clubV2CatRomance => 'Soyayya';
+
+  @override
+  String get clubV2CatSciFi => 'Tatsuniyar Kimiyya';
+
+  @override
+  String get clubV2CatMystery => 'Asiri';
+
+  @override
+  String get clubV2CatWriters => 'Marubuta';
+
+  @override
+  String get clubV2CategoryLabel => 'Rukunin Ƙungiya';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Ba a sami ƙungiyoyin littattafai don \"$query\" ba.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'An Shiga';
+
+  @override
+  String get clubV2LoadMore => 'Loda ƙarin ƙungiyoyi';
+
+  @override
+  String get clubV2CurrentBook => 'Ana Karantawa Yanzu';
+
+  @override
+  String get clubV2SetBook => 'Manne Littafin Ƙungiya';
+
+  @override
+  String get clubV2ClearBook => 'Cire Littafi';
+
+  @override
+  String get clubV2BookPlaceholder => 'Nemo taken labari...';
+
+  @override
+  String get clubV2RoomsTitle => 'Ɗakuna';
+
+  @override
+  String get clubV2CreateRoom => 'Sabon Ɗaki';
+
+  @override
+  String get clubV2RoomGeneral => 'gabaɗaya';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Da fatan za a jira daƙiƙa 2 tsakanin saƙonni.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Domin tsaronka, an toshe hanyoyin haɗi na waje da lambobin waya a tattaunawar ƙungiya.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Loda tsofaffin saƙonni';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Ba a ɗauki wani sauti daga makirufo ba (rikodin shiru). Da fatan za a duba makirufon tsarin ku ko ku zaɓi wani makirufo a cikin Sitidiyon Sauti.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Ba a gano wani sauti daga wannan makirufo ba. Gwada canzawa zuwa wani Makirufo a sama ko duba saitunan makirufon tsarin ku.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Fage-fage';
+
+  @override
+  String get interactiveV2MapTab => 'Taswirar Gudana';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Gwajin Wasa';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Gina Labarin Ku Mai Mu\'amala';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Rubuta fage-fage, ƙara zaɓin mai karatu har 4, kuma haɗa kowane zaɓi zuwa fage na gaba ko ƙarshe.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Farawa Mai Sauri na Fage 3';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Yana ƙirƙirar shirin fage na Farko mai zaɓi 2 da ƙarshe 2 da za ku iya gyarawa nan take.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Rubuta Fage na Farko';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Sabon Fage';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'A shirye don bugawa';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return 'Zaɓi(ɓuɓɓuka) $count da ba a haɗa ba';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Ƙara aƙalla fage na ƙarshe 1';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Matsayin Fage';
+
+  @override
+  String get interactiveV2RoleStart => 'Farko';
+
+  @override
+  String get interactiveV2RoleScene => 'Fage';
+
+  @override
+  String get interactiveV2RoleEnding => 'Ƙarshe';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Nau\'in Ƙarshe';
+
+  @override
+  String get interactiveV2EndingGood => 'Kyakkyawan Ƙarshe';
+
+  @override
+  String get interactiveV2EndingBad => 'Mummunan Ƙarshe';
+
+  @override
+  String get interactiveV2EndingSecret => 'Ƙarshen Sirri';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Ƙarshe na Gargajiya';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Ƙirƙira & Rubuta Fage na Gaba';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Haɗa Wanda ke Akwai';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Buɗe Fage';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'An Gano Ƙarshe $found/$total';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Mataki $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Fage-fagen da Ba a Haɗa Ba';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Har zuwa zaɓi 4 a kowane fage';
+
+  @override
+  String get settingsV2SearchHint => 'Bincika saituna...';
+
+  @override
+  String get settingsV2SectionAccount => 'Asusu da Bayanin Kanka';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Harshe da Abun Ciki';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Kamanni da Karatu';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => 'Sirri, Tsaro da Faɗakarwa';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Ma\'ajiya, Taimako da Shari\'a';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Harshen Manhaja';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Harshen Na\'ura (Kai tsaye)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Harshen Abun Cikin Labari';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Dukkan Harsuna';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'An kare shi don masu shekaru 13–17. An ɓoye abun cikin manya (+18) har abada.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Zaɓuɓɓukan Sanarwa';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Zaɓi faɗakarwar da kake son karɓa';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Sabbin Surori da Sabuntawa';
+
+  @override
+  String get settingsV2NotifComments => 'Sharhi da Amsoshi';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Saƙonni Kai Tsaye';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Ƙungiyoyin Littattafai';
+
+  @override
+  String get settingsV2NotifFollowers => 'Sabbin Mabiya da Sha\'awa';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Labarai da Sabuntawar Dandamali';
+
+  @override
+  String get settingsV2NotifStreak => 'Tunatarwar Karatu da Rubutu';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Girman Rubutun Karatu na Asali';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Kowane labari yana buɗe sabuwar duniya.';
+
+  @override
+  String get settingsV2CacheTitle => 'Ma\'ajiya da Cache';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Share hotunan da aka adana da fayilolin wucin gadi';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Share Cache';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'An share cache cikin nasara.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Sauke Bayanaina (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Fitar da bayanin kanka da zaɓuɓɓukanka a matsayin JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Fitar da bayanan asusunka yana shirye.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Aika Buƙatar Tallafi ko Rahoton Matsala';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Batun (misali Kunna sauti, Asusu)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Bayyana matsalar ka ko shawarar ka dalla-dalla...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'An aika tikitin tallafinka. Za mu ba da amsa nan ba da jimawa ba!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Bincika tambayoyi 30 da aka fi yi...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kwafi Imel';
+
+  @override
+  String get settingsV2PasswordUpdated => 'An sabunta kalmar sirrinka.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'TEBURIN MAI KARATU';
+
+  @override
+  String get libraryV2ResumeReading => 'Ci gaba da Karatu';
+
+  @override
+  String get libraryV2ResumeAudio => 'Ci gaba da Sauti';
+
+  @override
+  String get libraryV2StatSaved => 'An Ajiye';
+
+  @override
+  String get libraryV2StatInProgress => 'Ana Kan Yi';
+
+  @override
+  String get libraryV2StatCompleted => 'An Kammala';
+
+  @override
+  String get libraryV2TabSaved => 'An Ajiye';
+
+  @override
+  String get libraryV2TabHistory => 'Tarihi';
+
+  @override
+  String get libraryV2TabLists => 'Jerin Sunaye';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Ba Tare da Yanar Gizo Ba';
+
+  @override
+  String get libraryV2FilterAll => 'Duka';
+
+  @override
+  String get libraryV2FilterAudio => 'Sauti';
+
+  @override
+  String get libraryV2FilterInteractive => 'Mai Mu\'amala';
+
+  @override
+  String get libraryV2SortRecent => 'Waɗanda Aka Karanta Kwanan Nan';
+
+  @override
+  String get libraryV2SortAdded => 'Waɗanda Aka Ƙara Kwanan Nan';
+
+  @override
+  String get libraryV2SortTitle => 'Take A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'YAU';
+
+  @override
+  String get libraryV2GroupThisWeek => 'WANNAN MAKON';
+
+  @override
+  String get libraryV2GroupEarlier => 'A BAYA';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Cire daga Tarihi';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Share Tarihin Karatu';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Wannan zai share tarihin karatunka yayin da yake barin littattafan da aka ajiye a ɗakin karatunka.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Ba a sami labaran da suka dace a ɗakin karatunka ba.';
+
+  @override
+  String get libraryV2ResetFilters => 'Sake Saita Matattara';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Babobin da Aka Sauke';
+
+  @override
+  String get helpV2Badge => 'CIBIYAR TAIMAKO';
+
+  @override
+  String get helpV2Headline => 'Ta yaya za mu taimake ka a yau?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Bincika jagorori, fasaloli, ko tambayoyi...';
+
+  @override
+  String get helpV2CatAll => 'Dukkan Batutuwa';
+
+  @override
+  String get helpV2CatReading => 'Karatu & Ɗakin Karatu';
+
+  @override
+  String get helpV2CatWriting => 'Rubutu & Situdiyo';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Sauti & Mai Mu\'amala';
+
+  @override
+  String get helpV2CatMonetization => 'Tsabar Kuɗi & Biyan Kuɗi';
+
+  @override
+  String get helpV2CatAccountSafety => 'Asusu & Tsaron 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Ƙungiyoyi & Al\'umma';
+
+  @override
+  String get helpV2CatTechnical => 'Fasaha & Kulawa';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Ta yaya labarai masu rassa na mu\'amala ke aiki?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'A cikin Situdiyo, zaɓi tsarin mu\'amala don gina al\'amura masu rassa tare da zaɓuɓɓuka, taswirar gudu kai tsaye, samfurin gwaji, da ƙarshen labari da yawa (Mai Kyau, Duhu, Sirri, ko Na Gargajiya).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Mece ce Ƙungiyoyin Littattafai kuma ta yaya zan shiga?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Ƙungiyoyin Littattafai suna ba masu karatu damar zaɓen Littafin Mako, tattauna babobi tare, da bin sanarwar ƙungiya daga menu na Ƙungiyoyin Littattafai.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Ta yaya Codex ke kare masu amfani masu shekaru 13–17?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Ga masu shekaru 13–17, abun ciki na manya (+18) yana kulle har abada, jerin mabiya da waɗanda ake bi na sirri ne sosai, kuma an toshe saƙonnin kai tsaye da asusun 18+.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Ta yaya biyan kuɗin marubuta da farashin babobi na musamman ke aiki?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Marubutan da suka cancanta za su iya kunna babobi masu biyan kuɗi tare da rangwamen buɗewa da yawa a Saitunan Labari kuma su nemi Biyan Kuɗin Marubuci na wata-wata tare da farashin tsabar kuɗi na musamman da fa\'idodin shiga da wuri.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Ta yaya zan yi rikodi ko loda labarin sauti?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Buɗe Situdiyon Sauti a cikin editan babinka don yin rikodi tare da tsaftace hayaniya da alamar igiyar sauti kai tsaye, ko ka loda fayil ɗin MP3/WAV/M4A naka.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Shin marubuta da yawa za su iya haɗa gwiwa wajen rubuta labari?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'E! Gayyato abokan rubutu daga shafin Abokan Rubutu a Situdiyo domin marubutan da aka gayyata su taimaka wajen rubuta daftarin babobi yayin da kake riƙe da mallaka da ikon tarihin sigar.';
+
+  @override
+  String get liveSupportTitle => 'Taimakon Kai Tsaye';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Haɗa kai tsaye da ƙungiyar ƙwararrun da ta dace';
+
+  @override
+  String get liveSupportStartBtn => 'Fara Taimakon Kai Tsaye';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Kana da tattaunawar taimakon kai tsaye mai aiki';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Buɗe Tattaunawar Kai Tsaye';
+
+  @override
+  String get liveSupportSelectCategory => 'Zaɓi Rukunin Taimako';
+
+  @override
+  String get liveSupportCatAccount => 'Asusu, Shiga & Tsaro';
+
+  @override
+  String get liveSupportCatBilling => 'Tsabar Kuɗi, Biyan Kuɗi & Biya';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Rahotanni, Haƙƙin Mallaka (DMCA) & Ƙorafi';
+
+  @override
+  String get liveSupportCatTechnical => 'Kuskuren Fasaha & Situdiyon Sauti';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Ƙungiyoyin Littattafai, Tattaunawa & Lambobi';
+
+  @override
+  String get liveSupportCatGeneral => 'Tambayar Gaba ɗaya & Shawara';
+
+  @override
+  String get liveSupportStatusWaiting => 'Ana Jiran Ƙwararre';
+
+  @override
+  String get liveSupportStatusInProgress => 'Wakili Ya Haɗu';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'An Amsa — Ana Jiranka';
+
+  @override
+  String get liveSupportStatusClosed => 'An Rufe';
+
+  @override
+  String get liveSupportStatusResolved => 'An Warware';
+
+  @override
+  String get liveSupportMessageHint => 'Rubuta saƙonka zuwa ga taimako...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Ƙare Tattaunawa';
+
+  @override
+  String get liveSupportRatePrompt => 'Yaya ƙwarewar taimakonka ta kasance?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Tikitina';
+
+  @override
+  String get liveSupportFaqTab => 'Rumbun Ilimi';
+
+  @override
+  String get liveSupportEmptyTickets => 'Ba ka da tikitin taimako tukuna.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Situdiyon Umarni na Codex';
+
+  @override
+  String get adminV2ModOverview => 'Taƙaitawa & Lafiya';
+
+  @override
+  String get adminV2ModLiveSupport => 'Teburin Taimakon Kai Tsaye';
+
+  @override
+  String get adminV2ModModeration => 'Amana & Kulawa';
+
+  @override
+  String get adminV2ModFinance => 'Kuɗi & Shago';
+
+  @override
+  String get adminV2ModEditorial => 'Edita & Amincewa';
+
+  @override
+  String get adminV2ModCommunity => 'Al\'umma & Ƙungiyoyi';
+
+  @override
+  String get adminV2ModUsers => 'Masu Amfani & Bincike';
+
+  @override
+  String get adminV2ModSystemRbac => 'Tsari, Matsayi & Binciken Lissafi';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Babban Mai Gudanarwa';
+
+  @override
+  String get adminV2RoleSupport => 'Ƙwararren Taimako';
+
+  @override
+  String get adminV2RoleModeration => 'Mai Gudanar da Kulawa';
+
+  @override
+  String get adminV2RoleFinance => 'Mai Gudanar da Kuɗi & Biya';
+
+  @override
+  String get adminV2RoleEditorial => 'Mai Gudanar da Edita';
+
+  @override
+  String get adminV2RoleCommunity => 'Mai Gudanar da Al\'umma';
+
+  @override
+  String get adminV2ClaimTicket => 'Karɓi Tikiti';
+
+  @override
+  String get adminV2TransferTicket => 'Canja Rukuni';
+
+  @override
+  String get adminV2ResolveTicket => 'Alama a Matsayin An Warware';
+
+  @override
+  String get adminV2InspectRequester => 'Binciken Mai Buƙata';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Iyakantaccen Shiga: Yana bayyana ne kawai yayin da kake kula da wannan tikitin mai aiki. Ana rubuta kowane kallo.';
+
+  @override
+  String get adminV2WaitingQueue => 'Jerin Jira';
+
+  @override
+  String get adminV2MyActiveTickets => 'Masu Aiki Na';
+
+  @override
+  String get adminV2ClosedTickets => 'An Warware / An Rufe';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Matsayin Ma\'aikata & Rukunin Taimako';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Sanya matsayi mafi ƙarancin gata domin kowane mai gudanarwa ya ga wurin aikinsa da aka ba shi izini kawai.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Ajiye Matsayin Ma\'aikata';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'An sabunta matsayin ma\'aikata kuma an daidaita alamomin tsaro.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Ba ka da izinin shiga wannan sashin.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Sabunta Haɗaɗɗun Ƙididdiga';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Fitar da CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Na Wata';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Na Shekara';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Nau\'in Makaranci';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Mai Juya Shafi da Tsakar Dare';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Gwanin Gudun Babi';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Mai Gina Duniya';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Mai Tsaron Harshen Wuta';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Masani a Nau\'ikan Labari';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Mai Binciken Labarai';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Daidai da cikakkun littattafai $count';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Marubutan da Aka Tallafa';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Ka tallafa wa marubuta $authors da $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Raba kuma ka Karɓi +5 Bonus Coins';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'An karɓi kyautar raba Wrapped';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Marubucin da Aka Fi So';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA na Labari';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'minti';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'awa';
+
+  @override
+  String get ecoV2LbWeekly => 'Wannan Makon';
+
+  @override
+  String get ecoV2LbMonthly => 'Wannan Watan';
+
+  @override
+  String get ecoV2LbAllTime => 'Kowane Lokaci';
+
+  @override
+  String get ecoV2LbTabXp => 'XP da Matsayi';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Jerin da Suka Fi Tsayi';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Manyan Masu Tallafi';
+
+  @override
+  String get ecoV2LbYourRank => 'Matsayinka';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Mafi kyau 10 na mako suna samun Bonus Coins da Firam na kwanaki 7 kowace Lahadi';
+
+  @override
+  String get ecoV2LbNewBadge => 'SABO';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Ci Gaba da Kwarin Gwiwa';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Ayyukan Kullum';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Karɓi Akwatin Kullum (+2 Bonus Coins)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Karanta na minti 10 yau';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Kammala babi 1 yau';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Rubuta kalmomi 150 ko tura sharhi 1';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Jerin Karatu';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Jerin Rubutu';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Yi Amfani da Daskarewa Kyauta ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Ƙarin 2x XP na awanni 48 (Coins 15)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Burin Kullum';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Ƙirƙiri Taron Marathon';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Gasar Karatu Kai Tsaye';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Fara Sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Shiga (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Zaɓukan Kulob';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Ƙirƙiri Zaɓe';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Zaɓen Littafin Wata';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Taɓa don ganin abin da aka ɓoye';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Shigar da kalmar sirrin ɗaki don buɗewa';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Kalmar sirrin ɗaki ba daidai ba ce';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Ba Marubucin da Aka Zaɓa Kyauta';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Wallafa zuwa Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Ajiye a Hotuna';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Bango na Murfin Littafi';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Labari';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Ciyarwa';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Murabba\'i';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Haɓaka Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'FITACCE';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Kai Ƙarar Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Ba Marubuci Kyauta';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Waɗanda Ake Bi';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Don Kai';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Sauti da Bayanan Murya';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Sake Tsara Babobi';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Tsara Lokacin Wallafawa';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Raba Kuɗin Abokin Rubutu (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Ƙarin Tarihin Duniya (PRO / Pass)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Buɗe a Babi #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Hanyoyin Dangantaka';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Cire Taswira';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'KIDIDDIGAR KARATU 1 NA GASKE';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Daidaita Tsoffin Bayanai';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Adadin Kammalawa';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Matsakaicin Lokacin Karatu';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Tsabar Kuɗin Shiga';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Riƙe Masu Karatu da Hanyar Biyan Kuɗi';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Coins da Aka Biya (70%) vs Bonus Coins (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Dandali da Yanayin Karatu';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Lokutan Karatu Mafi Yawa (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Buɗe Jakar Kuɗi';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Buƙatar Tallafi Kai-Tsaye na Jira!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Wakilin Tallafi Kai-Tsaye Ya Shigo';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName yana taimaka maka da buƙatarka a yanzu.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Amsar Tallafi Kai-Tsaye';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Saƙon Tallafi Kai-Tsaye';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'An Miƙa Tikitin Tallafi Kai-Tsaye';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'An Amince da Lambar Marubuci Tabbata!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'An Kunna Biyan Kuɗin Marubuci!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Barka! An amince da buƙatarka kuma an kunna ta.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Sabuntawar Buƙata';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Ba a iya amincewa da buƙatarka a wannan lokacin ba.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Jerin Gwanaye na Mako #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Barka! Ka ci +$coins Tsabar Kuɗin Kyauta da Firam ɗin Laurel na kwana 7.';
+  }
+
+  @override
+  String get active => 'Mai aiki';
+
+  @override
+  String get adminV2CannedChecking => 'Muna duba bayanan asusunka a yanzu.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Za ka iya turo hoton allo ko ainihin matakan da za su nuna matsalar?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'An gyara wannan daga ɓangarenmu — da fatan za a sabunta shafin a duba.';
+
+  @override
+  String get adminV2KpiCommunity => 'ƘUNGIYOYIN KARATU DA TATTAUNAWA';
+
+  @override
+  String get adminV2KpiPendingReports => 'RAHOTANNI MASU JIRA';
+
+  @override
+  String get adminV2KpiTotalUsers => 'JIMILLAR MASU AMFANI';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'TALLAFI KAI-TSAYE MAI JIRA';
+
+  @override
+  String get adultContentLabel => 'Cikakkiyar Dama';
+
+  @override
+  String get audioEqMid => 'Tsakiya';
+
+  @override
+  String get audioV2CountdownToggle => 'Ƙidaya 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Makirufo na Asali';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Makirufo $n';
+  }
+
+  @override
+  String get audioVolume => 'Ƙarar Sauti';
+
+  @override
+  String get block => 'Toshe';
+
+  @override
+  String get codexWrappedTitle => 'Taƙaitaccen Shekararka ta Adabi';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Loda ƙarin amsoshi';
+
+  @override
+  String get contents => 'Abubuwan Ciki';
+
+  @override
+  String get currentBalance => 'Ma\'aunin Yanzu';
+
+  @override
+  String get deletedAccount => 'Asusu da Aka Goge';
+
+  @override
+  String get dismissed => 'An yi watsi da rahoton kuma an yi bincike.';
+
+  @override
+  String get followersRequirement => 'Mabiya';
+
+  @override
+  String get free => 'Kyauta';
+
+  @override
+  String get girisYap => 'Shiga';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Tuntuɓi ƙwararrun wakilan tallafi kai-tsaye ta rukuni kuma ka bi diddigin tikitinka kai-tsaye.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Cibiyar Taimako da Tallafi Kai-Tsaye ta Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'TALLAFI KAI-TSAYE';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Fara Tallafi Kai-Tsaye';
+
+  @override
+  String get hidePassword => 'Ɓoye kalmar sirri';
+
+  @override
+  String get leaderboardKeepReading => 'Ci gaba da karatu don shiga Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Ajiyayyu';
+
+  @override
+  String get liveSupport => 'Cibiyar Tallafi Kai-Tsaye';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Yanayin Tsaro';
+
+  @override
+  String get myFeedback => 'Saƙonninka na Kwanan Nan';
+
+  @override
+  String get noReadingHistory => 'Babu tarihin karatu tukuna';
+
+  @override
+  String get optional => 'Na zaɓi';
+
+  @override
+  String get paid => 'Na biya';
+
+  @override
+  String get pending => 'Ana jira';
+
+  @override
+  String get profileUnavailable => 'Bayanan Martaba Ba Su Samuwa';
+
+  @override
+  String get refresh => 'Sabunta';
+
+  @override
+  String get resolved => 'An warware rahoton kuma an yi bincike.';
+
+  @override
+  String get retry => 'Sake gwadawa';
+
+  @override
+  String get showPassword => 'Nuna kalmar sirri';
+
+  @override
+  String get storyRequirement => 'Labaran da Aka Wallafa';
+
+  @override
+  String get topUp => 'Ƙara Kuɗi';
+
+  @override
+  String get updatesSubtitle =>
+      'Sabuntawar manhajar Codex ta hukuma, sabbin fasaloli, bayanan fitowa da sanarwar al\'umma cikin harsuna 60.';
+
+  @override
+  String get updatesTitle => 'Sabuntawa da Labarai';
+
+  @override
+  String get viewsRequirement => 'Jimillar Kallo';
+
+  @override
+  String get webAddedLabel => 'An ƙara';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Labarin ya riga yana cikin Zaɓin Edita na wannan harshe.';
+
+  @override
+  String get webAdminAppVersionTab => 'Sigar Manhaja da Ayyuka';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'An amince da buƙatar, an sanar da mai amfani kuma an adana a bincike.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'An ƙi amincewa da buƙatar, an sanar da mai amfani kuma an adana a bincike.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Wannan tsohon bayanan ajiya ba shi da reportId da aka haɗa don maidowa daga uwar garke.';
+
+  @override
+  String get webAdminBanAppealTag => 'Ƙarar Dakatarwa';
+
+  @override
+  String get webAdminBanUserBtn => 'Dakatar da Mai Amfani';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Dakatar / Hani ga Mai Amfani da Aka Kai Ƙara';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'A gudanar da migrateBookClubsToChannels a uwar garke? Za a tsallake ƙungiyoyin da suka riga sun wanzu da iri ɗaya ID lafiya.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Ƙungiyoyin karatu da aka ƙaura: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Ƙaura Tsoffin Ƙungiyoyin Karatu';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'An toshe: Ba za ka iya goge asusunka ko kowane asusun ma\'aikaci/admin ba.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Canjin Tsabar Kuɗi (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'A goge wannan rikodin ajiyar gudanarwa?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'A goge wannan rahoton har abada (ana bincikarsa a uwar garke)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Ƙirƙiri Taron Gasar Rubutu';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Shin ka tabbata kana son cire wannan kunshin shagon har abada?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Goge Abun Jerin Sake Gwadawa';
+
+  @override
+  String get webAdminEditorPickAdded => 'An ƙara labarin zuwa Zaɓin Edita.';
+
+  @override
+  String get webAdminEditorPickRemoved => 'An cire labarin daga Zaɓin Edita.';
+
+  @override
+  String get webAdminEditorPickReordered => 'An ajiye tsarin Zaɓin Edita.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Zaɓin Edita ta Kowane Harshe';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Tilasta Sabuntawa (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Duba Jerin Jira';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Ƙirƙiri Taron Gasar Rubutu';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Loda Jerin Karatu';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'An ƙirƙiri taron gasar rubutu ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Gasar Rubutu';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Ƙaura Ƙungiyoyin Karatu';
+
+  @override
+  String get webAdminModerationNote => 'Bayani';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Bayanan gudanarwa na zaɓi / dalilin gargaɗi...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Ba a saita ID ɗin labaran Zaɓin Edita na wannan harshe ba tukuna.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Ba a sami UID na mai amfani da ake nufi a wannan rahoton ba.';
+
+  @override
+  String get webAdminPackageUpdated => 'An sabunta kunshin tsabar kuɗi.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Manna ID ɗin Labari don ƙarawa...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'A kunna aikin uwar garke migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'An kammala ƙaurar bayanan sirri na PII a uwar garke.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Ƙaura Bayanan Sirri na PII na Martaba';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Jerin Sake Tura Sanarwa';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Amince da biyan kuɗi, duba cinikin shago da tattalin arziƙi';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Karɓi kuma warware tikitin tallafi masu shigowa na makaranta da marubuta';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Jimillar Kuɗin Shiga da Aka Rubuta (Cinikin Shago + Siyayya) ban da Biyan da Aka Yi da Masu Jira:';
+
+  @override
+  String get webAdminReconciliationTab => 'Daidaita Lissafin Kuɗi';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Dalilin ƙi amincewa (na zaɓi)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Sigar Manhaja da Maɓallin Sabuntawa ta Dole';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Dokokin Firestore sun kulle gogewa kai-tsaye a notification_retry_queue (jerin da uwar garke ke sarrafawa).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'An kulle rubutu kai-tsaye a jerin a uwar garke; an tura sabuwar sanarwar turawa ga mai amfani.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Uwar garke ce ke sarrafa jerin sake gwadawa (ana aiwatarwa ta atomatik kowane minti 30).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Jerin Sake Tura Sanarwa (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'An tsara abun da ke jerin don sake gwadawa.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Gudanar da Ƙaura';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Bincika labarai a uwar garke ta take ko ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Ba za ka iya dakatar da asusunka ba.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Ayyukan Ƙaura na Uwar Garke (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Tsawon Dakatarwa';
+
+  @override
+  String get webAdminSystemLogsTab => 'Bayanan Ayyukan Tsari (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Lambar shaidar canja wuri / rasiti (na zaɓi)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'An dakatar da mai amfani har abada kuma an warware rahoton.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'An tura gargaɗi ga mai amfani kuma an rubuta.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'An ajiye tsarin sigar manhaja da mustUpdate.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Gargaɗi Mai Amfani';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Ba za ka iya ganin wannan bayanan martaba a yanzu ba.';
+
+  @override
+  String get webCoinStoreTab => 'Shagon Tsabar Kuɗi';
+
+  @override
+  String get webDailyViewsTitle => 'Yanayin Aiki na Kwana 30';
+
+  @override
+  String get webDeletedAccountDesc => 'Wannan asusun Codex ba ya aiki kuma.';
+
+  @override
+  String get webExploreStoriesCta => 'Bincika Labarai';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Shiga domin daidaita labaran da ka ajiye, jerin karatu da ci gaban karatunka a duk na\'urori.';
+
+  @override
+  String get webLoadError =>
+      'Ba a iya loda ɗakin karatunka ba. Da fatan za a sake gwadawa.';
+
+  @override
+  String get webLockedRoomBadge => 'ƊAKI MAI KULLE';
+
+  @override
+  String get webNoChaptersYet => 'Babu ƙididdigar babi tukuna.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Wannan jerin karatu na sirri ne ko ba ya samuwa kuma. Shiga a matsayin mai shi don duba jerin sirri.';
+
+  @override
+  String get webResetSearchBtn => 'Sake Saita Bincike';
+
+  @override
+  String get webRoomAccessDenied =>
+      'An hana shiga ko an dakatar da kai daga wannan ƙungiyar.';
+
+  @override
+  String get webRoomNotFound => 'Ba a sami wannan ɗakin ba.';
+
+  @override
+  String get webRoomUnlocked => 'An buɗe ɗakin!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Ba a iya tabbatar da kalmar sirri ba. Da fatan za a sake gwadawa.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Lambar goyon baya ta musamman ga masu biyan kuɗi a sharhi da ƙungiyoyi.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Shiga kai-tsaye zuwa babobi na masu biyan kuɗi kawai da na gaban lokaci.';
+
+  @override
+  String get webSubBenefitSupport => 'Taimaki marubucin kai-tsaye';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Karanta labari don buɗe Codex Wrapped ɗinka!';
+
+  @override
+  String get writeYourScript => 'Rubuta ko manna rubutun babinka a nan...';
+
+  @override
+  String get writer => 'rubutattu';
+
+  @override
+  String get yourRank => 'Matsayinka';
+
+  @override
+  String get getCoins => 'Sami Tsabar Kuɗi';
+
+  @override
+  String get webAudioPlaybackError => 'Ba a iya kunna sautin ba.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Ɗaukaka zancenka sama a jerin binciko sababbi.';
+
+  @override
+  String get webBoostShort => 'Tallata';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'An tallata Cody ɗinka yanzu na tsawon $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'An goge Cody.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Labari daga $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Ba a iya loda ƙarin Codys ba.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Babu Cody da ya dace da wannan tacewar tukuna.';
+
+  @override
+  String get webPauseAudioCody => 'Dakatar da Sauti';
+
+  @override
+  String get webPlayAudioCody => 'Saurari Audio Cody';
+
+  @override
+  String get webTipShort => 'Kyauta';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Ƙara Ƙarin Tarihin Duniya';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Bayanai na musamman bayan fage, ɓangarori da aka cire, ko sirrin tarihin duniya *';
+
+  @override
+  String get worldBonusLoreDeleted => 'An goge bayanin ƙarin tarihin duniya.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Bayanai na marubuci bayan fage, ɓangarori da aka cire, da sirrin gina duniyar labari na musamman ne ga masu biyan kuɗin marubuci, membobin Codex PRO da masu riƙe da Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Ƙarin Tarihin Duniya na Musamman';
+
+  @override
+  String get worldBonusLorePriceLabel =>
+      'Farashin Lore Pass (Tsabar Kuɗi 5–25)';
+
+  @override
+  String get worldBonusLoreSaved => 'An ajiye bayanin ƙarin tarihin duniya.';
+
+  @override
+  String get worldBonusLoreTierBadge =>
+      'MAI BIYAN KUƊI · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Take *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Babi $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'An goge jarumi.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Gyara Ƙarin Tarihin Duniya';
+
+  @override
+  String get worldHideSpoilerBtn => 'Ɓoye Bayanin Sirri';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return 'Tsabar Kuɗi $price';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Ba a iya buɗe Lore Pass ba.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'An buɗe Lore Pass! Yanzu kana da damar ganin tarihin duniya na musamman.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Sabon Ƙarin Tarihin Duniya';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Babu ƙarin tarihin duniya tukuna. Wallafa bayanan bayan fage ga masu biyan kuɗi da masu Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Marubucin bai wallafa ƙarin tarihin duniya ba tukuna.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Ci gaban Babi $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Sabunta Dama';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Bayyana Bayanin Sirri';
+
+  @override
+  String get worldSignInToUnlockLore => 'Shiga don Buɗe Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Bar 0 ko fanko don nunawa ga dukkan makaranta nan take.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Garkuwar Bayanin Sirri · Babi $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Buɗe Lore Pass (Tsabar Kuɗi $price)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ana buɗewa...';
+
+  @override
+  String get foundingAuthorBadge => 'Tabbatar da Mawallafin Kafa';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Wanda ya kafa #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Aikace-aikacen Mawallafin Kafa';
+
+  @override
+  String get foundingAuthorMenuSub => 'Na farko 100 · 0% Hukumar';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'SHIRIN NA FARKO MARUBUTA 100';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Kasance Ingantacciyar Mawallafin Kafa';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Shiga Codex na farko 100 tabbataccen marubuta. Kiyaye kashi 100% na kudaden shiga bayan-store & haraji tare da hukumar dandalin Codex 0%, ji daɗin ƙwarewar talla, kuma ɗaukar hatimin Mawallafin Kafa na dindindin akan bayanan martaba.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining na $max ramummuka hagu';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return 'Tabbatar da $approved/$max';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Duk 100 Kafa Mawallafi Ramummuka An Cika';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Na gode don sha\'awar ku. An yi iƙirarin duk wuraren Mawallafin Kafa 100.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Kudin Platform Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Bayan kantin sayar da tilas (Apple/Google) da haraji na doka, 100% na sauran kudaden shiga na ku ne.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Kwarewar Talla';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Karanta kuma rubuta a cikin wayar hannu da yanar gizo gaba ɗaya babu talla.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Tabbataccen Hatimin Kafa (#1-#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Yi fice tare da lamba ta Mawallafin Kafa zinari akan bayanan martaba da labaranku.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Aiwatar don Zama Mawallafin Kafa (100 na Farko)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Hukumar dandali 0% bayan shago/haraji, gwaninta marar talla & ingantacciyar alamar marubucin kafa.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Littafin da aka Rubuce a baya / Labarai *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Jerin sunayen littattafanku da aka buga ko masu gudana...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Social Media Accounts*';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube ko hanyoyin yanar gizo (daya akan layi ko waƙafi)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Dandali Inda Aka Buga Littattafanku *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Wani dandamali ko sunan mai bugawa (na zaɓi)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Haɗin Siyar da Littafin Buga (idan an buga shi a buga)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, da dai sauransu)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Short Author Bio / Note (Na zaɓi)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Faɗa wa ƙungiyar edita a taƙaice game da tafiyar ku ta rubutu...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Ƙaddamar da Aikace-aikacen Mawallafin Kafa';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'Sabunta & Sake ƙaddamar da Aikace-aikacen';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'An karɓi aikace-aikacen Mawallafin Kafa! Ƙungiyar editan mu za ta duba kuma ta tabbatar da bayananku.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle =>
+      'Aikace-aikacen Ƙarƙashin Bita';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Ƙungiyar editan mu tana tabbatar da littattafanku, hanyoyin haɗin gwiwa, da tarihin bugawa. Za a sanar da ku da zarar an duba.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Kai Mawallafin Kafa ne tabbatacce!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Barka da zuwa Kafa 100 (#$num). Hukumar dandali na 0% naku na Codex, samun damar kyauta, da alamar Mawallafin Kafa suna aiki.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle =>
+      'Ba a Amince da Aikace-aikacen ba';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Kuna iya sabunta hanyoyin haɗin yanar gizon ku kuma ku sake amfani yayin da ramummuka ke buɗewa.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Da fatan za a shigar da aƙalla littafi ɗaya ko taken labari.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Da fatan za a shigar da aƙalla asusun kafofin watsa labarun guda ɗaya.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Da fatan za a zaɓa ko shigar da aƙalla dandalin bugawa ɗaya.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Dole ne hanyar haɗin tallace-tallace ta fara da https:// ko http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Marubuta Kafa';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Babu aikace-aikacen Mawallafi a cikin wannan tacewa.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Tabbatar & Amincewa';
+
+  @override
+  String get foundingAuthorAdminReject => 'Ƙi';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Soke Matsayi';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Dalilin zaɓi da aka nuna wa mai nema...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Tushen: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Amincewa da wannan marubucin a matsayin Ingantacciyar Mawallafin Kafa? Za su karɓi ramin dindindin (daga cikin 100), 0% hukumar dandalin Codex, da samun damar talla.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Soke matsayin Mawallafin Kafa daga wannan mai amfani kuma ya \'yantar da ramin su?';
+
+  @override
+  String get walletV3Eyebrow => 'TASKAR MARUBUCI & SAMUN KUDI';
+
+  @override
+  String get walletV3Title => 'Marubuci Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'KAFA #$num · 0% KUDI NA DANDALIN';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% RABON MARUBUCI';
+
+  @override
+  String get walletV3WithdrawableLabel => 'BALANCE MAI KYAUTA';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Maƙasudin biyan kuɗi mafi ƙarancin: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Shirye don janyewa';
+
+  @override
+  String get walletV3WithdrawCta => 'Nemi Biyan Kuɗi';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Fa\'idar Mawallafin Kafa: Kun ajiye $amount a cikin kuɗin dandalin Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Rikicin Tsabar Rayuwa';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Ana jiran Biyan Kuɗi';
+
+  @override
+  String get walletV3StatPaidOut => 'Jimillar Biyan Kuɗi';
+
+  @override
+  String get walletV3StatReaderCoins => 'Wallet Mai Karatu';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return 'An biya $paid · Kyautar $bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Fannin Tattalin Arziki na Unit';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 Tsabar kudi = 3.00 → Post-store/haraji net 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Shagon Duniya: 1 Tsabar kudi = \$0.25 → Kantin sayar da kaya/tarar haraji \$0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'A matsayin ingantacciyar Mawallafin Kafa, Codex yana cajin kuɗin dandamali 0%. Bayan hukumar kantin Apple/Google na wajibi da haraji na doka, 100% na abin da aka samu yana zuwa gare ku.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Bayan hukumar kantin Apple/Google ta tilas da haraji na doka, kashi 70% na abubuwan da aka samu suna zuwa ga marubucin kuma kashi 30% suna rufe kuɗin dandalin Codex. 0% ƙarin kuɗin cirewa.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Rushewar Harajin Rayuwa';
+
+  @override
+  String get walletV3CatSales => 'Babi & Tallace-tallacen Labari';
+
+  @override
+  String get walletV3CatSubs => 'Biyan kuɗi na marubuci';
+
+  @override
+  String get walletV3CatTips => 'Nasiha & Taimako';
+
+  @override
+  String get walletV3CatCoAuthor => 'Rarraba Marubuci';
+
+  @override
+  String get walletV3CatLegacy => 'Ma\'auni Kulle Pre-v3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Mix Asalin Karatu: TR $trAmt · Dalar Duniya $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Bukatun Biyan Kuɗi';
+
+  @override
+  String get walletV3LedgerTitle => 'Ledger Kasuwanci';
+
+  @override
+  String get walletV3FilterAll => 'Duka';
+
+  @override
+  String get walletV3FilterSales => 'Tallace-tallace';
+
+  @override
+  String get walletV3FilterSubs => 'Biyan kuɗi';
+
+  @override
+  String get walletV3FilterTips => 'Tips';
+
+  @override
+  String get walletV3FilterPayouts => 'Biyan kuɗi';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'USD ta duniya';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Gauraye';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Kudin Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Kudin Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Imel na Wise, imel na PayPal, ko cikakkun bayanai SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Soke Neman';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Saukewa: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Babu wata ma\'amala ta kuɗi da ta dace da wannan tace tukuna.';
 }

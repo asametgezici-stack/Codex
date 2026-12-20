@@ -29,13 +29,58 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
 
   dynamic _imageFile; // Can be File or XFile
   bool _isLoading = false;
-  // String _selectedChannelType = 'general'; // Removed
+  String _selectedCategory = 'general';
+  bool _isMature = false;
+  bool _isVip = false;
+  int _ownedClubCount = 0;
+  int _maxClubsAllowed = 3;
+  bool _hasUnlimitedSlots = false;
 
-  // Member Selection
+  // Member Selection (BILLING-SAFE: one-shot get in initState, ZERO live users stream!)
   final _searchController = TextEditingController();
   String _searchQuery = "";
   final Set<String> _selectedUserIds = {};
   final Map<String, dynamic> _selectedUsers = {}; // id -> data map
+  late final Future<QuerySnapshot<Map<String, dynamic>>> _usersFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _usersFuture = FirebaseFirestore.instance
+        .collection('users')
+        .limit(20)
+        .get();
+    _loadCreationQuota();
+  }
+
+  Future<void> _loadCreationQuota() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      final results = await Future.wait([
+        FirebaseFirestore.instance.collection('users').doc(uid).get(),
+        FirebaseFirestore.instance
+            .collection('channels')
+            .where('ownerId', isEqualTo: uid)
+            .limit(10)
+            .get(),
+      ]);
+      final uData =
+          (results[0] as DocumentSnapshot<Map<String, dynamic>>).data();
+      final ownedDocs =
+          (results[1] as QuerySnapshot<Map<String, dynamic>>).docs;
+      final isAdmin = uData?['isAdmin'] == true || uData?['role'] == 'admin';
+      final isPro = ChannelService.isActivePremiumData(uData);
+      final extraSlots = ((uData?['extraClubSlots'] as num?)?.toInt() ?? 0)
+          .clamp(0, 20);
+      if (!mounted) return;
+      setState(() {
+        _ownedClubCount = ownedDocs.length;
+        _hasUnlimitedSlots = isAdmin || isPro;
+        _maxClubsAllowed = 3 + extraSlots;
+      });
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -100,26 +145,47 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
         imageUrl = (_randomImages..shuffle()).first;
       }
 
-      // Check if user already has a channel
-      final existingChannels = await FirebaseFirestore.instance
-          .collection('channels')
-          .where('ownerId', isEqualTo: userId)
-          .limit(1)
-          .get();
+      // Anti-spam club creation quota: max 3 clubs (+ extraClubSlots) unless Premium/Admin
+      final results = await Future.wait([
+        FirebaseFirestore.instance.collection('users').doc(userId).get(),
+        FirebaseFirestore.instance
+            .collection('channels')
+            .where('ownerId', isEqualTo: userId)
+            .limit(10)
+            .get(),
+      ]);
+      final uData =
+          (results[0] as DocumentSnapshot<Map<String, dynamic>>).data();
+      final existingChannels =
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
+      final isAdmin = uData?['isAdmin'] == true || uData?['role'] == 'admin';
+      final isPro = ChannelService.isActivePremiumData(uData);
+      final extraSlots =
+          ((uData?['extraClubSlots'] as num?)?.toInt() ?? 0).clamp(0, 20);
+      final maxAllowed = 3 + extraSlots;
 
-      if (existingChannels.docs.isNotEmpty) {
+      if (!isAdmin && !isPro && existingChannels.docs.length >= maxAllowed) {
         if (!mounted) return;
-        throw Exception(AppLocalizations.of(context)!.zatenBirKanalinizVar);
+        final isTr = Localizations.localeOf(context).languageCode == 'tr';
+        throw Exception(
+          isTr
+              ? 'En fazla $maxAllowed kitap kulübü oluşturabilirsiniz. Sınırsız kulüp için Codex Pro\'ya geçin.'
+              : 'You can create up to $maxAllowed book clubs. Upgrade to Codex Pro for unlimited clubs.',
+        );
       }
 
-      // Create Channel
+      // Create Book Club
       await _channelService.createChannel(
         name: _nameController.text.trim(),
         description: _descController.text.trim(),
         imageUrl: imageUrl,
         ownerId: userId,
         initialMembers: _selectedUserIds.toList(),
-        type: 'general', // Default to general
+        type: 'general',
+        category: _selectedCategory,
+        isPublic: true,
+        isMature: _isMature,
+        isVip: _isVip,
       );
 
       if (mounted) {
@@ -275,6 +341,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
                     TextFormField(
                       controller: _descController,
                       maxLines: 3,
+                      maxLength: 500,
                       style: FolioTypography.body(color: t.inkPrimary, fontSize: 14.5),
                       decoration: ChannelTheme.inputDecoration(
                         label: l10n.channelDesc,
@@ -282,6 +349,99 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
                         context: context,
                       ),
                       validator: (v) => v!.isEmpty ? l10n.fillAllFields : null,
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.clubV2CategoryLabel,
+                        style: FolioTypography.mono(
+                          color: t.inkMuted,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: [
+                        ('general', l10n.clubV2CatGeneral),
+                        ('fantasy', l10n.clubV2CatFantasy),
+                        ('romance', l10n.clubV2CatRomance),
+                        ('scifi', l10n.clubV2CatSciFi),
+                        ('mystery', l10n.clubV2CatMystery),
+                        ('writers', l10n.clubV2CatWriters),
+                      ].map((entry) {
+                        final active = _selectedCategory == entry.$1;
+                        return ChoiceChip(
+                          label: Text(
+                            entry.$2,
+                            style: FolioTypography.body(
+                              fontSize: 12,
+                              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                              color: active ? Colors.white : t.inkSecondary,
+                            ),
+                          ),
+                          selected: active,
+                          selectedColor: t.signalCoral,
+                          backgroundColor: t.surfaceElevated,
+                          side: BorderSide(
+                            color: active ? t.signalCoral : t.borderSubtle,
+                            width: 0.8,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = entry.$1),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Divider(color: t.borderSubtle, height: 1),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      activeThumbColor: t.signalCoral,
+                      title: Text(
+                        Localizations.localeOf(context).languageCode == 'tr'
+                            ? 'VIP Kulüp (Aboneler / Codex Pro)'
+                            : 'VIP Club (Subscribers / Codex Pro)',
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: _isVip,
+                      onChanged: (v) => setState(() => _isVip = v),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      activeThumbColor: t.statusDanger,
+                      title: Text(
+                        Localizations.localeOf(context).languageCode == 'tr'
+                            ? '+18 Yetişkin Kulübü'
+                            : '+18 Mature Book Club',
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: _isMature,
+                      onChanged: (v) => setState(() => _isMature = v),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FolioMonoBadge(
+                        label: _hasUnlimitedSlots
+                            ? 'SLOTS: $_ownedClubCount / ∞'
+                            : 'SLOTS: $_ownedClubCount / $_maxClubsAllowed',
+                        backgroundColor: t.surfaceElevated,
+                        textColor: t.inkSecondary,
+                        borderColor: t.borderSubtle,
+                      ),
                     ),
                   ],
                 ),
@@ -339,18 +499,15 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 210,
-                      child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
-                            .collection('users')
-                            .limit(20)
-                            .snapshots(),
+                      child: FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                        future: _usersFuture,
                         builder: (context, snapshot) {
                           if (!snapshot.hasData) {
                             return const NotificationListSkeleton(count: 4);
                           }
                           final users = snapshot.data!.docs.where((doc) {
                             if (doc.id == currentUserId) return false;
-                            final data = doc.data() as Map<String, dynamic>;
+                            final data = doc.data();
                             final name =
                                 (data['name'] ?? "").toString().toLowerCase();
                             final username =
@@ -377,7 +534,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
                             itemCount: users.length,
                             itemBuilder: (context, index) {
                               final userData =
-                                  users[index].data() as Map<String, dynamic>;
+                                  Map<String, dynamic>.from(users[index].data());
                               final otherUserId = users[index].id;
                               final isSelected =
                                   _selectedUserIds.contains(otherUserId);

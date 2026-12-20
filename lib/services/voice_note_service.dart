@@ -23,6 +23,7 @@ class VoiceNoteService {
   final ValueNotifier<bool> isPlayingNotifier = ValueNotifier<bool>(false);
   String? _currentRecordingPath;
   String? _currentlyPlayingId;
+  String? _currentlyPlayingSource;
   String? lastError;
   bool permissionPermanentlyDenied = false;
 
@@ -105,6 +106,9 @@ class VoiceNoteService {
             bitRate: 128000,
             sampleRate: 44100,
             numChannels: 1,
+            autoGain: true,
+            echoCancel: true,
+            noiseSuppress: true,
             androidConfig: AndroidRecordConfig(
               audioSource: AndroidAudioSource.mic,
             ),
@@ -120,6 +124,7 @@ class VoiceNoteService {
             bitRate: 128000,
             sampleRate: 44100,
             numChannels: 1,
+            autoGain: true,
             androidConfig: AndroidRecordConfig(
               useLegacy: true,
               audioSource: AndroidAudioSource.mic,
@@ -312,6 +317,7 @@ class VoiceNoteService {
 
       final bool sameClipPaused =
           _currentlyPlayingId == noteId &&
+          _currentlyPlayingSource == audioSource &&
           player.processingState != ProcessingState.idle &&
           player.processingState != ProcessingState.completed;
 
@@ -320,6 +326,7 @@ class VoiceNoteService {
         if (state.processingState == ProcessingState.completed) {
           _isPlaying = false;
           _currentlyPlayingId = null;
+          _currentlyPlayingSource = null;
           isPlayingNotifier.value = false;
         } else {
           _isPlaying = state.playing;
@@ -328,6 +335,7 @@ class VoiceNoteService {
       });
 
       if (!sameClipPaused) {
+        await player.stop();
         final isRemote = audioSource.startsWith('http://') ||
             audioSource.startsWith('https://') ||
             audioSource.startsWith('blob:');
@@ -336,13 +344,18 @@ class VoiceNoteService {
         } else {
           await player.setFilePath(audioSource);
         }
+        await player.setVolume(1.0);
+        await player.seek(Duration.zero);
       }
       _currentlyPlayingId = noteId;
+      _currentlyPlayingSource = audioSource;
       _isPlaying = true;
       isPlayingNotifier.value = true;
       await player.play();
     } catch (e) {
       _isPlaying = false;
+      _currentlyPlayingId = null;
+      _currentlyPlayingSource = null;
       isPlayingNotifier.value = false;
       debugPrint('Error playing voice note: $e');
     }
@@ -353,6 +366,7 @@ class VoiceNoteService {
     await _player?.stop();
     _isPlaying = false;
     _currentlyPlayingId = null;
+    _currentlyPlayingSource = null;
     isPlayingNotifier.value = false;
   }
 

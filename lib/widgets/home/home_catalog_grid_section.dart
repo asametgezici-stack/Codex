@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/home_extended_providers.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../services/age_eligibility_service.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../../utils/category_helper.dart';
 import '../../utils/co_author_helper.dart';
@@ -58,9 +59,10 @@ class _HomeCatalogGridSectionState
       for (final d in snap.docs) {
         if (existing.contains(d.id)) continue;
         final data = Map<String, dynamic>.from(d.data());
-        final cats =
-            (data['categories'] as List?)?.map((e) => e.toString()) ?? [];
-        if (data['isMature'] == true || cats.contains('Yetişkin')) continue;
+        if (data['moderationHidden'] == true || data['isPublished'] == false) {
+          continue;
+        }
+        if (AgeEligibilityService.isMatureStory(data)) continue;
         data['_id'] = d.id;
         data['id'] = d.id;
         for (final k in ['publishedDate', 'createdAt', 'updatedAt']) {
@@ -102,6 +104,8 @@ class _HomeCatalogGridSectionState
         for (final m in [...initialPool, ..._remoteExtra]) {
           final id = (m['_id'] ?? m['id'] ?? '').toString();
           if (id.isEmpty || seen.contains(id)) continue;
+          if (m['moderationHidden'] == true || m['isPublished'] == false) continue;
+          if (AgeEligibilityService.isMatureStory(m)) continue;
           seen.add(id);
           combined.add(m);
         }

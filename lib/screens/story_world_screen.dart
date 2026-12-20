@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../theme/mobile_folio_theme.dart';
@@ -14,6 +16,7 @@ import '../widgets/story_world/timeline_tab.dart';
 import '../widgets/story_world/factions_tab.dart';
 import '../widgets/story_world/world_map_tab.dart';
 import '../widgets/story_world/character_relation_map.dart';
+import '../widgets/story_world/bonus_lore_tab.dart';
 
 class StoryWorldScreen extends StatefulWidget {
   final String storyId;
@@ -37,26 +40,62 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = "";
   String? _coverUrl;
+  String? _authorId;
+  int _readerChapterProgress = 0;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
-    _loadCover();
+    _loadStoryContext();
   }
 
   void _onSearchChanged() {
     if (mounted) setState(() => _searchQuery = _searchController.text);
   }
 
-  Future<void> _loadCover() async {
-    final doc = await FirebaseFirestore.instance
-        .collection('stories')
-        .doc(widget.storyId)
-        .get();
-    if (doc.exists && mounted) {
-      setState(() => _coverUrl = doc.data()?['coverUrl']);
-    }
+  Future<void> _loadStoryContext() async {
+    try {
+      final db = FirebaseFirestore.instance;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final futures = <Future<DocumentSnapshot>>[
+        db.collection('stories').doc(widget.storyId).get(),
+        if (uid != null && !widget.isAuthor)
+          db
+              .collection('users')
+              .doc(uid)
+              .collection('library')
+              .doc(widget.storyId)
+              .get(),
+      ];
+      final snaps = await Future.wait(futures);
+      final storyDoc = snaps[0];
+      String? cover;
+      String? authorId;
+      if (storyDoc.exists) {
+        final sData = storyDoc.data() as Map<String, dynamic>? ?? {};
+        cover = sData['coverUrl']?.toString();
+        authorId = sData['authorId']?.toString();
+      }
+      int progress = 0;
+      if (snaps.length > 1 && snaps[1].exists) {
+        final lData = snaps[1].data() as Map<String, dynamic>? ?? {};
+        final readList = lData['readChapters'] is List
+            ? (lData['readChapters'] as List).length
+            : 0;
+        final readCount =
+            (lData['readChaptersCount'] as num?)?.toInt() ?? readList;
+        final lastIdx = (lData['lastChapterIndex'] as num?)?.toInt() ?? -1;
+        progress = math.max(readCount, lastIdx >= 0 ? lastIdx + 1 : 0);
+      }
+      if (mounted) {
+        setState(() {
+          _coverUrl = cover;
+          _authorId = authorId;
+          _readerChapterProgress = progress;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -71,6 +110,7 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
 
+    final isTr = Localizations.localeOf(context).languageCode == 'tr';
     final tabs = [
       _TabItem(l10n.charactersTab, Icons.people_alt_rounded),
       _TabItem(l10n.glossaryTab, Icons.auto_stories_rounded),
@@ -78,6 +118,10 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
       _TabItem(l10n.factionsTab, Icons.shield_rounded),
       _TabItem(l10n.worldMapTab, Icons.map_rounded),
       _TabItem(l10n.relationMapTab, Icons.hub_rounded),
+      _TabItem(
+        isTr ? 'Özel Lore' : 'Bonus Lore',
+        Icons.workspace_premium_rounded,
+      ),
     ];
 
     return Scaffold(
@@ -191,7 +235,7 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.storyWorldTitle.toUpperCase(),
+                          folioUpper(context, l10n.storyWorldTitle),
                           style: FolioTypography.mono(
                             fontSize: 9.5,
                             color: t.signalCoral,
@@ -304,6 +348,7 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
           storyId: widget.storyId,
           isAuthor: widget.isAuthor,
           searchQuery: _searchQuery,
+          readerChapterProgress: _readerChapterProgress,
         );
       case 1:
         return GlossaryTab(
@@ -311,6 +356,7 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
           storyId: widget.storyId,
           isAuthor: widget.isAuthor,
           searchQuery: _searchQuery,
+          readerChapterProgress: _readerChapterProgress,
         );
       case 2:
         return TimelineTab(
@@ -318,6 +364,7 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
           storyId: widget.storyId,
           isAuthor: widget.isAuthor,
           searchQuery: _searchQuery,
+          readerChapterProgress: _readerChapterProgress,
         );
       case 3:
         return FactionsTab(
@@ -337,6 +384,15 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
           key: const ValueKey('relations'),
           storyId: widget.storyId,
           isAuthor: widget.isAuthor,
+        );
+      case 6:
+        return BonusLoreTab(
+          key: const ValueKey('bonus_lore'),
+          storyId: widget.storyId,
+          isAuthor: widget.isAuthor,
+          authorId: _authorId,
+          searchQuery: _searchQuery,
+          readerChapterProgress: _readerChapterProgress,
         );
       default:
         return const SizedBox.shrink();
@@ -418,6 +474,14 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
                             stats['relations'] ?? 0, 20, t.statusDanger),
                         _buildStatBar(l10n.worldMapTab, stats['mapPins'] ?? 0,
                             15, t.petrolTeal),
+                        _buildStatBar(
+                          Localizations.localeOf(context).languageCode == 'tr'
+                              ? 'Özel Lore'
+                              : 'Bonus Lore',
+                          stats['bonusLore'] ?? 0,
+                          15,
+                          const Color(0xFFD97706),
+                        ),
                       ],
                     );
                   },
@@ -434,20 +498,22 @@ class _StoryWorldScreenState extends State<StoryWorldScreen> {
     final db = FirebaseFirestore.instance;
     final storyRef = db.collection('stories').doc(widget.storyId);
     final futures = await Future.wait([
-      storyRef.collection('characters').get(),
-      storyRef.collection('glossary').get(),
-      storyRef.collection('timeline').get(),
-      storyRef.collection('factions').get(),
-      storyRef.collection('character_relations').get(),
-      storyRef.collection('map_pins').get(),
+      storyRef.collection('characters').count().get(),
+      storyRef.collection('glossary').count().get(),
+      storyRef.collection('timeline').count().get(),
+      storyRef.collection('factions').count().get(),
+      storyRef.collection('character_relations').count().get(),
+      storyRef.collection('map_pins').count().get(),
+      storyRef.collection('bonus_lore').count().get(),
     ]);
     return {
-      'characters': futures[0].size,
-      'glossary': futures[1].size,
-      'timeline': futures[2].size,
-      'factions': futures[3].size,
-      'relations': futures[4].size,
-      'mapPins': futures[5].size,
+      'characters': futures[0].count ?? 0,
+      'glossary': futures[1].count ?? 0,
+      'timeline': futures[2].count ?? 0,
+      'factions': futures[3].count ?? 0,
+      'relations': futures[4].count ?? 0,
+      'mapPins': futures[5].count ?? 0,
+      'bonusLore': futures[6].count ?? 0,
     };
   }
 

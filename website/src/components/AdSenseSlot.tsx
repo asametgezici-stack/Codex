@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase-client";
-import { isActivePremiumUser } from "@/lib/auth-helpers";
+import React, { useEffect, useRef } from "react";
+import { isAdFreeUser } from "@/lib/auth-helpers";
 import { useAuth } from "./AuthProvider";
+import { usePlatformConfig } from "./PlatformChrome";
 import { SafeImg } from "./SafeImg";
 import { useI18n } from "./LocaleProvider";
 
@@ -16,40 +15,6 @@ declare global {
   }
 }
 
-interface GeneralAdConfig {
-  adsEnabled?: boolean;
-  adBannerTitle?: string;
-  adBannerDescription?: string;
-  adBannerImageUrl?: string;
-  adBannerTargetUrl?: string;
-}
-
-let cachedAdConfig: GeneralAdConfig | null = null;
-let cachedAt = 0;
-let inFlightAdFetch: Promise<GeneralAdConfig> | null = null;
-
-function fetchGeneralAdConfig(): Promise<GeneralAdConfig> {
-  const now = Date.now();
-  if (cachedAdConfig && now - cachedAt < 10 * 60 * 1000) {
-    return Promise.resolve(cachedAdConfig);
-  }
-  if (inFlightAdFetch) return inFlightAdFetch;
-
-  inFlightAdFetch = getDoc(doc(db, "app_config", "general"))
-    .then((snap) => {
-      const data = snap.exists() ? (snap.data() as GeneralAdConfig) : {};
-      cachedAdConfig = data;
-      cachedAt = Date.now();
-      return data;
-    })
-    .catch(() => cachedAdConfig || {})
-    .finally(() => {
-      inFlightAdFetch = null;
-    });
-
-  return inFlightAdFetch;
-}
-
 interface AdSenseSlotProps {
   variant?: "banner" | "sidebar" | "inline" | "card";
   slotId?: string;
@@ -58,23 +23,14 @@ interface AdSenseSlotProps {
 
 export function AdSenseScriptGate() {
   const { user, profile, loading: authLoading } = useAuth();
-  const [adsEnabled, setAdsEnabled] = useState<boolean>(
-    () => cachedAdConfig?.adsEnabled !== false
-  );
+  const { adsEnabled } = usePlatformConfig();
 
-  useEffect(() => {
-    let active = true;
-    fetchGeneralAdConfig().then((cfg) => {
-      if (active) setAdsEnabled(cfg.adsEnabled !== false);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const isSubscriber = isActivePremiumUser(profile);
+  const isAdFree = isAdFreeUser(profile);
   const awaitingAuthProfile = authLoading || (Boolean(user) && profile === null);
-  const shouldLoadScript = adsEnabled && !awaitingAuthProfile && !isSubscriber;
+  const isWebDriver =
+    typeof navigator !== "undefined" && navigator.webdriver === true;
+  const shouldLoadScript =
+    adsEnabled && !awaitingAuthProfile && !isAdFree && !isWebDriver;
 
   useEffect(() => {
     if (!shouldLoadScript || typeof document === "undefined") return;
@@ -97,26 +53,19 @@ export function AdSenseSlot({
   className = "",
 }: AdSenseSlotProps) {
   const { user, profile, loading: authLoading } = useAuth();
+  const adConfig = usePlatformConfig();
   const { t } = useI18n();
-  const [adConfig, setAdConfig] = useState<GeneralAdConfig>(
-    () => cachedAdConfig || { adsEnabled: true }
-  );
   const pushedRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    fetchGeneralAdConfig().then((cfg) => {
-      if (active) setAdConfig(cfg);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const isSubscriber = isActivePremiumUser(profile);
+  const isAdFree = isAdFreeUser(profile);
   const awaitingAuthProfile = authLoading || (Boolean(user) && profile === null);
+  const isWebDriver =
+    typeof navigator !== "undefined" && navigator.webdriver === true;
   const shouldShowAds =
-    adConfig.adsEnabled !== false && !awaitingAuthProfile && !isSubscriber;
+    adConfig.adsEnabled !== false &&
+    !awaitingAuthProfile &&
+    !isAdFree &&
+    !isWebDriver;
 
   useEffect(() => {
     if (!shouldShowAds) {

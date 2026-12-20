@@ -9,6 +9,7 @@ import '../../theme/mobile_folio_theme.dart';
 import '../../utils/category_helper.dart';
 import '../../utils/firestore_constants.dart';
 import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 
 /// Full-width dark editorial Book of the Week magazine spotlight matching Web.
 class BookOfTheWeekCard extends ConsumerWidget {
@@ -143,7 +144,7 @@ class BookOfTheWeekCard extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      l10n.homeBookOfTheWeek.toUpperCase(),
+                                      folioUpper(context, l10n.homeBookOfTheWeek),
                                       style: FolioTypography.mono(
                                         color: const Color(0xFF111110),
                                         fontSize: 9.5,

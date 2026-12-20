@@ -2283,7 +2283,7 @@ class AppLocalizationsAf extends AppLocalizations {
       'Op die detailbladsy van \'n storie';
 
   @override
-  String get birKanalSecin => 'Kies \'n kanaal';
+  String get birKanalSecin => 'Kies \'n boekklub';
 
   @override
   String get birKullanici => '\'n gebruiker';
@@ -2996,46 +2996,46 @@ class AppLocalizationsAf extends AppLocalizations {
   String get changeProfilePhoto => 'Verander profielfoto';
 
   @override
-  String get channelCreated => 'Kanaal suksesvol geskep';
+  String get channelCreated => 'Boekklub suksesvol geskep';
 
   @override
-  String get channelDeleted => 'Kanaal is uitgevee';
+  String get channelDeleted => 'Boekklub uitgevee';
 
   @override
   String get channelDesc => 'Beskrywing';
 
   @override
-  String get channelDescription => 'Kanaalbeskrywing';
+  String get channelDescription => 'Klubbeskrywing';
 
   @override
-  String get channelId => 'Kanaal-ID';
+  String get channelId => 'Boekklub-ID';
 
   @override
-  String get channelIdCopiedToClipboard => 'Kanaal-ID is na knipbord gekopieer';
+  String get channelIdCopiedToClipboard => 'Boekklub-ID na knipbord gekopieer';
 
   @override
   String get channelMembers => 'Lede';
 
   @override
-  String get channelName => 'Kanaalnaam';
+  String get channelName => 'Klubnaam';
 
   @override
   String get channelNameHint => 'Bv: Boekklub';
 
   @override
-  String get channelNameOnProfile => 'Kanaalnaam op profiel';
+  String get channelNameOnProfile => 'Boekklubnaam op profiel';
 
   @override
-  String get channelOwner => 'KANAAL EIENAAR';
+  String get channelOwner => 'KLUBSTIGTER';
 
   @override
-  String get channelTitle => 'Die Kanaal Channel';
+  String get channelTitle => 'Boekklub';
 
   @override
-  String get channelType => 'Kanaal Tipe';
+  String get channelType => 'Boekklubtipe';
 
   @override
-  String get channels => 'Kanale';
+  String get channels => 'Boekklubs';
 
   @override
   String get chapter => 'Hoofstuk';
@@ -3536,7 +3536,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nEk het hierdie wonderlike Cody op die Codex-toepassing ontdek! ✨\nLaai nou af: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nEk het hierdie wonderlike Cody op die Codex-toepassing ontdek! ✨\nLaai nou af: https://codexstories.com';
   }
 
   @override
@@ -4051,10 +4051,10 @@ class AppLocalizationsAf extends AppLocalizations {
   String get createButton => 'Skep';
 
   @override
-  String get createChannel => 'Skep kanaal';
+  String get createChannel => 'Skep boekklub';
 
   @override
-  String get createChannelTitle => 'Skep kanaal';
+  String get createChannelTitle => 'Skep boekklub';
 
   @override
   String get createCody => 'Skep Cody';
@@ -4093,7 +4093,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get createTestData => 'SKEP TOETSDATA (50 GEBRUIKERS)';
 
   @override
-  String get createTextChannel => 'Skep tekskanaal';
+  String get createTextChannel => 'Skep tekskamer';
 
   @override
   String get createdBoards => 'Borde geskep';
@@ -4305,14 +4305,14 @@ class AppLocalizationsAf extends AppLocalizations {
       'Alle kennisgewings sal uitgevee word. Is jy seker?';
 
   @override
-  String get deleteChannel => 'Vee kanaal uit';
+  String get deleteChannel => 'Skrap boekklub';
 
   @override
-  String get deleteChannel1 => 'Vee kanaal uit?';
+  String get deleteChannel1 => 'Vee boekklub uit?';
 
   @override
   String get deleteChannelConfirm =>
-      'Is jy seker jy wil hierdie kanaal uitvee? Kan nie ontdoen word nie.';
+      'Is jy seker jy wil hierdie boekklub uitvee? Dit kan nie ontdoen word nie.';
 
   @override
   String get deleteChapter => 'Verwyder hoofstuk';
@@ -4834,10 +4834,10 @@ class AppLocalizationsAf extends AppLocalizations {
   String get editAudioChapter => 'Wysig hoofstuk';
 
   @override
-  String get editChannel => 'Wysig kanaal';
+  String get editChannel => 'Wysig boekklub';
 
   @override
-  String get editChannel1 => 'Wysig kanaal';
+  String get editChannel1 => 'Wysig boekklub';
 
   @override
   String get editChapter => 'Wysig hoofstuk';
@@ -6550,7 +6550,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Jy kan een-tot-een gesels met ander gebruikers met behulp van die in-app-boodskappe funksie. jy kan ook by die gemeenskap kanale vir groep gesprekke georganiseer rondom spesifieke onderwerpe.';
+      'Jy kan een-tot-een met ander gebruikers gesels deur middel van in-app-boodskappe. Jy kan ook by boekklubs aansluit vir groepgesprekke rondom spesifieke stories en onderwerpe.';
 
   @override
   String get helpFaq21Q => 'Hoe werk chat/boodskappe?';
@@ -7371,7 +7371,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get join => 'Sluit aan';
 
   @override
-  String get joinChannel => 'Sluit aan by Channel';
+  String get joinChannel => 'Sluit aan by klub';
 
   @override
   String get joinRoom => 'Sluit aan by kamer';
@@ -7422,17 +7422,17 @@ class AppLocalizationsAf extends AppLocalizations {
   String get kalpCarpintisi => 'Hartkloppings';
 
   @override
-  String get kanalBulunamadi => 'Kanaal nie gevind nie.';
+  String get kanalBulunamadi => 'Boekklub nie gevind nie.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Geen boodskappe is nog na die kanaal gestuur nie.';
+      'Geen boodskappe is nog na hierdie boekklub gestuur nie.';
 
   @override
-  String get kanallar => 'Kanale';
+  String get kanallar => 'Boekklubs';
 
   @override
-  String get kanallardaAra => 'Soek in kanale...';
+  String get kanallardaAra => 'Soek in boekklubs...';
 
   @override
   String get kapagiDegistir => 'Vervang deksel';
@@ -7538,7 +7538,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGORIE *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategorieë en kanale';
+  String get kategorilerVeKanallar => 'Kategorieë en kamers';
 
   @override
   String get kategorisiz => 'Ongekategoriseerd';
@@ -7851,14 +7851,14 @@ class AppLocalizationsAf extends AppLocalizations {
       'Top-posisie skrywers, trending werke, en mees aktiewe lesers op Codex';
 
   @override
-  String get leaveChannel => 'Verlaat kanaal';
+  String get leaveChannel => 'Verlaat boekklub';
 
   @override
-  String get leaveChannel1 => 'Verlaat kanaal?';
+  String get leaveChannel1 => 'Verlaat boekklub?';
 
   @override
   String get leaveChannelConfirm =>
-      'Is jy seker jy wil hierdie kanaal verlaat?';
+      'Is jy seker jy wil hierdie boekklub verlaat?';
 
   @override
   String get legalAndDisclaimer => 'Wettige en disclaimer';
@@ -8129,7 +8129,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get locked => 'GESLUIT';
 
   @override
-  String get lockedChannel => 'Geslote kanaal (geïnkripteer)';
+  String get lockedChannel => 'Geslote kamer (Wagwoordbeskerm)';
 
   @override
   String get lockedChapter => 'Geslote hoofstuk';
@@ -8942,7 +8942,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get noBookmarks => 'Nog geen boekmerke nie.';
 
   @override
-  String get noChannels => 'Nog geen kanale nie. Skep een!';
+  String get noChannels => 'Nog geen boekklubs nie.';
 
   @override
   String get noChapters => 'Nog geen hoofstukke nie.';
@@ -9488,7 +9488,8 @@ class AppLocalizationsAf extends AppLocalizations {
   String get onlineStatus => 'Aanlyn';
 
   @override
-  String get onlyAdminsCanPost => 'Slegs admins kan plaas.';
+  String get onlyAdminsCanPost =>
+      'Slegs klubadministrateurs kan in hierdie kamer plaas.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9911,7 +9912,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get pleaseRecordAudio => 'Neem asseblief oudio op';
 
   @override
-  String get pleaseSelectAChannel => 'Kies asseblief \'n kanaalprent';
+  String get pleaseSelectAChannel => 'Kies asseblief \'n boekklubbeeld';
 
   @override
   String get podcastAudioStudioHeader => 'Audio-ateljee // rec';
@@ -10319,7 +10320,7 @@ class AppLocalizationsAf extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Kanaalnaam in profiel';
+  String get profildekiKanalAdi => 'Boekklubnaam in profiel';
 
   @override
   String get profile => 'Profiel';
@@ -11336,7 +11337,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get searchByUsername => 'Soek volgens gebruikernaam...';
 
   @override
-  String get searchChannels => 'Soek kanale';
+  String get searchChannels => 'Soek boekklubs...';
 
   @override
   String get searchChapterHint => 'Soek hoofstuk naam of nommer...';
@@ -11723,7 +11724,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get shareAtTime => 'Deel op tyd';
 
   @override
-  String get shareChannel => 'Deel kanaal';
+  String get shareChannel => 'Deel boekklub';
 
   @override
   String get shareImage => 'Deel prent';
@@ -11775,7 +11776,7 @@ class AppLocalizationsAf extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Deel na kanaal';
+  String get shareToChannel => 'Deel met boekklub';
 
   @override
   String get shareVideo => 'Deel video';
@@ -12996,10 +12997,10 @@ class AppLocalizationsAf extends AppLocalizations {
   String get termsOfUseTitle => 'Gebruiksvoorwaardes';
 
   @override
-  String get textChannel => 'Tekskanaal';
+  String get textChannel => 'Tekskamer';
 
   @override
-  String get textChannels => 'TEKSKANALE';
+  String get textChannels => 'TEKSKAMERS';
 
   @override
   String get theme => 'Tema';
@@ -13933,7 +13934,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Jy kan een-tot-een met ander gebruikers gesels via inprogram-boodskappe. Jy kan ook aan groepkletse deelneem deur by gemeenskapskanale aan te sluit. Kanale word rondom spesifieke onderwerpe georganiseer.';
+      'Jy kan een-tot-een met ander gebruikers gesels via in-app-boodskappe. Jy kan ook aan groepgesprekke deelneem deur by boekklubs aan te sluit wat rondom stories en onderwerpe georganiseer is.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14198,7 +14199,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Hou aan om deur middel van boekklubs, besprekingsdrade, boodskappe-kanale en weeklikse ranglyste te kommunikeer.';
+      'Bly betrokke deur boekklubs, besprekingsdrade, boodskappe en weeklikse ranglyste.';
 
   @override
   String get webAboutCard4Title => 'Live gemeenskap';
@@ -14926,10 +14927,10 @@ class AppLocalizationsAf extends AppLocalizations {
   String get webChangePasswordDesc => 'Updateer jou rekening wagwoord veilig';
 
   @override
-  String get webChannelDefault => 'Die Kanaal Channel';
+  String get webChannelDefault => 'Boekklub';
 
   @override
-  String get webChannelImageSelected => 'Beeld gekies deur Channel';
+  String get webChannelImageSelected => 'Boekklubbeeld gekies';
 
   @override
   String get webChapterContentPlaceholder => 'Skryf jou hoofstuk teks hier...';
@@ -15087,7 +15088,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get webCommentsUpper => 'Kommentaar';
 
   @override
-  String get webCommunityChannelsFeature => 'Gemeenskapskanale';
+  String get webCommunityChannelsFeature => 'Boekklubs';
 
   @override
   String get webCommunityUpper => 'GEMEENSKAP';
@@ -15911,7 +15912,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Teken in om met lesers en skrywers te gesels en by die kanale aan te sluit.';
+      'Meld aan om met lesers en skrywers te gesels en by boekklubs aan te sluit.';
 
   @override
   String get webMicPermissionDenied => 'Mikrofoon toestemming ontken.';
@@ -16435,7 +16436,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Haatspraak, teistering, dreigemente en die ongemagtigde deel van persoonlike inligting is streng verbode in besprekings, kommentaar en boodskappe.';
+      'Haatspraak, teistering, dreigemente en ongemagtigde deel van persoonlike inligting is streng verbode in besprekings, opmerkings en boekklubs.';
 
   @override
   String get webRule1Title => '1. respekvolle kommunikasie en veiligheid';
@@ -16502,7 +16503,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Kies \'n chat of kanaal uit die linkerlys.';
+      'Kies \'n klets of boekklub uit die lys.';
 
   @override
   String get webSelectCover => 'Kies die dekking';
@@ -17029,7 +17030,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Laai die kanaalbeeld op';
+  String get webUploadChannelImage => 'Laai boekklubbeeld op';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17389,7 +17390,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get webWritingCalendar => 'Skryfkalender';
 
   @override
-  String get webWritingStreak => 'Skryfstreek';
+  String get webWritingStreak => 'Skryfreeks';
 
   @override
   String get webWritingStyleFieldLabel => 'Skryfstyl';
@@ -18156,7 +18157,7 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Jy het reeds \'n kanaal. Jy kan net een kanaal skep.';
+      'Jy het reeds \'n boekklub. Jy kan slegs een gratis klub skep.';
 
   @override
   String get zirveOdakClimax => 'POPFOKUS (KLIMAX)';
@@ -18410,7 +18411,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get webManageInApp => 'Bestuur plan';
 
   @override
-  String get webMessages => 'Boodskappe en kanale';
+  String get webMessages => 'Boodskappe en boekklubs';
 
   @override
   String get webMoodLabel => 'Leesgewoontes';
@@ -19758,7 +19759,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get noDescriptionProvided => 'Geen beskrywing verskaf nie.';
 
   @override
-  String get unnamedChannel => 'Kanaal sonder naam';
+  String get unnamedChannel => 'Naamlose boekklub';
 
   @override
   String get noDescriptionShort => 'Geen beskrywing';
@@ -20217,4 +20218,2454 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Opsioneel';
+
+  @override
+  String get ageDeclarationTitle => 'Bevestig jou ouderdom';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Kies presies een verklaring wat op jou van toepassing is. Jy moet een kies om voort te gaan.';
+
+  @override
+  String get ageDeclaration13Plus => 'Ek bevestig dat ek 13 jaar of ouer is.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Jy kan die toepassing gebruik, maar stories gemerk 18+ bly gesluit.';
+
+  @override
+  String get ageDeclaration18Plus => 'Ek bevestig dat ek 18 jaar of ouer is.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Dit ontsluit stories gemerk 18+. Kies dit slegs as dit waar is vir jou.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Hierdie storie bevat dalk volwasse taal en benodig moontlik \'n 18+-merker. Merk dit as 18+ of wysig die teks voordat jy publiseer.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Versteek hierdie gerapporteerde inhoud vir lesers? \'n Hoofstukverslag versteek die hele storie. Jy kan dit later herstel.';
+
+  @override
+  String get adminModerationRestore => 'Herstel inhoud';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Volg Lys Beskerm';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Vir die veiligheid van gebruikers tussen die ouderdomme 13-17 is volgelinge en volglyste privaat en slegs sigbaar vir die rekeningeienaar.';
+
+  @override
+  String get updatesAndNews => 'Opdaterings en nuus';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platformveranderingslogboek, vrystellings en amptelike aankondigings';
+
+  @override
+  String get updatesFilterAll => 'Almal';
+
+  @override
+  String get updatesCategoryUpdate => 'Dateer op';
+
+  @override
+  String get updatesCategoryFeature => 'Nuwe kenmerk';
+
+  @override
+  String get updatesCategoryNews => 'Nuus';
+
+  @override
+  String get updatesCategoryMaintenance => 'Kennisgewing';
+
+  @override
+  String get updatesEmptyTitle => 'Julle is almal vasgevang';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Nuwe platformopdaterings, kenmerke en amptelike aankondigings sal hier verskyn.';
+
+  @override
+  String get updatesNewBadge => 'NUUT';
+
+  @override
+  String get updatesPinnedBadge => 'GEPAST';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Outo-vertaal vir jou taal';
+
+  @override
+  String get updatesMarkAllRead => 'Merk alles gelees';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Stuur stootkennisgewing aan alle gebruikers';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Lewer \'n gelokaliseerde stootkennisgewing in al 60 tale';
+
+  @override
+  String get updatesPublishButton => 'Publiseer en vertaal (60 tale)';
+
+  @override
+  String get updatesTranslatingProgress => 'Vertaal na 60 tale...';
+
+  @override
+  String get updatesAdminTabFeed => 'Nuus en opdaterings';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up baniere';
+
+  @override
+  String get updatesVersionTagHint => 'Weergawemerker (opsioneel, bv. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Speld bo-op vas';
+
+  @override
+  String get updatesPushSentLabel => 'Stoot gestuur';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Direkte boodskappe word beperk deur kinderveiligheidsreëls of gebruikerprivaatheidinstellings.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Privaatheid en veiligheid';
+
+  @override
+  String get dmPolicyTitle => 'Wie kan vir jou direkte boodskappe stuur?';
+
+  @override
+  String get dmPolicyEveryone => 'Almal';
+
+  @override
+  String get dmPolicyFollowing => 'Mense wat ek volg';
+
+  @override
+  String get dmPolicyNone => 'Niemand nie';
+
+  @override
+  String get hideFollowListsSettingTitle => 'Versteek my volgers en volg lyste';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Net jy kan jou volglyste sien (altyd geaktiveer vir ouderdomme 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Gedempte etikette';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Versteek stories wat hierdie merkers bevat uit jou ontdekkingstrome.';
+
+  @override
+  String get mutedTagsInputHint => 'Voeg merker by (bv. gruwel, bederf)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderasie-argief';
+
+  @override
+  String get adminAutoQuarantineBadge => 'OUTO-KWARANTYN';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Versteek en argiveer';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Herstel vanaf kwarantyn';
+
+  @override
+  String get adminContentHiddenArchived => 'Inhoud versteek en geargiveer.';
+
+  @override
+  String get adminContentRestored => 'Inhoud is uit kwarantyn herstel.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Herbou ranglyste';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Ranglyste skoon verfris.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Direkte gebruikerkennisgewing en profielherstel';
+
+  @override
+  String get adminRepairProfilesBtn => 'Herstel ontbrekende profiele';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Maak ongeldige uitstal-ID\'s skoon';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Uitstalopruiming voltooi';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Wys redakteur se keuses-afdeling op Tuis';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Voer in vanaf gebruikersleeslyste';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Toepassingsweergawe, winkelskakels en handelsmerk';
+
+  @override
+  String get adminEconomySettingsTitle => 'Ekonomie-instellings';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Stel verstekpakkette op';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migreer betaalde hoofstukke';
+
+  @override
+  String get accountSuspendedTitle => 'Rekening opgeskort';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Jou rekening is opgeskort weens \'n oortreding van Codex-gemeenskapsriglyne.';
+
+  @override
+  String get adminCmdCenterTitle => 'Bevelsentrum';
+
+  @override
+  String get adminCmdStories => 'Stories';
+
+  @override
+  String get adminCmdCommunity => 'Gemeenskap';
+
+  @override
+  String get adminCmdRegistries => 'Gebruikersname en etikette';
+
+  @override
+  String get adminCmdLedger => 'Muntboek';
+
+  @override
+  String get adminCmdAuditLogs => 'Oudit logs';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Gebruikersanksies en ouderdomsveiligheid';
+
+  @override
+  String get adminDeletedUsersTab => 'Geskrapte gebruikers';
+
+  @override
+  String get adminManageUserBtn => 'Bestuur';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Rekening opgeskort en magtiging herroep.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Opskorting opgehef & Authenticiteit herstel.';
+
+  @override
+  String get storePackDesc50 =>
+      'Ontsluit jou eerste betaalde hoofstukke en ondersteun gunsteling skrywers.';
+
+  @override
+  String get storePackDesc100 =>
+      'Lees deurlopende reekse glad met 5% besparing per muntstuk.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideaal vir volledige romans en skrywersintekeninge met 10% besparing.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Beste waarde versamelaar pak vir ywerige lesers met 15% besparing.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Advertensievrye lees, +45 maandelikse bonusmunte en eksklusiewe PRO-byvoordele.';
+
+  @override
+  String get storePerMonth => '/ maand';
+
+  @override
+  String get chatV2PrimaryTab => 'Primêr';
+
+  @override
+  String get chatV2RequestsTab => 'Versoeke';
+
+  @override
+  String get chatV2UnreadFilter => 'Ongelees';
+
+  @override
+  String get chatV2ArchivedFilter => 'Geargiveer';
+
+  @override
+  String get chatV2SearchChatsHint => 'Soek kletse of mense...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Soek in gesprek...';
+
+  @override
+  String get chatV2Online => 'Nou aktief';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Laas gesien $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Speld klets vas';
+
+  @override
+  String get chatV2UnpinChat => 'Ontspeld klets';
+
+  @override
+  String get chatV2MuteChat => 'Demp';
+
+  @override
+  String get chatV2UnmuteChat => 'Ontdemp';
+
+  @override
+  String get chatV2ArchiveChat => 'Argiveer';
+
+  @override
+  String get chatV2UnarchiveChat => 'Haal uit argief';
+
+  @override
+  String get chatV2MarkRead => 'Merk as gelees';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Boodskapversoek';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Aanvaar om hierdie klets na Primêr te skuif en leesbewyse te deel.';
+
+  @override
+  String get chatV2AcceptRequest => 'Aanvaar';
+
+  @override
+  String get chatV2DeclineRequest => 'Wys af';
+
+  @override
+  String get chatV2DeleteForMe => 'Vee vir my uit';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Vee vir almal uit';
+
+  @override
+  String get chatV2ShareStory => 'Deel verhaal';
+
+  @override
+  String get chatV2ShareQuote => 'Deel aanhaling';
+
+  @override
+  String get chatV2PickStoryTitle => 'Kies \'n verhaal om te deel';
+
+  @override
+  String get chatV2QuoteHint => 'Skryf \'n gunstelingreël of aanhaling...';
+
+  @override
+  String get chatV2CaptionHint => 'Voeg \'n byskrif by...';
+
+  @override
+  String get chatV2RecordingVoice => 'Neem tans op...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Mikrofoontoestemming word vir stemboodskappe vereis.';
+
+  @override
+  String get chatV2ChatInfo => 'Kletsinligting';
+
+  @override
+  String get chatV2SharedMedia => 'Gedeelde media en verhale';
+
+  @override
+  String get chatV2NoSharedMedia => 'Nog geen gedeelde media nie.';
+
+  @override
+  String get chatV2Copied => 'Na knipbord gekopieer';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count nuwe';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Direkte boodskappe is nie beskikbaar nie weens rekeningveiligheid- of privaatheidsinstellings.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Vir jou veiligheid word die deel van telefoonnommers of eksterne kletsskakels nie toegelaat nie.';
+
+  @override
+  String get chatV2LoadOlder => 'Laai ouer boodskappe';
+
+  @override
+  String get audioV2StudioTitle => 'Oudio-ateljee';
+
+  @override
+  String get audioV2StepRecord => 'Neem op';
+
+  @override
+  String get audioV2StepMaster => 'Ateljeemengsel';
+
+  @override
+  String get audioV2StepPublish => 'Publiseer';
+
+  @override
+  String get audioV2ImportAudio => 'Voer oudio in';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — redigeer en bemeester voor publisering';
+
+  @override
+  String get audioV2PresetsTitle => 'Eentik-ateljeevoorinstellings';
+
+  @override
+  String get audioV2PresetOriginal => 'Oorspronklik';
+
+  @override
+  String get audioV2PresetBroadcast => 'Uitsaai Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Warm oudioboek';
+
+  @override
+  String get audioV2PresetDeepClean => 'Diep skoonmaak';
+
+  @override
+  String get audioV2PresetCinematic => 'Rolprentagtig';
+
+  @override
+  String get audioV2CompareOriginal => 'Oorspronklik';
+
+  @override
+  String get audioV2CompareMastered => 'Bemeester';
+
+  @override
+  String get audioV2NoiseLevel => 'Agtergrondgeraas-skoonmaak';
+
+  @override
+  String get audioV2NoiseOff => 'Af';
+
+  @override
+  String get audioV2NoiseLight => 'Lig';
+
+  @override
+  String get audioV2NoiseStudio => 'Ateljee';
+
+  @override
+  String get audioV2NoiseMax => 'Maks';
+
+  @override
+  String get audioV2LoudnessNorm => 'Outo-volume (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Uitsaai-luidheidsnivellering en teen-knip-beperker';
+
+  @override
+  String get audioV2TrimSection => 'Sny begin en einde';
+
+  @override
+  String get audioV2TrimStart => 'Begin';
+
+  @override
+  String get audioV2TrimEnd => 'Einde';
+
+  @override
+  String get audioV2ClipWarning => 'OORSTURING';
+
+  @override
+  String get audioV2InputLevel => 'Invoervlak';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofoon';
+
+  @override
+  String get audioV2MasteringApplied => 'Ateljeebemeestering toegepas';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Oudioverwerking het misluk: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Oudio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Lees saam';
+
+  @override
+  String get audioV2SleepTimer => 'Slaaptydhouer';
+
+  @override
+  String get audioV2NarratorSelect => 'Verteller';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Oudio-ateljee';
+
+  @override
+  String get audioV2ResetEffects => 'Herstel';
+
+  @override
+  String get audioV2RenderPreview => 'Verwerk en voorskou';
+
+  @override
+  String get commentV2Title => 'Kommentaar';
+
+  @override
+  String get commentV2FilterAll => 'Alles';
+
+  @override
+  String get commentV2FilterQuoted => 'Aangehaal';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Paragraaf $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Kies teks in die hoofstuk om aan te haal, of deel \'n gedagte...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Skryf \'n opmerking...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Antwoord op $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Antwoord aan $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Geselekteerde gedeelte';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Kommentaar';
+
+  @override
+  String get commentV2ActionLike => 'Hou van';
+
+  @override
+  String get commentV2ActionReply => 'Antwoord';
+
+  @override
+  String get commentV2ActionReport => 'Rapporteer';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Bekyk antwoorde ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Versteek antwoorde';
+
+  @override
+  String get commentV2LoadMore => 'Laai ouer kommentaar';
+
+  @override
+  String get commentV2AuthorBadge => 'Outeur';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Wag asseblief \'n oomblik voordat jy weer plaas.';
+
+  @override
+  String get commentV2ReportTitle => 'Rapporteer kommentaar';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Strooipos of advertensies';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Teistering of haatspraak';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Ongemerkte bederwer';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Ongepaste inhoud';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Dankie. Die kommentaar is vir hersiening aangemeld.';
+
+  @override
+  String get clubV2TabTitle => 'Boekklub';
+
+  @override
+  String get clubV2MyClubs => 'Aangesluit';
+
+  @override
+  String get clubV2Discover => 'Ontdek';
+
+  @override
+  String get clubV2CatAll => 'Almal';
+
+  @override
+  String get clubV2CatGeneral => 'Algemeen';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasie';
+
+  @override
+  String get clubV2CatRomance => 'Romanse';
+
+  @override
+  String get clubV2CatSciFi => 'Wetenskapsfiksie';
+
+  @override
+  String get clubV2CatMystery => 'Misterie';
+
+  @override
+  String get clubV2CatWriters => 'Skrywers';
+
+  @override
+  String get clubV2CategoryLabel => 'Klubkategorie';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Geen boekklubs gevind vir \"$query\" nie.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Aangesluit';
+
+  @override
+  String get clubV2LoadMore => 'Laai meer klubs';
+
+  @override
+  String get clubV2CurrentBook => 'Lees tans';
+
+  @override
+  String get clubV2SetBook => 'Speld klubboek vas';
+
+  @override
+  String get clubV2ClearBook => 'Verwyder boek';
+
+  @override
+  String get clubV2BookPlaceholder => 'Soek storietitel...';
+
+  @override
+  String get clubV2RoomsTitle => 'Kamers';
+
+  @override
+  String get clubV2CreateRoom => 'Nuwe kamer';
+
+  @override
+  String get clubV2RoomGeneral => 'algemeen';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Wag asseblief 2 sekondes tussen boodskappe.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Vir jou veiligheid word eksterne skakels en telefoonnommers in klubklets geblokkeer.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Laai ouer boodskappe';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Geen klank is vanaf die mikrofoon opgeneem nie (stil opname). Gaan asseblief jou stelselmikrofoon na of kies \'n ander mikrofoon in Oudio-ateljee.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Geen klank vanaf hierdie mikrofoon bespeur nie. Probeer om na \'n ander Mikrofoon hierbo oor te skakel of gaan jou stelselmikrofoon-instellings na.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Tonele';
+
+  @override
+  String get interactiveV2MapTab => 'Vloeikaart';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Speeltoets';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Bou jou interaktiewe verhaal';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Skryf tonele, voeg tot 4 leserskeuses by en koppel elke keuse aan die volgende toneel of \'n einde.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Vinnige 3-toneel-beginner';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Skep \'n gereed begintoneel met 2 keuses en 2 eindes wat jy dadelik kan wysig.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Skryf eerste toneel';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Nuwe toneel';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Gereed om te publiseer';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count ongekoppelde keuse(s)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Voeg minstens 1 eindtoneel by';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Toneelrol';
+
+  @override
+  String get interactiveV2RoleStart => 'Begin';
+
+  @override
+  String get interactiveV2RoleScene => 'Toneel';
+
+  @override
+  String get interactiveV2RoleEnding => 'Einde';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Tipe einde';
+
+  @override
+  String get interactiveV2EndingGood => 'Goeie einde';
+
+  @override
+  String get interactiveV2EndingBad => 'Donker einde';
+
+  @override
+  String get interactiveV2EndingSecret => 'Geheime einde';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klassieke einde';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Skep en skryf volgende toneel';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Koppel bestaande';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Maak toneel oop';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total eindes ontdek';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Stap $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Ongekoppelde tonele';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Tot 4 keuses per toneel';
+
+  @override
+  String get settingsV2SearchHint => 'Deursoek instellings...';
+
+  @override
+  String get settingsV2SectionAccount => 'Rekening en profiel';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Taal en inhoud';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Voorkoms en lees';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Privaatheid, veiligheid en waarskuwings';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Berging, hulp en regsake';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'App-taal';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Toesteltaal (Outomaties)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Storie-inhoudtaal';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Alle tale';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Beskerm vir ouderdomme 13–17. Volwasse (+18) inhoud is permanent versteek.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Kennisgewingvoorkeure';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Kies watter waarskuwings jy ontvang';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Nuwe hoofstukke en opdaterings';
+
+  @override
+  String get settingsV2NotifComments => 'Opmerkings en antwoorde';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Direkte boodskappe';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Boekklubs';
+
+  @override
+  String get settingsV2NotifFollowers => 'Nuwe volgers en laaiks';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Platformnuus en opdaterings';
+
+  @override
+  String get settingsV2NotifStreak => 'Lees- en skryfherinneringe';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Verstek leeslettergrootte';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Elke storie maak ’n nuwe heelal oop.';
+
+  @override
+  String get settingsV2CacheTitle => 'Berging en kas';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Vee gekaste beelde en tydelike lêers uit';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Maak kas skoon';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Kas suksesvol skoongemaak.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Laai my data af (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Voer jou profiel en voorkeure as JSON uit';
+
+  @override
+  String get settingsV2ExportDataDone => 'Jou rekeningdata-uitvoer is gereed.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Stuur ondersteuningsversoek of foutverslag';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Onderwerp (bv. Klankweergawe, Rekening)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Beskryf jou probleem of voorstel in detail...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Jou ondersteuningsversoek is gestuur. Ons sal binnekort antwoord!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Deursoek 30 gereelde vrae...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopieer e-pos';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Jou wagwoord is opgedateer.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'LESERLESSENAAR';
+
+  @override
+  String get libraryV2ResumeReading => 'Gaan voort met lees';
+
+  @override
+  String get libraryV2ResumeAudio => 'Gaan voort met oudio';
+
+  @override
+  String get libraryV2StatSaved => 'Gestoor';
+
+  @override
+  String get libraryV2StatInProgress => 'Besig';
+
+  @override
+  String get libraryV2StatCompleted => 'Voltooi';
+
+  @override
+  String get libraryV2TabSaved => 'Gestoor';
+
+  @override
+  String get libraryV2TabHistory => 'Geskiedenis';
+
+  @override
+  String get libraryV2TabLists => 'Lyste';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Aflyn';
+
+  @override
+  String get libraryV2FilterAll => 'Alles';
+
+  @override
+  String get libraryV2FilterAudio => 'Oudio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktief';
+
+  @override
+  String get libraryV2SortRecent => 'Onlangs gelees';
+
+  @override
+  String get libraryV2SortAdded => 'Onlangs bygevoeg';
+
+  @override
+  String get libraryV2SortTitle => 'Titel A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'VANDAG';
+
+  @override
+  String get libraryV2GroupThisWeek => 'HIERDIE WEEK';
+
+  @override
+  String get libraryV2GroupEarlier => 'VROEËR';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Verwyder uit geskiedenis';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Vee leesgeskiedenis uit';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Dit vee jou leesgeskiedenis uit terwyl jou gestoorde biblioteekboeke behou word.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Geen bypassende stories in jou biblioteek gevind nie.';
+
+  @override
+  String get libraryV2ResetFilters => 'Stel filters terug';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Afgelaaide hoofstukke';
+
+  @override
+  String get helpV2Badge => 'HULPSENTRUM';
+
+  @override
+  String get helpV2Headline => 'Hoe kan ons jou vandag help?';
+
+  @override
+  String get helpV2SearchPlaceholder => 'Soek gidse, kenmerke of vrae...';
+
+  @override
+  String get helpV2CatAll => 'Alle onderwerpe';
+
+  @override
+  String get helpV2CatReading => 'Lees & Biblioteek';
+
+  @override
+  String get helpV2CatWriting => 'Skryf & Ateljee';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Oudio & Interaktief';
+
+  @override
+  String get helpV2CatMonetization => 'Munte & Uitbetalings';
+
+  @override
+  String get helpV2CatAccountSafety => 'Rekening & 13–17 Veiligheid';
+
+  @override
+  String get helpV2CatCommunity => 'Klubs & Gemeenskap';
+
+  @override
+  String get helpV2CatTechnical => 'Tegnies & Moderering';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Hoe werk interaktiewe vertakkende stories?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Kies die Interaktiewe formaat in die Ateljee om vertakkende tonele te bou met keuses, \'n regstreekse vloeikaart, toetsvoorskou en verskeie eindes (Goed, Donker, Geheim of Klassiek).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ => 'Wat is Boekklubs en hoe sluit ek aan?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Boekklubs laat lesers toe om vir die Boek van die Week te stem, hoofstukke saam te bespreek en klubaankondigings vanaf die Boekklubs-kieslys te volg.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Hoe beskerm Codex gebruikers tussen 13 en 17 jaar?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Vir ouderdomme 13–17 is volwasse (+18) inhoud permanent gesluit, volgers- en gevolg-lyste is streng privaat en direkte boodskappe met 18+ rekeninge word geblokkeer.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Hoe werk Skrywer-intekeninge en pasgemaakte hoofstukpryse?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Kwalifiserende skrywers kan betaalde hoofstukke met grootmaat-ontsluitafslag in Storie-instellings aktiveer en aansoek doen vir maandelikse Skrywer-intekeninge met pasgemaakte muntpryse en vroeë toegangsvoordele.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Hoe neem ek oudiovertellings op of laai dit op?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Maak die Oudio-ateljee binne jou hoofstukredigeerder oop om met ruisonderdrukking en regstreekse klankgolfterugvoer op te neem, of laai jou eie MP3/WAV/M4A-lêer op.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Kan verskeie skrywers saam aan \'n storie skryf?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ja! Nooi medeskrywers vanaf die Medeskrywers-oortjie in die Ateljee sodat genooide skrywers kan help om hoofstukke op te stel terwyl jy eienaarskap en weergawegoedkeuring behou.';
+
+  @override
+  String get liveSupportTitle => 'Regstreekse Ondersteuning';
+
+  @override
+  String get liveSupportSubtitle => 'Koppel direk met die regte spesialisspan';
+
+  @override
+  String get liveSupportStartBtn => 'Begin Regstreekse Ondersteuning';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Jy het \'n aktiewe regstreekse ondersteuningsgesprek';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Maak Regstreekse Klets oop';
+
+  @override
+  String get liveSupportSelectCategory => 'Kies Ondersteuningskategorie';
+
+  @override
+  String get liveSupportCatAccount => 'Rekening, Aanmelding & Sekuriteit';
+
+  @override
+  String get liveSupportCatBilling => 'Munte, Intekeninge & Uitbetalings';
+
+  @override
+  String get liveSupportCatModeration => 'Verslae, Kopiereg (DMCA) & Appèlle';
+
+  @override
+  String get liveSupportCatTechnical => 'Tegniese Fout & Oudio-ateljee';
+
+  @override
+  String get liveSupportCatCommunity => 'Boekklubs, Besprekings & Kentekens';
+
+  @override
+  String get liveSupportCatGeneral => 'Algemene Vraag & Voorstel';
+
+  @override
+  String get liveSupportStatusWaiting => 'Wag vir spesialis';
+
+  @override
+  String get liveSupportStatusInProgress => 'Agent gekoppel';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Beantwoord — Wag vir jou';
+
+  @override
+  String get liveSupportStatusClosed => 'Gesluit';
+
+  @override
+  String get liveSupportStatusResolved => 'Opgelos';
+
+  @override
+  String get liveSupportMessageHint =>
+      'Skryf jou boodskap aan ondersteuning...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Beëindig klets';
+
+  @override
+  String get liveSupportRatePrompt => 'Hoe was jou ondersteuningservaring?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'My Kaartjies';
+
+  @override
+  String get liveSupportFaqTab => 'Kennisbasis';
+
+  @override
+  String get liveSupportEmptyTickets =>
+      'Jy het nog geen ondersteuningskaartjies nie.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Bevelateljee';
+
+  @override
+  String get adminV2ModOverview => 'Oorsig & Gesondheid';
+
+  @override
+  String get adminV2ModLiveSupport => 'Regstreekse Ondersteuningstoonbank';
+
+  @override
+  String get adminV2ModModeration => 'Vertroue & Moderering';
+
+  @override
+  String get adminV2ModFinance => 'Finansies & Winkel';
+
+  @override
+  String get adminV2ModEditorial => 'Redaksie & Goedkeurings';
+
+  @override
+  String get adminV2ModCommunity => 'Gemeenskap & Klubs';
+
+  @override
+  String get adminV2ModUsers => 'Gebruikers & Analise';
+
+  @override
+  String get adminV2ModSystemRbac => 'Stelsel, Rolle & Oudit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Super-admin';
+
+  @override
+  String get adminV2RoleSupport => 'Ondersteuningspesialis';
+
+  @override
+  String get adminV2RoleModeration => 'Modereringsadmin';
+
+  @override
+  String get adminV2RoleFinance => 'Finansies- & Uitbetalingsadmin';
+
+  @override
+  String get adminV2RoleEditorial => 'Redaksionele Admin';
+
+  @override
+  String get adminV2RoleCommunity => 'Gemeenskapsadmin';
+
+  @override
+  String get adminV2ClaimTicket => 'Eis Kaartjie';
+
+  @override
+  String get adminV2TransferTicket => 'Dra Kategorie Oor';
+
+  @override
+  String get adminV2ResolveTicket => 'Merk as Opgelos';
+
+  @override
+  String get adminV2InspectRequester => 'Versoekerdiagnostiek';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Beperkte Toegang: Slegs sigbaar terwyl jy hierdie aktiewe kaartjie hanteer. Elke besigtiging word aangeteken.';
+
+  @override
+  String get adminV2WaitingQueue => 'Waglys';
+
+  @override
+  String get adminV2MyActiveTickets => 'My Aktiewes';
+
+  @override
+  String get adminV2ClosedTickets => 'Opgelos / Gesluit';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Personeelrolle & Ondersteuningskategorieë';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Ken rolle met die minste voorregte toe sodat elke admin slegs sy gemagtigde werkspasie sien.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Stoor Personeelrolle';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Personeelrolle is opgedateer en sekuriteitstokens gesinchroniseer.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Jy het nie toestemming om toegang tot hierdie module te kry nie.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Verfris Saamgevatte Statistieke';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Voer CSV uit';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Maandeliks';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Jaarliks';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Leser-argetipe';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Middernag-bladsyomdraaier';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Hoofstuk-maratonloper';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Wêreldargitek';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Vlambewaarder';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Genre-kenner';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Storieverkenner';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Gelykstaande aan $count volledige romans';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Skeppers ondersteun';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Jy het $authors skeppers met $coins Codex Coins ondersteun';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Deel en eis +5 Bonus Coins';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped-deelbonus geëis';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Gunsteling-outeur';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Storie-DNS';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'u';
+
+  @override
+  String get ecoV2LbWeekly => 'Hierdie week';
+
+  @override
+  String get ecoV2LbMonthly => 'Hierdie maand';
+
+  @override
+  String get ecoV2LbAllTime => 'Alle tye';
+
+  @override
+  String get ecoV2LbTabXp => 'XP en vlak';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Top-reekse';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Top-ondersteuners';
+
+  @override
+  String get ecoV2LbYourRank => 'Jou rang';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Weeklikse Top 10 verdien elke Sondag Bonus Coins en \'n 7-dae Lourierraam';
+
+  @override
+  String get ecoV2LbNewBadge => 'NUUT';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Groei en motivering';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Daaglikse take';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Eis daaglikse kis (+2 Bonus Coins)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Lees vandag vir 10 minute';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Voltooi vandag 1 hoofstuk';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Skryf 150 woorde of plaas 1 opmerking';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Leesreeks';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Skryfreeks';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Gebruik gratis reeksvries ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48u 2x XP-hupstoot (15 Coins)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Daaglikse doelwit';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Skep maratongeleentheid';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Regstreekse leessprint';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Begin sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Meld aan (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klubpeilings';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Skep peiling';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Boek van die maand-stemming';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Tik om bederfer te wys';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Voer kamerwagwoord in om te ontsluit';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Verkeerde kamerwagwoord';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Gee fooitjie aan uitgeligte outeur';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Publiseer na Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Stoor na Foto\'s';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Boekomslag-agtergrond';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Storie';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Stroom';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Vierkant';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Versterk Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'UITGELIG';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Rapporteer Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Gee fooitjie';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Volg';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Vir jou';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Oudio- en stemnotas';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Herrangskik hoofstukke';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Skeduleer publikasie';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Mede-outeur inkomsteverdeling (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus-agtergrond (PRO / Pas)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Ontsluit by hoofstuk #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Verhoudingsnetwerk';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Verwyder kaart';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1-LEES REGTE ANALITIKA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Sinchroniseer historiese data';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Voltooiingskoers';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Gem. leestyd';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Netto Coin-inkomste';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Hoofstukbehoud en betaalmuurtregter';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Betaalde Coins (70%) vs Bonus Coins (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platforms en leesmodusse';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Spitsleesure (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Maak beursie oop';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Regstreekse ondersteuningsversoek wag!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Ondersteuningsagent het aangesluit';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName help jou nou met jou versoek.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle =>
+      'Regstreekse ondersteuningsantwoord';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle =>
+      'Regstreekse ondersteuningsboodskap';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Oorgedraagde ondersteuningskaartjie';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Geverifieerde skrywer-kenteken goedgekeur!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'Skrywerintekenings geaktiveer!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Baie geluk! Jou aansoek is goedgekeur en geaktiveer.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Aansoekopdatering';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Jou aansoek kon nie op hierdie stadium goedgekeur word nie.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Weeklikse ranglys #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Baie geluk! Jy het +$coins bonusmuntstukke en \'n 7-dag-lourierraam gewen.';
+  }
+
+  @override
+  String get active => 'Aktief';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Ons hersien tans jou rekeningbesonderhede.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Kan jy \'n skermkiekie of die presiese stappe deel om dit te herhaal?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Dit is aan ons kant reggestel — verfris asseblief en verifieer.';
+
+  @override
+  String get adminV2KpiCommunity => 'BOEKKLUBS EN BESPREKINGS';
+
+  @override
+  String get adminV2KpiPendingReports => 'HANGENDE VERSLAE';
+
+  @override
+  String get adminV2KpiTotalUsers => 'TOTALE GEBRUIKERS';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'WAGTENDE REGSTREEKSE ONDERSTEUNING';
+
+  @override
+  String get adultContentLabel => 'Volle toegang';
+
+  @override
+  String get audioEqMid => 'Middel';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1-aftelling';
+
+  @override
+  String get audioV2DefaultMic => 'Verstekmikrofoon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofoon $n';
+  }
+
+  @override
+  String get audioVolume => 'Volume';
+
+  @override
+  String get block => 'Blokkeer';
+
+  @override
+  String get codexWrappedTitle => 'Jou literêre jaar in oënskou';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Laai meer antwoorde';
+
+  @override
+  String get contents => 'Inhoud';
+
+  @override
+  String get currentBalance => 'Huidige saldo';
+
+  @override
+  String get deletedAccount => 'Uitgevee rekening';
+
+  @override
+  String get dismissed => 'Verslag van die hand gewys en geoudit.';
+
+  @override
+  String get followersRequirement => 'Volgers';
+
+  @override
+  String get free => 'Gratis';
+
+  @override
+  String get girisYap => 'Meld aan';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Skakel direk met spesialis-ondersteuningsagente volgens kategorie en volg jou kaartjies intyds.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Codex Hulp- en regstreekse ondersteuningsentrum';
+
+  @override
+  String get helpCenterLiveBadge => 'REGSTREEKSE ONDERSTEUNING';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Begin regstreekse ondersteuning';
+
+  @override
+  String get hidePassword => 'Versteek wagwoord';
+
+  @override
+  String get leaderboardKeepReading => 'Hou aan om die Top 25 te bereik!';
+
+  @override
+  String get libraryV2SavedTab => 'Gestoor';
+
+  @override
+  String get liveSupport => 'Regstreekse ondersteuningsentrum';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Veilige modus';
+
+  @override
+  String get myFeedback => 'Jou onlangse boodskappe';
+
+  @override
+  String get noReadingHistory => 'Nog geen leesgeskiedenis nie';
+
+  @override
+  String get optional => 'Opsioneel';
+
+  @override
+  String get paid => 'Betaald';
+
+  @override
+  String get pending => 'Hangend';
+
+  @override
+  String get profileUnavailable => 'Profiel nie beskikbaar nie';
+
+  @override
+  String get refresh => 'Verfris';
+
+  @override
+  String get resolved => 'Verslag opgelos en geoudit.';
+
+  @override
+  String get retry => 'Probeer weer';
+
+  @override
+  String get showPassword => 'Wys wagwoord';
+
+  @override
+  String get storyRequirement => 'Gepubliseerde stories';
+
+  @override
+  String get topUp => 'Vul aan';
+
+  @override
+  String get updatesSubtitle =>
+      'Amptelike Codex-platformopdaterings, nuwe funksies, vrystellingsnotas en gemeenskapsaankondigings in 60 tale.';
+
+  @override
+  String get updatesTitle => 'Opdaterings en nuus';
+
+  @override
+  String get viewsRequirement => 'Totale kyke';
+
+  @override
+  String get webAddedLabel => 'Bygevoeg';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Storie is reeds in hierdie taal se Redakteurskeuses.';
+
+  @override
+  String get webAdminAppVersionTab => 'Toepweergawe en bedrywighede';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Aansoek goedgekeur, gebruiker in kennis gestel en geoudit.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Aansoek afgekeur, gebruiker in kennis gestel en geoudit.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Hierdie ou argiefinskrywing het geen gekoppelde reportId vir bedienerherstel nie.';
+
+  @override
+  String get webAdminBanAppealTag => 'Verbanappèl';
+
+  @override
+  String get webAdminBanUserBtn => 'Verban gebruiker';
+
+  @override
+  String get webAdminBanUserTitle => 'Verban / Skors aangemelde gebruiker';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Voer bedienerkantse migrateBookClubsToChannels uit? Bestaande klubs met dieselfde ID sal veilig oorgeslaan word.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Boekklubs gemigreer: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Migreer ou boekklubs';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Geblokkeer: Kan nie jou eie rekening of enige personeel-/adminrekening uitvee nie.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Muntstuk-verandering (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Vee hierdie modereringsargiefrekord uit?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Vee hierdie verslag permanent uit (bedienerkant geoudit)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Skep skryfmarathon-geleentheid';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Is jy seker jy wil hierdie winkelpakket permanent verwyder?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Vee herprobeer-tou-item uit';
+
+  @override
+  String get webAdminEditorPickAdded => 'Storie by Redakteurskeuses gevoeg.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Storie uit Redakteurskeuses verwyder.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Volgorde van Redakteurskeuses gestoor.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Redakteurskeuses per taal';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Dwing opdatering af (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Inspekteer tou';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Skep marathongeleentheid';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Laai leeslyste';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Skryfmarathon-geleentheid geskep ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Marathons';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migreer boekklubs';
+
+  @override
+  String get webAdminModerationNote => 'Nota';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Opsionele modereringsnota / waarskuwingsrede...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Geen Redakteurskeuse-storie-ID\'s is nog vir hierdie taal opgestel nie.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Geen teikengebruiker-UID op hierdie verslag gevind nie.';
+
+  @override
+  String get webAdminPackageUpdated => 'Muntstukpakket opgedateer.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Plak storie-ID om by te voeg...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Sneller bedienerkantse migratePrivateProfileData-funksie?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Privaat PII-migrasie op bediener voltooi.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Migreer privaat profiel-PII';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Stootkennisgewing-herprobeertou';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Keur uitbetalings goed, inspekteer winkelverkope en ekonomie';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Eis en los inkomende leser- en skrywerondersteuningskaartjies op';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Bruto aangetekende inkomste (winkelverkope + aankope) minus betaalde en hangende uitbetalings:';
+
+  @override
+  String get webAdminReconciliationTab => 'Finansiële rekonsiliasie';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Rede vir afkeuring (opsioneel)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Toepweergawe en verpligte opdateringskakelaar';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Direkte uitvee op notification_retry_queue is deur Firestore-reëls gesluit (bedienerbestuurde tou).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Direkte touskryf is bedienergesluit; vars stootkennisgewing aan gebruiker gestuur.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Herprobeertou word deur die bediener bestuur (outomaties elke 30 minute verwerk).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Stoot-herprobeertou (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Tou-item geskeduleer vir herprobering.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Voer migrasie uit';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Soek stories op bediener volgens titel of ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Jy kan nie jou eie rekening verban nie.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Bedienergesteunde migrasiefunksies (Superadmin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Skorsingsduur';
+
+  @override
+  String get webAdminSystemLogsTab => 'Stelsellogboeke (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Oorplasing- / kwitansieverwysingsnommer (opsioneel)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Gebruiker permanent verban en verslag opgelos.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Waarskuwing aan gebruiker gestuur en aangeteken.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Toepweergawe- en mustUpdate-konfigurasie gestoor.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Waarsku gebruiker';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Jy kan nie hierdie profiel op die oomblik bekyk nie.';
+
+  @override
+  String get webCoinStoreTab => 'Muntstukwinkel';
+
+  @override
+  String get webDailyViewsTitle => '30-dae-prestasieneiging';
+
+  @override
+  String get webDeletedAccountDesc =>
+      'Hierdie Codex-rekening is nie meer aktief nie.';
+
+  @override
+  String get webExploreStoriesCta => 'Verken stories';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Meld aan om jou gestoorde stories, leeslyste en leesvordering op alle toestelle te sinchroniseer.';
+
+  @override
+  String get webLoadError =>
+      'Kon nie jou biblioteek laai nie. Probeer asseblief weer.';
+
+  @override
+  String get webLockedRoomBadge => 'GESLOTE KAMER';
+
+  @override
+  String get webNoChaptersYet => 'Nog geen hoofstuktelemetrie nie.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Hierdie leeslys is privaat of nie meer beskikbaar nie. Meld aan as die eienaar om privaat lyste te sien.';
+
+  @override
+  String get webResetSearchBtn => 'Stel soektog terug';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Toegang geweier of jy is uit hierdie klub verban.';
+
+  @override
+  String get webRoomNotFound => 'Hierdie kamer kon nie gevind word nie.';
+
+  @override
+  String get webRoomUnlocked => 'Kamer ontsluit!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Kon nie wagwoord verifieer nie. Probeer asseblief weer.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Eksklusiewe intekenaar-ondersteunerkenteken op opmerkings en klubs.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Onmiddellike toegang tot intekenaar-alleen- en vroeëtoegang-hoofstukke.';
+
+  @override
+  String get webSubBenefitSupport => 'Ondersteun die skrywer direk';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Lees \'n storie om jou Codex Wrapped te ontsluit!';
+
+  @override
+  String get writeYourScript => 'Skryf of plak jou hoofstukdraaiboek hier...';
+
+  @override
+  String get writer => 'geskryf';
+
+  @override
+  String get yourRank => 'Jou posisie';
+
+  @override
+  String get getCoins => 'Kry muntstukke';
+
+  @override
+  String get webAudioPlaybackError => 'Kon nie oudiosnit speel nie.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Bevorder jou aanhaling hoër in die ontdekkingstroom.';
+
+  @override
+  String get webBoostShort => 'Bevorder';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Jou Cody word nou vir $duration bevorder!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody uitgevee.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Storie deur $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Kon nie meer Codys laai nie.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Geen Codys het nog by hierdie filter gepas nie.';
+
+  @override
+  String get webPauseAudioCody => 'Onderbreek oudio';
+
+  @override
+  String get webPlayAudioCody => 'Luister na oudio-Cody';
+
+  @override
+  String get webTipShort => 'Fooitjie';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Voeg bonus-agtergrondkennis by';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Eksklusiewe agter-die-skerms-notas, uitgeveede tonele of geheime wêreldbou *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bonus-agtergrondinskrywing uitgevee.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Agter-die-skerms-skrywersnotas, uitgeveede tonele en geheime wêreldbou is eksklusief vir skrywerintekenare, Codex PRO-lede en Lore Pass-houers.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Eksklusiewe bonus-agtergrond';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass-prys (5–25 muntstukke)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus-agtergrondinskrywing gestoor.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'INTEKENAAR · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Titel *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Hfst. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Karakter uitgevee.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Wysig bonus-agtergrond';
+
+  @override
+  String get worldHideSpoilerBtn => 'Versteek bederwer';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price muntstukke';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Kon nie Lore Pass ontsluit nie.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass ontsluit! Jy het nou toegang tot eksklusiewe agtergrondkennis.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Nuwe bonus-agtergrond';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Nog geen bonus-agtergrond nie. Publiseer agter-die-skerms-notas vir intekenare en Lore Pass-houers!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Die skrywer het nog nie bonus-agtergrond gepubliseer nie.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Hfst. $chapter-vordering';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Verfris toegang';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Wys bederwer';
+
+  @override
+  String get worldSignInToUnlockLore => 'Meld aan om Lore Pass te ontsluit';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Los 0 of leeg om dadelik aan alle lesers te wys.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Bederwerskerm · Hfst. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Ontsluit Lore Pass ($price muntstukke)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ontsluit tans...';
+
+  @override
+  String get foundingAuthorBadge => 'Geverifieerde stigtersouteur';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Stigtersskrywer #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Stigtersskrywer-aansoek';
+
+  @override
+  String get foundingAuthorMenuSub => 'Eerste 100 · 0% Kommissie';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'EERSTE 100 OUTEURS PROGRAM';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Word \'n geverifieerde stigterskrywer';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Sluit aan by Codex se eerste 100 geverifieerde skrywers. Hou 100% van die netto inkomste na die winkel en belasting met 0% Codex-platformkommissie, geniet \'n advertensievrye ervaring en dra \'n permanente Stigterseël op jou profiel.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining van $max-gleuwe oor';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max geverifieer';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle => 'Al 100 stigtersouteurs is gevul';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Dankie vir jou belangstelling. Al 100 Stigtersskrywer-plekke is geëis.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex-platformfooi';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Na verpligte winkel (Apple/Google) en statutêre belasting, is 100% van die oorblywende netto inkomste joune.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Advertensievrye ervaring';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Lees en skryf oor selfoon en web heeltemal vry van advertensies.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Geverifieerde stigtingseël (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Staan uit met \'n genommerde goue Stigtersskrywer-kenteken op jou profiel en stories.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Doen aansoek om \'n stigtersouteur te word (Eerste 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% platformkommissie na winkel/belasting, advertensievrye ervaring en geverifieerde Stigtersskrywer-kenteken.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Voorheen geskrewe boek(e) / stories *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Lys titels van jou gepubliseerde of deurlopende boeke/romans...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Sosiale media rekeninge *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram-, X-, TikTok-, YouTube- of webwerfskakels (een per reël of komma-geskei)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platforms waar jou boeke gepubliseer word *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Ander platform of uitgewernaam (opsioneel)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Gedrukte boekverkoopskakel (indien in druk gepubliseer)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, ens.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Kort skrywer bio / nota (opsioneel)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Vertel die redaksie kortliks van jou skryfreis...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Dien aansoek vir stigtersouteur in';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'Dateer aansoek op en dien dit weer in';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Jou Stigtersskrywer-aansoek is ontvang! Ons redaksiespan sal jou besonderhede hersien en verifieer.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Aansoek word hersien';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Ons redaksie span is besig om jou boeke, sosiale skakels en publiseringgeskiedenis te verifieer. Jy sal in kennis gestel word sodra dit hersien is.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Jy is \'n geverifieerde stigtersskrywer!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Welkom by die Stigting 100 (#$num). Jou 0% Codex-platformkommissie, advertensievrye toegang en stigterskenteken is aktief.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Aansoek nie goedgekeur nie';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Jy kan jou verifikasieskakels opdateer en weer aansoek doen terwyl gleuwe oop bly.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Voer asseblief ten minste een boek- of storietitel in.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Voer asseblief ten minste een sosiale media-rekening in.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Kies of voer ten minste een publikasieplatform in.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Verkoopskakel moet met https:// of http:// begin';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Stigtersskrywers';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Geen stigtersouteur-toepassings in hierdie filter nie.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Verifieer en keur goed';
+
+  @override
+  String get foundingAuthorAdminReject => 'Verwerp';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Herroep Status';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Opsionele rede aan die aansoeker gewys...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Bron: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Keur hierdie skrywer goed as \'n geverifieerde stigtersouteur? Hulle sal \'n permanente gleuf (uit 100), 0% Codex-platformkommissie en advertensievrye toegang ontvang.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Herroep die stigter-outeur-status van hierdie gebruiker en maak hul gleuf vry?';
+
+  @override
+  String get walletV3Eyebrow => 'OUTEUR TESOURIE & VERDIENSTE';
+
+  @override
+  String get walletV3Title => 'Skrywer-beursie';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'STIGTING #$num · 0% PLATFORMFOOI';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDAARD · 70% OUTEURDEEL';
+
+  @override
+  String get walletV3WithdrawableLabel => 'ONTREKBARE NETTO BALANS';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimum uitbetalingsteiken: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Gereed om te onttrek';
+
+  @override
+  String get walletV3WithdrawCta => 'Versoek uitbetaling';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Stigtersvoordeel: U het $amount in Codex-platformfooie gespaar!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Lewenslange netto verdienste';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Hangende uitbetaling';
+
+  @override
+  String get walletV3StatPaidOut => 'Totaal uitbetaal';
+
+  @override
+  String get walletV3StatReaderCoins => 'Leser Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Betaal · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Deursigtige Eenheid Ekonomie';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Winkel: 1 Muntstuk = 3,00 ₺ → Na-winkel/belasting netto 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Globale winkel: 1 muntstuk = \$0,25 → Na-winkel/belasting netto \$0,145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'As \'n geverifieerde stigtersouteur hef Codex 0% platformfooi. Na verpligte Apple/Google-winkelkommissie en statutêre belasting, gaan 100% van die netto opbrengs aan jou.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Na verpligte Apple/Google-winkelkommissie en statutêre belasting, gaan 70% van die netto opbrengs na die skrywer en 30% dek die Codex-platformfooi. 0% ekstra onttrekkingsfooi.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Lewenslange inkomste-uiteensetting';
+
+  @override
+  String get walletV3CatSales => 'Hoofstuk- en storieverkope';
+
+  @override
+  String get walletV3CatSubs => 'Skrywer Subskripsies';
+
+  @override
+  String get walletV3CatTips => 'Wenke en beskerming';
+
+  @override
+  String get walletV3CatCoAuthor => 'Mede-outeur aandele';
+
+  @override
+  String get walletV3CatLegacy => 'Voor-v3 geslote balans';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Leser Oorsprong Mengsel: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Uitbetalingsversoeke';
+
+  @override
+  String get walletV3LedgerTitle => 'Transaksiegrootboek';
+
+  @override
+  String get walletV3FilterAll => 'Almal';
+
+  @override
+  String get walletV3FilterSales => 'Verkope';
+
+  @override
+  String get walletV3FilterSubs => 'Subskripsies';
+
+  @override
+  String get walletV3FilterTips => 'Wenke';
+
+  @override
+  String get walletV3FilterPayouts => 'Uitbetalings';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'Globale USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Gemengd';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex-fooi';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex Fooi ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Maks';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise e-pos, PayPal e-pos, of SWIFT / IBAN besonderhede';
+
+  @override
+  String get walletV3CancelRequest => 'Kanselleer versoek';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Oordragverwysing: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Geen finansiële transaksies pas nog by hierdie filter nie.';
 }

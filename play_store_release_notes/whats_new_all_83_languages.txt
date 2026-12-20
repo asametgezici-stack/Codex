@@ -1,0 +1,747 @@
+<en-US>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-US>
+
+<en-GB>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-GB>
+
+<en-AU>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-AU>
+
+<en-CA>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-CA>
+
+<en-IN>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-IN>
+
+<en-SG>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-SG>
+
+<en-ZA>
+Codex 4.0 — Major Redesign!
+• Book Clubs: reading sprints, polls, spoiler tags & locked rooms
+• Audio Studio: live waveform, voice mixing & custom audio upload
+• Unified paragraph comments & modernized chat with voice notes
+• Revamped Interactive Stories, Story World, Quote Cards & Growth Hub
+• Live Support Center & enhanced security + 13-17 youth safety
+</en-ZA>
+
+<tr-TR>
+Codex 4.0 — En Büyük Güncellememiz!
+• Yenilenen Kitap Kulüpleri: okuma sprintleri, anketler, spoiler etiketi ve şifreli özel odalar
+• Stüdyo kalitesinde Ses Stüdyosu: canlı dalga formu, ses iyileştirme ve dışarıdan ses yükleme
+• Metin seçmeli birleşik satır içi yorumlar ve sesli notlu modern sohbet
+• Yenilenen İnteraktif Hikayeler, Hikaye Dünyası, Alıntı Stüdyosu, Cody's ve Büyüme Merkezi
+• Kategorili Canlı Destek ve güçlendirilmiş güvenlik + 13-17 yaş genç koruma
+</tr-TR>
+
+<de-DE>
+Codex 4.0 – Große Neugestaltung!
+• Buchclubs: Lesesprints, Umfragen, Spoiler-Tags und verschlossene Räume
+• Audio Studio: Live-Wellenform, Sprachmischung und benutzerdefinierter Audio-Upload
+• Einheitliche Absatzkommentare und modernisierter Chat mit Sprachnotizen
+• Überarbeitete interaktive Geschichten, Story World, Zitatkarten und Wachstumszentrum
+• Live Support Center und verbesserte Sicherheit + Sicherheit für Jugendliche im Alter von 13 bis 17 Jahren
+</de-DE>
+
+<fr-FR>
+Codex 4.0 — Refonte majeure !
+• Clubs de lecture : sprints de lecture, sondages, balises spoiler et salles verrouillées
+• Studio audio : forme d'onde en direct, mixage vocal et téléchargement audio personnalisé
+• Commentaires de paragraphe unifiés et chat modernisé avec notes vocales
+• Histoires interactives remaniées, Story World, cartes de citation et centre de croissance
+• Centre d'assistance en direct et sécurité renforcée + sécurité des jeunes de 13 à 17 ans
+</fr-FR>
+
+<fr-CA>
+Codex 4.0 — Refonte majeure !
+• Clubs de lecture : sprints de lecture, sondages, balises spoiler et salles verrouillées
+• Studio audio : forme d'onde en direct, mixage vocal et téléchargement audio personnalisé
+• Commentaires de paragraphe unifiés et chat modernisé avec notes vocales
+• Histoires interactives remaniées, Story World, cartes de citation et centre de croissance
+• Centre d'assistance en direct et sécurité renforcée + sécurité des jeunes de 13 à 17 ans
+</fr-CA>
+
+<es-ES>
+Codex 4.0: ¡Rediseño importante!
+• Clubes de lectura: sprints de lectura, encuestas, etiquetas de spoiler y salas cerradas
+• Audio Studio: forma de onda en vivo, mezcla de voz y carga de audio personalizada
+• Comentarios de párrafo unificados y chat modernizado con notas de voz
+• Historias interactivas, mundo de historias, tarjetas de cotización y centro de crecimiento renovados
+• Centro de soporte en vivo y seguridad mejorada + seguridad para jóvenes de 13 a 17 años
+</es-ES>
+
+<es-419>
+Codex 4.0: ¡Rediseño importante!
+• Clubes de lectura: sprints de lectura, encuestas, etiquetas de spoiler y salas cerradas
+• Audio Studio: forma de onda en vivo, mezcla de voz y carga de audio personalizada
+• Comentarios de párrafo unificados y chat modernizado con notas de voz
+• Historias interactivas, mundo de historias, tarjetas de cotización y centro de crecimiento renovados
+• Centro de soporte en vivo y seguridad mejorada + seguridad para jóvenes de 13 a 17 años
+</es-419>
+
+<es-US>
+Codex 4.0: ¡Rediseño importante!
+• Clubes de lectura: sprints de lectura, encuestas, etiquetas de spoiler y salas cerradas
+• Audio Studio: forma de onda en vivo, mezcla de voz y carga de audio personalizada
+• Comentarios de párrafo unificados y chat modernizado con notas de voz
+• Historias interactivas, mundo de historias, tarjetas de cotización y centro de crecimiento renovados
+• Centro de soporte en vivo y seguridad mejorada + seguridad para jóvenes de 13 a 17 años
+</es-US>
+
+<it-IT>
+Codex 4.0: importante riprogettazione!
+• Club del libro: letture sprint, sondaggi, tag spoiler e stanze chiuse
+• Audio Studio: forma d'onda dal vivo, mixaggio vocale e caricamento audio personalizzato
+• Commenti ai paragrafi unificati e chat modernizzata con note vocali
+• Storie interattive rinnovate, mondo delle storie, schede con citazioni e hub di crescita
+• Centro di supporto dal vivo e sicurezza avanzata + Sicurezza per i giovani dai 13 ai 17 anni
+</it-IT>
+
+<pt-BR>
+Codex 4.0 — Grande reformulação!
+• Clubes do Livro: sprints de leitura, enquetes, tags de spoiler e salas trancadas
+• Estúdio de Áudio: forma de onda ao vivo, mixagem de voz e upload de áudio personalizado
+• Comentários de parágrafo unificados e bate-papo modernizado com notas de voz
+• Histórias interativas renovadas, Story World, cartões de cotação e centro de crescimento
+• Centro de suporte ao vivo e segurança aprimorada + segurança para jovens de 13 a 17 anos
+</pt-BR>
+
+<pt-PT>
+Codex 4.0 — Grande reformulação!
+• Clubes do Livro: sprints de leitura, enquetes, tags de spoiler e salas trancadas
+• Estúdio de Áudio: forma de onda ao vivo, mixagem de voz e upload de áudio personalizado
+• Comentários de parágrafo unificados e bate-papo modernizado com notas de voz
+• Histórias interativas renovadas, Story World, cartões de cotação e centro de crescimento
+• Centro de suporte ao vivo e segurança aprimorada + segurança para jovens de 13 a 17 anos
+</pt-PT>
+
+<nl-NL>
+Codex 4.0 — Groot herontwerp!
+• Boekenclubs: leessprints, polls, spoilertags en afgesloten kamers
+• Audio Studio: live golfvorm, stemmixing en aangepaste audio-upload
+• Uniforme paragraafopmerkingen en gemoderniseerde chat met gesproken notities
+• Vernieuwde interactieve verhalen, verhalenwereld, citaatkaarten en groeihub
+• Live Support Center en verbeterde beveiliging + veiligheid voor jongeren van 13 tot 17 jaar
+</nl-NL>
+
+<ru-RU>
+Codex 4.0 — серьезный редизайн!
+• Книжные клубы: читательские спринты, опросы, спойлеры и запертые комнаты.
+• Audio Studio: живая форма волны, микширование голоса и загрузка пользовательского аудио.
+• Единые комментарии к абзацам и модернизированный чат с голосовыми заметками.
+• Обновленные интерактивные истории, мир историй, карточки с цитатами и центр развития.
+• Центр онлайн-поддержки и повышенная безопасность + безопасность детей 13–17 лет.
+</ru-RU>
+
+<uk>
+Codex 4.0 — суттєвий редизайн!
+• Книжкові клуби: спринт читання, опитування, спойлери та закриті кімнати
+• Аудіостудія: жива форма хвилі, мікшування голосу та завантаження аудіо на замовлення
+• Уніфіковані коментарі до параграфів і модернізований чат із голосовими нотатками
+• Оновлені інтерактивні історії, світ історій, картки цитат і центр розвитку
+• Центр підтримки в реальному часі та посилена безпека + безпека молоді 13-17
+</uk>
+
+<pl-PL>
+Codex 4.0 — duże przeprojektowanie!
+• Kluby Książki: sprinty czytelnicze, ankiety, znaczniki spoilerów i zamknięte pokoje
+• Studio audio: przebieg na żywo, miksowanie głosu i przesyłanie niestandardowego dźwięku
+• Ujednolicone komentarze do akapitów i unowocześniony czat z notatkami głosowymi
+• Ulepszone interaktywne historie, świat opowieści, karty z cytatami i centrum rozwoju
+• Centrum wsparcia na żywo i zwiększone bezpieczeństwo + bezpieczeństwo młodzieży w wieku 13–17 lat
+</pl-PL>
+
+<cs-CZ>
+Codex 4.0 – zásadní přepracování!
+• Knižní kluby: sprinty ve čtení, ankety, spoiler tagy a zamčené místnosti
+• Audio Studio: živý průběh, mixování hlasu a vlastní nahrávání zvuku
+• Jednotné odstavcové komentáře a modernizovaný chat s hlasovými poznámkami
+• Přepracované interaktivní příběhy, svět příběhů, karty nabídek a centrum růstu
+• Živé centrum podpory a vylepšené zabezpečení + bezpečnost mládeže ve věku 13–17 let
+</cs-CZ>
+
+<sk>
+Codex 4.0 – zásadná zmena dizajnu!
+• Knižné kluby: sprinty v čítaní, ankety, spoiler tagy a zamknuté miestnosti
+• Audio Studio: živý priebeh, miešanie hlasu a vlastné nahrávanie zvuku
+• Zjednotené komentáre k odsekom a modernizovaný chat s hlasovými poznámkami
+• Vynovené interaktívne príbehy, svet príbehov, karty cenových ponúk a centrum rastu
+• Živé centrum podpory a vylepšená bezpečnosť + bezpečnosť mládeže od 13 do 17 rokov
+</sk>
+
+<ro>
+Codex 4.0 — Reproiectare majoră!
+• Cluburi de carte: citire sprinturi, sondaje, etichete spoiler și camere închise
+• Studio Audio: formă de undă live, mixare vocală și încărcare audio personalizată
+• Comentarii la paragrafe unificate și chat modernizat cu note vocale
+• Povestiri interactive reînnoite, Lumea poveștilor, Carduri de citate și Centru de creștere
+• Centru de asistență live și securitate îmbunătățită + siguranță pentru tineri 13-17 ani
+</ro>
+
+<hu-HU>
+Codex 4.0 – Jelentős átalakítás!
+• Könyvklubok: sprintek olvasása, szavazások, spoilercímkék és zárt szobák
+• Audio Stúdió: élő hullámforma, hangkeverés és egyéni hangfeltöltés
+• Egységes bekezdés-megjegyzések és modernizált csevegés hangjegyzetekkel
+• Megújított interaktív történetek, történetvilág, idézetkártyák és növekedési központ
+• Élő ügyfélszolgálat és fokozott biztonság + 13-17 éves fiatalok biztonsága
+</hu-HU>
+
+<bg>
+Codex 4.0 — Основен редизайн!
+• Книжни клубове: спринтове за четене, анкети, етикети за спойлери и заключени стаи
+• Аудио студио: вълнова форма на живо, смесване на глас и персонализирано аудио качване
+• Унифицирани коментари по параграфи и модернизиран чат с гласови бележки
+• Обновени интерактивни истории, свят на истории, карти с цитати и център за растеж
+• Център за поддръжка на живо и подобрена сигурност + безопасност за младежи 13-17
+</bg>
+
+<hr>
+Codex 4.0 — Veliki redizajn!
+• Književni klubovi: čitalački sprintevi, ankete, oznake spojlera i zaključane sobe
+• Audio Studio: valni oblik uživo, glasovno miješanje i prilagođeni audio prijenos
+• Objedinjeni komentari na odlomke i modernizirani chat s glasovnim bilješkama
+• Obnovljene interaktivne priče, svijet priča, kartice s citatima i središte rasta
+• Centar za podršku uživo i poboljšana sigurnost + sigurnost mladih 13-17
+</hr>
+
+<sr>
+Codex 4.0 — Велики редизајн!
+• Књижни клубови: спринтеви читања, анкете, споилер ознаке и закључане собе
+• Аудио Студио: таласни облик уживо, мешање гласа и прилагођено слање звука
+• Обједињени коментари пасуса и модернизовано ћаскање са гласовним белешкама
+• Реновиране интерактивне приче, свет прича, картице са цитатима и центар за развој
+• Центар за подршку уживо и побољшана безбедност + безбедност младих за 13-17 година
+</sr>
+
+<sl>
+Codex 4.0 — velika prenova!
+• Knjižni klubi: bralni sprinti, ankete, spojlerji in zaklenjene sobe
+• Audio Studio: valovna oblika v živo, mešanje glasu in nalaganje zvoka po meri
+• Poenoteni komentarji odstavkov in posodobljen klepet z glasovnimi zapiski
+• Prenovljene interaktivne zgodbe, svet zgodb, kartice s citati in središče rasti
+• Center za podporo v živo & izboljšana varnost + varnost mladih 13-17
+</sl>
+
+<el-GR>
+Codex 4.0 — Σημαντικός επανασχεδιασμός!
+• Λέσχες βιβλίων: διάβασμα σπριντ, δημοσκοπήσεις, ετικέτες spoiler & κλειδωμένα δωμάτια
+• Audio Studio: ζωντανή κυματομορφή, μίξη φωνής & προσαρμοσμένη μεταφόρτωση ήχου
+• Ενοποιημένα σχόλια παραγράφου & εκσυγχρονισμένη συνομιλία με φωνητικές σημειώσεις
+• Ανανεωμένες διαδραστικές ιστορίες, Story World, Quote Cards & Growth Hub
+• Κέντρο Ζωντανής Υποστήριξης & ενισχυμένη ασφάλεια + ασφάλεια νέων 13-17
+</el-GR>
+
+<sq>
+Codex 4.0 - Ridizajnim i madh!
+• Klubet e librit: leximi i sprinteve, sondazhet, etiketat spoiler dhe dhomat e mbyllura
+• Audio Studio: forma e valës së drejtpërdrejtë, përzierja e zërit dhe ngarkimi i personalizuar i audios
+• Komentet e paragrafëve të unifikuar dhe biseda e modernizuar me shënime zanore
+• Tregime interaktive të rinovuara, Bota e tregimeve, kartat e ofertave dhe qendra e rritjes
+• Qendra e Mbështetjes Live dhe siguria e përmirësuar + siguria e të rinjve 13-17
+</sq>
+
+<sv-SE>
+Codex 4.0 — Stor omdesign!
+• Bokklubbar: läsning av sprints, omröstningar, spoilertaggar och låsta rum
+• Audio Studio: livevågform, röstmixning och anpassad ljuduppladdning
+• Enade styckekommentarer och moderniserad chatt med röstanteckningar
+• Förnyade interaktiva berättelser, Story World, Citat Cards & Growth Hub
+• Live Support Center & utökad säkerhet + 13-17 ungdomssäkerhet
+</sv-SE>
+
+<no-NO>
+Codex 4.0 — Stor redesign!
+• Bokklubber: lesing av sprints, avstemninger, spoilermerker og låste rom
+• Audio Studio: live bølgeform, stemmemiksing og tilpasset lydopplasting
+• Samlede avsnittskommentarer og modernisert chat med talenotater
+• Fornyede interaktive historier, historieverden, sitatkort og vekstsenter
+• Live Support Center & forbedret sikkerhet + 13-17 ungdomssikkerhet
+</no-NO>
+
+<da-DK>
+Codex 4.0 — Major Redesign!
+• Bogklubber: læsning af sprints, afstemninger, spoiler-tags og aflåste rum
+• Audio Studio: live bølgeform, stemmemiksning og brugerdefineret lydupload
+• Samlede afsnitskommentarer og moderniseret chat med stemmenoter
+• Fornyede interaktive historier, historieverden, citatkort og væksthub
+• Live Support Center & forbedret sikkerhed + 13-17 unges sikkerhed
+</da-DK>
+
+<fi-FI>
+Codex 4.0 – suuri uudistus!
+• Kirjaklubit: sprinttien, gallupien, spoileritunnisteiden ja lukittujen huoneiden lukeminen
+• Audio Studio: live-aaltomuoto, äänen miksaus ja mukautettu äänen lataus
+• Yhdistetyt kappalekommentit ja modernisoitu keskustelu äänimuistiinpanoilla
+• Uudistetut interaktiiviset tarinat, tarinamaailma, lainauskortit ja kasvukeskus
+• Live-tukikeskus ja parannettu turvallisuus + 13-17 nuorten turvallisuus
+</fi-FI>
+
+<et>
+Codex 4.0 – oluline ümberkujundus!
+• Raamatuklubid: lugemissprint, küsitlused, spoilerisildid ja lukustatud ruumid
+• Helistuudio: reaalajas lainekuju, hääle segamine ja kohandatud heli üleslaadimine
+• Ühtsed lõigukommentaarid ja ajakohastatud vestlus häälmärkmetega
+• Uuendatud interaktiivsed lood, lugude maailm, pakkumise kaardid ja kasvukeskus
+• Reaalajas tugikeskus ja täiustatud turvalisus + 13-17 noorte turvalisus
+</et>
+
+<lt>
+Codex 4.0 – esminis pertvarkymas!
+• Knygų klubai: skaitymo sprintai, apklausos, spoileriai ir užrakinti kambariai
+• Garso studija: tiesioginė bangų forma, balso maišymas ir pasirinktinis garso įkėlimas
+• Suvienodinti pastraipų komentarai ir modernizuotas pokalbis su balso pastabomis
+• Atnaujintos interaktyvios istorijos, pasakojimų pasaulis, citatų kortelės ir augimo centras
+• Tiesioginio palaikymo centras ir sustiprintas saugumas + 13–17 metų jaunimo sauga
+</lt>
+
+<lv>
+Codex 4.0 — būtiska pārprojektēšana!
+• Grāmatu klubi: lasīšanas sprints, aptaujas, spoileri un aizslēgtas telpas
+• Audio Studio: tiešraides viļņu forma, balss sajaukšana un pielāgota audio augšupielāde
+• Vienoti rindkopu komentāri un modernizēta tērzēšana ar balss piezīmēm
+• Atjaunoti interaktīvie stāsti, stāstu pasaule, citātu kartītes un izaugsmes centrs
+• Tiešraides atbalsta centrs un uzlabota drošība + 13–17 jauniešu drošība
+</lv>
+
+<ca>
+Codex 4.0 — Gran redisseny!
+• Clubs de lectura: sprints de lectura, enquestes, etiquetes de spoiler i sales tancades
+• Estudi d'àudio: forma d'ona en directe, mescla de veu i càrrega d'àudio personalitzada
+• Comentaris de paràgrafs unificats i xat modernitzat amb notes de veu
+• Històries interactives, món de la història, targetes de pressupostos i centre de creixement renovats
+• Centre de suport en viu i seguretat millorada + seguretat juvenil de 13 a 17 anys
+</ca>
+
+<be>
+Codex 4.0 — сур'ёзны рэдызайн!
+• Кніжныя клубы: чытацкія спрынты, апытанні, тэгі-спойлеры і замкнёныя пакоі
+• Аўдыястудыя: жывая форма хвалі, мікшаванне голасу і загрузка карыстацкага аўдыя
+• Уніфікаваныя каментарыі да абзацаў і мадэрнізаваны чат з галасавымі нататкамі
+• Абноўленыя інтэрактыўныя гісторыі, Story World, карткі з цытатамі і Цэнтр росту
+• Жывы цэнтр падтрымкі і павышаная бяспека + бяспека моладзі 13-17
+</be>
+
+<eu-ES>
+Codex 4.0 - Birdiseinu nagusia!
+• Liburu klubak: irakurketa esprintak, inkestak, spoiler etiketak eta blokeatutako gelak
+• Audio Studio: zuzeneko uhin-forma, ahots-nahasketa eta audio pertsonalizatua kargatzea
+• Paragrafoen iruzkin bateratuak eta txat modernizatua ahots-oharrekin
+• Istorio interaktiboak, Story World, Quote Cards eta Growth Hub berrituak
+• Zuzeneko Laguntza Zentroa eta segurtasun hobetua + 13-17 urteko gazteen segurtasuna
+</eu-ES>
+
+<gl-ES>
+Codex 4.0 — Redeseño maior!
+• Clubs de lectura: lecturas rápidas, enquisas, etiquetas de spoiler e salas pechadas
+• Audio Studio: forma de onda en directo, mestura de voz e carga de audio personalizado
+• Comentarios de parágrafos unificados e chat modernizado con notas de voz
+• Historias interactivas, mundo das historias, tarxetas de citas e centro de crecemento renovados
+• Centro de apoio en directo e seguridade mellorada + seguridade para mozos de 13 a 17 anos
+</gl-ES>
+
+<is-IS>
+Codex 4.0 - Mikil endurhönnun!
+• Bókaklúbbar: lestur spretthlaupa, skoðanakannana, spoilermerkja og læst herbergi
+• Hljóðver: lifandi bylgjuform, raddblöndun og sérsniðin hljóðupphleðsla
+• Samræmdar athugasemdir við málsgreinar og nútímavædd spjall með raddglósum
+• Endurbættar gagnvirkar sögur, söguheimur, tilvitnunarspjöld og vaxtarmiðstöð
+• Stuðningsmiðstöð í beinni og aukið öryggi + öryggi 13-17 ungmenna
+</is-IS>
+
+<mk-MK>
+Codex 4.0 - Голем редизајн!
+• Клубови за книги: читање спринтови, анкети, ознаки за спојлери и заклучени соби
+• Аудио студио: форма на бранови во живо, мешање на глас и приспособено аудио поставување
+• Унифицирани коментари на пасуси и модернизиран разговор со гласовни белешки
+• Обновени интерактивни приказни, Светот на приказни, картички за цитати и центар за раст
+• Центар за поддршка во живо и засилена безбедност + безбедност на младите од 13-17 години
+</mk-MK>
+
+<rm>
+Codex 4.0 — Gronda actualisaziun!
+• Clubs da cudeschs: sprints da lectura, enquistas, spoilers e stanzas serradas
+• Studio d'audio: unda live, meglieraziun vocala ed upload d'audio
+• Commentaris unifitgads vi dal text e chat modern cun notas vocalas
+• Istorgias interactivas, Mund da l'istorgia, Studio da citats & Growth Hub
+• Agid live categorisà, segirtad rinforzada e protecziun da giuvenils 13-17
+</rm>
+
+<ar>
+Codex 4.0 – إعادة تصميم رئيسية!
+• نوادي الكتاب: جولات القراءة واستطلاعات الرأي والعلامات المفسدة والغرف المغلقة
+• استوديو الصوت: الشكل الموجي المباشر، ومزج الصوت وتحميل الصوت المخصص
+• تعليقات فقرة موحدة ودردشة حديثة مع الملاحظات الصوتية
+• قصص تفاعلية مجددة، وعالم القصص، وبطاقات الاقتباس، ومركز النمو
+• مركز الدعم المباشر والأمن المعزز + سلامة الشباب 13-17
+</ar>
+
+<fa>
+Codex 4.0 - طراحی مجدد عمده!
+• باشگاه های کتاب: خواندن اسپرینت، نظرسنجی، برچسب های اسپویلر و اتاق های قفل شده
+• استودیو صوتی: شکل موج زنده، میکس صدا و آپلود صوتی سفارشی
+• نظرات پاراگراف یکپارچه و چت مدرن با یادداشت های صوتی
+• داستان های تعاملی، دنیای داستان، کارت های نقل قول و مرکز رشد اصلاح شده
+• مرکز پشتیبانی زنده و امنیت پیشرفته + ایمنی جوانان 13-17
+</fa>
+
+<iw-IL>
+Codex 4.0 - עיצוב מחדש גדול!
+• מועדוני ספרים: קריאת ספרינטים, סקרים, תגיות ספויילרים וחדרים נעולים
+• אולפן אודיו: צורת גל חי, ערבוב קול והעלאת אודיו מותאמת אישית
+• הערות מאוחדות לפסקה וצ'אט מודרני עם הערות קוליות
+• סיפורים אינטראקטיביים מחודשים, עולם הסיפור, כרטיסי ציטוטים ומרכז צמיחה
+• מרכז תמיכה חי ואבטחה משופרת + בטיחות לנוער בגילאי 13-17
+</iw-IL>
+
+<ur>
+Codex 4.0 — اہم دوبارہ ڈیزائن!
+• بک کلب: پڑھنا سپرنٹ، پولز، سپوئلر ٹیگز اور بند کمرے
+• آڈیو اسٹوڈیو: لائیو ویوفارم، وائس مکسنگ اور حسب ضرورت آڈیو اپ لوڈ
+• متحد پیراگراف تبصرے اور آواز کے نوٹ کے ساتھ جدید چیٹ
+• نئے سرے سے انٹرایکٹو کہانیاں، اسٹوری ورلڈ، کوٹ کارڈز اور گروتھ ہب
+• لائیو سپورٹ سینٹر اور بہتر سیکیورٹی + 13-17 نوجوانوں کی حفاظت
+</ur>
+
+<az-AZ>
+Codex 4.0 - Əsas yenidən dizayn!
+• Kitab Klubları: oxu sprintləri, sorğular, spoyler etiketləri və kilidli otaqlar
+• Audio Studio: canlı dalğa forması, səs qarışdırma və fərdi audio yükləmə
+• Birləşdirilmiş paraqraf şərhləri və səs qeydləri ilə modernləşdirilmiş söhbət
+• Yenilənmiş İnteraktiv Hekayələr, Hekayə Dünyası, Sitat Kartları və İnkişaf Mərkəzi
+• Canlı Dəstək Mərkəzi və gücləndirilmiş təhlükəsizlik + 13-17 gəncin təhlükəsizliyi
+</az-AZ>
+
+<hy-AM>
+Codex 4.0 - Հիմնական վերադիզայն:
+• Գրքի ակումբներ. սպրինտեր կարդալու, հարցումներ, սփոյլերի պիտակներ և կողպված սենյակներ
+• Աուդիո ստուդիա. կենդանի ալիքի ձև, ձայնի միքս և հատուկ աուդիո վերբեռնում
+• Միասնական պարբերության մեկնաբանություններ և արդիականացված զրույց ձայնային նշումներով
+• Նորացված ինտերակտիվ պատմություններ, պատմությունների աշխարհ, մեջբերումների քարտեր և աճի հանգույց
+• Live Support Center & ուժեղացված անվտանգություն + 13-17 երիտասարդների անվտանգություն
+</hy-AM>
+
+<kk>
+Codex 4.0 — Негізгі қайта құру!
+• Кітап клубтары: оқу спринттері, сауалнамалар, спойлер тегтері және жабық бөлмелер
+• Аудио студиясы: тірі толқын пішіні, дауысты араластыру және реттелетін аудио жүктеп салу
+• Бірыңғай абзацтық түсініктемелер және дауыстық жазбалармен жаңартылған чат
+• Жаңартылған интерактивті әңгімелер, әңгімелер әлемі, дәйексөз карталары және өсу хабы
+• Тікелей қолдау орталығы және күшейтілген қауіпсіздік + 13-17 жастар қауіпсіздігі
+</kk>
+
+<ky-KG>
+Codex 4.0 — Негизги кайра дизайн!
+• Китеп клубдары: окуу спринттери, сурамжылоолор, спойлер тегдери жана кулпуланган бөлмөлөр
+• Аудио студиясы: жандуу толкун формасы, үн аралаштыруу жана ыңгайлаштырылган аудио жүктөө
+• Бирдиктүү абзац комментарийлери жана үн жазуулары менен модернизацияланган чат
+• Жаңыланган интерактивдүү окуялар, окуялар дүйнөсү, цитата карталары жана өсүү борбору
+• Жандуу колдоо борбору жана күчөтүлгөн коопсуздук + 13-17 жаштардын коопсуздугу
+</ky-KG>
+
+<ka-GE>
+Codex 4.0 - ძირითადი რედიზაინი!
+• წიგნის კლუბები: სპრინტების კითხვა, გამოკითხვები, სპოილერის ტეგები და ჩაკეტილი ოთახები
+• აუდიო სტუდია: ცოცხალი ტალღის ფორმა, ხმის მიქსი და მორგებული აუდიო ატვირთვა
+• ერთიანი აბზაცის კომენტარები და მოდერნიზებული ჩატი ხმოვანი შენიშვნებით
+• განახლებული ინტერაქტიული ისტორიები, Story World, ციტატების ბარათები და ზრდის ცენტრი
+• Live Support Center & გაძლიერებული უსაფრთხოება + 13-17 ახალგაზრდების უსაფრთხოება
+</ka-GE>
+
+<mn-MN>
+Codex 4.0 - Томоохон дахин дизайн!
+• Номын клубууд: унших спринт, санал асуулга, спойлер шошго, түгжээтэй өрөө
+• Аудио студи: амьд долгионы хэлбэр, дуу холих, дууг тусгайлан байршуулах
+• Нэгдмэл догол мөрийн тайлбар, дуут тэмдэглэл бүхий орчин үеийн чат
+• Шинэчлэгдсэн интерактив түүхүүд, түүхийн ертөнц, ишлэлийн картууд ба өсөлтийн төв
+• Шууд дэмжлэг үзүүлэх төв & сайжруулсан хамгаалалт + 13-17 залуучуудын аюулгүй байдал
+</mn-MN>
+
+<hi-IN>
+Codex 4.0 - प्रमुख नया स्वरूप!
+• बुक क्लब: स्प्रिंट, पोल, स्पॉइलर टैग और बंद कमरे पढ़ना
+• ऑडियो स्टूडियो: लाइव वेवफॉर्म, वॉयस मिक्सिंग और कस्टम ऑडियो अपलोड
+• एकीकृत पैराग्राफ टिप्पणियाँ और वॉयस नोट्स के साथ आधुनिक चैट
+• पुनर्निर्मित इंटरैक्टिव कहानियां, कहानी की दुनिया, उद्धरण कार्ड और विकास केंद्र
+• लाइव सपोर्ट सेंटर और बढ़ी हुई सुरक्षा + 13-17 युवाओं की सुरक्षा
+</hi-IN>
+
+<bn-BD>
+Codex 4.0 — মেজর রিডিজাইন!
+• বুক ক্লাব: রিডিং স্প্রিন্ট, পোল, স্পয়লার ট্যাগ এবং লক রুম
+• অডিও স্টুডিও: লাইভ ওয়েভফর্ম, ভয়েস মিক্সিং এবং কাস্টম অডিও আপলোড
+• ইউনিফাইড অনুচ্ছেদ মন্তব্য এবং ভয়েস নোট সঙ্গে আধুনিক চ্যাট
+• সংস্কার করা ইন্টারেক্টিভ গল্প, স্টোরি ওয়ার্ল্ড, কোট কার্ড এবং গ্রোথ হাব
+• লাইভ সাপোর্ট সেন্টার এবং উন্নত নিরাপত্তা + 13-17 যুব নিরাপত্তা
+</bn-BD>
+
+<ta-IN>
+Codex 4.0 — முக்கிய மறுவடிவமைப்பு!
+• புத்தகக் கழகங்கள்: ரீடிங் ஸ்பிரிண்ட்ஸ், வாக்கெடுப்புகள், ஸ்பாய்லர் குறிச்சொற்கள் & பூட்டிய அறைகள்
+• ஆடியோ ஸ்டுடியோ: நேரலை அலைவடிவம், குரல் கலவை & தனிப்பயன் ஆடியோ பதிவேற்றம்
+• ஒருங்கிணைந்த பத்தி கருத்துகள் & குரல் குறிப்புகளுடன் நவீனப்படுத்தப்பட்ட அரட்டை
+• புதுப்பிக்கப்பட்ட ஊடாடும் கதைகள், கதை உலகம், மேற்கோள் அட்டைகள் & வளர்ச்சி மையம்
+• நேரடி ஆதரவு மையம் & மேம்படுத்தப்பட்ட பாதுகாப்பு + 13-17 இளைஞர் பாதுகாப்பு
+</ta-IN>
+
+<te-IN>
+Codex 4.0 — మేజర్ రీడిజైన్!
+• బుక్ క్లబ్‌లు: రీడింగ్ స్ప్రింట్లు, పోల్స్, స్పాయిలర్ ట్యాగ్‌లు & లాక్ చేయబడిన గదులు
+• ఆడియో స్టూడియో: ప్రత్యక్ష తరంగ రూపం, వాయిస్ మిక్సింగ్ & అనుకూల ఆడియో అప్‌లోడ్
+• ఏకీకృత పేరా వ్యాఖ్యలు & వాయిస్ నోట్స్‌తో ఆధునికీకరించిన చాట్
+• పునరుద్ధరించబడిన ఇంటరాక్టివ్ కథనాలు, స్టోరీ వరల్డ్, కోట్ కార్డ్‌లు & గ్రోత్ హబ్
+• ప్రత్యక్ష మద్దతు కేంద్రం & మెరుగైన భద్రత + 13-17 యువత భద్రత
+</te-IN>
+
+<mr-IN>
+Codex 4.0 — मुख्य रीडिझाइन!
+• बुक क्लब: स्प्रिंट वाचणे, मतदान, स्पॉयलर टॅग आणि लॉक रूम
+• ऑडिओ स्टुडिओ: लाइव्ह वेव्हफॉर्म, व्हॉइस मिक्सिंग आणि कस्टम ऑडिओ अपलोड
+• युनिफाइड परिच्छेद टिप्पण्या आणि व्हॉइस नोट्ससह आधुनिक गप्पा
+• सुधारित संवादात्मक कथा, स्टोरी वर्ल्ड, कोट कार्ड आणि ग्रोथ हब
+• लाइव्ह सपोर्ट सेंटर आणि वर्धित सुरक्षा + 13-17 तरुणांची सुरक्षा
+</mr-IN>
+
+<gu>
+Codex 4.0 — મુખ્ય રીડીઝાઈન!
+• બુક ક્લબ્સ: વાંચન સ્પ્રિન્ટ્સ, મતદાન, સ્પોઈલર ટૅગ્સ અને લૉક રૂમ
+• ઑડિયો સ્ટુડિયો: લાઇવ વેવફોર્મ, વૉઇસ મિક્સિંગ અને કસ્ટમ ઑડિયો અપલોડ
+• એકીકૃત ફકરા ટિપ્પણીઓ અને વૉઇસ નોંધો સાથે આધુનિક ચેટ
+• સુધારેલ ઇન્ટરેક્ટિવ વાર્તાઓ, સ્ટોરી વર્લ્ડ, ક્વોટ કાર્ડ્સ અને ગ્રોથ હબ
+• લાઇવ સપોર્ટ સેન્ટર અને ઉન્નત સુરક્ષા + 13-17 યુવા સુરક્ષા
+</gu>
+
+<kn-IN>
+Codex 4.0 — ಪ್ರಮುಖ ಮರುವಿನ್ಯಾಸ!
+• ಬುಕ್ ಕ್ಲಬ್‌ಗಳು: ರೀಡಿಂಗ್ ಸ್ಪ್ರಿಂಟ್‌ಗಳು, ಮತದಾನಗಳು, ಸ್ಪಾಯ್ಲರ್ ಟ್ಯಾಗ್‌ಗಳು ಮತ್ತು ಲಾಕ್ ಮಾಡಿದ ಕೊಠಡಿಗಳು
+• ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ: ಲೈವ್ ವೇವ್‌ಫಾರ್ಮ್, ಧ್ವನಿ ಮಿಶ್ರಣ ಮತ್ತು ಕಸ್ಟಮ್ ಆಡಿಯೋ ಅಪ್‌ಲೋಡ್
+• ಏಕೀಕೃತ ಪ್ಯಾರಾಗ್ರಾಫ್ ಕಾಮೆಂಟ್‌ಗಳು ಮತ್ತು ಧ್ವನಿ ಟಿಪ್ಪಣಿಗಳೊಂದಿಗೆ ಆಧುನೀಕರಿಸಿದ ಚಾಟ್
+• ಪರಿಷ್ಕರಿಸಿದ ಸಂವಾದಾತ್ಮಕ ಕಥೆಗಳು, ಸ್ಟೋರಿ ವರ್ಲ್ಡ್, ಕೋಟ್ ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ಗ್ರೋತ್ ಹಬ್
+• ಲೈವ್ ಬೆಂಬಲ ಕೇಂದ್ರ ಮತ್ತು ವರ್ಧಿತ ಭದ್ರತೆ + 13-17 ಯುವ ಸುರಕ್ಷತೆ
+</kn-IN>
+
+<ml-IN>
+Codex 4.0 — പ്രധാന പുനർരൂപകൽപ്പന!
+• ബുക്ക് ക്ലബ്ബുകൾ: റീഡിംഗ് സ്പ്രിൻ്റുകൾ, വോട്ടെടുപ്പുകൾ, സ്‌പോയിലർ ടാഗുകൾ & പൂട്ടിയ മുറികൾ
+• ഓഡിയോ സ്റ്റുഡിയോ: തത്സമയ തരംഗരൂപം, വോയ്‌സ് മിക്‌സിംഗ് & ഇഷ്‌ടാനുസൃത ഓഡിയോ അപ്‌ലോഡ്
+• ഏകീകൃത ഖണ്ഡിക അഭിപ്രായങ്ങളും വോയ്‌സ് നോട്ടുകൾ ഉപയോഗിച്ച് ആധുനികമാക്കിയ ചാറ്റും
+• നവീകരിച്ച ഇൻ്ററാക്ടീവ് സ്റ്റോറികൾ, സ്റ്റോറി വേൾഡ്, ക്വോട്ട് കാർഡുകൾ & ഗ്രോത്ത് ഹബ്
+• തത്സമയ പിന്തുണ കേന്ദ്രവും മെച്ചപ്പെടുത്തിയ സുരക്ഷയും + 13-17 യുവജന സുരക്ഷ
+</ml-IN>
+
+<pa>
+Codex 4.0 — ਮੁੱਖ ਰੀਡਿਜ਼ਾਈਨ!
+• ਬੁੱਕ ਕਲੱਬ: ਰੀਡਿੰਗ ਸਪ੍ਰਿੰਟਸ, ਪੋਲ, ਸਪਾਇਲਰ ਟੈਗ ਅਤੇ ਤਾਲਾਬੰਦ ਕਮਰੇ
+• ਆਡੀਓ ਸਟੂਡੀਓ: ਲਾਈਵ ਵੇਵਫਾਰਮ, ਵੌਇਸ ਮਿਕਸਿੰਗ ਅਤੇ ਕਸਟਮ ਆਡੀਓ ਅੱਪਲੋਡ
+• ਯੂਨੀਫਾਈਡ ਪੈਰਾਗ੍ਰਾਫ ਟਿੱਪਣੀਆਂ ਅਤੇ ਵੌਇਸ ਨੋਟਸ ਨਾਲ ਆਧੁਨਿਕ ਚੈਟ
+• ਸੁਧਾਰੀ ਗਈ ਇੰਟਰਐਕਟਿਵ ਕਹਾਣੀਆਂ, ਸਟੋਰੀ ਵਰਲਡ, ਕੋਟ ਕਾਰਡ ਅਤੇ ਗ੍ਰੋਥ ਹੱਬ
+• ਲਾਈਵ ਸਪੋਰਟ ਸੈਂਟਰ ਅਤੇ ਵਧੀ ਹੋਈ ਸੁਰੱਖਿਆ + 13-17 ਨੌਜਵਾਨਾਂ ਦੀ ਸੁਰੱਖਿਆ
+</pa>
+
+<ne-NP>
+Codex 4.0 - प्रमुख पुन: डिजाइन!
+• पुस्तक क्लबहरू: स्प्रिन्टहरू, पोलहरू, स्पोइलर ट्यागहरू र बन्द कोठाहरू पढ्ने
+• अडियो स्टुडियो: लाइभ वेभफर्म, आवाज मिश्रण र अनुकूलन अडियो अपलोड
+• एकीकृत अनुच्छेद टिप्पणीहरू र भ्वाइस नोटहरूसँग आधुनिक कुराकानी
+• परिमार्जन गरिएका अन्तरक्रियात्मक कथाहरू, स्टोरी वर्ल्ड, उद्धरण कार्डहरू र विकास हब
+• प्रत्यक्ष समर्थन केन्द्र र परिष्कृत सुरक्षा + 13-17 युवा सुरक्षा
+</ne-NP>
+
+<si-LK>
+Codex 4.0 — ප්‍රධාන ප්‍රතිනිර්මාණය!
+• පොත් සමාජ: කියවීමේ ස්ප්‍රින්ට්, ඡන්ද විමසීම්, ස්පොයිලර් ටැග් සහ අගුලු දැමූ කාමර
+• ශ්‍රව්‍ය චිත්‍රාගාරය: සජීවී තරංග ආකෘතිය, හඬ මිශ්‍ර කිරීම සහ අභිරුචි ශ්‍රව්‍ය උඩුගත කිරීම
+• ඒකාබද්ධ ඡේද අදහස් සහ හඬ සටහන් සමඟ නවීකරණය කළ කතාබස්
+• නවීකරණය කරන ලද අන්තර්ක්‍රියාකාරී කථා, කතන්දර ලෝකය, උපුටා දැක්වීම් කාඩ්පත් සහ වර්ධන මධ්‍යස්ථානය
+• සජීවී උපකාරක මධ්‍යස්ථානය සහ වැඩි දියුණු කළ ආරක්ෂාව + 13-17 තරුණ ආරක්ෂාව
+</si-LK>
+
+<zh-CN>
+Codex 4.0——重大重新设计！
+• 读书俱乐部：阅读冲刺、民意调查、剧透标签和上锁的房间
+• Audio Studio：实时波形、混音和自定义音频上传
+• 统一的段落评论和带有语音注释的现代化聊天
+• 改进的互动故事、故事世界、名言卡和成长中心
+• 实时支持中心和增强的安全性+ 13-17 岁青少年的安全
+</zh-CN>
+
+<zh-TW>
+Codex 4.0－重大重新設計！
+• 讀書俱樂部：閱讀衝刺、民意調查、劇透標籤和上鎖的房間
+• Audio Studio：即時波形、混音和自訂音訊上傳
+• 統一的段落評論和帶有語音註釋的現代化聊天
+• 改進的互動故事、故事世界、名言卡與成長中心
+• 即時支援中心和增強的安全性+ 13-17 歲青少年的安全
+</zh-TW>
+
+<zh-HK>
+Codex 4.0－重大重新設計！
+• 讀書俱樂部：閱讀衝刺、民意調查、劇透標籤和上鎖的房間
+• Audio Studio：即時波形、混音和自訂音訊上傳
+• 統一的段落評論和帶有語音註釋的現代化聊天
+• 改進的互動故事、故事世界、名言卡與成長中心
+• 即時支援中心和增強的安全性+ 13-17 歲青少年的安全
+</zh-HK>
+
+<ja-JP>
+Codex 4.0 — 大幅な再設計!
+• ブッククラブ: 読書スプリント、投票、ネタバレタグ、鍵付きの部屋
+• オーディオ スタジオ: ライブ波形、音声ミキシング、カスタム オーディオ アップロード
+• 統合された段落コメントと音声メモを使用した最新のチャット
+• 刷新されたインタラクティブストーリー、ストーリーワールド、引用カード、成長ハブ
+• ライブサポートセンターと強化されたセキュリティ + 13 ～ 17 歳の青少年の安全
+</ja-JP>
+
+<ko-KR>
+Codex 4.0 — 대대적인 재설계!
+• 북클럽: 독서 단거리 경주, 여론 조사, 스포일러 태그 및 잠긴 방
+• 오디오 스튜디오: 실시간 파형, 음성 믹싱 및 맞춤 오디오 업로드
+• 통합된 단락 댓글 및 음성 메모를 통한 현대화된 채팅
+• 개선된 대화형 스토리, 스토리 월드, 명언 카드 및 성장 허브
+• 실시간 지원 센터 및 강화된 보안 + 13~17세 청소년 안전
+</ko-KR>
+
+<id>
+Codex 4.0 — Desain Ulang Besar-besaran!
+• Klub Buku: sprint membaca, jajak pendapat, tag spoiler & ruangan terkunci
+• Audio Studio: bentuk gelombang langsung, pencampuran suara & unggahan audio khusus
+• Komentar paragraf terpadu & obrolan modern dengan catatan suara
+• Pembaruan Cerita Interaktif, Dunia Cerita, Kartu Kutipan & Pusat Pertumbuhan
+• Pusat Dukungan Langsung & peningkatan keamanan + keselamatan remaja 13-17 tahun
+</id>
+
+<ms>
+Codex 4.0 — Reka Bentuk Semula Utama!
+• Kelab Buku: membaca larian pecut, tinjauan pendapat, tag spoiler & bilik berkunci
+• Studio Audio: bentuk gelombang langsung, percampuran suara & muat naik audio tersuai
+• Komen perenggan bersatu & sembang moden dengan nota suara
+• Cerita Interaktif yang Diubahsuai, Dunia Cerita, Kad Petikan & Hab Pertumbuhan
+• Pusat Sokongan Langsung & keselamatan dipertingkat + keselamatan belia 13-17 tahun
+</ms>
+
+<fil>
+Codex 4.0 — Pangunahing Disenyo!
+• Mga Book Club: mga sprint sa pagbabasa, mga botohan, mga tag ng spoiler at mga naka-lock na kwarto
+• Audio Studio: live na waveform, paghahalo ng boses at custom na pag-upload ng audio
+• Pinag-isang mga komento sa talata at na-modernong chat gamit ang mga tala ng boses
+• Binago ang Interactive na Mga Kwento, Story World, Quote Cards at Growth Hub
+• Live Support Center at pinahusay na seguridad + 13-17 kaligtasan ng kabataan
+</fil>
+
+<vi>
+Codex 4.0 — Thiết kế lại lớn!
+• Câu lạc bộ sách: đọc các cuộc chạy nước rút, thăm dò ý kiến, thẻ tiết lộ thông tin & phòng khóa
+• Audio Studio: dạng sóng trực tiếp, trộn giọng nói và tải lên âm thanh tùy chỉnh
+• Nhận xét đoạn văn thống nhất và trò chuyện hiện đại hóa với ghi chú thoại
+• Câu chuyện tương tác, Thế giới câu chuyện, Thẻ trích dẫn & Trung tâm phát triển được cải tiến
+• Trung tâm hỗ trợ trực tiếp & tăng cường an ninh + an toàn cho thanh thiếu niên 13-17
+</vi>
+
+<th>
+Codex 4.0 — การออกแบบใหม่ครั้งใหญ่!
+• ชมรมหนังสือ: อ่านสปรินต์ โพล แท็กสปอยล์ และห้องที่ล็อคไว้
+• สตูดิโอเสียง: รูปแบบคลื่นสด การผสมเสียง และการอัปโหลดเสียงแบบกำหนดเอง
+• ความคิดเห็นในย่อหน้าแบบรวมและการแชทที่ทันสมัยพร้อมบันทึกเสียง
+• เรื่องราวเชิงโต้ตอบที่ปรับปรุงใหม่ โลกแห่งเรื่องราว การ์ดคำพูด และศูนย์กลางการเติบโต
+• ศูนย์สนับสนุนสดและการรักษาความปลอดภัยขั้นสูง + ความปลอดภัยของเยาวชนอายุ 13-17 ปี
+</th>
+
+<km-KH>
+Codex 4.0 - ការរចនាឡើងវិញដ៏សំខាន់!
+• ក្លឹបសៀវភៅ៖ ការអានការរត់ ការស្ទង់មតិ ស្លាកលេខខូច និងបន្ទប់ចាក់សោ
+• ស្ទូឌីយោអូឌីយ៉ូ៖ ទម្រង់រលកបន្តផ្ទាល់ ការលាយសំឡេង និងការបង្ហោះអូឌីយ៉ូផ្ទាល់ខ្លួន
+• មតិយោបល់កថាខណ្ឌបង្រួបបង្រួម & ការជជែកទាន់សម័យជាមួយកំណត់ចំណាំជាសំឡេង
+• កែប្រែរឿងរ៉ាវអន្តរកម្ម ពិភពរឿង កាតសម្រង់ និងមជ្ឈមណ្ឌលកំណើន
+• មជ្ឈមណ្ឌលជំនួយផ្ទាល់ & សន្តិសុខដែលប្រសើរឡើង + សុវត្ថិភាពយុវជន 13-17
+</km-KH>
+
+<lo-LA>
+Codex 4.0 — ການ​ອອກ​ແບບ​ທີ່​ສໍາ​ຄັນ​!
+• Book Clubs: ການອ່ານ sprints, polls, spoiler tags & locked room
+• Audio Studio: ຮູບແບບຄື້ນສົດ, ການປະສົມສຽງ ແລະອັບໂຫຼດສຽງແບບກຳນົດເອງ
+• ຄຳເຫັນຫຍໍ້ໜ້າແບບຮວມກັນ & ການສົນທະນາທີ່ທັນສະໄໝດ້ວຍບັນທຶກສຽງ
+• ປັບປຸງໃໝ່ເລື່ອງໂຕ້ຕອບ, ເລື່ອງໂລກ, ບັດອ້າງອີງ ແລະ ສູນກາງການເຕີບໂຕ
+• ສູນຊ່ວຍເຫຼືອສົດ & ຄວາມປອດໄພທີ່ເພີ່ມຂຶ້ນ + ຄວາມປອດໄພຂອງໄວໜຸ່ມ 13-17 ຄົນ
+</lo-LA>
+
+<my-MM>
+Codex 4.0 — အဓိက ဒီဇိုင်းပုံစံ။
+• စာအုပ်ကလပ်များ- အပြေးအလွှားဖတ်ခြင်း၊ မဲရုံများ၊ spoiler တဂ်များနှင့် သော့ခတ်ထားသောအခန်းများ
+• အသံစတူဒီယို- တိုက်ရိုက်လှိုင်းပုံစံ၊ အသံရောနှောခြင်းနှင့် စိတ်ကြိုက်အသံ အပ်လုဒ်လုပ်ခြင်း။
+• ပေါင်းစည်းထားသော စာပိုဒ်မှတ်ချက်များနှင့် အသံမှတ်စုများဖြင့် ခေတ်မီသော ချတ်လုပ်ခြင်း။
+• ပြန်လည်မွမ်းမံထားသော အပြန်အလှန်တုံ့ပြန်သောဇာတ်လမ်းများ၊ ဇာတ်လမ်းကမ္ဘာ၊ ကိုးကားကတ်များနှင့် ကြီးထွားမှုဗဟို
+• တိုက်ရိုက်ပံ့ပိုးမှုစင်တာနှင့် လုံခြုံရေးတိုးမြှင့် + 13-17 လူငယ်ဘေးကင်းရေး
+</my-MM>
+
+<af>
+Codex 4.0 - Groot herontwerp!
+• Boekklubs: lees naellope, meningspeilings, bederfetikette en geslote kamers
+• Oudioateljee: lewendige golfvorm, stemmenging en pasgemaakte oudio-oplaai
+• Eenvormige paragraafopmerkings en gemoderniseerde klets met stemnotas
+• Opgeknapte interaktiewe stories, storiewêreld, kwotasiekaarte en groeisentrum
+• Regstreekse Ondersteuningsentrum & verbeterde sekuriteit + 13-17 jeugveiligheid
+</af>
+
+<sw>
+Codex 4.0 - Usanifu Mkuu Upya!
+• Vilabu vya Kuhifadhia vitabu: mbio za kukimbia, kura za maoni, vitambulisho vya uharibifu na vyumba
+• Studio ya Sauti: muundo wa wimbi la moja kwa moja, kuchanganya sauti na upakiaji maalum wa sauti
+• Maoni ya aya yaliyounganishwa na gumzo la kisasa lenye madokezo ya sauti
+• Hadithi Zinazoingiliana Zilizoboreshwa, Ulimwengu wa Hadithi, Kadi za Nukuu na Kitovu cha Ukuaji
+• Kituo cha Usaidizi cha Moja kwa Moja na usalama ulioimarishwa + usalama wa vijana 13-17
+</sw>
+
+<am>
+Codex 4.0 - ዋና ዳግም ዲዛይን!
+• የመጽሃፍ ክለቦች፡ የንባብ sprints፣ ምርጫዎች፣ የብልሽት መለያዎች እና የተቆለፉ ክፍሎች
+• ኦዲዮ ስቱዲዮ፡ የቀጥታ ሞገድ ቅርጽ፣ የድምጽ ቅልቅል እና ብጁ የድምጽ ሰቀላ
+• የተዋሃደ የአንቀጽ አስተያየቶች እና ዘመናዊ ውይይት ከድምጽ ማስታወሻዎች ጋር
+• የታደሱ በይነተገናኝ ታሪኮች፣ ታሪክ ዓለም፣ የጥቅስ ካርዶች እና የእድገት ማዕከል
+• የቀጥታ ድጋፍ ማእከል እና የተሻሻለ ደህንነት + 13-17 የወጣቶች ደህንነት
+</am>
+
+<zu>
+I-Codex 4.0 - Ukuklama Kabusha Okukhulu!
+• AmaKlabhu Ezincwadi: ukufunda imincintiswano, ukuvota, omaka abaphangi namagumbi akhiyiwe
+• Isitudiyo Somsindo: i-waveform ebukhoma, ukuxutshwa kwezwi nokulayisha okulalelwayo ngokwezifiso
+• Amazwana endima ahlanganisiwe nengxoxo yesimanje enamanothi ezwi
+• Izindaba Ezisebenzisanayo Ezithuthukisiwe, Umhlaba Wezindaba, Amakhadi Okucaphuna Nehabhu Lokukhula
+• Isikhungo Sokusekela Esibukhoma nokuphepha okuthuthukisiwe + ukuphepha kwentsha eyi-13-17
+</zu>
+

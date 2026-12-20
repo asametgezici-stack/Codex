@@ -12,6 +12,7 @@ import {
   doc,
   getDocs,
   increment,
+  limit,
   orderBy,
   query,
   serverTimestamp,
@@ -90,16 +91,26 @@ export function DiscussionDetailClient({
   } | null>(null);
   const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
   const [repliesMap, setRepliesMap] = useState<Record<string, ReplyItem[]>>({});
+  const [confirmState, setConfirmState] = useState<{
+    message: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [toastMsg, setToastMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  // Auto increment view count once per session (matching mobile)
+  // Auto increment view count once per 6h per signed-in human reader (rules require isSignedIn())
   useEffect(() => {
+    if (!user) return;
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
     try {
-      const k = `viewed_disc_${postId}`;
-      if (sessionStorage.getItem(k)) return;
-      sessionStorage.setItem(k, "1");
+      const k = `viewed_disc_ts_${postId}`;
+      const lastTs = Number(localStorage.getItem(k) || 0);
+      const now = Date.now();
+      if (lastTs > 0 && now - lastTs < 6 * 60 * 60 * 1000) return;
+      localStorage.setItem(k, String(now));
       updateDoc(doc(db, "discussions", postId), { views: increment(1) }).catch(() => {});
     } catch {}
-  }, [postId]);
+  }, [postId, user]);
 
   const canModeratePost = Boolean(
     user &&
@@ -112,7 +123,8 @@ export function DiscussionDetailClient({
     const snap = await getDocs(
       query(
         collection(db, "discussions", postId, "comments", commentId, "replies"),
-        orderBy("timestamp", "asc")
+        orderBy("timestamp", "asc"),
+        limit(30)
       )
     ).catch(() => null);
     if (!snap) return;
@@ -278,52 +290,72 @@ export function DiscussionDetailClient({
     ).catch(() => {});
   };
 
-  const handleDeleteDiscussion = async () => {
+  const handleDeleteDiscussion = () => {
     if (!canModeratePost) return;
-    if (
-      !confirm(
-        t(
-          "webConfirmDeleteDiscussion",
-          "Do you want to permanently delete this discussion and all its comments?"
-        )
-      )
-    ) {
-      return;
-    }
-    try {
-      await deleteDoc(doc(db, "discussions", postId));
-      router.push("/discussions");
-    } catch {
-      alert(t("webDeleteDiscussionError", "Discussion could not be deleted."));
-    }
+    setConfirmState({
+      message: t(
+        "webConfirmDeleteDiscussion",
+        "Do you want to permanently delete this discussion and all its comments?"
+      ),
+      onConfirm: async () => {
+        try {
+          await deleteDoc(doc(db, "discussions", postId));
+          router.push("/discussions");
+        } catch {
+          setToastMsg({
+            type: "err",
+            text: t("webDeleteDiscussionError", "Discussion could not be deleted."),
+          });
+        }
+      },
+    });
   };
 
-  const handleDeleteComment = async (commentId: string) => {
-    if (!user || !confirm(t("confirmDeleteComment", "Do you want to delete this comment?")))
-      return;
-    try {
-      await deleteDoc(doc(db, "discussions", postId, "comments", commentId));
-      setComments((prev) => prev.filter((item) => item.id !== commentId));
-    } catch {
-      alert(t("webCommentDeleteError", "Comment could not be deleted."));
-    }
+  const handleDeleteComment = (commentId: string) => {
+    if (!user) return;
+    setConfirmState({
+      message: t("confirmDeleteComment", "Do you want to delete this comment?"),
+      onConfirm: async () => {
+        try {
+          await deleteDoc(doc(db, "discussions", postId, "comments", commentId));
+          await updateDoc(doc(db, "discussions", postId), {
+            commentCount: increment(-1),
+          }).catch(() => {});
+          setComments((prev) => prev.filter((item) => item.id !== commentId));
+        } catch {
+          setToastMsg({
+            type: "err",
+            text: t("webCommentDeleteError", "Comment could not be deleted."),
+          });
+        }
+      },
+    });
   };
 
-  const handleDeleteReply = async (commentId: string, replyId: string) => {
-    if (!user || !confirm(t("webConfirmDeleteReply", "Do you want to delete this reply?")))
-      return;
-    try {
-      await deleteDoc(
-        doc(db, "discussions", postId, "comments", commentId, "replies", replyId)
-      );
-      setRepliesMap((prev) => ({
-        ...prev,
-        [commentId]: (prev[commentId] || []).filter((x) => x.id !== replyId),
-      }));
-      await updateDoc(doc(db, "discussions", postId, "comments", commentId), {
-        replyCount: increment(-1),
-      }).catch(() => {});
-    } catch {}
+  const handleDeleteReply = (commentId: string, replyId: string) => {
+    if (!user) return;
+    setConfirmState({
+      message: t("webConfirmDeleteReply", "Do you want to delete this reply?"),
+      onConfirm: async () => {
+        try {
+          await deleteDoc(
+            doc(db, "discussions", postId, "comments", commentId, "replies", replyId)
+          );
+          setRepliesMap((prev) => ({
+            ...prev,
+            [commentId]: (prev[commentId] || []).filter((x) => x.id !== replyId),
+          }));
+          await updateDoc(doc(db, "discussions", postId, "comments", commentId), {
+            replyCount: increment(-1),
+          }).catch(() => {});
+        } catch {
+          setToastMsg({
+            type: "err",
+            text: t("webCommentDeleteError", "Comment could not be deleted."),
+          });
+        }
+      },
+    });
   };
 
   return (
@@ -423,6 +455,7 @@ export function DiscussionDetailClient({
               {t("webLoginToReplyDiscussion", "Log in to reply to this discussion.")}
             </span>
             <Link
+              prefetch={false}
               href={`/login?next=${encodeURIComponent(`/discussion/${postId}`)}`}
               className="folio-btn folio-btn-coral !py-2 !px-4"
             >
@@ -452,6 +485,7 @@ export function DiscussionDetailClient({
                       <div className="flex items-center gap-1.5 min-w-0">
                         {c.authorId ? (
                           <Link
+                            prefetch={false}
                             href={`/user/${c.authorId}`}
                             className="text-sm font-bold text-ink-primary hover:text-coral truncate"
                           >
@@ -545,6 +579,7 @@ export function DiscussionDetailClient({
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <Link
+                                  prefetch={false}
                                   href={`/user/${r.authorId}`}
                                   className="text-xs font-bold hover:text-coral truncate"
                                 >
@@ -591,6 +626,67 @@ export function DiscussionDetailClient({
           })}
         </div>
       </section>
+
+      {/* Inline Nocturnal Folio Toast Banner */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-[14px] border border-[var(--status-danger)]/40 bg-[var(--contrast-block)] px-4 py-3 text-xs font-semibold text-[var(--contrast-ink)] shadow-xl">
+          <span>{toastMsg.text}</span>
+          <button
+            type="button"
+            onClick={() => setToastMsg(null)}
+            className="opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Nocturnal Folio Confirmation Modal (replaces browser confirm/alert) */}
+      {confirmState && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="folio-bento w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="folio-display text-lg font-bold">
+                {t("delete", "Delete")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => !confirmBusy && setConfirmState(null)}
+                className="text-ink-muted hover:text-ink-primary cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-sm text-ink-secondary">{confirmState.message}</p>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={() => setConfirmState(null)}
+                className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={async () => {
+                  setConfirmBusy(true);
+                  try {
+                    await confirmState.onConfirm();
+                  } finally {
+                    setConfirmBusy(false);
+                    setConfirmState(null);
+                  }
+                }}
+                className="folio-btn !bg-[var(--status-danger)] !text-white !py-2 !px-4 !text-xs disabled:opacity-50"
+              >
+                {t("delete", "Delete")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

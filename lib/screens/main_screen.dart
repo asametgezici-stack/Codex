@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/audio_player_provider.dart';
 import '../services/app_config_service.dart';
+import '../services/platform_announcement_service.dart';
 import '../services/user_session_stream.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/home/home_view.dart';
@@ -67,6 +68,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void initState() {
     super.initState();
     MainScreen._instance = this;
+    PlatformAnnouncementService.instance.refreshUnreadCount();
   }
 
   @override
@@ -471,14 +473,24 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   ),
                 ),
               ),
-              FolioIconButton(
-                icon: Icons.menu_rounded,
-                size: 38,
-                borderRadius: 10,
-                backgroundColor: t.contrastBlock,
-                iconColor: t.contrastInk,
-                borderColor: t.contrastBlock,
-                onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+              ValueListenableBuilder<int>(
+                valueListenable:
+                    PlatformAnnouncementService.unreadCountNotifier,
+                builder: (context, unreadNews, _) {
+                  return FolioIconButton(
+                    icon: Icons.menu_rounded,
+                    badgeCount: unreadNews,
+                    size: 38,
+                    borderRadius: 10,
+                    backgroundColor: t.contrastBlock,
+                    iconColor: t.contrastInk,
+                    borderColor: t.contrastBlock,
+                    onPressed: () {
+                      PlatformAnnouncementService.instance.refreshUnreadCount();
+                      _scaffoldKey.currentState?.openEndDrawer();
+                    },
+                  );
+                },
               ),
             ],
           ),

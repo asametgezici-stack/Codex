@@ -2302,7 +2302,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Bir taryhyň jikme-jik sahypasynda';
 
   @override
-  String get birKanalSecin => 'Kanal saýlaň';
+  String get birKanalSecin => 'Kitap klubyny saýlaň';
 
   @override
   String get birKullanici => 'bir ulanýan adam';
@@ -3013,48 +3013,47 @@ class AppLocalizationsTk extends AppLocalizations {
   String get changeProfilePhoto => 'Profilini üýtget';
 
   @override
-  String get channelCreated =>
-      'Üns beren bolsaňyz, \"Kanal\" başarnykly ýaradyldy';
+  String get channelCreated => 'Kitap kluby üstünlikli döredildi';
 
   @override
-  String get channelDeleted => 'Channel deleted';
+  String get channelDeleted => 'Kitap kluby öçürildi';
 
   @override
   String get channelDesc => 'Öwrenme Çykyş';
 
   @override
-  String get channelDescription => 'Kanalyň beýan edilmegi';
+  String get channelDescription => 'Klubyň düşündirişi';
 
   @override
-  String get channelId => 'Kanal ID';
+  String get channelId => 'Kitap klubynyň ID-si';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Kanal ID-i klipbordda nusgalandyryldy';
+      'Kitap klubynyň ID-si alyş-çalyş buferine göçürildi';
 
   @override
   String get channelMembers => 'Ähli agzalar';
 
   @override
-  String get channelName => 'Kanal ady';
+  String get channelName => 'Klubyň ady';
 
   @override
   String get channelNameHint => 'Öňki: kitap kluby';
 
   @override
-  String get channelNameOnProfile => 'Profiliň ady Kanal ady';
+  String get channelNameOnProfile => 'Profildäki kitap klubynyň ady';
 
   @override
-  String get channelOwner => 'Kanal eýesi';
+  String get channelOwner => 'KLUBYŇ ESASLANDYRYJYSY';
 
   @override
-  String get channelTitle => 'Kanal Kanal';
+  String get channelTitle => 'Kitap kluby';
 
   @override
-  String get channelType => 'Kanal görnüşi';
+  String get channelType => 'Kitap klubynyň görnüşi';
 
   @override
-  String get channels => 'Çanaklar';
+  String get channels => 'Kitap klublary';
 
   @override
   String get chapter => 'Baýlyk';
@@ -3556,7 +3555,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nMen bu ajaýyp kody Codex aplikaciynda tapdym! ✨\nHäzir Download: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nMen bu ajaýyp kody Codex aplikaciynda tapdym! ✨\nHäzir Download: https://codexstories.com';
   }
 
   @override
@@ -4074,10 +4073,10 @@ class AppLocalizationsTk extends AppLocalizations {
   String get createButton => 'Ýaradyp, ýaratmak';
 
   @override
-  String get createChannel => 'Kanal ýaratmak üçin kanal ýaratmak';
+  String get createChannel => 'Kitap klubyny döret';
 
   @override
-  String get createChannelTitle => 'Kanal ýaratmak üçin kanal ýaratmak';
+  String get createChannelTitle => 'Kitap klubyny döret';
 
   @override
   String get createCody => 'Create cody';
@@ -4116,7 +4115,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get createTestData => 'Test maglumatlaryny ýaratmak (50 ulanýan adam)';
 
   @override
-  String get createTextChannel => 'Metin kanalasyny ýaratmak';
+  String get createTextChannel => 'Ýazgy otagyny döret';
 
   @override
   String get createdBoards => 'Ýaradylýan teklipler';
@@ -4327,14 +4326,14 @@ class AppLocalizationsTk extends AppLocalizations {
   String get deleteAllWarning => 'Ähli habarlar silinýär.';
 
   @override
-  String get deleteChannel => 'Kanal ýitiren';
+  String get deleteChannel => 'Kitap klubyny poz';
 
   @override
-  String get deleteChannel1 => 'Kanaly ýok etmek?';
+  String get deleteChannel1 => 'Kitap klubyny öçürmelimi?';
 
   @override
   String get deleteChannelConfirm =>
-      'Bu kanaly silmek isleýändigiňize ynanýarmysyňyz?';
+      'Bu kitap klubyny öçürjekdigiňize ynanýarsyňyzmy? Bu hereketi yzyna gaýtaryp bolmaz.';
 
   @override
   String get deleteChapter => 'Baby ýuwmak üçin aýrylyň';
@@ -4858,10 +4857,10 @@ class AppLocalizationsTk extends AppLocalizations {
   String get editAudioChapter => 'Edit bab';
 
   @override
-  String get editChannel => 'Edit channel';
+  String get editChannel => 'Kitap klubyny üýtget';
 
   @override
-  String get editChannel1 => 'Edit channel';
+  String get editChannel1 => 'Kitap klubyny üýtget';
 
   @override
   String get editChapter => 'Edit bab';
@@ -6591,7 +6590,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Siz başga ulanýanlar bilen bir-birini gürrüňdeş edip bilersiňiz, sebäbi siz öz içi-ýardamyzdaky habarlaşyş usulyny ulanýarsyňyz.';
+      'Programmanyň içindäki hatlaşyk arkaly beýleki ulanyjylar bilen ýüzbe-ýüz söhbetdeş bolup bilersiňiz. Şeýle hem, belli bir hekaýalaryň we temalaryň töwereginde guralan toparlaýyn söhbetler üçin Kitap klublaryna goşulyp bilersiňiz.';
 
   @override
   String get helpFaq21Q => 'Çat / habar beriş nädip işläp bolýar?';
@@ -7408,7 +7407,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get join => 'Join';
 
   @override
-  String get joinChannel => 'Galyberse-de, şanalyga goşulyň';
+  String get joinChannel => 'Kluba goşul';
 
   @override
   String get joinRoom => 'Biriklenmek üçin otaga baryň';
@@ -7460,16 +7459,17 @@ class AppLocalizationsTk extends AppLocalizations {
   String get kalpCarpintisi => 'Ýüregiň pulpitasiýasy';
 
   @override
-  String get kanalBulunamadi => 'Kanal tapylmady.';
+  String get kanalBulunamadi => 'Kitap kluby tapylmady.';
 
   @override
-  String get kanalaHenuzMesajGonderilmemis => 'Hany, kanala habar iberilmedi.';
+  String get kanalaHenuzMesajGonderilmemis =>
+      'Bu kitap klubyna entek hiç hili hat iberilmedi.';
 
   @override
-  String get kanallar => 'Kanallar';
+  String get kanallar => 'Kitap klublary';
 
   @override
-  String get kanallardaAra => 'Kanallarda gözläň ...';
+  String get kanallardaAra => 'Kitap klublarynda gözle...';
 
   @override
   String get kapagiDegistir => 'Garawul diňiniň gapysyny üýtget';
@@ -7578,7 +7578,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get kategoriZorunlu => 'Kategoriýa *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategoriýalar we kanallar';
+  String get kategorilerVeKanallar => 'Kategoriýalar we otaglar';
 
   @override
   String get kategorisiz => 'Kategoriýasyz';
@@ -7893,14 +7893,14 @@ class AppLocalizationsTk extends AppLocalizations {
       'Kodeksde iň ýokary derejeli ýazyjylar, ýörgünli eserler we iň işjeň okyjylar';
 
   @override
-  String get leaveChannel => 'Çanak goýuň';
+  String get leaveChannel => 'Kitap klubyndan çyk';
 
   @override
-  String get leaveChannel1 => 'Kanaldan çyk?';
+  String get leaveChannel1 => 'Kitap klubyndan çykmalymy?';
 
   @override
   String get leaveChannelConfirm =>
-      'Sen bu kanaly taşlamak isleýändigiňe ynanýarmyň?';
+      'Bu kitap klubyndan çykjakdygyňyza ynanýarsyňyzmy?';
 
   @override
   String get legalAndDisclaimer => 'Kanun we aýyplama hukugy';
@@ -8174,7 +8174,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get locked => 'Garawul diňi';
 
   @override
-  String get lockedChannel => 'Garawul diňi (şifreli)';
+  String get lockedChannel => 'Gulply otag (parol bilen goralan)';
 
   @override
   String get lockedChapter => 'Garawul diňiniň lukmanly bölümi';
@@ -8986,7 +8986,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get noBookmarks => 'Hany, hiç hili kitaplary ýok.';
 
   @override
-  String get noChannels => 'Hany, henizem kanalar ýok. Birini döret!';
+  String get noChannels => 'Heniz kitap kluby ýok.';
 
   @override
   String get noChapters => 'Häzir hiç bir bap ýok.';
@@ -9531,7 +9531,8 @@ class AppLocalizationsTk extends AppLocalizations {
   String get onlineStatus => 'Onlaýda';
 
   @override
-  String get onlyAdminsCanPost => 'Adminler diňe post goýup biler.';
+  String get onlyAdminsCanPost =>
+      'Bu otagda diňe klubyň dolandyryjylary paýlaşyp biler.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9958,7 +9959,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get pleaseRecordAudio => 'Lütfen sesli diňläň';
 
   @override
-  String get pleaseSelectAChannel => 'Lütfen kanal resmi saýlaň';
+  String get pleaseSelectAChannel => 'Kitap kluby üçin surat saýlaň';
 
   @override
   String get podcastAudioStudioHeader => 'Audio stúdiýasy // rec';
@@ -10366,7 +10367,7 @@ class AppLocalizationsTk extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Profiliň ady Kanal ady';
+  String get profildekiKanalAdi => 'Profildäki kitap klubynyň ady';
 
   @override
   String get profile => 'Profil';
@@ -11385,7 +11386,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get searchByUsername => 'Uzak at bilen gözle...';
 
   @override
-  String get searchChannels => 'Arama kanallary';
+  String get searchChannels => 'Kitap klublaryny gözle...';
 
   @override
   String get searchChapterHint => 'Çykyş bölüminiň ady ýa-da sanyny gözle...';
@@ -11775,7 +11776,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get shareAtTime => 'Wagtyň geçmegi bilen paýlaşyň';
 
   @override
-  String get shareChannel => 'Share channel';
+  String get shareChannel => 'Kitap klubyny paýlaş';
 
   @override
   String get shareImage => 'Çykgytlary paýlaşyň';
@@ -11826,7 +11827,7 @@ class AppLocalizationsTk extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Şanaly paýlaşyň';
+  String get shareToChannel => 'Kitap klubynda paýlaş';
 
   @override
   String get shareVideo => 'Videolary paýlaşyň';
@@ -13056,10 +13057,10 @@ class AppLocalizationsTk extends AppLocalizations {
   String get termsOfUseTitle => 'Termiýalar';
 
   @override
-  String get textChannel => 'Garawul diňi';
+  String get textChannel => 'Ýazgy otagy';
 
   @override
-  String get textChannels => 'Metin kanallary';
+  String get textChannels => 'ÝAZGY OTAGLARY';
 
   @override
   String get theme => 'Tema';
@@ -13998,7 +13999,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Siz başga ulanýanlar bilen bir-birine çata baryp, içi-ýardamyda habarlaşyp bilersiňiz. Siz hem jemagat kanalaryna goşulyp, topar çata gatnaşyp bilersiňiz. Kanallar belli bir temalar boýunça gurulýar.';
+      'Programmanyň içindäki hatlaşyk arkaly beýleki ulanyjylar bilen şahsy söhbetdeş bolup bilersiňiz. Şeýle hem, hekaýalar we temalar boýunça döredilen Kitap klublaryna goşulyp, toparlaýyn söhbetlere gatnaşyp bilersiňiz.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14265,7 +14266,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Kitap klublary, gürrüň baglaşyşlary, habar beriş kanallary we hepdede geçirilýän reňkdeşler arkaly gürrüňdeş boluň.';
+      'Kitap klublary, ara alyp maslahatlaşmalar, hatlaşyklar we hepdelik öňdebaryjylar sanawy arkaly aragatnaşykda boluň.';
 
   @override
   String get webAboutCard4Title => 'Öýde ýaşajak jemgyýet';
@@ -14999,10 +15000,10 @@ class AppLocalizationsTk extends AppLocalizations {
       'Saýlama parolagyňyzy howpsuzly üýtgetseňiz, bu siziň üçin örän peýdaly bolar.';
 
   @override
-  String get webChannelDefault => 'Kanal Kanal';
+  String get webChannelDefault => 'Kitap kluby';
 
   @override
-  String get webChannelImageSelected => 'Saýlanan suratyny saýlap tapdy Kanal';
+  String get webChannelImageSelected => 'Kitap klubynyň suraty saýlandy';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15161,7 +15162,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get webCommentsUpper => 'Ýadyňyzdamy? Ýadyňyzdamy? Ýadyňyzdamy?';
 
   @override
-  String get webCommunityChannelsFeature => 'Ýygnak kanallary';
+  String get webCommunityChannelsFeature => 'Kitap klublary';
 
   @override
   String get webCommunityUpper => 'JEMGYÝET';
@@ -15994,7 +15995,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Okyjylar we ýazanlar bilen gürrüňdeş bolmak üçin, giriş ediň we kanaallara goşulyň.';
+      'Okyjylar we ýazyjylar bilen söhbetdeş bolmak hem-de kitap klublaryna goşulmak üçin ulgama giriň.';
 
   @override
   String get webMicPermissionDenied => 'Mikrofon üçin rugsat berilmedi.';
@@ -16517,7 +16518,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Söýgi, zulum, gorky we şahsy maglumaty gadagan edilmedik paýlamak gürrüňlerde, pikir alyşlarda we habar beriş kanallarynda gadagan edilýär.';
+      'Ara alyp maslahatlaşmalarda, teswirlerde we kitap klublarynda ýigrençli sözler, kemsitme, haýbat atmak we şahsy maglumatlary rugsatsyz paýlaşmak berk gadagandyr.';
 
   @override
   String get webRule1Title => '1. sylaşykly we howpsuzlyk bilen gepleşmek';
@@ -16585,7 +16586,8 @@ class AppLocalizationsTk extends AppLocalizations {
   String get webSelectChapter => 'Başyny saýlaň';
 
   @override
-  String get webSelectChatOrChannel => 'Çat ýa-da kanala çepden saýlaň.';
+  String get webSelectChatOrChannel =>
+      'Sanawdan söhbeti ýa-da kitap klubyny saýlaň.';
 
   @override
   String get webSelectCover => 'Garawul diňi saýlaň';
@@ -17112,7 +17114,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get webUploadAudioBtn => 'Awdýo yukla';
 
   @override
-  String get webUploadChannelImage => 'Kanal suratyny yukla';
+  String get webUploadChannelImage => 'Kitap klubynyň suratyny ýükle';
 
   @override
   String get webUploadCoverImage => 'Garawul diňi suratyny ýükläň';
@@ -17468,10 +17470,10 @@ class AppLocalizationsTk extends AppLocalizations {
       'Ýazgyçy pul puly we pul satyn aljysy';
 
   @override
-  String get webWritingCalendar => 'Ýazgyly kalendar';
+  String get webWritingCalendar => 'Ýazuw senenamasy';
 
   @override
-  String get webWritingStreak => 'Ýazgylary ýazmak';
+  String get webWritingStreak => 'Ýazuw tapgyry';
 
   @override
   String get webWritingStyleFieldLabel => 'Ýazgylary ýazmak usuly';
@@ -17702,7 +17704,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get wrappedWriterSoul => 'Ýazgyçynyň jany';
 
   @override
-  String get wrappedWriterSoulDesc => 'ýazylan sözler';
+  String get wrappedWriterSoulDesc => 'ýazylan söz';
 
   @override
   String wrappedYourYear(int year) {
@@ -18244,7 +18246,7 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Sizde öňden bir kanal bar, ýöne siz diňe bir kanal döredip bilersiňiz.';
+      'Siziň eýýäm kitap klubyňyz bar. Diňe bir mugt klub döredip bilersiňiz.';
 
   @override
   String get zirveOdakClimax => 'Ýokarda agzalan möhlet (klimak)';
@@ -18496,7 +18498,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get webManageInApp => 'Ýaryş ýoly bilen dolanyň';
 
   @override
-  String get webMessages => 'Mesejler we kanallar';
+  String get webMessages => 'Hatlar we Kitap klublary';
 
   @override
   String get webMoodLabel => 'Okuw ruhuny';
@@ -19845,7 +19847,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get noDescriptionProvided => 'Düşündiriş berilmedi.';
 
   @override
-  String get unnamedChannel => 'Atsyz kanal';
+  String get unnamedChannel => 'Atsyz kitap kluby';
 
   @override
   String get noDescriptionShort => 'Düşündiriş ýok';
@@ -20303,4 +20305,2458 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Meýletin';
+
+  @override
+  String get ageDeclarationTitle => 'Ýaşyňyzy tassyklaň';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Size degişli diňe bir beýannamany saýlaň. Dowam etmek üçin birini saýlamaly.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      '13 ýaşymyň ýa-da ondan uludygynyň dogrudygyny tassyklaýaryn.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Programmany ulanyp bilersiňiz, ýöne 18+ diýlip bellenen hekaýalar gulply galar.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      '18 ýaşymyň ýa-da ondan uludygynyň dogrudygyny tassyklaýaryn.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Bu 18+ diýlip bellenen hekaýalary açýar. Diňe size degişli hakykat bolsa saýlaň.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Bu hekaýada 18+ belligini talap edip biljek ulular üçin sözler bolup biler. Neşir etmezden öň 18+ diýip belläň ýa-da teksti üýtgediň.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Şu habar berlen mazmuny okyjylardan gizlemelimi? Bölüm baradaky habar tutuş hekaýany gizleýär. Soňra dikeldip bilersiňiz.';
+
+  @override
+  String get adminModerationRestore => 'Mazmuny dikelt';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Gorag sanawyna eýeriň';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13-17 ýaş aralygyndaky ulanyjylaryň howpsuzlygy üçin yzarlaýjylar we aşakdaky sanawlar şahsy we diňe hasabyň eýesine görünýär.';
+
+  @override
+  String get updatesAndNews => 'Täzelenmeler we habarlar';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platforma çalşygy, neşirler we resmi bildirişler';
+
+  @override
+  String get updatesFilterAll => 'Hemmesi';
+
+  @override
+  String get updatesCategoryUpdate => 'Täzelen';
+
+  @override
+  String get updatesCategoryFeature => 'Täze aýratynlyk';
+
+  @override
+  String get updatesCategoryNews => 'Habarlar';
+
+  @override
+  String get updatesCategoryMaintenance => 'Üns beriň';
+
+  @override
+  String get updatesEmptyTitle => 'Siziň hemmäňiz tutuldyňyz';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Bu ýerde täze platforma täzelenmeleri, aýratynlyklary we resmi bildirişler peýda bolar.';
+
+  @override
+  String get updatesNewBadge => 'T NEWZE';
+
+  @override
+  String get updatesPinnedBadge => 'PINNED';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Diliňiz üçin awtomatiki terjime edildi';
+
+  @override
+  String get updatesMarkAllRead => 'Hemmesini okaň';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Usershli ulanyjylara itergi habarnamasyny iberiň';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      '60 dilde lokallaşdyrylan itek habarnamasyny berýär';
+
+  @override
+  String get updatesPublishButton => 'Neşir et we terjime et (60 dil)';
+
+  @override
+  String get updatesTranslatingProgress => '60 dile terjime etmek ...';
+
+  @override
+  String get updatesAdminTabFeed => 'Habarlar we täzelenmeler';
+
+  @override
+  String get updatesAdminTabPopups => 'Açylýan bannerler';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Wersiýa belligi (islege görä, meselem v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Topokara basyň';
+
+  @override
+  String get updatesPushSentLabel => 'Iberildi';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Göni habarlaşma çagalaryň howpsuzlygy düzgünleri ýa-da ulanyjynyň gizlinlik sazlamalary bilen çäklendirilýär.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Gizlinlik we Howpsuzlyk';
+
+  @override
+  String get dmPolicyTitle => 'Kim göni habar iberip biler?';
+
+  @override
+  String get dmPolicyEveryone => 'Hemmeler';
+
+  @override
+  String get dmPolicyFollowing => 'Meniň yzarlaýan adamlarym';
+
+  @override
+  String get dmPolicyNone => 'Hiç kim';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Meniň yzarlaýanlarymy we aşakdaky sanawlary gizläň';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Diňe aşakdaky sanawlaryňyzy görüp bilersiňiz (13-17 ýaş aralygynda elmydama işledilýär).';
+
+  @override
+  String get mutedTagsTitle => 'Sessiz bellikler';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Bu bellikleri öz içine alýan hekaýalary açyş maglumatlaryňyzdan gizläň.';
+
+  @override
+  String get mutedTagsInputHint => 'Bellik goşuň (meselem, elhençlik, gyryjy)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Ortaça arhiw';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AWTO-KWARANTINE';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Gizlemek we arhiwlemek';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Karantinden dikelt';
+
+  @override
+  String get adminContentHiddenArchived => 'Mazmuny gizlenen we arhiwlenen.';
+
+  @override
+  String get adminContentRestored => 'Mazmuny karantinden dikeldildi.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Lider tagtalaryny täzeden guruň';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Lider tagtalary arassalandy.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Göni ulanyjy habarnamasy we profil abatlamak';
+
+  @override
+  String get adminRepairProfilesBtn => 'Ingitirilen profilleri bejermek';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Nädogry aýratynlykly şahsyýetnamalary arassalaň';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Aýratyn arassalama tamamlandy';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Baş sahypanyň redaktorynyň saýlama bölümini görkeziň';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Ulanyjy okamak sanawlaryndan import';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Programma wersiýasy, dükan baglanyşyklary we söwda markasy';
+
+  @override
+  String get adminEconomySettingsTitle => 'Ykdysadyýet sazlamalary';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Bellenen paketleri guruň';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Tölegli bölümleri göçüriň';
+
+  @override
+  String get accountSuspendedTitle => 'Hasap togtadyldy';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Kodeks jemgyýetiniň görkezmeleriniň bozulmagy sebäpli hasabyňyz togtadyldy.';
+
+  @override
+  String get adminCmdCenterTitle => 'Buýruk merkezi';
+
+  @override
+  String get adminCmdStories => 'Hekaýalar';
+
+  @override
+  String get adminCmdCommunity => 'Jemgyýet';
+
+  @override
+  String get adminCmdRegistries => 'Ulanyjy atlary we bellikleri';
+
+  @override
+  String get adminCmdLedger => 'Şaýy pullar';
+
+  @override
+  String get adminCmdAuditLogs => 'Gözegçilik surnallary';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Ulanyjy sanksiýalary we ýaş howpsuzlygy';
+
+  @override
+  String get adminDeletedUsersTab => 'Öçürilen ulanyjylar';
+
+  @override
+  String get adminManageUserBtn => 'Dolandyr';
+
+  @override
+  String get webAdminUserSuspendedMsg => 'Hasap togtadyldy we Auth ýatyryldy.';
+
+  @override
+  String get webAdminUserUnbannedMsg => 'Asma ýatyryldy we Auth dikeldildi.';
+
+  @override
+  String get storePackDesc50 =>
+      'Ilkinji tölegli baplaryňyzy açyň we halaýan awtorlary goldaň.';
+
+  @override
+  String get storePackDesc100 =>
+      'Bir teňňä 5% tygşytlamak bilen dowam edýän seriallary rahat okaň.';
+
+  @override
+  String get storePackDesc500 =>
+      '10% tygşytlamak bilen doly romanlar we ýazyjy abunalary üçin amatly.';
+
+  @override
+  String get storePackDesc1000 =>
+      '15% tygşytlamak bilen höwesli okyjylar üçin iň gowy baha ýygnaýjy paket.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Mahabatsyz okamak, +45 aýlyk bonus teňňeleri we aýratyn PRO tölegleri.';
+
+  @override
+  String get storePerMonth => '/ aý';
+
+  @override
+  String get chatV2PrimaryTab => 'Esasy';
+
+  @override
+  String get chatV2RequestsTab => 'Haýyşlar';
+
+  @override
+  String get chatV2UnreadFilter => 'Okalmadyk';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arhiwlenen';
+
+  @override
+  String get chatV2SearchChatsHint =>
+      'Söhbetdeşlikleri ýa-da adamlary gözle...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Söhbetdeşlikde gözle...';
+
+  @override
+  String get chatV2Online => 'Häzir işjeň';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Soňky görlen wagty: $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Söhbeti berkit';
+
+  @override
+  String get chatV2UnpinChat => 'Berkitmäni aýyr';
+
+  @override
+  String get chatV2MuteChat => 'Sesini öçür';
+
+  @override
+  String get chatV2UnmuteChat => 'Sesini aç';
+
+  @override
+  String get chatV2ArchiveChat => 'Arhiwle';
+
+  @override
+  String get chatV2UnarchiveChat => 'Arhiwden çykar';
+
+  @override
+  String get chatV2MarkRead => 'Okalan hökmünde belle';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Habar haýyşy';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Bu söhbeti Esasy bölüme geçirmek we okaldy belligini paýlaşmak üçin kabul ediň.';
+
+  @override
+  String get chatV2AcceptRequest => 'Kabul et';
+
+  @override
+  String get chatV2DeclineRequest => 'Ret et';
+
+  @override
+  String get chatV2DeleteForMe => 'Özüm üçin poz';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Hemmeler üçin poz';
+
+  @override
+  String get chatV2ShareStory => 'Hekaýa paýlaş';
+
+  @override
+  String get chatV2ShareQuote => 'Sitata paýlaş';
+
+  @override
+  String get chatV2PickStoryTitle => 'Paýlaşmak üçin hekaýa saýlaň';
+
+  @override
+  String get chatV2QuoteHint => 'Halaýan setiriňizi ýa-da sitataňyzy ýazyň...';
+
+  @override
+  String get chatV2CaptionHint => 'Düşündiriş goş...';
+
+  @override
+  String get chatV2RecordingVoice => 'Ýazylýar...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Sesli habarlar üçin mikrofon rugsady gerek.';
+
+  @override
+  String get chatV2ChatInfo => 'Söhbet maglumaty';
+
+  @override
+  String get chatV2SharedMedia => 'Paýlaşylan media we hekaýalar';
+
+  @override
+  String get chatV2NoSharedMedia => 'Entek paýlaşylan media ýok.';
+
+  @override
+  String get chatV2Copied => 'Alyş-çalyş buferine göçürildi';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count täze';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Hasabyň howpsuzlyk ýa-da gizlinlik sazlamalary sebäpli göni habarlaşmak elýeterli däl.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Howpsuzlygyňyz üçin telefon belgilerini ýa-da daşarky söhbet baglanyşyklaryny paýlaşmak rugsat berilmeýär.';
+
+  @override
+  String get chatV2LoadOlder => 'Öňki habarlary ýükle';
+
+  @override
+  String get audioV2StudioTitle => 'Ses studiýasy';
+
+  @override
+  String get audioV2StepRecord => 'Ýazga al';
+
+  @override
+  String get audioV2StepMaster => 'Studiýa miksi';
+
+  @override
+  String get audioV2StepPublish => 'Neşir et';
+
+  @override
+  String get audioV2ImportAudio => 'Ses import et';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — neşir etmezden öň redaktirläň we mastering ediň';
+
+  @override
+  String get audioV2PresetsTitle => 'Bir basyşly studiýa sazlamalary';
+
+  @override
+  String get audioV2PresetOriginal => 'Asyl nusga';
+
+  @override
+  String get audioV2PresetBroadcast => 'Ýaýlym Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Mylaýym audiokitap';
+
+  @override
+  String get audioV2PresetDeepClean => 'Çuň arassalama';
+
+  @override
+  String get audioV2PresetCinematic => 'Kinematografik';
+
+  @override
+  String get audioV2CompareOriginal => 'Asyl nusga';
+
+  @override
+  String get audioV2CompareMastered => 'Mastering edilen';
+
+  @override
+  String get audioV2NoiseLevel => 'Arka ses gohuny arassalamak';
+
+  @override
+  String get audioV2NoiseOff => 'Öçük';
+
+  @override
+  String get audioV2NoiseLight => 'Ýeňil';
+
+  @override
+  String get audioV2NoiseStudio => 'Studiýa';
+
+  @override
+  String get audioV2NoiseMax => 'Iň ýokary';
+
+  @override
+  String get audioV2LoudnessNorm => 'Awto ses derejesi (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Ýaýlym ses derejesini deňlemek we zaýalanma garşy çäklendiriji';
+
+  @override
+  String get audioV2TrimSection => 'Başyny we soňuny kes';
+
+  @override
+  String get audioV2TrimStart => 'Başy';
+
+  @override
+  String get audioV2TrimEnd => 'Soňy';
+
+  @override
+  String get audioV2ClipWarning => 'KLIP';
+
+  @override
+  String get audioV2InputLevel => 'Giriş derejesi';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Studiýa masteringi ulanyldy';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Ses işlemek şowsuz boldy: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Ses';
+
+  @override
+  String get audioV2ReadAlongMode => 'Bilelikde oka';
+
+  @override
+  String get audioV2SleepTimer => 'Uky taýmeri';
+
+  @override
+  String get audioV2NarratorSelect => 'Seslendiriji';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Ses studiýasy';
+
+  @override
+  String get audioV2ResetEffects => 'Aslyna getir';
+
+  @override
+  String get audioV2RenderPreview => 'Işle we öňünden diňle';
+
+  @override
+  String get commentV2Title => 'Teswirler';
+
+  @override
+  String get commentV2FilterAll => 'Hemmesi';
+
+  @override
+  String get commentV2FilterQuoted => 'Sitataly';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Abzas $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Sitata getirmek üçin bapdan tekst saýlaň ýa-da pikiriňizi paýlaşyň...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Teswir ýazyň...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return '$name üçin jogap ýazyň...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return '$name üçin jogap';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Saýlanan bölek';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Teswir ýaz';
+
+  @override
+  String get commentV2ActionLike => 'Halamak';
+
+  @override
+  String get commentV2ActionReply => 'Jogap ber';
+
+  @override
+  String get commentV2ActionReport => 'Şikaýat et';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Jogaplary gör ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Jogaplary gizle';
+
+  @override
+  String get commentV2LoadMore => 'Köne teswirleri ýükle';
+
+  @override
+  String get commentV2AuthorBadge => 'Awtor';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Gaýtadan paýlaşmazdan ozal bir salym garaşyň.';
+
+  @override
+  String get commentV2ReportTitle => 'Teswirden şikaýat et';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam ýa-da mahabat';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Yzarlama ýa-da ýigrenç sözleri';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Bellenmedik spoýler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Ýerliksiz mazmun';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Sag boluň. Teswir barlag üçin iberildi.';
+
+  @override
+  String get clubV2TabTitle => 'Kitap kluby';
+
+  @override
+  String get clubV2MyClubs => 'Goşulanlarym';
+
+  @override
+  String get clubV2Discover => 'Açyş et';
+
+  @override
+  String get clubV2CatAll => 'Ählisi';
+
+  @override
+  String get clubV2CatGeneral => 'Umumy';
+
+  @override
+  String get clubV2CatFantasy => 'Fantaziýa';
+
+  @override
+  String get clubV2CatRomance => 'Romantika';
+
+  @override
+  String get clubV2CatSciFi => 'Ylmy fantastika';
+
+  @override
+  String get clubV2CatMystery => 'Syrly';
+
+  @override
+  String get clubV2CatWriters => 'Ýazyjylar';
+
+  @override
+  String get clubV2CategoryLabel => 'Klub kategoriýasy';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '\"$query\" boýunça kitap kluby tapylmady.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Goşuldy';
+
+  @override
+  String get clubV2LoadMore => 'Has köp klub ýükle';
+
+  @override
+  String get clubV2CurrentBook => 'Häzir okalýar';
+
+  @override
+  String get clubV2SetBook => 'Klup kitabyny berkit';
+
+  @override
+  String get clubV2ClearBook => 'Kitaby aýyr';
+
+  @override
+  String get clubV2BookPlaceholder => 'Hekaýanyň adyny gözle...';
+
+  @override
+  String get clubV2RoomsTitle => 'Otaglar';
+
+  @override
+  String get clubV2CreateRoom => 'Täze otag';
+
+  @override
+  String get clubV2RoomGeneral => 'umumy';
+
+  @override
+  String get clubV2FloodCooldown => 'Habarlaryň arasynda 2 sekunt garaşyň.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Howpsuzlygyňyz üçin klub söhbetdeşliginde daşarky baglanyşyklar we telefon belgileri petiklenendir.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Köne habarlary ýükle';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Mikrofondan hiç hili ses ýazylmady (sessiz ýazgy). Ulgam mikrofonyňyzy barlaň ýa-da Ses studiýasynda başga mikrofon saýlaň.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Bu mikrofondan ses tapylmady. Ýokarda başga Mikrofona geçip görüň ýa-da ulgamyň mikrofon sazlamalaryny barlaň.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Sahnalar';
+
+  @override
+  String get interactiveV2MapTab => 'Akym kartasy';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Oýun synagy';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Interaktiw hekaýaňyzy guruň';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Sahnalary ýazyň, okyjy üçin 4-e çenli saýlaw goşuň we her saýlawy indiki sahna ýa-da soňuna baglaň.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Çalt 3 sahnaly başlangyç';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Derrew redaktirläp biljek 2 saýlawly we 2 soňly taýýar Başlangyç sahnasyny döredýär.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Ilkinji sahnany ýazyň';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Täze sahna';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Neşir etmäge taýýar';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count baglanmadyk saýlaw';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning => 'Azyndan 1 soňky sahna goşuň';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Sahnanyň roly';
+
+  @override
+  String get interactiveV2RoleStart => 'Başlangyç';
+
+  @override
+  String get interactiveV2RoleScene => 'Sahna';
+
+  @override
+  String get interactiveV2RoleEnding => 'Soňy';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Soňy görnüşi';
+
+  @override
+  String get interactiveV2EndingGood => 'Gowy soň';
+
+  @override
+  String get interactiveV2EndingBad => 'Garaňky soň';
+
+  @override
+  String get interactiveV2EndingSecret => 'Gizlin soň';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klassik soň';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Döret we indiki sahnany ýaz';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Bar bolany bagla';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Sahnany aç';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total soň tapyldy';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Ädim $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Baglanmadyk sahnalar';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Her sahnada iň köpi 4 saýlaw';
+
+  @override
+  String get settingsV2SearchHint => 'Sazlamalary gözle...';
+
+  @override
+  String get settingsV2SectionAccount => 'Hasap we Profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Dil we Mazmun';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Daşky görnüş we Okamak';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Gizlinlik, Howpsuzlyk we Duýduryşlar';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Ýat, Goldaw we Hukuk';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Programma dili';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Enjamyň dili (Awtomatiki)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Hekaýa mazmunynyň dili';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Ähli diller';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '13–17 ýaş aralygy üçin goralan. Ulular (+18) üçin mazmun hemişelik gizlenendir.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Bildiriş sazlamalary';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Haýsy duýduryşlary almak isleýändigiňizi saýlaň';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Täze bölümler we täzelenmeler';
+
+  @override
+  String get settingsV2NotifComments => 'Teswirler we jogaplar';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Göni habarlar';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Kitap klublary';
+
+  @override
+  String get settingsV2NotifFollowers => 'Täze yzarlaýjylar we halamalar';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Platforma täzelikleri we täzelenmeleri';
+
+  @override
+  String get settingsV2NotifStreak => 'Okamak we ýazmak ýatlatmalary';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Adaty okamak şrift ölçegi';
+
+  @override
+  String get settingsV2ReadingSampleText => 'Her hekaýa täze bir älemi açýar.';
+
+  @override
+  String get settingsV2CacheTitle => 'Ýat we Keş';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Keşlenen suratlary we wagtlaýyn faýllary arassalaň';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Keşi arassala';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Keş üstünlikli arassalandy.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Maglumatlarymy göçürip al (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Profiliňizi we sazlamalaryňyzy JSON görnüşinde eksport ediň';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Hasap maglumatlaryňyzyň eksporty taýýar.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Goldaw ýüzlenmesini ýa-da näsazlyk habaryny iber';
+
+  @override
+  String get settingsV2SupportSubjectHint => 'Tema (mys. Ses aýtdyrmak, Hasap)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Meseleňizi ýa-da teklibiňizi jikme-jik beýan ediň...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Goldaw ýüzlenmäňiz iberildi. Gysga wagtda jogap bereris!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Köp soralýan 30 soragdan gözle...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'E-poçtany göçür';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Parolyňyz täzelendi.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'OKYJY STOLY';
+
+  @override
+  String get libraryV2ResumeReading => 'Okamagy dowam etdir';
+
+  @override
+  String get libraryV2ResumeAudio => 'Audiony dowam etdir';
+
+  @override
+  String get libraryV2StatSaved => 'Ýatda saklanan';
+
+  @override
+  String get libraryV2StatInProgress => 'Dowam edýän';
+
+  @override
+  String get libraryV2StatCompleted => 'Tamamlanan';
+
+  @override
+  String get libraryV2TabSaved => 'Ýatda saklanan';
+
+  @override
+  String get libraryV2TabHistory => 'Taryh';
+
+  @override
+  String get libraryV2TabLists => 'Sanawlar';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Oflaýn';
+
+  @override
+  String get libraryV2FilterAll => 'Ählisi';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktiw';
+
+  @override
+  String get libraryV2SortRecent => 'Ýaňy okalanlar';
+
+  @override
+  String get libraryV2SortAdded => 'Ýaňy goşulanlar';
+
+  @override
+  String get libraryV2SortTitle => 'Ady A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'ŞU GÜN';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ŞU HEPDE';
+
+  @override
+  String get libraryV2GroupEarlier => 'ÖŇÜRÄK';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Taryhdan aýyr';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Okamak taryhyny arassala';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Bu kitaphanaňyzda ýatda saklanan kitaplary gorap saklap, diňe okamak taryhyňyzy arassalaýar.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Kitaphanaňyzda gabat gelýän hekaýa tapylmady.';
+
+  @override
+  String get libraryV2ResetFilters => 'Süzgüçleri täzele';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Göçürilen bölümler';
+
+  @override
+  String get helpV2Badge => 'KÖMEK MERKEZI';
+
+  @override
+  String get helpV2Headline => 'Bu gün size nähili kömek edip bileris?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Gollanmalary, aýratynlyklary ýa-da soraglary gözläň...';
+
+  @override
+  String get helpV2CatAll => 'Ähli temalar';
+
+  @override
+  String get helpV2CatReading => 'Okamak & Kitaphana';
+
+  @override
+  String get helpV2CatWriting => 'Ýazmak & Studiýa';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio & Interaktiw';
+
+  @override
+  String get helpV2CatMonetization => 'Teňňeler & Tölegler';
+
+  @override
+  String get helpV2CatAccountSafety => 'Hasap & 13–17 Howpsuzlyk';
+
+  @override
+  String get helpV2CatCommunity => 'Klublar & Jemgyýet';
+
+  @override
+  String get helpV2CatTechnical => 'Tehniki & Moderasiýa';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Interaktiw şahalanýan hekaýalar nähili işleýär?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Studiýada saýlamalar, göni akym kartasy, synag görnüşi we birnäçe jemleme (Gowy, Garaňky, Gizlin ýa-da Klassiki) bilen şahalanýan sahnalary döretmek üçin Interaktiw formaty saýlaň.';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Kitap klublary näme we oňa nädip goşulyp bilerin?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Kitap klublary okyjylara Hepdäniň kitabyna ses bermäge, bölümleri bilelikde ara alyp maslahatlaşmaga we Kitap klublary menýusyndan klub bildirişlerini yzarlamaga mümkinçilik berýär.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex 13–17 ýaşly ulanyjylary nähili goraýar?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 ýaş üçin uly ýaşlylar (+18) mazmuny hemişelik gulplanýar, yzarlaýjylar we yzarlanýanlar sanawy berk gizlin saklanýar hem-de 18+ hasaplar bilen göni hat alyşmalar petiklenýär.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Ýazyjy abunalyklary we ýörite bölüm nyrhlary nähili işleýär?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Laýyk awtorlar Hekaýa sazlamalarynda köpçülikleýin açmak arzanladyşlary bilen tölegli bölümleri işjeňleşdirip bilerler we ýörite teňňe nyrhy hem-de irki giriş artykmaçlyklary bilen aýlyk Ýazyjy abunalygyna ýüz tutup bilerler.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Audio gürrüň bermeleri nädip ýazga alyp ýa-da ýükläp bilerin?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Şowhuny arassalamak we göni ses tolkuny bilen ýazga almak üçin bölüm redaktorynyň içindäki Audio Studiýany açyň ýa-da öz MP3/WAV/M4A faýlyňyzy ýükläň.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Birnäçe ýazyjy bir hekaýany bilelikde ýazyp bilermi?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Hawa! Studiýadaky Şärik awtorlar goýmasyndan şärik awtorlary çagyryň — çagyrylan ýazyjylar bölüm garalamalaryny taýýarlap biler, siz bolsa eýeçiligi we wersiýa taryhynyň gözegçiligini saklarsyňyz.';
+
+  @override
+  String get liveSupportTitle => 'Göni goldaw';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Degişli hünärmenler topary bilen göni baglanyşyň';
+
+  @override
+  String get liveSupportStartBtn => 'Göni goldawy başlat';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Siziň işjeň göni goldaw söhbetiňiz bar';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Göni çaty aç';
+
+  @override
+  String get liveSupportSelectCategory => 'Goldaw kategoriýasyny saýlaň';
+
+  @override
+  String get liveSupportCatAccount => 'Hasap, Giriş & Howpsuzlyk';
+
+  @override
+  String get liveSupportCatBilling => 'Teňňeler, Abunalyklar & Tölegler';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Şikaýatlar, Awtorlyk hukugy (DMCA) & Arzalar';
+
+  @override
+  String get liveSupportCatTechnical => 'Tehniki näsazlyk & Audio Studiýa';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Kitap klublary, Maslahatlar & Nyşanlar';
+
+  @override
+  String get liveSupportCatGeneral => 'Umumy sorag & Teklip';
+
+  @override
+  String get liveSupportStatusWaiting => 'Hünärmene garaşylýar';
+
+  @override
+  String get liveSupportStatusInProgress => 'Hünärmen birikdi';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Jogap berildi — Size garaşylýar';
+
+  @override
+  String get liveSupportStatusClosed => 'Ýapyk';
+
+  @override
+  String get liveSupportStatusResolved => 'Çözüldi';
+
+  @override
+  String get liveSupportMessageHint => 'Goldaw gullugyna hatyňyzy ýazyň...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Çaty tamamla';
+
+  @override
+  String get liveSupportRatePrompt => 'Goldaw tejribäňiz nähili boldy?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Ýüz tutmalarym';
+
+  @override
+  String get liveSupportFaqTab => 'Bilim bazasy';
+
+  @override
+  String get liveSupportEmptyTickets => 'Entek goldaw ýüz tutmalaryňyz ýok.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Dolandyryş Studiýasy';
+
+  @override
+  String get adminV2ModOverview => 'Umumy syn & Ýagdaý';
+
+  @override
+  String get adminV2ModLiveSupport => 'Göni goldaw stoly';
+
+  @override
+  String get adminV2ModModeration => 'Ynam & Moderasiýa';
+
+  @override
+  String get adminV2ModFinance => 'Maliýe & Dükan';
+
+  @override
+  String get adminV2ModEditorial => 'Redaksiýa & Tassyknamalar';
+
+  @override
+  String get adminV2ModCommunity => 'Jemgyýet & Klublar';
+
+  @override
+  String get adminV2ModUsers => 'Ulanyjylar & Analitika';
+
+  @override
+  String get adminV2ModSystemRbac => 'Ulgam, Rollar & Audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Super administrator';
+
+  @override
+  String get adminV2RoleSupport => 'Goldaw hünärmeni';
+
+  @override
+  String get adminV2RoleModeration => 'Moderasiýa administratory';
+
+  @override
+  String get adminV2RoleFinance => 'Maliýe we tölegler administratory';
+
+  @override
+  String get adminV2RoleEditorial => 'Redaksiýa administratory';
+
+  @override
+  String get adminV2RoleCommunity => 'Jemgyýet administratory';
+
+  @override
+  String get adminV2ClaimTicket => 'Ýüz tutmany al';
+
+  @override
+  String get adminV2TransferTicket => 'Kategoriýany geçir';
+
+  @override
+  String get adminV2ResolveTicket => 'Çözüldi diýip belle';
+
+  @override
+  String get adminV2InspectRequester => 'Ýüz tutujynyň diagnostikasy';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Çäklendirilen giriş: Diňe bu işjeň ýüz tutma seredýän wagtyňyz görünýär. Her bir görme hasaba alynýar.';
+
+  @override
+  String get adminV2WaitingQueue => 'Garaşýan nobat';
+
+  @override
+  String get adminV2MyActiveTickets => 'Işjeň ýüz tutmalarym';
+
+  @override
+  String get adminV2ClosedTickets => 'Çözülen / Ýapyk';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Işgär rollary & Goldaw kategoriýalary';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Her administratoryň diňe öz ygtyýarly iş meýdanyny görmegi üçin iň az hukukly rollary belläň.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Işgär rollaryny ýatda sakla';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Işgär rollary täzelendi we howpsuzlyk nyşanlary utgaşdyryldy.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Bu modula girmäge ygtyýaryňyz ýok.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Jemlenen statistikany täzele';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV eksport et';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Aýlyk';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Ýyllyk';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Okyjy arhetipi';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Gije sahypa öwüriji';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Bölüm marafonçysy';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Dünýä binagäri';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Alaw goragçysy';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Žanr bilermeni';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Hekaýa gözlegçisi';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count doly romana deň';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Goldanan awtorlar';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Siz $authors awtory $coins Codex Coin bilen goldadyňyz';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Paýlaş we +5 Bonus Coin al';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped paýlaşma bonusy alyndy';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Halaýan awtoryňyz';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Hekaýa DNK-sy';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'sag';
+
+  @override
+  String get ecoV2LbWeekly => 'Şu hepde';
+
+  @override
+  String get ecoV2LbMonthly => 'Şu aý';
+
+  @override
+  String get ecoV2LbAllTime => 'Ähli wagt';
+
+  @override
+  String get ecoV2LbTabXp => 'XP we Dereje';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Iň uzyn tapgyrlar';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Iň gowy goldawçylar';
+
+  @override
+  String get ecoV2LbYourRank => 'Siziň ornuňyz';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Her ýekşenbede hepdelik Top 10 Bonus Coin we 7 günlük lawr çarçuwasyny gazanýar';
+
+  @override
+  String get ecoV2LbNewBadge => 'TÄZE';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Ösüş we höwes';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Gündelik ýumuşlar';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Gündelik sandygy al (+2 Bonus Coin)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Şu gün 10 minut okaň';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Şu gün 1 bölümi tamamlaň';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      '150 söz ýazyň ýa-da 1 teswir galdyryň';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Okamak tapgyry';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Ýazmak tapgyry';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Mugt tapgyr doňdurmany ulan ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 sag 2x XP güýçlendiriji (15 Coin)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Gündelik maksat';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Marafon çäresini döret';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Göni okamak sprinti';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Sprinti başlat';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Bellige al (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klub soragnama-lary';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Soragnama döret';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Aýyň kitaby ses berlişigi';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Spoýleri görmek üçin basyň';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Açmak üçin otag parolyny giriziň';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Otag paroly nädogry';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Saýlanan awtora sowgat ber';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Cody\'s-de paýlaş';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Suratlara ýazdyr';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Kitap daşlygynyň fony';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Hekaýa';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Akym';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Inedördül';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody-ni öňe çykar';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'SAÝLANAN';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody barada şikaýat et';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Awtora sowgat';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Yzarlanýanlar';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Siziň üçin';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Ses we sesli bellikler';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Bölümleri tertiple';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Neşiri meýilleşdir';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Şärikli awtoryň girdeji paýy (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus taryh (PRO / Bilet)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Açyljak bölümi #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Gatnaşyklar tory';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Kartany aýyr';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1 OKAMADAN HAKYKY ANALİTİKA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Öňki maglumatlary sazla';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Tamamlama derejesi';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Ort. okamak wagty';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Arassa Coin girdejisi';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => 'Bölümde saklanma we töleg guýgusy';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Tölegli Coin (70%) we Bonus Coin (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Platformalar we okamak düzgünleri';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Iň işjeň okamak sagatlary (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Gapjygy aç';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Göni goldaw ýüzlenmesi garaşýar!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'Göni goldaw hünärmeni goşuldy';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName häzir siziň ýüzlenmäňiz boýunça kömek edýär.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Göni goldawdan jogap';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Göni goldaw haty';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Göni goldaw ýüzlenmesi geçirildi';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Tassyklanan ýazyjy nyşany makullandy!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Ýazyjy abunalyklary işjeňleşdirildi!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Gutlaýarys! Arzaňyz makullandy we işjeňleşdirildi.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Arza barada täzelenme';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Arzaňyz häzirki wagtda makullanyp bilinmedi.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Hepdelik öňdebaryjylar #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Gutlaýarys! Siz +$coins bonus teňňe we 7 günlük lawr çarçuwasyny gazandyňyz.';
+  }
+
+  @override
+  String get active => 'Işjeň';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Häzir hasabyňyzyň jikme-jikliklerini barlaýarys.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Meseläni gaýtalamak üçin ekran suratyny ýa-da takyk ädimleri paýlaşyp bilersiňizmi?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Bu mesele biziň tarapymyzdan düzedildi — sahypany täzeläp barlaň.';
+
+  @override
+  String get adminV2KpiCommunity =>
+      'KITAP KLUBLARY WE ARA ALYP MASLAHATLAŞMALAR';
+
+  @override
+  String get adminV2KpiPendingReports => 'GARAŞÝAN ŞIKAÝATLAR';
+
+  @override
+  String get adminV2KpiTotalUsers => 'JEMI ULANYJYLAR';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'GARAŞÝAN GÖNI GOLDAW';
+
+  @override
+  String get adultContentLabel => 'Doly elýeterlilik';
+
+  @override
+  String get audioEqMid => 'Orta ýygylyk';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 yza sanaw';
+
+  @override
+  String get audioV2DefaultMic => 'Bellenen mikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofon $n';
+  }
+
+  @override
+  String get audioVolume => 'Ses derejesi';
+
+  @override
+  String get block => 'Petikle';
+
+  @override
+  String get codexWrappedTitle => 'Edebi ýylyňyzyň jemlemesi';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Has köp jogap ýükle';
+
+  @override
+  String get contents => 'Mazmuny';
+
+  @override
+  String get currentBalance => 'Häzirki balans';
+
+  @override
+  String get deletedAccount => 'Öçürilen hasap';
+
+  @override
+  String get dismissed => 'Şikaýat ret edildi we audit bellendi.';
+
+  @override
+  String get followersRequirement => 'Yzarlaýjylar';
+
+  @override
+  String get free => 'Mugt';
+
+  @override
+  String get girisYap => 'Ulgama gir';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Kategoriýa boýunça ýöriteleşen goldaw hünärmenleri bilen göni habarlaşyň we ýüzlenmeleriňizi real wagtda yzarlaň.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex Kömek we Göni goldaw merkezi';
+
+  @override
+  String get helpCenterLiveBadge => 'GÖNI GOLDAW';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Göni goldawy başlat';
+
+  @override
+  String get hidePassword => 'Paroly gizle';
+
+  @override
+  String get leaderboardKeepReading =>
+      'Iň gowy 25-lige girmek üçin dowam ediň!';
+
+  @override
+  String get libraryV2SavedTab => 'Ýatda saklananlar';
+
+  @override
+  String get liveSupport => 'Göni goldaw merkezi';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Howpsuz tertip';
+
+  @override
+  String get myFeedback => 'Soňky hatlaryňyz';
+
+  @override
+  String get noReadingHistory => 'Entek okamak taryhy ýok';
+
+  @override
+  String get optional => 'Hökmany däl';
+
+  @override
+  String get paid => 'Tölegli';
+
+  @override
+  String get pending => 'Garaşýar';
+
+  @override
+  String get profileUnavailable => 'Profil elýeterli däl';
+
+  @override
+  String get refresh => 'Täzele';
+
+  @override
+  String get resolved => 'Şikaýat çözüldi we audit bellendi.';
+
+  @override
+  String get retry => 'Gaýtadan synanyş';
+
+  @override
+  String get showPassword => 'Paroly görkez';
+
+  @override
+  String get storyRequirement => 'Neşir edilen hekaýalar';
+
+  @override
+  String get topUp => 'Balansy doldur';
+
+  @override
+  String get updatesSubtitle =>
+      '60 dilde resmi Codex platformasynyň täzelenmeleri, täze mümkinçilikler, goýberiliş bellikleri we jemgyýetçilik bildirişleri.';
+
+  @override
+  String get updatesTitle => 'Täzelenmeler we täzelikler';
+
+  @override
+  String get viewsRequirement => 'Jemi görülme';
+
+  @override
+  String get webAddedLabel => 'Goşuldy';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Hekaýa eýýäm bu dil üçin Redaktoryň saýlamalarynda bar.';
+
+  @override
+  String get webAdminAppVersionTab => 'Programma wersiýasy we amallar';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Arza makullandy, ulanyjy habarly edildi we audit bellendi.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Arza ret edildi, ulanyjy habarly edildi we audit bellendi.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Bu köne arhiw ýazgysynda serwerde dikeltmek üçin baglanan reportId ýok.';
+
+  @override
+  String get webAdminBanAppealTag => 'Petikleme şikaýaty';
+
+  @override
+  String get webAdminBanUserBtn => 'Ulanyjyny petikle';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Şikaýat edilen ulanyjyny petikle / wagtlaýyn togtat';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Serwer tarapynda migrateBookClubsToChannels işledilsinmi? Şol bir ID-li bar bolan klublar ygtybarly geçiler.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Geçirilen kitap klublary: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Köne kitap klublaryny geçir';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Petiklendi: Öz hasabyňyzy ýa-da işgär/administrator hasabyny öçürip bilmersiňiz.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Teňňe üýtgemesi (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Bu moderasiýa arhiw ýazgysyny öçürmelimi?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Bu şikaýaty hemişelik öçürmelimi (serwer tarapynda audit edilýär)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Ýazuw marafony çäresini döret';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Bu dükan bukjasyny hemişelik aýyrjakdygyňyza ynanýarsyňyzmy?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Gaýtadan synanyşyk nobatyndaky elementi öçür';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Hekaýa Redaktoryň saýlamalaryna goşuldy.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Hekaýa Redaktoryň saýlamalaryndan aýryldy.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Redaktoryň saýlamalarynyň tertibi ýatda saklandy.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Diller boýunça Redaktoryň saýlamalary';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Hökmany täzelenme (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Nobaty barla';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Marafon çäresini döret';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Okamak sanawlaryny ýükle';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Ýazuw marafony çäresi döredildi ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Marafonlar';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Kitap klublaryny geçir';
+
+  @override
+  String get webAdminModerationNote => 'Bellik';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Hökmany däl moderasiýa belligi / duýduryş sebäbi...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Bu dil üçin entek Redaktoryň saýlamalary hekaýa ID-leri düzülmedi.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Bu şikaýatda maksat ulanyjynyň UID-si tapylmady.';
+
+  @override
+  String get webAdminPackageUpdated => 'Teňňe bukjasy täzelendi.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Goşmak üçin hekaýa ID-sini goýuň...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Serwer tarapyndaky migratePrivateProfileData funksiýasy işledilsinmi?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Şahsy maglumatlaryň (PII) geçirilişi serwer tarapynda tamamlandy.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Şahsy profil PII maglumatlaryny geçir';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push gaýtadan synanyşyk nobaty';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Tölegleri makullaň, dükan satuwlaryny we ykdysadyýeti barlaň';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Okyjylaryň we ýazyjylaryň goldaw ýüzlenmelerini kabul ediň we çözüň';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Hasaba alnan jemi girdeji (Dükan satuwlary + Satyn almalar) aýyrmak Tölenen we garaşýan tölegler:';
+
+  @override
+  String get webAdminReconciliationTab => 'Maliýe deňeşdirmesi';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Ret etmek sebäbi (hökmany däl)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Programma wersiýasy we hökmany täzelenme açary';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'notification_retry_queue sanawynda göni öçürmek Firestore düzgünleri bilen gulplanan (serwer tarapyndan dolandyrylýan nobat).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Nobata göni ýazmak serwer tarapyndan gulplanan; ulanyja täze push bildirişi iberildi.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Gaýtadan synanyşyk nobaty serwer tarapyndan dolandyrylýar (her 30 minutdan awtomatiki işlenýär).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push gaýtadan synanyşyk nobaty (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Nobatdaky element gaýtadan synanyşmak üçin meýilleşdirildi.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Geçirişi işlet';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Serwerdäki hekaýalary ady ýa-da ID boýunça gözle...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'Öz hasabyňyzy petikläp bilmersiňiz.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Serwer tarapyndan goldanylýan geçiriş funksiýalary (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Togtatma möhleti';
+
+  @override
+  String get webAdminSystemLogsTab => 'Ulgam žurnallary (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Geçirim / kwitansiýa belgisi (hökmany däl)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Ulanyjy hemişelik petiklendi we şikaýat çözüldi.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Ulanyja duýduryş iberildi we bellige alyndy.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Programma wersiýasy we mustUpdate sazlamasy ýatda saklandy.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Ulanyjyny duýdur';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Häzirki wagtda bu profili görüp bilmersiňiz.';
+
+  @override
+  String get webCoinStoreTab => 'Teňňe dükany';
+
+  @override
+  String get webDailyViewsTitle => '30 günlük öndürijilik ugry';
+
+  @override
+  String get webDeletedAccountDesc => 'Bu Codex hasaby indi işjeň däl.';
+
+  @override
+  String get webExploreStoriesCta => 'Hekaýalary öwren';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Ýatda saklanan hekaýalaryňyzy, okamak sanawlaryňyzy we okamak ösüşiňizi ähli enjamlarda sinhronlamak üçin ulgama giriň.';
+
+  @override
+  String get webLoadError =>
+      'Kitaphanaňyzy ýükläp bolmady. Gaýtadan synanyşyň.';
+
+  @override
+  String get webLockedRoomBadge => 'GULPLY OTAG';
+
+  @override
+  String get webNoChaptersYet => 'Entek bölüm statistikasy ýok.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Bu okamak sanawy şahsy ýa-da indi elýeterli däl. Şahsy sanawlary görmek üçin eýesi hökmünde giriň.';
+
+  @override
+  String get webResetSearchBtn => 'Gözlegi täzele';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Giriş ret edildi ýa-da bu klubdan petiklenensiňiz.';
+
+  @override
+  String get webRoomNotFound => 'Bu otag tapylmady.';
+
+  @override
+  String get webRoomUnlocked => 'Otagyň gulpy açyldy!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Paroly barlap bolmady. Gaýtadan synanyşyň.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Teswirlerde we klublarda ýörite abunaçy goldawçy nyşany.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Diňe abunaçylar üçin we irki girişli bölümlere dessine giriş.';
+
+  @override
+  String get webSubBenefitSupport => 'Awtory göni goldaň';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Codex Wrapped-iňizi açmak üçin bir hekaýa okaň!';
+
+  @override
+  String get writeYourScript =>
+      'Bölümiňiziň tekstini şu ýere ýazyň ýa-da goýuň...';
+
+  @override
+  String get writer => 'ýazylan';
+
+  @override
+  String get yourRank => 'Siziň ornuňyz';
+
+  @override
+  String get getCoins => 'Teňňe al';
+
+  @override
+  String get webAudioPlaybackError => 'Ses bölegini oýnadyp bolmady.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Sitataňyzy gözleg lentasynda ýokaryk çykaryň.';
+
+  @override
+  String get webBoostShort => 'Öňe çykar';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Siziň Cody-ňiz indi $duration möhlet bilen öňe çykaryldy!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody öçürildi.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return '$author tarapyndan hekaýa';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Has köp Cody ýükläp bolmady.';
+
+  @override
+  String get webNoCodysInFilter => 'Bu süzgüje laýyk gelýän Cody entek ýok.';
+
+  @override
+  String get webPauseAudioCody => 'Sesi sakla';
+
+  @override
+  String get webPlayAudioCody => 'Sesli Cody diňle';
+
+  @override
+  String get webTipShort => 'Sowgat';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Bonus dünýä maglumatyny goş';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Ýörite sahna arkasy bellikler, aýrylan sahnalar ýa-da gizlin dünýä taryhy *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bonus dünýä maglumaty öçürildi.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Awtoryň sahna arkasy bellikleri, aýrylan sahnalar we gizlin dünýä taryhy diňe ýazyjy abunaçylary, Codex PRO agzalary we Lore Pass eýeleri üçin elýeterlidir.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Ýörite bonus dünýä maglumaty';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass bahasy (5–25 teňňe)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus dünýä maglumaty ýatda saklandy.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ABUNAÇY · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Sözbaşy *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Böl. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Gahryman öçürildi.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Bonus dünýä maglumatyny üýtget';
+
+  @override
+  String get worldHideSpoilerBtn => 'Spoýleri gizle';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price teňňe';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass açylyp bilinmedi.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass açyldy! Indi ýörite dünýä maglumatlaryna girip bilersiňiz.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Täze bonus dünýä maglumaty';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Entek bonus dünýä maglumaty ýok. Abunaçylar we Lore Pass eýeleri üçin sahna arkasy bellikleri paýlaşyň!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Awtor entek bonus dünýä maglumatyny paýlaşmady.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Ösüş: Böl. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Girişi täzele';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Spoýleri görkez';
+
+  @override
+  String get worldSignInToUnlockLore => 'Lore Pass açmak üçin ulgama giriň';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Ähli okyjylara dessine görkezmek üçin 0 ýa-da boş goýuň.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Spoýler galkany · Böl. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass aç ($price teňňe)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Açylýar...';
+
+  @override
+  String get foundingAuthorBadge => 'Barlanylan esaslandyryjy';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Esaslandyryjy awtor # $num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Dörediji awtor arzasy';
+
+  @override
+  String get foundingAuthorMenuSub => 'Ilkinji 100 · 0% komissiýa';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'BIRINJI 100 AWTOR MAKSATNAMASY';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Barlanylan esaslandyryjy boluň';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Codex-iň ilkinji 100 tassyklanan awtoryna goşulyň. Dükandan soňky we salgyt arassa girdejisiniň 100% -ini 0% Codex platforma komissiýasy bilen saklaň, mahabatsyz tejribe alyň we profiliňizde hemişelik esaslandyryjy möhürini göteriň.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$max ýerleriniň $remaining galdy';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Barlanyldy';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Döredijiniň 100 awtorynyň hemmesi dolduryldy';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Gyzyklananyňyz üçin sag boluň. 100 esaslandyryjy awtoryň hemmesi talap edildi.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex platforma tölegi';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Hökmany dükandan (Apple/Google) we kanuny salgytlardan soň, galan arassa girdejiniň 100% -i siziňki.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Mahabatsyz tejribe';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Jübi we web arkaly mahabatlardan doly okaň we ýazyň.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Barlanylan möhür (# 1– # 100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Profiliňizde we hekaýalaryňyzda sanly altyn esaslandyryjy nyşan bilen tapawutlanyň.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Esaslandyryjy ýazyjy bolmak üçin ýüz tutuň (Ilkinji 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Dükandan / salgytdan, mahabatsyz tejribe we tassyklanan esaslandyryjy awtor nyşanyndan soň 0% platforma komissiýasy.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Öň ýazylan kitap (lar) / Hekaýalar *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Çap edilen ýa-da dowam edýän kitaplaryňyzyň / romanlaryňyzyň atlaryny sanaň ...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Sosial media hasaplary *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      '“Instagram”, “X”, “TikTok”, “YouTube” ýa-da web sahypasynyň baglanyşyklary (her setirde biri ýa-da vergi bilen bölünen)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Kitaplaryňyzyň neşir edilen platformalary *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Beýleki platforma ýa-da neşirçiniň ady (islege görä)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Çap edilen kitap satuw baglanyşygy (çap edilen bolsa)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https: // ... (Amazon, Kitapyurdu, D&R, Barnes & Noble we ş.m.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Gysga ýazyjy Bio / Bellik (islege görä)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Redaksiýa toparyna ýazuw syýahatyňyz barada gysgaça aýdyň ...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Esaslandyryjy awtor arzasyny iberiň';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'Programmany täzeläň we täzeden tabşyryň';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Esaslandyryjy awtoryňyzyň arzasy alyndy! Redaksiýa toparymyz jikme-jiklikleriňizi gözden geçirer we barlar.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Gözden geçirilýän anketa';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Redaksiýa toparymyz kitaplaryňyzy, sosial baglanyşyklaryňyzy we neşir ediş taryhyňyzy barlaýar. Bir gezek gözden geçirilenden soň size habar berler.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Siz tassyklanan esaslandyryjy!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Dörediji 100-e hoş geldiňiz (# $num). 0% Codex platforma komissiýasy, mahabatsyz giriş we esaslandyryjy awtor nyşany işjeňdir.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Arza tassyklanmady';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Barlag baglanyşyklaryňyzy täzeläp, ýerler açyk bolanda gaýtadan ýüz tutup bilersiňiz.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Iň azyndan bir kitap ýa-da hekaýa adyny ýazmagyňyzy haýyş edýäris.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Iň azyndan bir sosial media hasaby giriziň.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Iň bolmanda bir neşir platformasyny saýlaň ýa-da giriziň.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Satyş baglanyşygy https: // ýa-da http: // bilen başlamaly';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Esaslandyryjy awtorlar';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Bu süzgüçde esaslandyryjy programma ýok.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Barlamak we tassyklamak';
+
+  @override
+  String get foundingAuthorAdminReject => 'Ret et';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Revagdaýy ýatyrmak';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Arza berijä görkezilen goşmaça sebäp ...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Çeşme: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Bu ýazyjyny tassyklanan esaslandyryjy hökmünde tassyklamalymy? Hemişelik ýeri (100-den), 0% Codex platforma komissiýasy we mahabatsyz giriş alarlar.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Bu ulanyjydan esaslandyryjy awtor statusyny ýatyryň we ýerini boşadyň?';
+
+  @override
+  String get walletV3Eyebrow => 'AWTOR TERJIMEÇILIGI WE ÖNÜMLER';
+
+  @override
+  String get walletV3Title => 'Awtor gapjyk';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'FOND # $num · 0% PLATFORM TÖLEGI';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% AWTOR Paýlaş';
+
+  @override
+  String get walletV3WithdrawableLabel => 'GÖRNÜŞLI TER BALANSY';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Iň pes töleg maksady: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Yza çekilmäge taýýar';
+
+  @override
+  String get walletV3WithdrawCta => 'Töleg talap ediň';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Esaslandyryjy awtoryň artykmaçlygy: $amount-ni Codex platforma töleginde tygşytladyňyz!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Ömürboýy arassa girdeji';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Garaşylýan töleg';
+
+  @override
+  String get walletV3StatPaidOut => 'Jemi tölenen';
+
+  @override
+  String get walletV3StatReaderCoins => 'Okyjy teňňe gapjyk';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Tölegli · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Aç-açan birlik ykdysadyýeti';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR dükany: 1 teňňe = 3.00 → store Dükandan soňky / salgyt tory 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Global dükan: 1 teňňe = \$ 0.25 store Dükandan soňky / salgyt sapy \$ 0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Barlanylan esaslandyryjy awtor hökmünde Codex 0% platforma tölegini alýar. Hökmany Apple/Google dükan komissiýasy we kanuny salgytlardan soň, arassa girdejiniň 100% -i size gidýär.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Hökmany Apple/Google dükan komissiýasy we kanuny salgytlardan soň, arassa girdejiniň 70% -i awtora, 30% -i Codex platforma tölegini töleýär. 0% goşmaça töleg.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Ömürboýy girdejiniň bölünişi';
+
+  @override
+  String get walletV3CatSales => 'Bölüm we hekaýa satuwy';
+
+  @override
+  String get walletV3CatSubs => 'Iterazyjynyň abunalygy';
+
+  @override
+  String get walletV3CatTips => 'Maslahatlar we howandarlyk';
+
+  @override
+  String get walletV3CatCoAuthor => 'Bilelikdäki awtor paýnamalary';
+
+  @override
+  String get walletV3CatLegacy => 'V3-den öňki gulplanan deňagramlylyk';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Okyjynyň gelip çykyşy garyndysy: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Töleg talaplary';
+
+  @override
+  String get walletV3LedgerTitle => 'Geleşik ýazgysy';
+
+  @override
+  String get walletV3FilterAll => 'Hemmesi';
+
+  @override
+  String get walletV3FilterSales => 'Satyş';
+
+  @override
+  String get walletV3FilterSubs => 'Abunalar';
+
+  @override
+  String get walletV3FilterTips => 'Maslahat';
+
+  @override
+  String get walletV3FilterPayouts => 'Tölegler';
+
+  @override
+  String get walletV3OriginTr => 'TR howuz';
+
+  @override
+  String get walletV3OriginUsd => 'Global ABŞ dollary';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Garyşyk';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex ýygymy';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex ýygymy ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Maks';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise e-poçta, PayPal e-poçta ýa-da SWIFT / IBAN jikme-jiklikleri';
+
+  @override
+  String get walletV3CancelRequest => 'Talaby ýatyr';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Geçiriş salgysy: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Entek hiç hili maliýe amallary bu süzgüç bilen gabat gelenok.';
 }

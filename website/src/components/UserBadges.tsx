@@ -1,11 +1,17 @@
 import React from "react";
-import { BadgeCheck, Crown, Star } from "lucide-react";
-import { isActivePremiumUser, isPioneerMember } from "@/lib/auth-helpers";
+import { Award, BadgeCheck, Crown, Star } from "lucide-react";
+import {
+  isActivePremiumUser,
+  isFoundingAuthorUser,
+  isPioneerMember,
+} from "@/lib/auth-helpers";
 import type { TranslateFn } from "@/lib/i18n/helpers";
 
 export interface UserBadgesProps {
   isVerified?: boolean | null;
   isFounder?: boolean | null;
+  isFoundingAuthor?: boolean | null;
+  foundingAuthorNumber?: number | null;
   joinIndex?: number | null;
   isPremium?: boolean | null;
   premiumExpiryDate?: unknown;
@@ -36,11 +42,20 @@ const SIZE_CLASSES = {
 const defaultTranslate: TranslateFn = (
   _key: string,
   fallback?: string,
-): string => fallback || _key;
+  vars?: Record<string, string | number>
+): string => {
+  const base = fallback || _key;
+  if (!vars) return base;
+  return base.replace(/\{(\w+)\}/g, (_, k: string) =>
+    k in vars ? String(vars[k]) : `{${k}}`
+  );
+};
 
 export function UserBadges({
   isVerified,
   isFounder,
+  isFoundingAuthor,
+  foundingAuthorNumber,
   joinIndex,
   isPremium,
   premiumExpiryDate,
@@ -50,26 +65,60 @@ export function UserBadges({
   t = defaultTranslate,
 }: UserBadgesProps) {
   const verified = isVerified === true;
+  const foundingAuthor = isFoundingAuthorUser({ isFoundingAuthor });
   const pioneer = isPioneerMember({ isFounder, joinIndex });
   const pro = isActivePremiumUser({ isPremium, premiumExpiryDate });
 
-  if (!verified && !pioneer && !pro) return null;
+  if (!verified && !foundingAuthor && !pioneer && !pro) return null;
 
   const sizing = SIZE_CLASSES[size];
   const numericJoinIndex =
     typeof joinIndex === "number" && Number.isFinite(joinIndex) && joinIndex > 0
       ? joinIndex
       : null;
+  const numericFoundingNum =
+    typeof foundingAuthorNumber === "number" &&
+    Number.isFinite(foundingAuthorNumber) &&
+    foundingAuthorNumber > 0
+      ? foundingAuthorNumber
+      : null;
+
+  const foundingLabel = numericFoundingNum
+    ? t("foundingAuthorBadgeNum", "Founding Author #{num}", {
+        num: numericFoundingNum,
+      })
+    : t("foundingAuthorBadge", "Verified Founding Author");
 
   const pioneerLabel = numericJoinIndex
-    ? t("webPioneerBadgeNumbered", "Pioneer Member (#{index})").replace(
-        "{index}",
-        String(numericJoinIndex),
-      )
+    ? t("webPioneerBadgeNumbered", "Pioneer Member (#{index})", {
+        index: numericJoinIndex,
+      })
     : t("pioneerBadge", "Pioneer");
 
   return (
     <span className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
+      {foundingAuthor && (
+        <span
+          title={`${foundingLabel} — ${t(
+            "foundingAuthorBenefitBadgeDesc",
+            "Stand out with a numbered gold Founding Author badge on your profile and stories."
+          )}`}
+          aria-label={foundingLabel}
+          className={`inline-flex items-center rounded-full border border-[#F59E0B]/60 bg-gradient-to-r from-[#0E1017] via-[#1C170D] to-[#0E1017] text-[#FCD34D] font-bold shadow-[0_2px_10px_-3px_rgba(245,158,11,0.55)] ${
+            showLabels ? sizing.pill : sizing.pill
+          }`}
+        >
+          <Award className={`${sizing.icon} shrink-0 text-[#F59E0B]`} />
+          <span className="folio-mono leading-none">
+            {showLabels
+              ? foundingLabel
+              : numericFoundingNum
+                ? `#${numericFoundingNum}`
+                : t("foundingAuthorBadge", "Verified Founding Author")}
+          </span>
+        </span>
+      )}
+
       {verified && (
         <span
           title={`${t("verifiedBadge", "Verified")} — ${t("verifiedBadgeDesc", "Verified Writer")}`}

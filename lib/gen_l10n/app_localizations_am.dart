@@ -2221,7 +2221,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'በአንድ ታሪክ ዝርዝር ገጽ ላይ';
 
   @override
-  String get birKanalSecin => 'ቻናል ይምረጡ';
+  String get birKanalSecin => 'የመጽሐፍ ክለብ ይምረጡ';
 
   @override
   String get birKullanici => 'ተጠቃሚ';
@@ -2912,46 +2912,46 @@ class AppLocalizationsAm extends AppLocalizations {
   String get changeProfilePhoto => 'የመገለጫ ፎቶ ቀይር';
 
   @override
-  String get channelCreated => 'ቻናል በተሳካ ሁኔታ ተፈጥሯል።';
+  String get channelCreated => 'የመጽሐፍ ክለብ በተሳካ ሁኔታ ተፈጥሯል';
 
   @override
-  String get channelDeleted => 'ቻናል ተሰርዟል።';
+  String get channelDeleted => 'የመጽሐፍ ክለብ ተሰርዟል';
 
   @override
   String get channelDesc => 'መግለጫ';
 
   @override
-  String get channelDescription => 'የሰርጥ መግለጫ';
+  String get channelDescription => 'የክለብ መግለጫ';
 
   @override
-  String get channelId => 'የሰርጥ መታወቂያ';
+  String get channelId => 'የመጽሐፍ ክለብ መለያ';
 
   @override
-  String get channelIdCopiedToClipboard => 'የሰርጥ መታወቂያ ወደ ቅንጥብ ሰሌዳ ተቀድቷል።';
+  String get channelIdCopiedToClipboard => 'የመጽሐፍ ክለብ መለያ ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
 
   @override
   String get channelMembers => 'አባላት';
 
   @override
-  String get channelName => 'የሰርጥ ስም';
+  String get channelName => 'የክለብ ስም';
 
   @override
   String get channelNameHint => 'ለምሳሌ፡ የመጽሐፍ ክበብ';
 
   @override
-  String get channelNameOnProfile => 'የሰርጥ ስም በመገለጫ ላይ';
+  String get channelNameOnProfile => 'በመገለጫ ላይ ያለ የመጽሐፍ ክለብ ስም';
 
   @override
-  String get channelOwner => 'የቻናል ባለቤት';
+  String get channelOwner => 'የክለብ መስራች';
 
   @override
-  String get channelTitle => 'ቻናል';
+  String get channelTitle => 'የመጽሐፍ ክለብ';
 
   @override
-  String get channelType => 'የሰርጥ አይነት';
+  String get channelType => 'የመጽሐፍ ክለብ ዓይነት';
 
   @override
-  String get channels => 'ቻናሎች';
+  String get channels => 'የመጽሐፍ ክለቦች';
 
   @override
   String get chapter => 'ምዕራፍ';
@@ -3446,7 +3446,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nይህን ታላቅ ኮዲ በኮዴክስ መተግበሪያ ላይ አገኘሁት! ✨\nአሁን አውርድ፡ play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nይህን ታላቅ ኮዲ በኮዴክስ መተግበሪያ ላይ አገኘሁት! ✨\nአሁን አውርድ፡ https://codexstories.com';
   }
 
   @override
@@ -3953,10 +3953,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get createButton => 'ፍጠር';
 
   @override
-  String get createChannel => 'ቻናል ይፍጠሩ';
+  String get createChannel => 'የመጽሐፍ ክለብ ፍጠር';
 
   @override
-  String get createChannelTitle => 'ቻናል ይፍጠሩ';
+  String get createChannelTitle => 'የመጽሐፍ ክለብ ፍጠር';
 
   @override
   String get createCody => 'ኮዲ ፍጠር';
@@ -3995,7 +3995,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get createTestData => 'የሙከራ ውሂብ ፍጠር (50 ተጠቃሚዎች)';
 
   @override
-  String get createTextChannel => 'የጽሑፍ ቻናል ይፍጠሩ';
+  String get createTextChannel => 'የጽሑፍ ክፍል ፍጠር';
 
   @override
   String get createdBoards => 'የተፈጠሩ ሰሌዳዎች';
@@ -4203,14 +4203,14 @@ class AppLocalizationsAm extends AppLocalizations {
   String get deleteAllWarning => 'ሁሉም ማሳወቂያዎች ይሰረዛሉ። ኧረ';
 
   @override
-  String get deleteChannel => 'ቻናል ሰርዝ';
+  String get deleteChannel => 'የመጽሐፍ ክለብ ሰርዝ';
 
   @override
-  String get deleteChannel1 => 'ሰርጥ ይሰረዝ?';
+  String get deleteChannel1 => 'የመጽሐፍ ክለብ ይሰረዝ?';
 
   @override
   String get deleteChannelConfirm =>
-      'እርግጠኛ ነዎት ይህን ቻናል መሰረዝ ይፈልጋሉ? መቀልበስ አይቻልም።';
+      'እርግጠኛ ነዎት ይህን የመጽሐፍ ክለብ መሰረዝ ይፈልጋሉ? ይህ ድርጊት መመለስ አይችልም።';
 
   @override
   String get deleteChapter => 'ምዕራፍ ሰርዝ';
@@ -4720,10 +4720,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get editAudioChapter => 'ምዕራፍ አርትዕ';
 
   @override
-  String get editChannel => 'ቻናል አርትዕ';
+  String get editChannel => 'የመጽሐፍ ክለብ አርትዕ';
 
   @override
-  String get editChannel1 => 'ቻናል አርትዕ';
+  String get editChannel1 => 'የመጽሐፍ ክለብ አርትዕ';
 
   @override
   String get editChapter => 'ምዕራፍ አርትዕ';
@@ -6415,7 +6415,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'በመተግበሪያው ውስጥ የመልእክት መላኪያ ባህሪን በመጠቀም ከሌሎች ተጠቃሚዎች ጋር አንድ-በ-አንድ ውይይት ማድረግ ይችላሉ እንዲሁም በተወሰኑ ርዕሰ ጉዳዮች ዙሪያ ለተደራጁ የቡድን ውይይቶች የኅብረተሰቡ ሰርጦችን መቀላቀል ይችላሉ ።';
+      'በመተግበሪያ ውስጥ ባለው መልእክት ከሌሎች ተጠቃሚዎች ጋር አንድ ለአንድ መወያየት ይችላሉ። እንዲሁም በተወሰኑ ታሪኮችና ርዕሶች ዙሪያ ለቡድን ውይይቶች የመጽሐፍ ክለቦችን መቀላቀል ይችላሉ።';
 
   @override
   String get helpFaq21Q => 'ውይይት / መልዕክት መላክ እንዴት ይሠራል?';
@@ -7209,7 +7209,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get join => 'ተቀላቀል';
 
   @override
-  String get joinChannel => 'ቻናሉን ይቀላቀሉ';
+  String get joinChannel => 'ክለቡን ተቀላቀል';
 
   @override
   String get joinRoom => 'ክፍል ይቀላቀሉ';
@@ -7260,16 +7260,17 @@ class AppLocalizationsAm extends AppLocalizations {
   String get kalpCarpintisi => 'የልብ ምቶች';
 
   @override
-  String get kanalBulunamadi => 'ቻናል አልተገኘም።';
+  String get kanalBulunamadi => 'የመጽሐፍ ክለብ አልተገኘም።';
 
   @override
-  String get kanalaHenuzMesajGonderilmemis => 'እስካሁን ምንም መልእክት ወደ ቻናሉ አልተላከም።';
+  String get kanalaHenuzMesajGonderilmemis =>
+      'ወደዚህ የመጽሐፍ ክለብ እስካሁን ምንም መልእክት አልተላከም።';
 
   @override
-  String get kanallar => 'ቻናሎች';
+  String get kanallar => 'የመጽሐፍ ክለቦች';
 
   @override
-  String get kanallardaAra => 'ቻናሎች ውስጥ ይፈልጉ...';
+  String get kanallardaAra => 'በመጽሐፍ ክለቦች ውስጥ ይፈልጉ...';
 
   @override
   String get kapagiDegistir => 'ሽፋንን ይተኩ';
@@ -7374,7 +7375,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get kategoriZorunlu => 'ምድብ *';
 
   @override
-  String get kategorilerVeKanallar => 'ምድቦች እና ቻናሎች';
+  String get kategorilerVeKanallar => 'ምድቦች እና ክፍሎች';
 
   @override
   String get kategorisiz => 'ምድብ ያልተሰጠው';
@@ -7681,13 +7682,13 @@ class AppLocalizationsAm extends AppLocalizations {
       'ከፍተኛ ደረጃ ያላቸው ጸሃፊዎች፣ በመታየት ላይ ያሉ ስራዎች እና በኮዴክስ ላይ በጣም ንቁ አንባቢዎች';
 
   @override
-  String get leaveChannel => 'ከሰርጥ ይውጡ';
+  String get leaveChannel => 'ከመጽሐፍ ክለብ ውጣ';
 
   @override
-  String get leaveChannel1 => 'ከሰርጡ ይውጡ?';
+  String get leaveChannel1 => 'ከመጽሐፍ ክለብ ይውጡ?';
 
   @override
-  String get leaveChannelConfirm => 'እርግጠኛ ነዎት ይህን ቻናል መልቀቅ ይፈልጋሉ?';
+  String get leaveChannelConfirm => 'እርግጠኛ ነዎት ከዚህ የመጽሐፍ ክለብ መውጣት ይፈልጋሉ?';
 
   @override
   String get legalAndDisclaimer => 'ህጋዊ እና የማስወገድ አዋጅ';
@@ -7957,7 +7958,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get locked => 'ተቆልፏል';
 
   @override
-  String get lockedChannel => 'የተቆለፈ ቻናል (የተመሰጠረ)';
+  String get lockedChannel => 'የተቆለፈ ክፍል (በይለፍ ቃል የተጠበቀ)';
 
   @override
   String get lockedChapter => 'የተቆለፈ ምዕራፍ';
@@ -8760,7 +8761,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get noBookmarks => 'እስካሁን ምንም ዕልባቶች የሉም።';
 
   @override
-  String get noChannels => 'እስካሁን ምንም ሰርጦች የሉም። አንድ ፍጠር!';
+  String get noChannels => 'ገና ምንም የመጽሐፍ ክለቦች የሉም።';
 
   @override
   String get noChapters => 'እስካሁን ምንም ምዕራፎች የሉም።';
@@ -9292,7 +9293,8 @@ class AppLocalizationsAm extends AppLocalizations {
   String get onlineStatus => 'በመስመር ላይ';
 
   @override
-  String get onlyAdminsCanPost => 'መለጠፍ የሚችሉት አስተዳዳሪዎች ብቻ ናቸው።';
+  String get onlyAdminsCanPost =>
+      'በዚህ ክፍል ውስጥ መለጠፍ የሚችሉት የክለብ አስተዳዳሪዎች ብቻ ናቸው።';
 
   @override
   String get onlyAdminsCanPostInRoom => 'በዚህ ክፍል ውስጥ አስተዳዳሪዎች ብቻ መለጠፍ ይችላሉ።';
@@ -9702,7 +9704,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get pleaseRecordAudio => 'እባክዎን ኦዲዮ ይቅረጹ';
 
   @override
-  String get pleaseSelectAChannel => 'እባክዎ የሰርጥ ምስል ይምረጡ';
+  String get pleaseSelectAChannel => 'እባክዎ የመጽሐፍ ክለብ ምስል ይምረጡ';
 
   @override
   String get podcastAudioStudioHeader => 'ኦዲዮ ስቱዲዮ // rec';
@@ -10106,7 +10108,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'የሰርጥ ስም በመገለጫ ውስጥ';
+  String get profildekiKanalAdi => 'በመገለጫ ውስጥ ያለ የመጽሐፍ ክለብ ስም';
 
   @override
   String get profile => 'መገለጫ';
@@ -11108,7 +11110,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get searchByUsername => 'በተጠቃሚ ስም ፈልግ...';
 
   @override
-  String get searchChannels => 'ቻናሎችን ፈልግ';
+  String get searchChannels => 'የመጽሐፍ ክለቦችን ፈልግ...';
 
   @override
   String get searchChapterHint => 'የፍለጋ ምዕራፍ ስም ወይም ቁጥር...';
@@ -11489,7 +11491,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get shareAtTime => 'በጊዜ አጋራ';
 
   @override
-  String get shareChannel => 'ቻናል አጋራ';
+  String get shareChannel => 'የመጽሐፍ ክለብ አጋራ';
 
   @override
   String get shareImage => 'ምስል አጋራ';
@@ -11539,7 +11541,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'ወደ ቻናል አጋራ';
+  String get shareToChannel => 'ለመጽሐፍ ክለብ አጋራ';
 
   @override
   String get shareVideo => 'ቪዲዮ አጋራ';
@@ -12740,10 +12742,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get termsOfUseTitle => 'የአጠቃቀም ውል';
 
   @override
-  String get textChannel => 'የጽሑፍ ቻናል';
+  String get textChannel => 'የጽሑፍ ክፍል';
 
   @override
-  String get textChannels => 'የጽሑፍ ቻናሎች';
+  String get textChannels => 'የጽሑፍ ክፍሎች';
 
   @override
   String get theme => 'ጭብጥ';
@@ -13656,7 +13658,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'በውስጠ-መተግበሪያ መልእክት አማካኝነት ከሌሎች ተጠቃሚዎች ጋር አንድ ለአንድ መወያየት ይችላሉ። እንዲሁም የማህበረሰብ ቻናሎችን በመቀላቀል በቡድን ቻቶች ላይ መሳተፍ ይችላሉ። ቻናሎች የተደራጁት በተወሰኑ ርዕሰ ጉዳዮች ዙሪያ ነው።';
+      'በመተግበሪያ ውስጥ ባለው መልእክት ከሌሎች ተጠቃሚዎች ጋር አንድ ለአንድ መወያየት ይችላሉ። እንዲሁም በታሪኮችና ርዕሶች ዙሪያ የተደራጁ የመጽሐፍ ክለቦችን በመቀላቀል በቡድን ውይይቶች መሳተፍ ይችላሉ።';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -13917,7 +13919,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'በመጽሐፍት ክለቦች ፣ በውይይት ገመድ ፣ በመልእክት አሰጣጥ ሰርጦች እና ሳምንታዊ መሪ ሰሌዳዎች በመተባበር መስተጋብርን ይቀጥሉ።';
+      'በመጽሐፍ ክለቦች፣ በውይይት ርዕሶች፣ በመልእክቶች እና በሳምንታዊ የደረጃ ሰንጠረዦች አማካኝነት ግንኙነትዎን ይቀጥሉ።';
 
   @override
   String get webAboutCard4Title => 'የቀጥታ ማህበረሰብ';
@@ -14616,10 +14618,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webChangePasswordDesc => 'የመለያዎ የይለፍ ቃል ደህንነቱ በተጠበቀ ሁኔታ ያዘምኑ';
 
   @override
-  String get webChannelDefault => 'ቻናል';
+  String get webChannelDefault => 'የመጽሐፍ ክለብ';
 
   @override
-  String get webChannelImageSelected => 'የተመረጠው ምስል ሰርጥ';
+  String get webChannelImageSelected => 'የመጽሐፍ ክለብ ምስል ተመርጧል';
 
   @override
   String get webChapterContentPlaceholder => 'ምዕራፍህን እዚህ ጻፍ...';
@@ -14773,7 +14775,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webCommentsUpper => 'አስተያየቶች';
 
   @override
-  String get webCommunityChannelsFeature => 'የማህበረሰብ ሰርጦች';
+  String get webCommunityChannelsFeature => 'የመጽሐፍ ክለቦች';
 
   @override
   String get webCommunityUpper => 'ማህበረሰብ';
@@ -15570,7 +15572,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'ከአንባቢዎች እና ከደራሲዎች ጋር ለመወያየት እና ሰርጦቹን ለመቀላቀል ይመዝገቡ።';
+      'ከአንባቢዎችና ደራሲዎች ጋር ለመወያየት እና የመጽሐፍ ክለቦችን ለመቀላቀል ይግቡ።';
 
   @override
   String get webMicPermissionDenied => 'ማይክሮፎን ፈቃድ ውድቅ ተደርጓል።';
@@ -16075,7 +16077,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'የጥላቻ ንግግር፣ ትንኮሳ፣ ዛቻዎች እና የግል መረጃን ያለፍቃድ መጋራት በውይይቶች፣ በአስተያየቶች እና በመልእክት ሰርጦች ላይ በጥብቅ የተከለከሉ ናቸው።';
+      'የጥላቻ ንግግር፣ ትንኮሳ፣ ዛቻ እና ያልተፈቀደ የግል መረጃ ማጋራት በውይይቶች፣ በአስተያየቶች እና በመጽሐፍ ክለቦች ውስጥ በጥብቅ የተከለከለ ነው።';
 
   @override
   String get webRule1Title => '1. አክብሮት ያለው ግንኙነት እና ደህንነት';
@@ -16139,7 +16141,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webSelectChapter => 'ምዕራፍ ን ይምረጡ';
 
   @override
-  String get webSelectChatOrChannel => 'ከግራ ዝርዝር ውስጥ አንድ ቻት ወይም ሰርጥ ይምረጡ.';
+  String get webSelectChatOrChannel => 'ከዝርዝሩ ውስጥ ውይይት ወይም የመጽሐፍ ክለብ ይምረጡ።';
 
   @override
   String get webSelectCover => 'ሽፋኑን ይምረጡ';
@@ -16645,7 +16647,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webUploadAudioBtn => 'የድምፅ መስጫ አጫውት';
 
   @override
-  String get webUploadChannelImage => 'የሰርጥ ምስልን ይስቀሉ';
+  String get webUploadChannelImage => 'የመጽሐፍ ክለብ ምስል ይስቀሉ';
 
   @override
   String get webUploadCoverImage => 'የሽፋን ምስልን ይስቀሉ';
@@ -16994,7 +16996,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webWritingCalendar => 'የጽሑፍ ቀን መቁጠሪያ';
 
   @override
-  String get webWritingStreak => 'የጽሑፍ ቅደም ተከተል';
+  String get webWritingStreak => 'የጽሑፍ ተከታታይነት';
 
   @override
   String get webWritingStyleFieldLabel => 'የጽሑፍ ዘይቤ';
@@ -17222,7 +17224,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get wrappedWriterSoul => 'የጸሐፊው ነፍስ';
 
   @override
-  String get wrappedWriterSoulDesc => 'የተፃፉ ቃላት';
+  String get wrappedWriterSoulDesc => 'የተጻፉ ቃላት';
 
   @override
   String wrappedYourYear(int year) {
@@ -17751,7 +17753,8 @@ class AppLocalizationsAm extends AppLocalizations {
   String get zamanyolculugu => 'የጊዜ ጉዞ';
 
   @override
-  String get zatenBirKanalinizVar => 'ቻናል አለህ። አንድ ቻናል ብቻ መፍጠር ይችላሉ።';
+  String get zatenBirKanalinizVar =>
+      'አስቀድመው የመጽሐፍ ክለብ አለዎት። መፍጠር የሚችሉት አንድ ነፃ ክለብ ብቻ ነው።';
 
   @override
   String get zirveOdakClimax => 'የሰሚት ትኩረት (CLIMAX)';
@@ -17996,7 +17999,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get webManageInApp => 'የአስተዳደር ዕቅድ';
 
   @override
-  String get webMessages => 'መልዕክቶች እና ሰርጦች';
+  String get webMessages => 'መልእክቶች እና የመጽሐፍ ክለቦች';
 
   @override
   String get webMoodLabel => 'የንባብ ስሜት';
@@ -19305,7 +19308,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get noDescriptionProvided => 'ምንም መግለጫ አልተሰጠም።';
 
   @override
-  String get unnamedChannel => 'ስም የሌለው ቻናል';
+  String get unnamedChannel => 'ስም የሌለው የመጽሐፍ ክለብ';
 
   @override
   String get noDescriptionShort => 'መግለጫ የለም';
@@ -19743,4 +19746,2376 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'አማራጭ';
+
+  @override
+  String get ageDeclarationTitle => 'ዕድሜዎን ያረጋግጡ';
+
+  @override
+  String get ageDeclarationIntro =>
+      'ለእርስዎ ተስማሚ የሆነውን አንድ መግለጫ ብቻ ይምረጡ። ለመቀጠል አንዱን መምረጥ አለብዎት።';
+
+  @override
+  String get ageDeclaration13Plus => '13 ዓመት ወይም ከዚያ በላይ እንደሆንኩ አረጋግጣለሁ።';
+
+  @override
+  String get ageDeclaration13Description =>
+      'መተግበሪያውን መጠቀም ይችላሉ፤ ነገር ግን 18+ ተብለው የተመለከቱ ታሪኮች ዝግ ይሆናሉ።';
+
+  @override
+  String get ageDeclaration18Plus => '18 ዓመት ወይም ከዚያ በላይ እንደሆንኩ አረጋግጣለሁ።';
+
+  @override
+  String get ageDeclaration18Description =>
+      'ይህ 18+ ተብለው የተመለከቱ ታሪኮችን ይከፍታል። ለእርስዎ እውነት ከሆነ ብቻ ይምረጡ።';
+
+  @override
+  String get storyContentNeedsReview =>
+      'ይህ ታሪክ የ18+ ምልክት የሚፈልግ የአዋቂዎች ቋንቋ ሊይዝ ይችላል። ከማተምዎ በፊት 18+ ብለው ይምረጡ ወይም ጽሑፉን ያስተካክሉ።';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'ይህን የተዘገበ ይዘት ከአንባቢዎች መደበቅ? የምዕራፍ ሪፖርት ሙሉውን ታሪክ ይደብቃል። በኋላ መመለስ ይችላሉ።';
+
+  @override
+  String get adminModerationRestore => 'ይዘትን መመለስ';
+
+  @override
+  String get minorFollowListPrivateTitle => 'ተከተሉ ዝርዝር የተጠበቀ';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'ዕድሜያቸው ከ13-17 ለሆኑ ተጠቃሚዎች ደህንነት፣ ተከታይ እና የሚከተሉት ዝርዝሮች የግል ናቸው እና ለመለያው ባለቤት ብቻ የሚታዩ ናቸው።';
+
+  @override
+  String get updatesAndNews => 'ዝማኔዎች እና ዜናዎች';
+
+  @override
+  String get updatesAndNewsSubtitle => 'የመሣሪያ ስርዓት መለወጫ፣ የተለቀቁ እና ይፋዊ ማስታወቂያዎች';
+
+  @override
+  String get updatesFilterAll => 'ሁሉም';
+
+  @override
+  String get updatesCategoryUpdate => 'አዘምን';
+
+  @override
+  String get updatesCategoryFeature => 'አዲስ ባህሪ';
+
+  @override
+  String get updatesCategoryNews => 'ዜና';
+
+  @override
+  String get updatesCategoryMaintenance => 'ማስታወቂያ';
+
+  @override
+  String get updatesEmptyTitle => 'ሁላችሁም ተይዛችኋል';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'አዲስ የመሳሪያ ስርዓት ዝመናዎች፣ ባህሪያት እና ይፋዊ ማስታወቂያዎች እዚህ ይታያሉ።';
+
+  @override
+  String get updatesNewBadge => 'አዲስ';
+
+  @override
+  String get updatesPinnedBadge => 'ተሰክቷል።';
+
+  @override
+  String get updatesAutoTranslatedHint => 'ለቋንቋዎ በራስ-የተተረጎመ';
+
+  @override
+  String get updatesMarkAllRead => 'ሁሉንም እንደተነበቡ ምልክት ያድርጉ';
+
+  @override
+  String get updatesSendPushToggleTitle => 'የግፋ ማሳወቂያ ለሁሉም ተጠቃሚዎች ይላኩ።';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'በሁሉም 60 ቋንቋዎች የተተረጎመ የግፋ ማስታወቂያ ያቀርባል';
+
+  @override
+  String get updatesPublishButton => 'አትም እና ተርጉም (60 ቋንቋዎች)';
+
+  @override
+  String get updatesTranslatingProgress => 'ወደ 60 ቋንቋዎች በመተርጎም ላይ...';
+
+  @override
+  String get updatesAdminTabFeed => 'ዜና እና ዝመናዎች';
+
+  @override
+  String get updatesAdminTabPopups => 'ብቅ ባይ ባነሮች';
+
+  @override
+  String get updatesVersionTagHint => 'የስሪት መለያ (አማራጭ፣ ለምሳሌ v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'ወደ ላይ ይሰኩ';
+
+  @override
+  String get updatesPushSentLabel => 'ግፋ ተልኳል።';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'የቀጥታ መልዕክት በልጅ-ደህንነት ደንቦች ወይም የተጠቃሚ ግላዊነት ቅንብሮች የተገደበ ነው።';
+
+  @override
+  String get privacySafetyCenterTitle => 'ግላዊነት እና ደህንነት';
+
+  @override
+  String get dmPolicyTitle => 'ማን ቀጥተኛ መልዕክቶችን ሊልክልህ ይችላል?';
+
+  @override
+  String get dmPolicyEveryone => 'ሁሉም ሰው';
+
+  @override
+  String get dmPolicyFollowing => 'የምከተላቸው ሰዎች';
+
+  @override
+  String get dmPolicyNone => 'ማንም';
+
+  @override
+  String get hideFollowListsSettingTitle => 'ተከታዮቼን እና ተከታዮቹን ዝርዝሮች ደብቅ';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'እርስዎ ብቻ ናቸው የእርስዎን ተከታይ ዝርዝሮች ማየት የሚችሉት (ሁልጊዜ ለ13-17 እድሜ የነቃ)።';
+
+  @override
+  String get mutedTagsTitle => 'ድምጸ-ከል የተደረገ መለያዎች';
+
+  @override
+  String get mutedTagsSubtitle => 'እነዚህን መለያዎች የያዙ ታሪኮችን ከግኝት ምግቦችዎ ደብቅ።';
+
+  @override
+  String get mutedTagsInputHint => 'መለያ ያክሉ (ለምሳሌ አስፈሪ፣ አጥፊ)';
+
+  @override
+  String get adminModerationArchiveTitle => 'ልከኛ ማህደር';
+
+  @override
+  String get adminAutoQuarantineBadge => 'አውቶ-ኳራንቲን';
+
+  @override
+  String get adminHideAndArchiveBtn => 'ደብቅ እና አስቀምጥ';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'ከኳራንቲን እነበረበት መልስ';
+
+  @override
+  String get adminContentHiddenArchived => 'ይዘቱ ተደብቆ ተቀምጧል።';
+
+  @override
+  String get adminContentRestored => 'ይዘት ከኳራንቲን ወደነበረበት ተመልሷል።';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'የመሪዎች ሰሌዳዎችን እንደገና ገንባ';
+
+  @override
+  String get adminLeaderboardRebuilt => 'የመሪዎች ሰሌዳዎች በንጽህና ታደሱ።';
+
+  @override
+  String get adminSendDirectNotifTitle => 'ቀጥተኛ የተጠቃሚ ማስታወቂያ እና የመገለጫ መጠገን';
+
+  @override
+  String get adminRepairProfilesBtn => 'የጎደሉ መገለጫዎችን መጠገን';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'ልክ ያልሆኑ ተለይተው የቀረቡ መታወቂያዎችን ያጽዱ';
+
+  @override
+  String get adminFeaturedCleanupDone => 'ተለይቶ የቀረበ ጽዳት ተጠናቅቋል';
+
+  @override
+  String get adminShowEditorPicksToggle => 'በመነሻ ላይ የአርታዒ ምርጫ ክፍልን አሳይ';
+
+  @override
+  String get adminImportReadingListsTitle => 'ከተጠቃሚ ንባብ ዝርዝሮች አስመጣ';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'የመተግበሪያ ሥሪት፣ የመደብር አገናኞች እና የምርት ስም ማውጣት';
+
+  @override
+  String get adminEconomySettingsTitle => 'የኢኮኖሚ ቅንብሮች';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'ነባሪ ጥቅሎችን ያዋቅሩ';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'የሚከፈልባቸው ምዕራፎችን ስደት';
+
+  @override
+  String get accountSuspendedTitle => 'መለያ ታግዷል';
+
+  @override
+  String get accountSuspendedSubtitle => 'የኮዴክስ ማህበረሰብ መመሪያዎችን በመጣስ መለያዎ ታግዷል።';
+
+  @override
+  String get adminCmdCenterTitle => 'የትእዛዝ ማዕከል';
+
+  @override
+  String get adminCmdStories => 'ታሪኮች';
+
+  @override
+  String get adminCmdCommunity => 'ማህበረሰብ';
+
+  @override
+  String get adminCmdRegistries => 'የተጠቃሚ ስሞች እና መለያዎች';
+
+  @override
+  String get adminCmdLedger => 'የሳንቲም ደብተር';
+
+  @override
+  String get adminCmdAuditLogs => 'የኦዲት ምዝግብ ማስታወሻዎች';
+
+  @override
+  String get adminUserGovernanceTitle => 'የተጠቃሚ ማዕቀቦች እና የዕድሜ ደህንነት';
+
+  @override
+  String get adminDeletedUsersTab => 'የተሰረዙ ተጠቃሚዎች';
+
+  @override
+  String get adminManageUserBtn => 'አስተዳድር';
+
+  @override
+  String get webAdminUserSuspendedMsg => 'መለያ ታግዷል እና ማረጋገጫ ተሽሯል።';
+
+  @override
+  String get webAdminUserUnbannedMsg => 'እገዳ ተነስቷል እና ማረጋገጫው ወደነበረበት ተመልሷል።';
+
+  @override
+  String get storePackDesc50 =>
+      'የመጀመሪያ የሚከፈልባቸው ምዕራፎችን ይክፈቱ እና ተወዳጅ ደራሲዎችን ይደግፉ።';
+
+  @override
+  String get storePackDesc100 =>
+      'በ5% የሳንቲም ቁጠባዎች በመካሄድ ላይ ያሉ ተከታታይ ፊልሞችን ያለችግር ያንብቡ።';
+
+  @override
+  String get storePackDesc500 => 'ለሙሉ ልቦለዶች እና ለደራሲ ምዝገባዎች ከ10% ቁጠባዎች ጋር ተስማሚ።';
+
+  @override
+  String get storePackDesc1000 => '15% ቁጠባ ላለው ምርጥ ዋጋ ሰብሳቢ ጥቅል።';
+
+  @override
+  String get storePremiumSubtitle =>
+      'ከማስታወቂያ ነጻ ንባብ፣ +45 ወርሃዊ የጉርሻ ሳንቲሞች እና ልዩ የPRO ጥቅሞች።';
+
+  @override
+  String get storePerMonth => '/ ወር';
+
+  @override
+  String get chatV2PrimaryTab => 'ዋና';
+
+  @override
+  String get chatV2RequestsTab => 'ጥያቄዎች';
+
+  @override
+  String get chatV2UnreadFilter => 'ያልተነበቡ';
+
+  @override
+  String get chatV2ArchivedFilter => 'በማህደር የተቀመጡ';
+
+  @override
+  String get chatV2SearchChatsHint => 'ውይይቶችን ወይም ሰዎችን ይፈልጉ...';
+
+  @override
+  String get chatV2SearchInChatHint => 'በውይይቱ ውስጥ ይፈልጉ...';
+
+  @override
+  String get chatV2Online => 'አሁን መስመር ላይ';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'መጨረሻ የታየው $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'ውይይቱን ሰካ';
+
+  @override
+  String get chatV2UnpinChat => 'ውይይቱን ንቀል';
+
+  @override
+  String get chatV2MuteChat => 'ድምፅ አጥፋ';
+
+  @override
+  String get chatV2UnmuteChat => 'ድምፅ አብራ';
+
+  @override
+  String get chatV2ArchiveChat => 'በማህደር አስቀምጥ';
+
+  @override
+  String get chatV2UnarchiveChat => 'ከማህደር አውጣ';
+
+  @override
+  String get chatV2MarkRead => 'እንደተነበበ ምልክት አድርግ';
+
+  @override
+  String get chatV2RequestBannerTitle => 'የመልዕክት ጥያቄ';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'ይህን ውይይት ወደ ዋና ለማዛወር እና የንባብ ደረሰኞችን ለማጋራት ይቀበሉ።';
+
+  @override
+  String get chatV2AcceptRequest => 'ተቀበል';
+
+  @override
+  String get chatV2DeclineRequest => 'ውድቅ አድርግ';
+
+  @override
+  String get chatV2DeleteForMe => 'ለእኔ አጥፋ';
+
+  @override
+  String get chatV2DeleteForEveryone => 'ለሁሉም አጥፋ';
+
+  @override
+  String get chatV2ShareStory => 'ታሪክ አጋራ';
+
+  @override
+  String get chatV2ShareQuote => 'ጥቅስ አጋራ';
+
+  @override
+  String get chatV2PickStoryTitle => 'ለማጋራት ታሪክ ይምረጡ';
+
+  @override
+  String get chatV2QuoteHint => 'ተወዳጅ መስመር ወይም ጥቅስ ይጻፉ...';
+
+  @override
+  String get chatV2CaptionHint => 'መግለጫ ያክሉ...';
+
+  @override
+  String get chatV2RecordingVoice => 'በመቅዳት ላይ...';
+
+  @override
+  String get chatV2VoicePermissionDenied => 'ለድምፅ መልዕክቶች የማይክሮፎን ፈቃድ ያስፈልጋል።';
+
+  @override
+  String get chatV2ChatInfo => 'የውይይት መረጃ';
+
+  @override
+  String get chatV2SharedMedia => 'የተጋሩ ሚዲያዎች እና ታሪኮች';
+
+  @override
+  String get chatV2NoSharedMedia => 'እስካሁን የተጋራ ሚዲያ የለም።';
+
+  @override
+  String get chatV2Copied => 'ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count አዲስ';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'በመለያ ደህንነት ወይም በግላዊነት ቅንብሮች ምክንያት ቀጥተኛ መልዕክት አይገኝም።';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'ለደህንነትዎ ሲባል ስልክ ቁጥሮችን ወይም የውጭ ውይይት አገናኞችን ማጋራት አይፈቀድም።';
+
+  @override
+  String get chatV2LoadOlder => 'የቆዩ መልዕክቶችን ጫን';
+
+  @override
+  String get audioV2StudioTitle => 'የድምፅ ስቱዲዮ';
+
+  @override
+  String get audioV2StepRecord => 'ቅዳ';
+
+  @override
+  String get audioV2StepMaster => 'ስቱዲዮ ሚክስ';
+
+  @override
+  String get audioV2StepPublish => 'አትም';
+
+  @override
+  String get audioV2ImportAudio => 'ድምፅ አስገባ';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — ከማተምዎ በፊት ያርትዑ እና ያስተካክሉ';
+
+  @override
+  String get audioV2PresetsTitle => 'በአንድ ንክኪ ስቱዲዮ ቅድመ-ቅንብሮች';
+
+  @override
+  String get audioV2PresetOriginal => 'ዋናው';
+
+  @override
+  String get audioV2PresetBroadcast => 'ብሮድካስት ፕሮ';
+
+  @override
+  String get audioV2PresetWarmBook => 'ሞቅ ያለ የድምፅ መጽሐፍ';
+
+  @override
+  String get audioV2PresetDeepClean => 'ጥልቅ ጽዳት';
+
+  @override
+  String get audioV2PresetCinematic => 'ሲኒማዊ';
+
+  @override
+  String get audioV2CompareOriginal => 'ዋናው';
+
+  @override
+  String get audioV2CompareMastered => 'የተስተካከለ';
+
+  @override
+  String get audioV2NoiseLevel => 'የጀርባ ድምፅ ጽዳት';
+
+  @override
+  String get audioV2NoiseOff => 'ጠፍቷል';
+
+  @override
+  String get audioV2NoiseLight => 'ቀላል';
+
+  @override
+  String get audioV2NoiseStudio => 'ስቱዲዮ';
+
+  @override
+  String get audioV2NoiseMax => 'ከፍተኛ';
+
+  @override
+  String get audioV2LoudnessNorm => 'ራስ-ሰር ድምፅ (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'የብሮድካስት ድምፅ ማመጣጠኛ እና ከመጠን በላይ ጫጫታ መከላከያ';
+
+  @override
+  String get audioV2TrimSection => 'መጀመሪያ እና መጨረሻ ቁረጥ';
+
+  @override
+  String get audioV2TrimStart => 'መጀመሪያ';
+
+  @override
+  String get audioV2TrimEnd => 'መጨረሻ';
+
+  @override
+  String get audioV2ClipWarning => 'ክሊፕ';
+
+  @override
+  String get audioV2InputLevel => 'የግብዓት ደረጃ';
+
+  @override
+  String get audioV2SelectMic => 'ማይክሮፎን';
+
+  @override
+  String get audioV2MasteringApplied => 'የስቱዲዮ ማስተሪንግ ተተግብሯል';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'የድምፅ ማቀነባበር አልተሳካም: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'ድምፅ';
+
+  @override
+  String get audioV2ReadAlongMode => 'አብሮ ማንበብ';
+
+  @override
+  String get audioV2SleepTimer => 'የእንቅልፍ ሰዓት ቆጣሪ';
+
+  @override
+  String get audioV2NarratorSelect => 'ተራኪ';
+
+  @override
+  String get audioV2OpenAudioStudio => 'የድምፅ ስቱዲዮ';
+
+  @override
+  String get audioV2ResetEffects => 'ዳግም አስጀምር';
+
+  @override
+  String get audioV2RenderPreview => 'አቀናብር እና ቅድመ-ዕይታ';
+
+  @override
+  String get commentV2Title => 'አስተያየቶች';
+
+  @override
+  String get commentV2FilterAll => 'ሁሉም';
+
+  @override
+  String get commentV2FilterQuoted => 'የተጠቀሱ';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'አንቀጽ $number';
+  }
+
+  @override
+  String get commentV2SelectHint => 'ለመጥቀስ በምዕራፉ ውስጥ ጽሑፍ ይምረጡ ወይም ሐሳብ ያጋሩ...';
+
+  @override
+  String get commentV2WritePlaceholder => 'አስተያየት ይጻፉ...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'ለ$name መልስ ይስጡ...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'ለ$name መልስ በመስጠት ላይ';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'የተመረጠ ምንባብ';
+
+  @override
+  String get commentV2ActionQuoteComment => 'አስተያየት';
+
+  @override
+  String get commentV2ActionLike => 'ውደድ';
+
+  @override
+  String get commentV2ActionReply => 'መልስ';
+
+  @override
+  String get commentV2ActionReport => 'ሪፖርት አድርግ';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'መልሶችን ይመልከቱ ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'መልሶችን ደብቅ';
+
+  @override
+  String get commentV2LoadMore => 'የቆዩ አስተያየቶችን ጫን';
+
+  @override
+  String get commentV2AuthorBadge => 'ደራሲ';
+
+  @override
+  String get commentV2CooldownNotice => 'እንደገና ከመለጠፍዎ በፊት እባክዎ ትንሽ ይጠብቁ።';
+
+  @override
+  String get commentV2ReportTitle => 'አስተያየት ሪፖርት አድርግ';
+
+  @override
+  String get commentV2ReportReasonSpam => 'አይፈለጌ መልዕክት ወይም ማስታወቂያ';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'ትንኮሳ ወይም የጥላቻ ንግግር';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'ምልክት ያልተደረገበት ስፖይለር';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'ተገቢ ያልሆነ ይዘት';
+
+  @override
+  String get commentV2ReportSuccess => 'እናመሰግናለን። አስተያየቱ ለግምገማ ሪፖርት ተደርጓል።';
+
+  @override
+  String get clubV2TabTitle => 'የመጽሐፍ ክለብ';
+
+  @override
+  String get clubV2MyClubs => 'የተቀላቀሉ';
+
+  @override
+  String get clubV2Discover => 'አግኝ';
+
+  @override
+  String get clubV2CatAll => 'ሁሉም';
+
+  @override
+  String get clubV2CatGeneral => 'አጠቃላይ';
+
+  @override
+  String get clubV2CatFantasy => 'ምናባዊ';
+
+  @override
+  String get clubV2CatRomance => 'የፍቅር';
+
+  @override
+  String get clubV2CatSciFi => 'ሳይንሳዊ ልብ ወለድ';
+
+  @override
+  String get clubV2CatMystery => 'ምስጢር';
+
+  @override
+  String get clubV2CatWriters => 'ጸሐፊዎች';
+
+  @override
+  String get clubV2CategoryLabel => 'የክለብ ምድብ';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'ለ\"$query\" ምንም የመጽሐፍ ክለቦች አልተገኙም።';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'ተቀላቅለዋል';
+
+  @override
+  String get clubV2LoadMore => 'ተጨማሪ ክለቦችን ጫን';
+
+  @override
+  String get clubV2CurrentBook => 'በንባብ ላይ ያለ';
+
+  @override
+  String get clubV2SetBook => 'የክለብ መጽሐፍ ሰካ';
+
+  @override
+  String get clubV2ClearBook => 'መጽሐፍ አስወግድ';
+
+  @override
+  String get clubV2BookPlaceholder => 'የታሪክ ርዕስ ፈልግ...';
+
+  @override
+  String get clubV2RoomsTitle => 'ክፍሎች';
+
+  @override
+  String get clubV2CreateRoom => 'አዲስ ክፍል';
+
+  @override
+  String get clubV2RoomGeneral => 'አጠቃላይ';
+
+  @override
+  String get clubV2FloodCooldown => 'እባክዎ በመልዕክቶች መካከል 2 ሰከንድ ይጠብቁ።';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'ለደህንነትዎ ሲባል ውጫዊ አገናኞች እና የስልክ ቁጥሮች በክለብ ውይይት ውስጥ ታግደዋል።';
+
+  @override
+  String get clubV2LoadOlderMessages => 'የቆዩ መልዕክቶችን ጫን';
+
+  @override
+  String get audioV2SilentMicError =>
+      'ከማይክሮፎኑ ምንም ድምፅ አልተቀዳም (ዝምተኛ ቀረጻ)። እባክዎ የስርዓት ማይክሮፎንዎን ያረጋግጡ ወይም በየድምፅ ስቱዲዮ ውስጥ ሌላ ማይክሮፎን ይምረጡ።';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'ከዚህ ማይክሮፎን ምንም ድምፅ አልተገኘም። ከላይ ወደ ሌላ ማይክሮፎን ለመቀየር ይሞክሩ ወይም የስርዓት ማይክሮፎን ቅንብሮችዎን ያረጋግጡ።';
+
+  @override
+  String get interactiveV2ScenesTab => 'ትዕይንቶች';
+
+  @override
+  String get interactiveV2MapTab => 'የፍሰት ካርታ';
+
+  @override
+  String get interactiveV2PlaytestTab => 'የጨዋታ ሙከራ';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'በይነተገናኝ ታሪክዎን ይገንቡ';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'ትዕይንቶችን ይጻፉ፣ እስከ 4 የአንባቢ ምርጫዎችን ያክሉ፣ እና እያንዳንዱን ምርጫ ከቀጣዩ ትዕይንት ወይም ከመጨረሻ ጋር ያገናኙ።';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'ፈጣን የ3-ትዕይንት መነሻ';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'ወዲያውኑ ሊያርትዑት የሚችሉትን 2 ምርጫዎች እና 2 መጨረሻዎች ያሉት ዝግጁ መነሻ ትዕይንት ይፈጥራል።';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'የመጀመሪያ ትዕይንት ይጻፉ';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'አዲስ ትዕይንት';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'ለማተም ዝግጁ';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count ያልተገናኘ(ኙ) ምርጫ(ዎች)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning => 'ቢያንስ 1 የመጨረሻ ትዕይንት ያክሉ';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'የትዕይንት ሚና';
+
+  @override
+  String get interactiveV2RoleStart => 'መጀመሪያ';
+
+  @override
+  String get interactiveV2RoleScene => 'ትዕይንት';
+
+  @override
+  String get interactiveV2RoleEnding => 'መጨረሻ';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'የመጨረሻ አይነት';
+
+  @override
+  String get interactiveV2EndingGood => 'ጥሩ መጨረሻ';
+
+  @override
+  String get interactiveV2EndingBad => 'ጨለማ መጨረሻ';
+
+  @override
+  String get interactiveV2EndingSecret => 'ምስጢራዊ መጨረሻ';
+
+  @override
+  String get interactiveV2EndingNeutral => 'ክላሲክ መጨረሻ';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'ፍጠር እና ቀጣዩን ትዕይንት ጻፍ';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'ያለውን አገናኝ';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'ትዕይንት ክፈት';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total መጨረሻዎች ተገኝተዋል';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'ደረጃ $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'ያልተገናኙ ትዕይንቶች';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'በአንድ ትዕይንት እስከ 4 ምርጫዎች';
+
+  @override
+  String get settingsV2SearchHint => 'ቅንብሮችን ይፈልጉ...';
+
+  @override
+  String get settingsV2SectionAccount => 'መለያ እና መገለጫ';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'ቋንቋ እና ይዘት';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'ገጽታ እና ንባብ';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => 'ግላዊነት፣ ደህንነት እና ማንቂያዎች';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'ማከማቻ፣ እገዛ እና ህጋዊ';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'የመተግበሪያ ቋንቋ';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'የመሣሪያ ቋንቋ (ራስ-ሰር)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'የታሪክ ይዘት ቋንቋ';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'ሁሉም ቋንቋዎች';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'ከ13–17 ዓመት ዕድሜ ላሉ የተጠበቀ ነው። የአዋቂዎች (+18) ይዘት በቋሚነት ተደብቋል።';
+
+  @override
+  String get settingsV2NotificationsTitle => 'የማሳወቂያ ምርጫዎች';
+
+  @override
+  String get settingsV2NotificationsSubtitle => 'የትኞቹን ማንቂያዎች እንደሚቀበሉ ይምረጡ';
+
+  @override
+  String get settingsV2NotifNewChapters => 'አዲስ ምዕራፎች እና ዝማኔዎች';
+
+  @override
+  String get settingsV2NotifComments => 'አስተያየቶች እና ምላሾች';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'ቀጥታ መልዕክቶች';
+
+  @override
+  String get settingsV2NotifBookClubs => 'የመጽሐፍ ክበቦች';
+
+  @override
+  String get settingsV2NotifFollowers => 'አዲስ ተከታዮች እና መውደዶች';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'የመድረክ ዜናዎች እና ዝማኔዎች';
+
+  @override
+  String get settingsV2NotifStreak => 'የንባብ እና የጽሑፍ አስታዋሾች';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'ነባሪ የንባብ ቅርጸ-ቁምፊ መጠን';
+
+  @override
+  String get settingsV2ReadingSampleText => 'እያንዳንዱ ታሪክ አዲስ ዓለም ይከፍታል።';
+
+  @override
+  String get settingsV2CacheTitle => 'ማከማቻ እና መሸጎጫ';
+
+  @override
+  String get settingsV2CacheSubtitle => 'በመሸጎጫ የተቀመጡ ምስሎችን እና ጊዜያዊ ፋይሎችን ያጽዱ';
+
+  @override
+  String get settingsV2CacheClearBtn => 'መሸጎጫ አጽዳ';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'መሸጎጫ በተሳካ ሁኔታ ጸድቷል።';
+
+  @override
+  String get settingsV2ExportDataTitle => 'ውሂቤን አውርድ (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'መገለጫዎን እና ምርጫዎችዎን እንደ JSON ወደ ውጭ ይላኩ';
+
+  @override
+  String get settingsV2ExportDataDone => 'የመለያ ውሂብ ላክዎ ዝግጁ ነው።';
+
+  @override
+  String get settingsV2SupportFormTitle => 'የድጋፍ ጥያቄ ወይም የስህተት ሪፖርት ይላኩ';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'ርዕሰ ጉዳይ (ለምሳሌ የድምጽ መልሶ ማጫወት፣ መለያ)';
+
+  @override
+  String get settingsV2SupportMessageHint => 'ችግርዎን ወይም አስተያየትዎን በዝርዝር ይግለጹ...';
+
+  @override
+  String get settingsV2SupportSentSuccess => 'የድጋፍ ትኬትዎ ተልኳል። በቅርቡ ምላሽ እንሰጣለን!';
+
+  @override
+  String get settingsV2FaqSearchHint => '30 በተደጋጋሚ የሚጠየቁ ጥያቄዎችን ይፈልጉ...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'ኢሜይል ቅዳ';
+
+  @override
+  String get settingsV2PasswordUpdated => 'የይለፍ ቃልዎ ተዘምኗል።';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'የአንባቢ ጠረጴዛ';
+
+  @override
+  String get libraryV2ResumeReading => 'ንባብን ይቀጥሉ';
+
+  @override
+  String get libraryV2ResumeAudio => 'ኦዲዮውን ይቀጥሉ';
+
+  @override
+  String get libraryV2StatSaved => 'የተቀመጡ';
+
+  @override
+  String get libraryV2StatInProgress => 'በሂደት ላይ';
+
+  @override
+  String get libraryV2StatCompleted => 'የተጠናቀቁ';
+
+  @override
+  String get libraryV2TabSaved => 'የተቀመጡ';
+
+  @override
+  String get libraryV2TabHistory => 'ታሪክ';
+
+  @override
+  String get libraryV2TabLists => 'ዝርዝሮች';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'ከመስመር ውጭ';
+
+  @override
+  String get libraryV2FilterAll => 'ሁሉም';
+
+  @override
+  String get libraryV2FilterAudio => 'ድምጽ';
+
+  @override
+  String get libraryV2FilterInteractive => 'በይነተገናኝ';
+
+  @override
+  String get libraryV2SortRecent => 'በቅርቡ የተነበቡ';
+
+  @override
+  String get libraryV2SortAdded => 'በቅርቡ የተጨመሩ';
+
+  @override
+  String get libraryV2SortTitle => 'ርዕስ ሀ–ፐ';
+
+  @override
+  String get libraryV2GroupToday => 'ዛሬ';
+
+  @override
+  String get libraryV2GroupThisWeek => 'በዚህ ሳምንት';
+
+  @override
+  String get libraryV2GroupEarlier => 'ቀደም ሲል';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'ከታሪክ አስወግድ';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'የንባብ ታሪክን አጽዳ';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'ይህ በቤተ-መጽሐፍትዎ ውስጥ የተቀመጡ መጽሐፍትን እንደተጠበቁ ሆነው የንባብ ታሪክዎን ያጸዳል።';
+
+  @override
+  String get libraryV2NoSearchMatch => 'በቤተ-መጽሐፍትዎ ውስጥ የሚዛመዱ ታሪኮች አልተገኙም።';
+
+  @override
+  String get libraryV2ResetFilters => 'ማጣሪያዎችን ዳግም አስጀምር';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'የወረዱ ምዕራፎች';
+
+  @override
+  String get helpV2Badge => 'የእርዳታ ማዕከል';
+
+  @override
+  String get helpV2Headline => 'ዛሬ እንዴት ልንረዳዎ እንችላለን?';
+
+  @override
+  String get helpV2SearchPlaceholder => 'መመሪያዎችን፣ ባህሪያትን ወይም ጥያቄዎችን ይፈልጉ...';
+
+  @override
+  String get helpV2CatAll => 'ሁሉም ርዕሶች';
+
+  @override
+  String get helpV2CatReading => 'ንባብ እና ቤተ-መጽሐፍት';
+
+  @override
+  String get helpV2CatWriting => 'ጽሑፍ እና ስቱዲዮ';
+
+  @override
+  String get helpV2CatAudioInteractive => 'ድምጽ እና በይነተገናኝ';
+
+  @override
+  String get helpV2CatMonetization => 'ሳንቲሞች እና ክፍያዎች';
+
+  @override
+  String get helpV2CatAccountSafety => 'መለያ እና የ13–17 ደህንነት';
+
+  @override
+  String get helpV2CatCommunity => 'ክለቦች እና ማህበረሰብ';
+
+  @override
+  String get helpV2CatTechnical => 'ቴክኒካል እና አወያይነት';
+
+  @override
+  String get helpV2NewFaqInteractiveQ => 'በይነተገናኝ ቅርንጫፋማ ታሪኮች እንዴት ይሰራሉ?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'በስቱዲዮ ውስጥ ምርጫዎች፣ ቀጥታ የፍሰት ካርታ፣ የሙከራ ቅድመ-ዕይታ እና በርካታ መጨረሻዎች (ጥሩ፣ ጨለማ፣ ሚስጥራዊ ወይም ክላሲክ) ያላቸውን ቅርንጫፋማ ትዕይንቶች ለመገንባት በይነተገናኝ ቅርጸትን ይምረጡ።';
+
+  @override
+  String get helpV2NewFaqBookClubsQ => 'የመጽሐፍ ክለቦች ምንድን ናቸው እና እንዴት እቀላቀላለሁ?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'የመጽሐፍ ክለቦች አንባቢዎች ለሳምንቱ መጽሐፍ ድምጽ እንዲሰጡ፣ ምዕራፎችን በጋራ እንዲወያዩ እና ከመጽሐፍ ክለቦች ምናሌ የክለብ ማስታወቂያዎችን እንዲከታተሉ ያስችላሉ።';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex ከ13–17 ዓመት ዕድሜ ያላቸውን ተጠቃሚዎች እንዴት ይጠብቃል?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'ከ13–17 ዓመት ለሆኑ ተጠቃሚዎች የአዋቂዎች (+18) ይዘት በቋሚነት የተቆለፈ ነው፣ የተከታዮች እና የሚከተሏቸው ዝርዝሮች በጥብቅ ግላዊ ናቸው፣ እንዲሁም ከ18+ መለያዎች ጋር ቀጥታ መልዕክቶች ታግደዋል።';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'የጸሐፊ ደንበኝነት ምዝገባዎች እና ብጁ የምዕራፍ ዋጋ አሰጣጥ እንዴት ይሰራሉ?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'ብቁ ደራሲያን በታሪክ ቅንብሮች ውስጥ በጅምላ መክፈቻ ቅናሾች የሚከፈልባቸው ምዕራፎችን ማንቃት እና ብጁ የሳንቲም ዋጋ እና ቀድሞ የመድረስ ጥቅሞች ያሉት ወርሃዊ የጸሐፊ ደንበኝነት ምዝገባ ማመልከት ይችላሉ።';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'የድምጽ ትረካዎችን እንዴት መቅዳት ወይም መስቀል እችላለሁ?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'በምዕራፍ አርታኢዎ ውስጥ የድምጽ ስቱዲዮን በመክፈት በድምጽ ማጽጃ እና በቀጥታ የሞገድ ቅርጽ ምላሽ ይቅረጹ ወይም የራስዎን MP3/WAV/M4A ፋይል ይስቀሉ።';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ => 'ብዙ ጸሐፊዎች አንድን ታሪክ በጋራ መጻፍ ይችላሉ?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'አዎ! የተጋበዙ ጸሐፊዎች የምዕራፍ ረቂቆችን እንዲያዘጋጁ ለመርዳት በስቱዲዮ ውስጥ ካለው የተባባሪ ደራሲያን ትር ተባባሪ ደራሲያንን ይጋብዙ፣ እርስዎም ባለቤትነትን እና የስሪት ታሪክ ቁጥጥርን ይጠብቃሉ።';
+
+  @override
+  String get liveSupportTitle => 'ቀጥታ ድጋፍ';
+
+  @override
+  String get liveSupportSubtitle => 'ከትክክለኛው የባለሙያዎች ቡድን ጋር በቀጥታ ይገናኙ';
+
+  @override
+  String get liveSupportStartBtn => 'ቀጥታ ድጋፍን ጀምር';
+
+  @override
+  String get liveSupportActiveBanner => 'ንቁ የቀጥታ ድጋፍ ውይይት አለዎት';
+
+  @override
+  String get liveSupportOpenChatBtn => 'ቀጥታ ውይይትን ክፈት';
+
+  @override
+  String get liveSupportSelectCategory => 'የድጋፍ ምድብ ይምረጡ';
+
+  @override
+  String get liveSupportCatAccount => 'መለያ፣ መግቢያ እና ደህንነት';
+
+  @override
+  String get liveSupportCatBilling => 'ሳንቲሞች፣ ምዝገባዎች እና ክፍያዎች';
+
+  @override
+  String get liveSupportCatModeration => 'ሪፖርቶች፣ የቅጂ መብት (DMCA) እና ይግባኞች';
+
+  @override
+  String get liveSupportCatTechnical => 'ቴክኒካል ስህተት እና የድምጽ ስቱዲዮ';
+
+  @override
+  String get liveSupportCatCommunity => 'የመጽሐፍ ክለቦች፣ ውይይቶች እና ባጆች';
+
+  @override
+  String get liveSupportCatGeneral => 'አጠቃላይ ጥያቄ እና አስተያየት';
+
+  @override
+  String get liveSupportStatusWaiting => 'ባለሙያን በመጠበቅ ላይ';
+
+  @override
+  String get liveSupportStatusInProgress => 'ወኪል ተገናኝቷል';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'ምላሽ ተሰጥቷል — እርስዎን በመጠበቅ ላይ';
+
+  @override
+  String get liveSupportStatusClosed => 'ተዘግቷል';
+
+  @override
+  String get liveSupportStatusResolved => 'ተፈቷል';
+
+  @override
+  String get liveSupportMessageHint => 'መልዕክትዎን ለድጋፍ ይጻፉ...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'ውይይቱን ጨርስ';
+
+  @override
+  String get liveSupportRatePrompt => 'የድጋፍ ተሞክሮዎ እንዴት ነበር?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'የእኔ ትኬቶች';
+
+  @override
+  String get liveSupportFaqTab => 'የእውቀት መሠረት';
+
+  @override
+  String get liveSupportEmptyTickets => 'እስካሁን ምንም የድጋፍ ትኬቶች የሉዎትም።';
+
+  @override
+  String get adminV2ConsoleTitle => 'የCodex የትዕዛዝ ስቱዲዮ';
+
+  @override
+  String get adminV2ModOverview => 'አጠቃላይ እይታ እና ጤና';
+
+  @override
+  String get adminV2ModLiveSupport => 'የቀጥታ ድጋፍ ጠረጴዛ';
+
+  @override
+  String get adminV2ModModeration => 'እምነት እና አወያይነት';
+
+  @override
+  String get adminV2ModFinance => 'ፋይናንስ እና መደብር';
+
+  @override
+  String get adminV2ModEditorial => 'ኤዲቶሪያል እና ማጽደቂያዎች';
+
+  @override
+  String get adminV2ModCommunity => 'ማህበረሰብ እና ክለቦች';
+
+  @override
+  String get adminV2ModUsers => 'ተጠቃሚዎች እና ትንታኔ';
+
+  @override
+  String get adminV2ModSystemRbac => 'ስርዓት፣ ሚናዎች እና ኦዲት';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'ሱፐር አስተዳዳሪ';
+
+  @override
+  String get adminV2RoleSupport => 'የድጋፍ ባለሙያ';
+
+  @override
+  String get adminV2RoleModeration => 'የአወያይነት አስተዳዳሪ';
+
+  @override
+  String get adminV2RoleFinance => 'የፋይናንስ እና ክፍያ አስተዳዳሪ';
+
+  @override
+  String get adminV2RoleEditorial => 'የኤዲቶሪያል አስተዳዳሪ';
+
+  @override
+  String get adminV2RoleCommunity => 'የማህበረሰብ አስተዳዳሪ';
+
+  @override
+  String get adminV2ClaimTicket => 'ትኬቱን ያዝ';
+
+  @override
+  String get adminV2TransferTicket => 'ምድብ አስተላልፍ';
+
+  @override
+  String get adminV2ResolveTicket => 'እንደተፈታ ምልክት አድርግ';
+
+  @override
+  String get adminV2InspectRequester => 'የጠያቂ ምርመራ';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'የተገደበ መዳረሻ፡ ይህን ንቁ ትኬት በሚያስተናግዱበት ጊዜ ብቻ ይታያል። እያንዳንዱ እይታ ይመዘገባል።';
+
+  @override
+  String get adminV2WaitingQueue => 'የመጠበቂያ ወረፋ';
+
+  @override
+  String get adminV2MyActiveTickets => 'የእኔ ንቁ ትኬቶች';
+
+  @override
+  String get adminV2ClosedTickets => 'የተፈቱ / የተዘጉ';
+
+  @override
+  String get adminV2AssignRolesTitle => 'የሰራተኞች ሚናዎች እና የድጋፍ ምድቦች';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'እያንዳንዱ አስተዳዳሪ የተፈቀደለትን የስራ ቦታ ብቻ እንዲያይ በጣም ዝቅተኛ ልዩ መብት ያላቸውን ሚናዎች ይመድቡ።';
+
+  @override
+  String get adminV2SaveRolesBtn => 'የሰራተኞችን ሚናዎች አስቀምጥ';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'የሰራተኞች ሚናዎች ተዘምነዋል እና የደህንነት ቶከኖች ተመሳስለዋል።';
+
+  @override
+  String get adminV2NoRoleAccess => 'ይህን ሞጁል ለመድረስ ፈቃድ የለዎትም።';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'የተጠቃለሉ ስታቲስቲክሶችን አድስ';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV ላክ';
+
+  @override
+  String get ecoV2WrappedMonthly => 'ወርሃዊ';
+
+  @override
+  String get ecoV2WrappedAnnual => 'ዓመታዊ';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'የአንባቢ ዓይነት';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'የእኩለ ሌሊት ገጽ ገላጭ';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'የምዕራፍ ማራቶነኛ';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'የዓለም መሐንዲስ';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'የነበልባል ጠባቂ';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'የዘውግ አዋቂ';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'የታሪክ አሳሽ';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'ከ$count ሙሉ ልብ ወለዶች ጋር እኩል ነው';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'የተደገፉ ደራሲያን';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return '$authors ደራሲያንን በ$coins Codex Coin ደግፈዋል';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'አጋራ እና +5 ቦነስ ሳንቲም ውሰድ';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'የWrapped ማጋሪያ ቦነስ ተወስዷል';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'ተወዳጅ ደራሲ';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'የታሪክ DNA';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'ደቂቃ';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'ሰ';
+
+  @override
+  String get ecoV2LbWeekly => 'በዚህ ሳምንት';
+
+  @override
+  String get ecoV2LbMonthly => 'በዚህ ወር';
+
+  @override
+  String get ecoV2LbAllTime => 'ሁሉም ጊዜ';
+
+  @override
+  String get ecoV2LbTabXp => 'XP እና ደረጃ';
+
+  @override
+  String get ecoV2LbTabStreaks => 'ምርጥ ተከታታይነት';
+
+  @override
+  String get ecoV2LbTabPatrons => 'ዋና ደጋፊዎች';
+
+  @override
+  String get ecoV2LbYourRank => 'ደረጃዎ';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'በየሳምንቱ እሁድ ሳምንታዊ ምርጥ 10 የቦነስ ሳንቲሞች እና የ7-ቀን የድል ፍሬም ያገኛሉ';
+
+  @override
+  String get ecoV2LbNewBadge => 'አዲስ';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'እድገት እና ማበረታቻ';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'ዕለታዊ ተልዕኮዎች';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'ዕለታዊ ሳጥን ውሰድ (+2 ቦነስ ሳንቲም)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'ዛሬ ለ10 ደቂቃ አንብብ';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'ዛሬ 1 ምዕራፍ ጨርስ';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment => '150 ቃላት ጻፍ ወይም 1 አስተያየት ስጥ';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'የንባብ ተከታታይነት';
+
+  @override
+  String get ecoV2WritingStreakTab => 'የጽሑፍ ተከታታይነት';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'ነጻ የተከታታይነት ማቆሚያ ተጠቀም ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'የ48ሰ 2x XP ማበልጸጊያ (15 ሳንቲም)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'ዕለታዊ ግብ';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'የማራቶን ዝግጅት ፍጠር';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'የቀጥታ የንባብ ስፕሪንት';
+
+  @override
+  String get ecoV2ClubSprintStart => 'ስፕሪንት ጀምር';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'ተመዝገብ (+1 ቦነስ ሳንቲም)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'የክለብ ድምፅ መስጫዎች';
+
+  @override
+  String get ecoV2ClubPollCreate => 'ድምፅ መስጫ ፍጠር';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'የወሩ መጽሐፍ ምርጫ';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'ስፖይለር ለማየት ይንኩ';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'ለመክፈት የክፍል የይለፍ ቃል ያስገቡ';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'የተሳሳተ የክፍል የይለፍ ቃል';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'ለተመረጠው ደራሲ ጉርሻ ስጥ';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'ወደ Cody\'s አትም';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'ወደ ፎቶዎች አስቀምጥ';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'የመጽሐፍ ሽፋን ዳራ';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 ታሪክ';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 ምግብ';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 ካሬ';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody አበልጽግ';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'ተለይቶ የቀረበ';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody ሪፖርት አድርግ';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'ለደራሲ ጉርሻ ስጥ';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'የምትከተላቸው';
+
+  @override
+  String get ecoV2CodysForYouTab => 'ለእርስዎ';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'የድምፅ እና የድምፅ ማስታወሻዎች';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'ምዕራፎችን እንደገና ደርድር';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'ህትመት ቀጠሮ ያዝ';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'የጋራ ደራሲ የገቢ ድርሻ (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'ቦነስ ሎር (PRO / ፓስ)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'በምዕራፍ # ላይ ይከፈታል';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'የግንኙነት መረብ';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'ካርታ አስወግድ';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ባለ 1-ንባብ ትክክለኛ ትንታኔ';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'ያለፈውን ውሂብ አመሳስል';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'የማጠናቀቂያ መጠን';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'አማካይ የንባብ ጊዜ';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'የተጣራ የሳንቲም ገቢ';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => 'የምዕራፍ ማቆያ እና የክፍያ ግድግዳ ፈነል';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus => 'የተከፈለ ሳንቲም (70%) ከቦነስ ሳንቲም (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'መድረኮች እና የንባብ ሁነታዎች';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'ከፍተኛ የንባብ ሰዓታት (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'ቦርሳ ክፈት';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle => 'የቀጥታ ድጋፍ ጥያቄ በመጠባበቅ ላይ ነው!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'የቀጥታ ድጋፍ ወኪል ተቀላቅሏል';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName አሁን በጥያቄዎ ላይ እየረዳዎት ነው።';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'የቀጥታ ድጋፍ ምላሽ';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'የቀጥታ ድጋፍ መልእክት';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => 'የተዛወረ የቀጥታ ድጋፍ ትኬት';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle => 'የተረጋገጠ ደራሲ ባጅ ጸድቋል!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'የደራሲ ምዝገባዎች ነቅተዋል!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'እንኳን ደስ አለዎት! ማመልከቻዎ ጸድቆ እንዲሠራ ተደርጓል።';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'የማመልከቻ ዝማኔ';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'ማመልከቻዎ በዚህ ጊዜ ሊጸድቅ አልቻለም።$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 ሳምንታዊ የደረጃ ሰንጠረዥ #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'እንኳን ደስ አለዎት! +$coins የጉርሻ ሳንቲሞች እና የ7-ቀን የሎሬል ክፈፍ አሸንፈዋል።';
+  }
+
+  @override
+  String get active => 'ንቁ';
+
+  @override
+  String get adminV2CannedChecking => 'የመለያ ዝርዝሮችዎን አሁን እየገመገምን ነው።';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'ችግሩን እንደገና ለመድገም ቅጽበታዊ ገጽ እይታ ወይም ትክክለኛ ደረጃ ማጋራት ይችላሉ?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'ይህ በእኛ በኩል ተስተካክሏል — እባክዎ ገጹን ያድሱና ያረጋግጡ።';
+
+  @override
+  String get adminV2KpiCommunity => 'የመጽሐፍ ክለቦች እና ውይይቶች';
+
+  @override
+  String get adminV2KpiPendingReports => 'በመጠባበቅ ላይ ያሉ ሪፖርቶች';
+
+  @override
+  String get adminV2KpiTotalUsers => 'ጠቅላላ ተጠቃሚዎች';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'በመጠባበቅ ላይ ያለ የቀጥታ ድጋፍ';
+
+  @override
+  String get adultContentLabel => 'ሙሉ መዳረሻ';
+
+  @override
+  String get audioEqMid => 'መካከለኛ';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 ቆጠራ';
+
+  @override
+  String get audioV2DefaultMic => 'ነባሪ ማይክሮፎን';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'ማይክሮፎን $n';
+  }
+
+  @override
+  String get audioVolume => 'የድምጽ መጠን';
+
+  @override
+  String get block => 'አግድ';
+
+  @override
+  String get codexWrappedTitle => 'የእርስዎ የሥነ ጽሑፍ ዓመት ግምገማ';
+
+  @override
+  String get commentV2LoadMoreReplies => 'ተጨማሪ ምላሾችን ጫን';
+
+  @override
+  String get contents => 'ማውጫ';
+
+  @override
+  String get currentBalance => 'የአሁኑ ቀሪ ሂሳብ';
+
+  @override
+  String get deletedAccount => 'የተሰረዘ መለያ';
+
+  @override
+  String get dismissed => 'ሪፖርቱ ውድቅ ተደርጎ ኦዲት ተደርጓል።';
+
+  @override
+  String get followersRequirement => 'ተከታዮች';
+
+  @override
+  String get free => 'ነፃ';
+
+  @override
+  String get girisYap => 'ይግቡ';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'በምድብ ከልዩ ባለሙያ የድጋፍ ወኪሎች ጋር በቀጥታ ይገናኙ እና ትኬቶችዎን በቅጽበት ይከታተሉ።';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex የእገዛ እና የቀጥታ ድጋፍ ማዕከል';
+
+  @override
+  String get helpCenterLiveBadge => 'የቀጥታ ድጋፍ';
+
+  @override
+  String get helpCenterStartLiveBtn => 'የቀጥታ ድጋፍ ጀምር';
+
+  @override
+  String get hidePassword => 'የይለፍ ቃል ደብቅ';
+
+  @override
+  String get leaderboardKeepReading => 'ወደ ምርጥ 25 ለመድረስ ማንበብዎን ይቀጥሉ!';
+
+  @override
+  String get libraryV2SavedTab => 'የተቀመጡ';
+
+  @override
+  String get liveSupport => 'የቀጥታ ድጋፍ ማዕከል';
+
+  @override
+  String get minorFollowListProtectedTitle => 'ደህንነቱ የተጠበቀ ሁነታ';
+
+  @override
+  String get myFeedback => 'የቅርብ ጊዜ መልእክቶችዎ';
+
+  @override
+  String get noReadingHistory => 'እስካሁን ምንም የንባብ ታሪክ የለም';
+
+  @override
+  String get optional => 'አማራጭ';
+
+  @override
+  String get paid => 'የሚከፈልበት';
+
+  @override
+  String get pending => 'በመጠባበቅ ላይ';
+
+  @override
+  String get profileUnavailable => 'መገለጫው አይገኝም';
+
+  @override
+  String get refresh => 'አድስ';
+
+  @override
+  String get resolved => 'ሪፖርቱ ተፈትቶ ኦዲት ተደርጓል።';
+
+  @override
+  String get retry => 'እንደገና ሞክር';
+
+  @override
+  String get showPassword => 'የይለፍ ቃል አሳይ';
+
+  @override
+  String get storyRequirement => 'የታተሙ ታሪኮች';
+
+  @override
+  String get topUp => 'ሂሳብ ሙላ';
+
+  @override
+  String get updatesSubtitle =>
+      'ኦፊሴላዊ የCodex መድረክ ዝማኔዎች፣ አዲስ ባህሪያት፣ የልቀት ማስታወሻዎች እና የማህበረሰብ ማስታወቂያዎች በ60 ቋንቋዎች።';
+
+  @override
+  String get updatesTitle => 'ዝማኔዎች እና ዜናዎች';
+
+  @override
+  String get viewsRequirement => 'ጠቅላላ እይታዎች';
+
+  @override
+  String get webAddedLabel => 'ታክሏል';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'ታሪኩ አስቀድሞ በዚህ ቋንቋ የአርታኢ ምርጫዎች ውስጥ አለ።';
+
+  @override
+  String get webAdminAppVersionTab => 'የመተግበሪያ ስሪት እና ኦፕሬሽኖች';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'ማመልከቻው ጸድቋል፣ ተጠቃሚው ተነግሮታል እና ኦዲት ተደርጓል።';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'ማመልከቻው ውድቅ ሆኗል፣ ተጠቃሚው ተነግሮታል እና ኦዲት ተደርጓል።';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'ይህ የቆየ የማህደር ግቤት ለአገልጋይ መልሶ ማግኛ የተገናኘ reportId የለውም።';
+
+  @override
+  String get webAdminBanAppealTag => 'የእገዳ ይግባኝ';
+
+  @override
+  String get webAdminBanUserBtn => 'ተጠቃሚን አግድ';
+
+  @override
+  String get webAdminBanUserTitle => 'ሪፖርት የተደረገውን ተጠቃሚ አግድ / አቁም';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'በአገልጋይ በኩል migrateBookClubsToChannels ይሩጥ? ተመሳሳይ መለያ ያላቸው ነባር ክለቦች በደህና ይታለፋሉ።';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'የተዛወሩ የመጽሐፍ ክለቦች: $count።';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'የቆዩ የመጽሐፍ ክለቦችን አዛውር';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'ታግዷል: የራስዎን መለያ ወይም የማንኛውም ሰራተኛ/አስተዳዳሪ መለያ መሰረዝ አይቻልም።';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'የሳንቲም ለውጥ (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive => 'ይህ የቁጥጥር ማህደር መዝገብ ይሰረዝ?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'ይህን ሪፖርት በቋሚነት ይሰርዙ (በአገልጋይ በኩል ኦዲት የሚደረግ)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'የጽሑፍ ማራቶን ዝግጅት ፍጠር';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'እርግጠኛ ነዎት ይህን የመደብር ጥቅል በቋሚነት ማስወገድ ይፈልጋሉ?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'የዳግም ሙከራ ወረፋ ንጥል ሰርዝ';
+
+  @override
+  String get webAdminEditorPickAdded => 'ታሪኩ ወደ የአርታኢ ምርጫዎች ታክሏል።';
+
+  @override
+  String get webAdminEditorPickRemoved => 'ታሪኩ ከአርታኢ ምርጫዎች ተወግዷል።';
+
+  @override
+  String get webAdminEditorPickReordered => 'የአርታኢ ምርጫዎች ቅደም ተከተል ተቀምጧል።';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'የአርታኢ ምርጫዎች በቋንቋ';
+
+  @override
+  String get webAdminForceUpdateToggle => 'ዝማኔን አስገድድ (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'ወረፋን መርምር';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'የማራቶን ዝግጅት ፍጠር';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'የንባብ ዝርዝሮችን ጫን';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'የጽሑፍ ማራቶን ዝግጅት ተፈጥሯል ($id)።';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'ማራቶኖች';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'የመጽሐፍ ክለቦችን አዛውር';
+
+  @override
+  String get webAdminModerationNote => 'ማስታወሻ';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'አማራጭ የቁጥጥር ማስታወሻ / የማስጠንቀቂያ ምክንያት...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'ለዚህ ቋንቋ እስካሁን ምንም የአርታኢ ምርጫ ታሪክ መለያዎች አልተዋቀሩም።';
+
+  @override
+  String get webAdminNoTargetUserErr => 'በዚህ ሪፖርት ላይ የታለመ ተጠቃሚ UID አልተገኘም።';
+
+  @override
+  String get webAdminPackageUpdated => 'የሳንቲም ጥቅል ተዘምኗል።';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder => 'ለማከል የታሪክ መለያ ይለጥፉ...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'በአገልጋይ በኩል የሚጠራው migratePrivateProfileData ይጀመር?';
+
+  @override
+  String get webAdminPiiMigrationDone => 'የግል PII ዝውውር በአገልጋይ በኩል ተጠናቋል።';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'የግል መገለጫ PII አዛውር';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'የግፊት ማሳወቂያ ዳግም ሙከራ ወረፋ';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'ክፍያዎችን ያጽድቁ፣ የመደብር ሽያጮችን እና ኢኮኖሚውን ይመርምሩ';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'ገቢ የአንባቢ እና የደራሲ ድጋፍ ትኬቶችን ይውሰዱ እና ይፍቱ';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'ጠቅላላ የተመዘገበ ገቢ (የመደብር ሽያጭ + ግዢዎች) ሲቀነስ የተከፈሉ እና በመጠባበቅ ላይ ያሉ ክፍያዎች:';
+
+  @override
+  String get webAdminReconciliationTab => 'የፋይናንስ ማስታረቅ';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => 'የውድቅ ምክንያት (አማራጭ)';
+
+  @override
+  String get webAdminRemoteVersionTitle => 'የመተግበሪያ ስሪት እና የግዴታ ዝማኔ መቀየሪያ';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'በnotification_retry_queue ላይ ቀጥተኛ ስረዛ በFirestore ደንቦች ተቆልፏል (በአገልጋይ የሚተዳደር ወረፋ)።';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'ቀጥተኛ የወረፋ ጽሑፍ በአገልጋይ ተቆልፏል፤ አዲስ የግፊት ማሳወቂያ ለተጠቃሚው ተልኳል።';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'የዳግም ሙከራ ወረፋ በአገልጋይ የሚተዳደር ነው (በየ30 ደቂቃው በራስ-ሰር ይሰራል)።';
+
+  @override
+  String get webAdminRetryQueueTab => 'የግፊት ዳግም ሙከራ ወረፋ (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg => 'በወረፋ ላይ ያለው ንጥል እንደገና እንዲሞከር ተቀጥሯል።';
+
+  @override
+  String get webAdminRunMigrationBtn => 'ዝውውርን አስኪድ';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'በአገልጋይ ላይ ታሪኮችን በርዕስ ወይም በመለያ ይፈልጉ...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'የራስዎን መለያ ማገድ አይችሉም።';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'በአገልጋይ የሚደገፉ የዝውውር ጥሪዎች (ሱፐር አድሚን)';
+
+  @override
+  String get webAdminSuspendDuration => 'የእገዳ ጊዜ';
+
+  @override
+  String get webAdminSystemLogsTab => 'የስርዓት መዝገቦች (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder => 'የዝውውር / ደረሰኝ ማጣቀሻ ቁጥር (አማራጭ)';
+
+  @override
+  String get webAdminUserBannedMsg => 'ተጠቃሚው በቋሚነት ታግዷል እና ሪፖርቱ ተፈትቷል።';
+
+  @override
+  String get webAdminUserWarnedMsg => 'ማስጠንቀቂያ ለተጠቃሚው ተልኳል እና ተመዝግቧል።';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'የመተግበሪያ ስሪት እና mustUpdate ውቅር ተቀምጧል።';
+
+  @override
+  String get webAdminWarnUserBtn => 'ተጠቃሚን አስጠንቅቅ';
+
+  @override
+  String get webBlockedProfileDesc => 'ይህን መገለጫ በአሁኑ ጊዜ ማየት አይችሉም።';
+
+  @override
+  String get webCoinStoreTab => 'የሳንቲም መደብር';
+
+  @override
+  String get webDailyViewsTitle => 'የ30-ቀን የአፈጻጸም አዝማሚያ';
+
+  @override
+  String get webDeletedAccountDesc => 'ይህ የCodex መለያ ከአሁን በኋላ ንቁ አይደለም።';
+
+  @override
+  String get webExploreStoriesCta => 'ታሪኮችን ያስሱ';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'የተቀመጡ ታሪኮችዎን፣ የንባብ ዝርዝሮችዎን እና የንባብ ሂደትዎን በሁሉም መሣሪያዎች ላይ ለማመሳሰል ይግቡ።';
+
+  @override
+  String get webLoadError => 'ቤተ-መጽሐፍትዎን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get webLockedRoomBadge => 'የተቆለፈ ክፍል';
+
+  @override
+  String get webNoChaptersYet => 'እስካሁን ምንም የምዕራፍ ስታቲስቲክስ የለም።';
+
+  @override
+  String get webPrivateListNotice =>
+      'ይህ የንባብ ዝርዝር የግል ነው ወይም ከአሁን በኋላ አይገኝም። የግል ዝርዝሮችን ለማየት እንደ ባለቤት ይግቡ።';
+
+  @override
+  String get webResetSearchBtn => 'ፍለጋን ዳግም አስጀምር';
+
+  @override
+  String get webRoomAccessDenied => 'መዳረሻ ተከልክሏል ወይም ከዚህ ክለብ ታግደዋል።';
+
+  @override
+  String get webRoomNotFound => 'ይህ ክፍል ሊገኝ አልቻለም።';
+
+  @override
+  String get webRoomUnlocked => 'ክፍሉ ተከፍቷል!';
+
+  @override
+  String get webRoomVerifyFailed => 'የይለፍ ቃሉን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get webSubBenefitBadge => 'በአስተያየቶች እና በክለቦች ላይ ልዩ የተመዝጋቢ ደጋፊ ባጅ።';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'ለተመዝጋቢዎች ብቻ እና ለቀድሞ መዳረሻ ምዕራፎች ፈጣን መዳረሻ።';
+
+  @override
+  String get webSubBenefitSupport => 'ደራሲውን በቀጥታ ይደግፉ';
+
+  @override
+  String get wrappedNotEnoughData => 'የCodex Wrappedዎን ለመክፈት ታሪክ ያንብቡ!';
+
+  @override
+  String get writeYourScript => 'የምዕራፍ ጽሑፍዎን እዚህ ይጻፉ ወይም ይለጥፉ...';
+
+  @override
+  String get writer => 'ተጽፏል';
+
+  @override
+  String get yourRank => 'የእርስዎ ደረጃ';
+
+  @override
+  String get getCoins => 'ሳንቲሞችን ያግኙ';
+
+  @override
+  String get webAudioPlaybackError => 'የድምጽ ቅንጥቡን ማጫወት አልተቻለም።';
+
+  @override
+  String get webBoostCodySubtitle => 'ጥቅስዎን በግኝት ዥረቱ ውስጥ ወደ ላይ ያስተዋውቁ።';
+
+  @override
+  String get webBoostShort => 'አስተዋውቅ';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'የእርስዎ Cody አሁን ለ$duration ተስፋፍቷል!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody ተሰርዟል።';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'ታሪክ በ$author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'ተጨማሪ Codyዎችን መጫን አልተቻለም።';
+
+  @override
+  String get webNoCodysInFilter => 'እስካሁን ከዚህ ማጣሪያ ጋር የሚስማሙ Codyዎች የሉም።';
+
+  @override
+  String get webPauseAudioCody => 'ድምጽን ለአፍታ አቁም';
+
+  @override
+  String get webPlayAudioCody => 'የድምጽ Cody አዳምጥ';
+
+  @override
+  String get webTipShort => 'ጉርሻ';
+
+  @override
+  String get worldAddBonusLoreBtn => 'ተጨማሪ የዓለም ታሪክ አክል';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'ልዩ ከመጋረጃ ጀርባ ማስታወሻዎች፣ የተሰረዙ ትዕይንቶች ወይም ሚስጥራዊ የታሪክ መረጃ *';
+
+  @override
+  String get worldBonusLoreDeleted => 'ተጨማሪ የዓለም ታሪክ ግቤት ተሰርዟል።';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'ከመጋረጃ ጀርባ የደራሲ ማስታወሻዎች፣ የተሰረዙ ትዕይንቶች እና ሚስጥራዊ የዓለም ግንባታ መረጃዎች ለደራሲ ተመዝጋቢዎች፣ ለCodex PRO አባላት እና ለLore Pass ባለቤቶች ብቻ የተወሰኑ ናቸው።';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'ልዩ ተጨማሪ የዓለም ታሪክ';
+
+  @override
+  String get worldBonusLorePriceLabel => 'የLore Pass ዋጋ (5–25 ሳንቲሞች)';
+
+  @override
+  String get worldBonusLoreSaved => 'ተጨማሪ የዓለም ታሪክ ግቤት ተቀምጧል።';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ተመዝጋቢ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'ርዕስ *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'ምዕ. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'ገፀ ባህሪው ተሰርዟል።';
+
+  @override
+  String get worldEditBonusLoreTitle => 'ተጨማሪ የዓለም ታሪክ አርትዕ';
+
+  @override
+  String get worldHideSpoilerBtn => 'አበላሹን ደብቅ';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price ሳንቲሞች';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass መክፈት አልተቻለም።';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass ተከፍቷል! አሁን ልዩ የታሪክ መረጃዎችን መድረስ ይችላሉ።';
+
+  @override
+  String get worldNewBonusLoreTitle => 'አዲስ ተጨማሪ የዓለም ታሪክ';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'እስካሁን ተጨማሪ የዓለም ታሪክ የለም። ለተመዝጋቢዎች እና ለLore Pass ባለቤቶች ከመጋረጃ ጀርባ ማስታወሻዎችን ያትሙ!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty => 'ደራሲው እስካሁን ተጨማሪ የዓለም ታሪክ አላተመም።';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'የምዕ. $chapter ሂደት';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'መዳረሻን አድስ';
+
+  @override
+  String get worldRevealSpoilerBtn => 'አበላሹን አሳይ';
+
+  @override
+  String get worldSignInToUnlockLore => 'Lore Pass ለመክፈት ይግቡ';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'ለሁሉም አንባቢዎች ወዲያውኑ ለማሳየት 0 ወይም ባዶ ይተዉት።';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'የአበላሽ መከላከያ · ምዕ. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass ክፈት ($price ሳንቲሞች)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'በመክፈት ላይ...';
+
+  @override
+  String get foundingAuthorBadge => 'የተረጋገጠ መስራች ደራሲ';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'መስራች ደራሲ #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'መስራች ደራሲ መተግበሪያ';
+
+  @override
+  String get foundingAuthorMenuSub => 'መጀመሪያ 100 · 0% ኮሚሽን';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'የመጀመሪያው 100 ደራሲዎች ፕሮግራም';
+
+  @override
+  String get foundingAuthorHeroTitle => 'የተረጋገጠ መስራች ደራሲ ይሁኑ';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'የCodex የመጀመሪያዎቹን 100 የተረጋገጡ ደራሲያን ይቀላቀሉ። 100% የድህረ-መደብር እና የታክስ የተጣራ ገቢን በ0% Codex የመሳሪያ ስርዓት ኮሚሽን ያቆዩ፣ከማስታወቂያ ነጻ በሆነ ልምድ ይደሰቱ እና ቋሚ መስራች ደራሲ ማህተም በመገለጫዎ ላይ ይያዙ።';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining ከ $max ቦታዎች ቀርተዋል።';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved/$max የተረጋገጠ';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle => 'ሁሉም 100 መስራች ደራሲ ቁማር ተሞልቷል';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'ለፍላጎትዎ እናመሰግናለን። ሁሉም 100 መስራች ደራሲ ቦታዎች የይገባኛል ጥያቄ ተነስቷል።';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% የCodex መድረክ ክፍያ';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'የግዴታ መደብር (Apple/Google) እና ህጋዊ ግብሮች፣ የቀረው የተጣራ ገቢ 100% ያንተ ነው።';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'ከማስታወቂያ-ነጻ ልምድ';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'ከማስታወቂያ ሙሉ በሙሉ በሞባይል እና በድር ላይ ያንብቡ እና ይፃፉ።';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'የተረጋገጠ መስራች ማህተም (#1-#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'በመገለጫዎ እና ታሪኮችዎ ላይ ባለ ቁጥር ወርቅ መስራች ደራሲ ባጅ ይዘው ይውጡ።';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'መስራች ደራሲ ለመሆን ያመልክቱ (የመጀመሪያው 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'ከመደብር/ታክስ በኋላ 0% የመሳሪያ ስርዓት ኮሚሽን፣ ከማስታወቂያ ነጻ ልምድ እና የተረጋገጠ የመስራች ደራሲ ባጅ።';
+
+  @override
+  String get foundingAuthorFieldBooksLabel => 'ከዚህ ቀደም የተጻፈ መጽሐፍ(ዎች) / ታሪኮች *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'የታተሙ ወይም በመካሄድ ላይ ያሉ መጽሐፎችዎ/የልቦለድ ጽሑፎችዎን አርእስቶች ይዘርዝሩ...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'የማህበራዊ ሚዲያ መለያዎች *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram፣ X፣ TikTok፣ YouTube ወይም የድር ጣቢያ ማገናኛዎች (በአንድ መስመር አንድ ወይም በነጠላ ሰረዞች የተለዩ)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel => 'መጽሐፍትዎ የሚታተሙባቸው መድረኮች *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'ሌላ መድረክ ወይም የአሳታሚ ስም (አማራጭ)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'የታተመ መጽሐፍ ሽያጭ አገናኝ (በሕትመት ከታተመ)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... ( Amazon፣ Kitapyurdu፣ D&R፣ Barnes & Noble፣ ወዘተ)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel => 'አጭር ደራሲ ባዮ/ማስታወሻ (አማራጭ)';
+
+  @override
+  String get foundingAuthorFieldNoteHint => 'ስለ ጽሁፍ ጉዞዎ ለአርታኢ ቡድን በአጭሩ ይንገሩ...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'መስራች ደራሲ ማመልከቻ ያስገቡ';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'መተግበሪያን አዘምን እና እንደገና አስገባ';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'የመስራች ደራሲ ማመልከቻዎ ደርሷል! የእኛ የአርታኢ ቡድን ዝርዝሮችዎን ይገመግመዋል እና ያረጋግጣል።';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'ትግበራ እየተገመገመ ነው።';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'የእኛ የአርትኦት ቡድን የእርስዎን መጽሐፍት፣ ማህበራዊ ግንኙነቶች እና የህትመት ታሪክ እያጣራ ነው። አንዴ ከተገመገሙ በኋላ ማሳወቂያ ይደርስዎታል።';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle => 'እርስዎ የተረጋገጠ መስራች ደራሲ ነዎት!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'እንኳን ወደ መስራች 100 (#$num) በደህና መጡ። የእርስዎ 0% Codex መድረክ ኮሚሽን፣ ከማስታወቂያ ነጻ መዳረሻ እና መስራች ደራሲ ባጅ ንቁ ናቸው።';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'ማመልከቻ አልጸደቀም።';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'የማረጋገጫ አገናኞችዎን ማዘመን እና ክፍተቶች ክፍት ሆነው ሲቆዩ እንደገና ማመልከት ይችላሉ።';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'እባክዎ ቢያንስ አንድ መጽሐፍ ወይም ታሪክ ርዕስ ያስገቡ።';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'እባክዎ ቢያንስ አንድ የማህበራዊ ሚዲያ መለያ ያስገቡ።';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'እባክዎ ቢያንስ አንድ የህትመት መድረክ ይምረጡ ወይም ያስገቡ።';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'የሽያጭ ማገናኛ በ https:// ወይም http:// መጀመር አለበት';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'መስራች ደራሲዎች';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'በዚህ ማጣሪያ ውስጥ ምንም መስራች ደራሲ መተግበሪያዎች የሉም።';
+
+  @override
+  String get foundingAuthorAdminApprove => 'አረጋግጥ እና አጽድቅ';
+
+  @override
+  String get foundingAuthorAdminReject => 'እምቢ';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'ሁኔታን ሰርዝ';
+
+  @override
+  String get foundingAuthorAdminRejectHint => 'የአማራጭ ምክንያት ለአመልካች...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'ምንጭ፡- $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'ይህ ደራሲ እንደ የተረጋገጠ መስራች ደራሲ ይሁን? ቋሚ ማስገቢያ (ከ100)፣ 0% የCodex መድረክ ኮሚሽን እና ከማስታወቂያ ነጻ መዳረሻ ይቀበላሉ።';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'የመስራች ደራሲ ሁኔታን ከዚህ ተጠቃሚ ይሻሩ እና ማስገቢያ ነጻ ?';
+
+  @override
+  String get walletV3Eyebrow => 'የደራሲ ግምጃ ቤት እና ገቢዎች';
+
+  @override
+  String get walletV3Title => 'ደራሲ Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'መስራች #$num · 0% የፕላትፎርም ክፍያ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'መደበኛ · 70% ደራሲ አጋራ';
+
+  @override
+  String get walletV3WithdrawableLabel => 'ሊወጣ የሚችል የተጣራ ሚዛን';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'ዝቅተኛው የክፍያ ግብ፡ $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'ለመውጣት ዝግጁ';
+
+  @override
+  String get walletV3WithdrawCta => 'ክፍያ ይጠይቁ';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'የደራሲ መስራች ጥቅማ ጥቅሞች፡ $amountን በCodex የመሳሪያ ስርዓት ክፍያዎች አስቀምጠዋል!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'የህይወት ዘመን የተጣራ ገቢዎች';
+
+  @override
+  String get walletV3StatPendingEscrow => 'ክፍያ በመጠባበቅ ላይ';
+
+  @override
+  String get walletV3StatPaidOut => 'ጠቅላላ የተከፈለ';
+
+  @override
+  String get walletV3StatReaderCoins => 'አንባቢ ሳንቲም Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid የተከፈለ · $bonus ጉርሻ';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'ግልጽ ዩኒት ኢኮኖሚክስ';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR መደብር: 1 ሳንቲም = 3.00 ₺ → የድህረ-ማከማቻ/የታክስ መረብ 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'ግሎባል መደብር፡ 1 ሳንቲም = \$0.25 → የድህረ መደብር/የታክስ የተጣራ \$0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'እንደ የተረጋገጠ መስራች ደራሲ፣ Codex 0% የመድረክ ክፍያ ያስከፍላል። ከApple/Google የሱቅ ኮሚሽን እና ህጋዊ ግብሮች በኋላ፣ 100% የተጣራ ገቢ ወደ እርስዎ ይሄዳል።';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'ከApple/Google የሱቅ ኮሚሽን እና ህጋዊ ግብሮች በኋላ፣ 70% የተጣራ ገቢ ለጸሃፊው ይሄዳል እና 30% የሚሆነው የCodex መድረክ ክፍያን ይሸፍናል። 0% ተጨማሪ የመውጣት ክፍያ።';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'የዕድሜ ልክ የገቢ ክፍፍል';
+
+  @override
+  String get walletV3CatSales => 'ምዕራፍ እና ታሪክ ሽያጮች';
+
+  @override
+  String get walletV3CatSubs => 'የጸሐፊ ምዝገባዎች';
+
+  @override
+  String get walletV3CatTips => 'ጠቃሚ ምክሮች እና ድጋፍ';
+
+  @override
+  String get walletV3CatCoAuthor => 'አብሮ ደራሲ ማጋራቶች';
+
+  @override
+  String get walletV3CatLegacy => 'ቅድመ-v3 የተቆለፈ ሂሳብ';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'የአንባቢ መነሻ ቅይጥ፡ TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'የክፍያ ጥያቄዎች';
+
+  @override
+  String get walletV3LedgerTitle => 'የግብይት ደብተር';
+
+  @override
+  String get walletV3FilterAll => 'ሁሉም';
+
+  @override
+  String get walletV3FilterSales => 'ሽያጭ';
+
+  @override
+  String get walletV3FilterSubs => 'የደንበኝነት ምዝገባዎች';
+
+  @override
+  String get walletV3FilterTips => 'ጠቃሚ ምክሮች';
+
+  @override
+  String get walletV3FilterPayouts => 'ክፍያዎች';
+
+  @override
+  String get walletV3OriginTr => 'TR ገንዳ';
+
+  @override
+  String get walletV3OriginUsd => 'ዓለም አቀፍ ዶላር';
+
+  @override
+  String get walletV3OriginBonus => 'ጉርሻ';
+
+  @override
+  String get walletV3OriginMixed => 'የተቀላቀለ';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% የCodex ክፍያ';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex ክፍያ ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'ከፍተኛ';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise ኢሜይል፣ PayPal ኢሜይል፣ ወይም SWIFT/IBAN ዝርዝሮች';
+
+  @override
+  String get walletV3CancelRequest => 'ጥያቄ ሰርዝ';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'የማስተላለፊያ ማጣቀሻ፡ $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger => 'እስካሁን ከዚህ ማጣሪያ ጋር የሚዛመዱ የፋይናንስ ግብይቶች የሉም።';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class FullScreenImageViewer extends StatelessWidget {
   final String imageUrl;
@@ -34,8 +35,8 @@ class FullScreenImageViewer extends StatelessWidget {
             maxScale: PhotoViewComputedScale.covered * 2.0,
             initialScale: PhotoViewComputedScale.contained,
             backgroundDecoration: const BoxDecoration(color: Colors.black),
-            loadingBuilder: (context, event) => const Center(
-              child: CircularProgressIndicator(color: Colors.orange),
+            loadingBuilder: (context, event) => Center(
+              child: CircularProgressIndicator(color: context.folio.signalCoral),
             ),
           ),
         ),

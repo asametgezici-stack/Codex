@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
-import '../../services/notification_service.dart';
 import '../../services/tts_service.dart';
 import '../../theme/mobile_folio_theme.dart';
-import '../mobile/folio_buttons.dart';
+import 'comments_bottom_sheet.dart';
 
 /// Safely try GoogleFonts; maps known aesthetic font names directly to GoogleFonts constructors
 /// so that font style changes apply reliably to reading text without falling back to system default.
@@ -273,37 +270,64 @@ class ParagraphWithComments extends StatelessWidget {
               onSelectionChanged: (selection, cause) {
                 if (onSelectionChanged != null) {
                   if (!selection.isCollapsed) {
-                    final selectedText = selection.textInside(text);
-                    onSelectionChanged!(selectedText, paragraphIndex);
+                    final int s = selection.start.clamp(0, text.length);
+                    final int e = selection.end.clamp(0, text.length);
+                    final int lo = s < e ? s : e;
+                    final int hi = s < e ? e : s;
+                    final selectedText = hi > lo ? text.substring(lo, hi).trim() : '';
+                    onSelectionChanged!(
+                        selectedText.isNotEmpty ? selectedText : null,
+                        paragraphIndex);
                   } else {
                     onSelectionChanged!(null, paragraphIndex);
                   }
                 }
               },
               contextMenuBuilder: (context, editableTextState) {
-                final String selectedText = editableTextState
-                    .textEditingValue.selection
-                    .textInside(text);
+                final sel = editableTextState.textEditingValue.selection;
+                if (sel.isCollapsed) return const SizedBox.shrink();
+                final int s = sel.start.clamp(0, text.length);
+                final int e = sel.end.clamp(0, text.length);
+                final int lo = s < e ? s : e;
+                final int hi = s < e ? e : s;
+                final String selectedText =
+                    hi > lo ? text.substring(lo, hi).trim() : '';
 
                 if (selectedText.isEmpty) return const SizedBox.shrink();
 
                 return AdaptiveTextSelectionToolbar(
                   anchors: editableTextState.contextMenuAnchors,
                   children: [
-                    // Yorum Yap İkonu
+                    // Yorum Yap (Labeled primary pill!)
                     if (onSelectionComment != null)
-                      _buildToolbarIcon(
-                        icon: Icons.add_comment_rounded,
+                      _buildToolbarPill(
+                        t: t,
+                        icon: Icons.chat_bubble_outline_rounded,
+                        label: l10n.commentV2ActionQuoteComment,
+                        primary: true,
                         onPressed: () {
                           ContextMenuController.removeAny();
+                          ChapterCommentsCache.clearParagraphBadgeTap();
                           onSelectionComment!(selectedText, paragraphIndex);
                         },
                       ),
 
-                    // Codys Paylaş İkonu
+                    // Alıntı Kartı Olarak Paylaş
+                    if (onSelectionShare != null)
+                      _buildToolbarPill(
+                        t: t,
+                        icon: Icons.format_quote_rounded,
+                        onPressed: () {
+                          ContextMenuController.removeAny();
+                          onSelectionShare!(selectedText, paragraphIndex);
+                        },
+                      ),
+
+                    // Codys Paylaş
                     if (onSelectionShareToCodys != null)
-                      _buildToolbarIcon(
-                        icon: Icons.video_collection_rounded,
+                      _buildToolbarPill(
+                        t: t,
+                        icon: Icons.video_collection_outlined,
                         onPressed: () {
                           ContextMenuController.removeAny();
                           onSelectionShareToCodys!(
@@ -311,18 +335,9 @@ class ParagraphWithComments extends StatelessWidget {
                         },
                       ),
 
-                    // Alıntı Kartı Olarak Paylaş İkonu
-                    if (onSelectionShare != null)
-                      _buildToolbarIcon(
-                        icon: Icons.auto_awesome_motion_rounded,
-                        onPressed: () {
-                          ContextMenuController.removeAny();
-                          onSelectionShare!(selectedText, paragraphIndex);
-                        },
-                      ),
-
-                    // Kopyala İkonu
-                    _buildToolbarIcon(
+                    // Kopyala
+                    _buildToolbarPill(
+                      t: t,
                       icon: Icons.content_copy_rounded,
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: selectedText));
@@ -344,6 +359,7 @@ class ParagraphWithComments extends StatelessWidget {
           GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
+              ChapterCommentsCache.markParagraphBadgeTap(paragraphIndex);
               onCommentTap();
             },
             child: Container(
@@ -386,17 +402,31 @@ class ParagraphWithComments extends StatelessWidget {
     );
   }
 
-  Widget _buildToolbarIcon({required IconData icon, required VoidCallback onPressed}) {
+  Widget _buildToolbarPill({
+    required FolioTokens t,
+    required IconData icon,
+    String? label,
+    bool primary = false,
+    required VoidCallback onPressed,
+  }) {
+    final bg = primary ? t.signalCoral : const Color(0xFF141722);
+    final fg = primary ? Colors.white : const Color(0xFFFAF7F2);
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: primary
+              ? t.signalCoral
+              : Colors.white.withValues(alpha: 0.14),
+          width: 0.8,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Colors.black.withValues(alpha: 0.28),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -405,9 +435,28 @@ class ParagraphWithComments extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           borderRadius: BorderRadius.circular(20),
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            child: Icon(icon, color: Colors.orange, size: 20),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: label != null ? 11 : 9,
+              vertical: 7,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: primary ? Colors.white : t.signalCoral, size: 15),
+                if (label != null) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -415,8 +464,9 @@ class ParagraphWithComments extends StatelessWidget {
   }
 }
 
-/// Paragraf yorumlarını gösteren bottom sheet
-class ParagraphCommentsSheet extends StatefulWidget {
+/// Legacy wrapper delegating directly to the unified [CommentsBottomSheet]
+/// so there is only ONE refined, billing-safe comments experience.
+class ParagraphCommentsSheet extends StatelessWidget {
   final String storyId;
   final String chapterId;
   final String authorId;
@@ -424,6 +474,8 @@ class ParagraphCommentsSheet extends StatefulWidget {
   final String chapterTitle;
   final int paragraphIndex;
   final String paragraphText;
+  final void Function(int delta, int? paragraphIndex)? onCommentCountChanged;
+  final void Function(int paragraphIndex)? onJumpToParagraph;
 
   const ParagraphCommentsSheet({
     super.key,
@@ -434,319 +486,22 @@ class ParagraphCommentsSheet extends StatefulWidget {
     required this.chapterTitle,
     required this.paragraphIndex,
     required this.paragraphText,
+    this.onCommentCountChanged,
+    this.onJumpToParagraph,
   });
 
   @override
-  State<ParagraphCommentsSheet> createState() => _ParagraphCommentsSheetState();
-}
-
-class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
-  final TextEditingController _controller = TextEditingController();
-  bool _isSubmitting = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submitComment() async {
-    if (_controller.text.trim().isEmpty) return;
-
-    setState(() => _isSubmitting = true);
-    final l10n = AppLocalizations.of(context)!;
-
-    try {
-      final user = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(currentUserId)
-          .get();
-
-      final userData = user.data() ?? {};
-      final String commentText = _controller.text.trim();
-
-      await FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .collection('chapters')
-          .doc(widget.chapterId)
-          .collection('inline_comments')
-          .add({
-        'text': commentText,
-        'comment': commentText,
-        'quote': widget.paragraphText,
-        'selection': widget.paragraphText,
-        'paragraphIndex': widget.paragraphIndex,
-        'userId': currentUserId,
-        'userName': userData['name'] ?? l10n.user,
-        'userPic': userData['profilePic'] ?? '',
-        'timestamp': FieldValue.serverTimestamp(),
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      // Send Notification to author
-      await NotificationService.sendInAppNotification(
-          targetUserId: widget.authorId,
-          title: l10n.commentNotificationTitle,
-          body: l10n.quoteCommentNotificationBody(
-              userData['name'] ?? l10n.userColumn, widget.paragraphText),
-          type: 'inline_comment',
-          relatedId: widget.storyId,
-          chapterId: widget.chapterId,
-          storyTitle: widget.storyTitle,
-          chapterTitle: widget.chapterTitle,
-          senderName: userData['name'],
-          senderImg: userData['profilePic'],
-          data: {
-            'paragraphIndex': widget.paragraphIndex,
-            'quote': widget.paragraphText,
-            'comment': commentText,
-          });
-
-      // MENTION: Kullanıcılardan bahsedilmişse bildir
-      NotificationService.handleMentions(
-        content: commentText,
-        type: 'inline_comment',
-        senderId: currentUserId,
-        senderName: userData['name'] ?? l10n.birOkur,
-        senderImg: userData['profilePic'],
-        relatedId: widget.storyId,
-      );
-
-      _controller.clear();
-      if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.commentSent)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.hataOlustu(e.toString()))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
-
-  String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? '';
-
-  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final t = context.folio;
-
-    return Container(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      decoration: BoxDecoration(
-        color: t.surfaceCard,
-        borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(FolioMetrics.outerRadius)),
-        border:
-            Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
-      ),
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.72,
-        child: Column(
-          children: [
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: t.borderSubtle,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: t.bgCanvas,
-                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                border: Border.all(
-                    color: t.borderSubtle, width: FolioMetrics.hairline),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: t.signalCoral,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      widget.paragraphText,
-                      style: GoogleFonts.merriweather(
-                        fontStyle: FontStyle.italic,
-                        color: t.inkSecondary,
-                        fontSize: 13,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('stories')
-                    .doc(widget.storyId)
-                    .collection('chapters')
-                    .doc(widget.chapterId)
-                    .collection('inline_comments')
-                    .where('paragraphIndex', isEqualTo: widget.paragraphIndex)
-                    .orderBy('timestamp', descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.chat_bubble_outline_rounded,
-                              size: 44, color: t.inkMuted),
-                          const SizedBox(height: 14),
-                          Text(
-                            l10n.beFirstToComment,
-                            style: FolioTypography.body(color: t.inkMuted),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  final comments = snapshot.data!.docs;
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: comments.length,
-                    itemBuilder: (context, index) {
-                      final comment =
-                          comments[index].data() as Map<String, dynamic>;
-                      final String commentBody =
-                          (comment['text'] ?? comment['comment'] ?? '')
-                              .toString();
-                      final String rawName =
-                          (comment['userName'] ?? 'U').toString().trim();
-                      final String initial =
-                          rawName.isNotEmpty ? rawName[0].toUpperCase() : 'U';
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor:
-                                  t.signalCoral.withValues(alpha: 0.14),
-                              backgroundImage: comment['userPic'] != null &&
-                                      comment['userPic'].isNotEmpty
-                                  ? NetworkImage(comment['userPic'])
-                                  : null,
-                              child: comment['userPic'] == null ||
-                                      comment['userPic'].isEmpty
-                                  ? Text(
-                                      initial,
-                                      style: FolioTypography.mono(
-                                        color: t.signalCoral,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    comment['userName'] ?? AppLocalizations.of(context)!.user,
-                                    style: FolioTypography.body(
-                                      fontWeight: FontWeight.w700,
-                                      color: t.inkPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    commentBody,
-                                    style: FolioTypography.body(
-                                        color: t.inkSecondary),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: t.bgCanvas,
-                border: Border(
-                  top: BorderSide(
-                      color: t.borderSubtle, width: FolioMetrics.hairline),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      style: FolioTypography.body(color: t.inkPrimary),
-                      decoration: InputDecoration(
-                        hintText: l10n.writeYourOpinion,
-                        hintStyle: FolioTypography.body(
-                            fontSize: 13, color: t.inkMuted),
-                        border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.midRadius),
-                          borderSide: BorderSide(
-                              color: t.borderSubtle,
-                              width: FolioMetrics.hairline),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.midRadius),
-                          borderSide: BorderSide(
-                              color: t.borderSubtle,
-                              width: FolioMetrics.hairline),
-                        ),
-                        filled: true,
-                        fillColor: t.surfaceCard,
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                      ),
-                      maxLines: null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FolioIconButton(
-                    icon: Icons.send_rounded,
-                    onPressed: _isSubmitting ? null : _submitComment,
-                    size: 44,
-                    backgroundColor: t.signalCoral,
-                    iconColor: Colors.white,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return CommentsBottomSheet(
+      storyId: storyId,
+      chapterId: chapterId,
+      authorId: authorId,
+      storyTitle: storyTitle,
+      chapterTitle: chapterTitle,
+      initialParagraphIndex: paragraphIndex,
+      filterParagraphIndex: paragraphIndex,
+      onCommentCountChanged: onCommentCountChanged,
+      onJumpToParagraph: onJumpToParagraph,
     );
   }
 }

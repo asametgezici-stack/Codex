@@ -2305,7 +2305,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Pe pagina de detalii a unei povești';
 
   @override
-  String get birKanalSecin => 'Selectați un canal';
+  String get birKanalSecin => 'Selectează un Club de carte';
 
   @override
   String get birKullanici => 'un utilizator';
@@ -3015,47 +3015,47 @@ class AppLocalizationsRo extends AppLocalizations {
   String get changeProfilePhoto => 'Schimbați fotografia de profil';
 
   @override
-  String get channelCreated => 'Canal creat cu succes';
+  String get channelCreated => 'Clubul de carte a fost creat cu succes';
 
   @override
-  String get channelDeleted => 'Canalul a fost șters';
+  String get channelDeleted => 'Clubul de carte a fost șters';
 
   @override
   String get channelDesc => 'Descriere';
 
   @override
-  String get channelDescription => 'Descrierea canalului';
+  String get channelDescription => 'Descrierea clubului';
 
   @override
-  String get channelId => 'ID canal';
+  String get channelId => 'ID-ul Clubului de carte';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'ID-ul canalului a fost copiat în clipboard';
+      'ID-ul Clubului de carte a fost copiat în clipboard';
 
   @override
   String get channelMembers => 'Membrii';
 
   @override
-  String get channelName => 'Numele canalului';
+  String get channelName => 'Numele clubului';
 
   @override
   String get channelNameHint => 'Ex: Clubul de carte';
 
   @override
-  String get channelNameOnProfile => 'Numele canalului pe profil';
+  String get channelNameOnProfile => 'Numele Clubului de carte pe profil';
 
   @override
-  String get channelOwner => 'PROPRIETAR CANALUL';
+  String get channelOwner => 'FONDATORUL CLUBULUI';
 
   @override
-  String get channelTitle => 'Canalul Channel';
+  String get channelTitle => 'Club de carte';
 
   @override
-  String get channelType => 'Tip de canal';
+  String get channelType => 'Tipul Clubului de carte';
 
   @override
-  String get channels => 'Canale';
+  String get channels => 'Cluburi de carte';
 
   @override
   String get chapter => 'Capitolul';
@@ -3559,7 +3559,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nAm descoperit acest Cody grozav în aplicația Codex! ✨\nDescărcați acum: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nAm descoperit acest Cody grozav în aplicația Codex! ✨\nDescărcați acum: https://codexstories.com';
   }
 
   @override
@@ -4075,10 +4075,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get createButton => 'Creați';
 
   @override
-  String get createChannel => 'Creați canal';
+  String get createChannel => 'Creează club de carte';
 
   @override
-  String get createChannelTitle => 'Creați canal';
+  String get createChannelTitle => 'Creează club de carte';
 
   @override
   String get createCody => 'Creați Cody';
@@ -4117,7 +4117,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get createTestData => 'CREAȚI DATE DE TEST (50 UTILIZATORI)';
 
   @override
-  String get createTextChannel => 'Creați un canal de text';
+  String get createTextChannel => 'Creează o cameră text';
 
   @override
   String get createdBoards => 'Tablete create';
@@ -4328,14 +4328,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Toate notificările vor fi șterse. esti sigur?';
 
   @override
-  String get deleteChannel => 'Șterge canalul';
+  String get deleteChannel => 'Șterge clubul de carte';
 
   @override
-  String get deleteChannel1 => 'Ștergeți canalul?';
+  String get deleteChannel1 => 'Ștergi Clubul de carte?';
 
   @override
   String get deleteChannelConfirm =>
-      'Sigur doriți să ștergeți acest canal? Nu poate fi anulat.';
+      'Sigur dorești să ștergi acest club de carte? Această acțiune este ireversibilă.';
 
   @override
   String get deleteChapter => 'Șterge capitolul';
@@ -4859,10 +4859,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get editAudioChapter => 'Editați capitolul';
 
   @override
-  String get editChannel => 'Editați canalul';
+  String get editChannel => 'Editează clubul de carte';
 
   @override
-  String get editChannel1 => 'Editați canalul';
+  String get editChannel1 => 'Editează clubul de carte';
 
   @override
   String get editChapter => 'Editați capitolul';
@@ -6586,7 +6586,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Puteți avea discuții cu alți utilizatori cu ajutorul caracteristicilor de mesagerie în aplicație, puteți, de asemenea, să vă alăturați canalelor comunitare pentru conversațiile de grup organizate în jurul unor subiecte specifice.';
+      'Poți purta conversații unu-la-unu cu alți utilizatori prin mesageria din aplicație. De asemenea, te poți alătura Cluburilor de carte pentru discuții de grup organizate în jurul anumitor povești și subiecte.';
 
   @override
   String get helpFaq21Q => 'Cum funcționează chat-ul/messaging-ul?';
@@ -7409,7 +7409,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get join => 'Alăturați-vă';
 
   @override
-  String get joinChannel => 'Alăturați-vă canalului';
+  String get joinChannel => 'Alătură-te clubului';
 
   @override
   String get joinRoom => 'Alăturați-vă camerei';
@@ -7460,17 +7460,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get kalpCarpintisi => 'Palpitații cardiace';
 
   @override
-  String get kanalBulunamadi => 'Canalul nu a fost găsit.';
+  String get kanalBulunamadi => 'Clubul de carte nu a fost găsit.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Încă nu a fost trimis niciun mesaj către canal.';
+      'Nu s-au trimis încă mesaje în acest club de carte.';
 
   @override
-  String get kanallar => 'Canale';
+  String get kanallar => 'Cluburi de carte';
 
   @override
-  String get kanallardaAra => 'Cauta in canale...';
+  String get kanallardaAra => 'Caută în cluburile de carte...';
 
   @override
   String get kapagiDegistir => 'Înlocuiți capacul';
@@ -7578,7 +7578,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get kategoriZorunlu => 'CATEGORIE *';
 
   @override
-  String get kategorilerVeKanallar => 'Categorii și canale';
+  String get kategorilerVeKanallar => 'Categorii și Camere';
 
   @override
   String get kategorisiz => 'Necategorisit';
@@ -7894,13 +7894,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Scriitori de top, lucrări în tendințe și cei mai activi cititori pe Codex';
 
   @override
-  String get leaveChannel => 'Părăsiți canalul';
+  String get leaveChannel => 'Părăsește Clubul de carte';
 
   @override
-  String get leaveChannel1 => 'Părăsiți canalul?';
+  String get leaveChannel1 => 'Părăsești Clubul de carte?';
 
   @override
-  String get leaveChannelConfirm => 'Sigur vrei să părăsești acest canal?';
+  String get leaveChannelConfirm =>
+      'Sigur dorești să părăsești acest club de carte?';
 
   @override
   String get legalAndDisclaimer => 'Legal și disclaimer';
@@ -8173,7 +8174,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get locked => 'BLOCAT';
 
   @override
-  String get lockedChannel => 'Canal blocat (criptat)';
+  String get lockedChannel => 'Cameră blocată (protejată cu parolă)';
 
   @override
   String get lockedChapter => 'Capitolul blocat';
@@ -8990,7 +8991,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noBookmarks => 'Încă nu există marcaje.';
 
   @override
-  String get noChannels => 'Încă nu există canale. Creează unul!';
+  String get noChannels => 'Încă nu există cluburi de carte.';
 
   @override
   String get noChapters => 'Încă nu există capitole.';
@@ -9535,7 +9536,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Numai administratorii pot posta.';
+  String get onlyAdminsCanPost =>
+      'Doar administratorii clubului pot posta în această cameră.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9962,7 +9964,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pleaseRecordAudio => 'Vă rugăm să înregistrați audio';
 
   @override
-  String get pleaseSelectAChannel => 'Vă rugăm să selectați o imagine de canal';
+  String get pleaseSelectAChannel =>
+      'Te rugăm să selectezi o imagine pentru clubul de carte';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10370,7 +10373,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Numele canalului în profil';
+  String get profildekiKanalAdi => 'Numele Clubului de carte în profil';
 
   @override
   String get profile => 'Profil';
@@ -11388,7 +11391,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get searchByUsername => 'Cauta dupa nume de utilizator...';
 
   @override
-  String get searchChannels => 'Căutați canale';
+  String get searchChannels => 'Caută cluburi de carte...';
 
   @override
   String get searchChapterHint =>
@@ -11777,7 +11780,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get shareAtTime => 'Distribuie la timp';
 
   @override
-  String get shareChannel => 'Distribuie canalul';
+  String get shareChannel => 'Distribuie Clubul de carte';
 
   @override
   String get shareImage => 'Partajați imaginea';
@@ -11828,7 +11831,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Distribuie pe canal';
+  String get shareToChannel => 'Distribuie în Clubul de carte';
 
   @override
   String get shareVideo => 'Partajați videoclipul';
@@ -13059,10 +13062,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get termsOfUseTitle => 'Termeni de utilizare';
 
   @override
-  String get textChannel => 'Canal text';
+  String get textChannel => 'Cameră text';
 
   @override
-  String get textChannels => 'CANALE DE TEXT';
+  String get textChannels => 'CAMERE TEXT';
 
   @override
   String get theme => 'Temă';
@@ -14000,7 +14003,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Puteți discuta unul la unu cu alți utilizatori prin intermediul mesageriei în aplicație. De asemenea, puteți participa la chat-urile de grup alăturându-vă canalelor comunității. Canalele sunt organizate în jurul unor subiecte specifice.';
+      'Poți conversa unu-la-unu cu alți utilizatori prin mesageria din aplicație. De asemenea, poți participa la discuții de grup alăturându-te Cluburilor de carte dedicate poveștilor și subiectelor preferate.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14265,7 +14268,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Continuă să interacționezi prin cluburi de carte, teme de discuții, canale de mesagerie și tablouri de clasament săptămânal.';
+      'Continuă să interacționezi prin cluburi de carte, fire de discuție, mesagerie și clasamente săptămânale.';
 
   @override
   String get webAboutCard4Title => 'Comunitatea Live';
@@ -15007,10 +15010,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Actualizează cu siguranță parola contului tău';
 
   @override
-  String get webChannelDefault => 'Canalul Channel';
+  String get webChannelDefault => 'Club de carte';
 
   @override
-  String get webChannelImageSelected => 'Imaginea de canal selectată';
+  String get webChannelImageSelected =>
+      'Imaginea Clubului de carte a fost selectată';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15174,7 +15178,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get webCommentsUpper => 'Comentarii';
 
   @override
-  String get webCommunityChannelsFeature => 'Canalele comunitare';
+  String get webCommunityChannelsFeature => 'Cluburi de carte';
 
   @override
   String get webCommunityUpper => 'COMUNITATE';
@@ -16005,7 +16009,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Înregistrați-vă pentru a discuta cu cititori și scriitori și a vă alătura canalelor.';
+      'Conectează-te pentru a conversa cu cititori și scriitori și pentru a te alătura cluburilor de carte.';
 
   @override
   String get webMicPermissionDenied =>
@@ -16534,7 +16538,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Vorbirea de ură, hărțuirea, amenințările și împărtășirea neautorizată a informațiilor personale sunt strict interzise în discuții, comentarii și canale de mesaje.';
+      'Discursul instigator la ură, hărțuirea, amenințările și distribuirea neautorizată a datelor personale sunt strict interzise în discuții, comentarii și cluburi de carte.';
 
   @override
   String get webRule1Title => '1. comunicare respectuoasă și siguranță';
@@ -16601,7 +16605,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Selectați un chat sau un canal din lista din stânga.';
+      'Selectează o conversație sau un club de carte din listă.';
 
   @override
   String get webSelectCover => 'Alegeți o acoperire';
@@ -17131,7 +17135,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Încărcați imaginea canalului';
+  String get webUploadChannelImage => 'Încarcă imaginea Clubului de carte';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17491,7 +17495,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get webWritingCalendar => 'Calendar de scriere';
 
   @override
-  String get webWritingStreak => 'Scriere de șir';
+  String get webWritingStreak => 'Serie de scriere';
 
   @override
   String get webWritingStyleFieldLabel => 'Stilul de scriere';
@@ -17723,7 +17727,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get wrappedWriterSoul => 'Sufletul scriitorului';
 
   @override
-  String get wrappedWriterSoulDesc => 'cuvintele scrise';
+  String get wrappedWriterSoulDesc => 'cuvinte scrise';
 
   @override
   String wrappedYourYear(int year) {
@@ -18262,7 +18266,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Ai deja un canal. Puteți crea doar un canal.';
+      'Ai deja un club de carte. Poți crea un singur club gratuit.';
 
   @override
   String get zirveOdakClimax => 'Summit focus (climax)';
@@ -18517,7 +18521,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get webManageInApp => 'Manage plan';
 
   @override
-  String get webMessages => 'Mesaje și canale';
+  String get webMessages => 'Mesaje și Cluburi de carte';
 
   @override
   String get webMoodLabel => 'Cuvântul de citire este de dispoziție.';
@@ -19867,7 +19871,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noDescriptionProvided => 'Nicio descriere furnizată.';
 
   @override
-  String get unnamedChannel => 'Canal fără nume';
+  String get unnamedChannel => 'Club de carte fără nume';
 
   @override
   String get noDescriptionShort => 'Fără descriere';
@@ -20330,4 +20334,2474 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Opțional';
+
+  @override
+  String get ageDeclarationTitle => 'Confirmă-ți vârsta';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Alege o singură declarație care ți se aplică. Trebuie să alegi una pentru a continua.';
+
+  @override
+  String get ageDeclaration13Plus => 'Confirm că am cel puțin 13 ani.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Poți folosi aplicația, dar poveștile marcate 18+ vor rămâne blocate.';
+
+  @override
+  String get ageDeclaration18Plus => 'Confirm că am cel puțin 18 ani.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Aceasta deblochează poveștile marcate 18+. Alege această opțiune numai dacă este adevărată pentru tine.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Această poveste poate conține limbaj pentru adulți și poate necesita eticheta 18+. Marcheaz-o 18+ sau editează textul înainte de publicare.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Ascunde acest conținut raportat de cititori? O raportare a unui capitol ascunde întreaga poveste. O poți restaura mai târziu.';
+
+  @override
+  String get adminModerationRestore => 'Restaurează conținutul';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Urmăriți Lista protejată';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Pentru siguranța utilizatorilor cu vârsta cuprinsă între 13 și 17 ani, listele de urmăritori și următoarele sunt private și sunt vizibile numai pentru proprietarul contului.';
+
+  @override
+  String get updatesAndNews => 'Actualizări și știri';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Jurnalul modificărilor platformei, lansări și anunțuri oficiale';
+
+  @override
+  String get updatesFilterAll => 'Toate';
+
+  @override
+  String get updatesCategoryUpdate => 'Actualizare';
+
+  @override
+  String get updatesCategoryFeature => 'Funcție nouă';
+
+  @override
+  String get updatesCategoryNews => 'Știri';
+
+  @override
+  String get updatesCategoryMaintenance => 'Observați';
+
+  @override
+  String get updatesEmptyTitle => 'Sunteți cu toții prinși';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Noi actualizări ale platformei, funcții și anunțuri oficiale vor apărea aici.';
+
+  @override
+  String get updatesNewBadge => 'NOU';
+
+  @override
+  String get updatesPinnedBadge => 'PINITĂ';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Tradus automat pentru limba dvs';
+
+  @override
+  String get updatesMarkAllRead => 'Marcați toate citite';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Trimiteți o notificare push tuturor utilizatorilor';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Oferă o notificare push localizată în toate cele 60 de limbi';
+
+  @override
+  String get updatesPublishButton => 'Publicați și traduceți (60 de limbi)';
+
+  @override
+  String get updatesTranslatingProgress => 'Se traduce în 60 de limbi...';
+
+  @override
+  String get updatesAdminTabFeed => 'Știri și actualizări';
+
+  @override
+  String get updatesAdminTabPopups => 'Bannere pop-up';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Etichetă de versiune (opțional, de exemplu v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Fixați sus';
+
+  @override
+  String get updatesPushSentLabel => 'Push trimis';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Mesajele directe sunt restricționate de regulile de siguranță pentru copii sau de setările de confidențialitate ale utilizatorilor.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Confidențialitate și siguranță';
+
+  @override
+  String get dmPolicyTitle => 'Cine vă poate trimite mesaje directe?';
+
+  @override
+  String get dmPolicyEveryone => 'Toată lumea';
+
+  @override
+  String get dmPolicyFollowing => 'Oamenii pe care îi urmăresc';
+
+  @override
+  String get dmPolicyNone => 'Nimeni';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Ascunde urmăritorii mei și listele de urmărire';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Numai dvs. puteți vizualiza listele de urmărire (activat întotdeauna pentru vârstele 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Etichete dezactivate';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Ascundeți poveștile care conțin aceste etichete din feedurile dvs. de descoperire.';
+
+  @override
+  String get mutedTagsInputHint =>
+      'Adăugați etichetă (de exemplu, groază, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Arhiva Moderare';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-CARANTINA';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Ascunde și arhivează';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Restabiliți din carantină';
+
+  @override
+  String get adminContentHiddenArchived => 'Conținut ascuns și arhivat.';
+
+  @override
+  String get adminContentRestored => 'Conținut restaurat din carantină.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Reconstruiți clasamentele';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Clasamente reîmprospătate curat.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Notificarea directă a utilizatorului și repararea profilului';
+
+  @override
+  String get adminRepairProfilesBtn => 'Reparați profilele lipsă';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Curățați ID-uri recomandate nevalide';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Curățare recomandată finalizată';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Afișați secțiunea Alegerile editorului pe Acasă';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Importați din listele de citire ale utilizatorilor';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Versiunea aplicației, link-uri la magazin și branding';
+
+  @override
+  String get adminEconomySettingsTitle => 'Setări pentru economie';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Configurați pachete implicite';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrați capitolele plătite';
+
+  @override
+  String get accountSuspendedTitle => 'Cont suspendat';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Contul dvs. a fost suspendat din cauza unei încălcări a regulilor comunității Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Centrul de comandă';
+
+  @override
+  String get adminCmdStories => 'Povești';
+
+  @override
+  String get adminCmdCommunity => 'comunitate';
+
+  @override
+  String get adminCmdRegistries => 'Nume de utilizator și etichete';
+
+  @override
+  String get adminCmdLedger => 'Registrul de monede';
+
+  @override
+  String get adminCmdAuditLogs => 'Jurnalele de audit';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Sancțiuni pentru utilizatori și siguranță în vârstă';
+
+  @override
+  String get adminDeletedUsersTab => 'Utilizatori șterși';
+
+  @override
+  String get adminManageUserBtn => 'Gestionează';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Cont suspendat și autorizare revocată.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Suspensia a fost ridicată și autentificarea a fost restaurată.';
+
+  @override
+  String get storePackDesc50 =>
+      'Deblocați primele capitole plătite și susțineți autorii preferați.';
+
+  @override
+  String get storePackDesc100 =>
+      'Citiți fără probleme serialele în curs, cu economii de 5% pe monedă.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideal pentru romane complete și abonamente pentru scriitori, cu economii de 10%.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Pachet de colecție cu cea mai bună valoare pentru cititorii pasionați, cu economii de 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Lectură fără anunțuri, +45 de monede bonus lunare și avantaje PRO exclusive.';
+
+  @override
+  String get storePerMonth => '/luna';
+
+  @override
+  String get chatV2PrimaryTab => 'Principal';
+
+  @override
+  String get chatV2RequestsTab => 'Cereri';
+
+  @override
+  String get chatV2UnreadFilter => 'Necitite';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arhivate';
+
+  @override
+  String get chatV2SearchChatsHint => 'Caută conversații sau persoane...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Caută în conversație...';
+
+  @override
+  String get chatV2Online => 'Activ acum';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Văzut ultima dată $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Fixează conversația';
+
+  @override
+  String get chatV2UnpinChat => 'Anulează fixarea conversației';
+
+  @override
+  String get chatV2MuteChat => 'Dezactivează sunetul';
+
+  @override
+  String get chatV2UnmuteChat => 'Activează sunetul';
+
+  @override
+  String get chatV2ArchiveChat => 'Arhivează';
+
+  @override
+  String get chatV2UnarchiveChat => 'Dezarhivează';
+
+  @override
+  String get chatV2MarkRead => 'Marchează ca citit';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Cerere de mesaj';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Acceptă pentru a muta această conversație în Principal și a partaja confirmările de citire.';
+
+  @override
+  String get chatV2AcceptRequest => 'Acceptă';
+
+  @override
+  String get chatV2DeclineRequest => 'Refuză';
+
+  @override
+  String get chatV2DeleteForMe => 'Șterge pentru mine';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Șterge pentru toată lumea';
+
+  @override
+  String get chatV2ShareStory => 'Distribuie povestea';
+
+  @override
+  String get chatV2ShareQuote => 'Distribuie citatul';
+
+  @override
+  String get chatV2PickStoryTitle => 'Alege o poveste de distribuit';
+
+  @override
+  String get chatV2QuoteHint => 'Scrie un vers sau un citat preferat...';
+
+  @override
+  String get chatV2CaptionHint => 'Adaugă o descriere...';
+
+  @override
+  String get chatV2RecordingVoice => 'Se înregistrează...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Este necesară permisiunea pentru microfon pentru mesajele vocale.';
+
+  @override
+  String get chatV2ChatInfo => 'Informații conversație';
+
+  @override
+  String get chatV2SharedMedia => 'Media și povești distribuite';
+
+  @override
+  String get chatV2NoSharedMedia => 'Niciun fișier media distribuit încă.';
+
+  @override
+  String get chatV2Copied => 'Copiat în clipboard';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count noi';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Mesageria directă este indisponibilă din cauza setărilor de siguranță sau confidențialitate ale contului.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Pentru siguranța ta, nu este permisă partajarea numerelor de telefon sau a linkurilor externe de chat.';
+
+  @override
+  String get chatV2LoadOlder => 'Încarcă mesaje mai vechi';
+
+  @override
+  String get audioV2StudioTitle => 'Studio audio';
+
+  @override
+  String get audioV2StepRecord => 'Înregistrează';
+
+  @override
+  String get audioV2StepMaster => 'Mixaj de studio';
+
+  @override
+  String get audioV2StepPublish => 'Publică';
+
+  @override
+  String get audioV2ImportAudio => 'Importă audio';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — editează și masterizează înainte de publicare';
+
+  @override
+  String get audioV2PresetsTitle => 'Presetări de studio printr-o atingere';
+
+  @override
+  String get audioV2PresetOriginal => 'Original';
+
+  @override
+  String get audioV2PresetBroadcast => 'Difuzare Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Audiobook cald';
+
+  @override
+  String get audioV2PresetDeepClean => 'Curățare profundă';
+
+  @override
+  String get audioV2PresetCinematic => 'Cinematografic';
+
+  @override
+  String get audioV2CompareOriginal => 'Original';
+
+  @override
+  String get audioV2CompareMastered => 'Masterizat';
+
+  @override
+  String get audioV2NoiseLevel => 'Curățare zgomot de fundal';
+
+  @override
+  String get audioV2NoiseOff => 'Oprit';
+
+  @override
+  String get audioV2NoiseLight => 'Ușor';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Max';
+
+  @override
+  String get audioV2LoudnessNorm => 'Volum automat (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Nivelare a intensității pentru difuzare și limitator anti-clipping';
+
+  @override
+  String get audioV2TrimSection => 'Decupează începutul și sfârșitul';
+
+  @override
+  String get audioV2TrimStart => 'Început';
+
+  @override
+  String get audioV2TrimEnd => 'Sfârșit';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Nivel de intrare';
+
+  @override
+  String get audioV2SelectMic => 'Microfon';
+
+  @override
+  String get audioV2MasteringApplied => 'Masterizare de studio aplicată';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Procesarea audio a eșuat: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Citește împreună';
+
+  @override
+  String get audioV2SleepTimer => 'Cronometru de somn';
+
+  @override
+  String get audioV2NarratorSelect => 'Narator';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Studio audio';
+
+  @override
+  String get audioV2ResetEffects => 'Resetează';
+
+  @override
+  String get audioV2RenderPreview => 'Procesează și previzualizează';
+
+  @override
+  String get commentV2Title => 'Comentarii';
+
+  @override
+  String get commentV2FilterAll => 'Toate';
+
+  @override
+  String get commentV2FilterQuoted => 'Citate';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Paragraful $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Selectează text din capitol pentru a cita sau împărtășește un gând...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Scrie un comentariu...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Răspunde lui $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Răspuns pentru $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Pasaj selectat';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Comentează';
+
+  @override
+  String get commentV2ActionLike => 'Apreciază';
+
+  @override
+  String get commentV2ActionReply => 'Răspunde';
+
+  @override
+  String get commentV2ActionReport => 'Raportează';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Vezi răspunsurile ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Ascunde răspunsurile';
+
+  @override
+  String get commentV2LoadMore => 'Încarcă comentarii mai vechi';
+
+  @override
+  String get commentV2AuthorBadge => 'Autor';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Te rugăm să aștepți un moment înainte de a posta din nou.';
+
+  @override
+  String get commentV2ReportTitle => 'Raportează comentariul';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam sau publicitate';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Hărțuire sau discurs instigator la ură';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Spoiler nemarcat';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Conținut inadecvat';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Mulțumim. Comentariul a fost raportat spre verificare.';
+
+  @override
+  String get clubV2TabTitle => 'Club de carte';
+
+  @override
+  String get clubV2MyClubs => 'Înscris';
+
+  @override
+  String get clubV2Discover => 'Descoperă';
+
+  @override
+  String get clubV2CatAll => 'Toate';
+
+  @override
+  String get clubV2CatGeneral => 'General';
+
+  @override
+  String get clubV2CatFantasy => 'Fantezie';
+
+  @override
+  String get clubV2CatRomance => 'Romantism';
+
+  @override
+  String get clubV2CatSciFi => 'Sci-fi';
+
+  @override
+  String get clubV2CatMystery => 'Mister';
+
+  @override
+  String get clubV2CatWriters => 'Scriitori';
+
+  @override
+  String get clubV2CategoryLabel => 'Categoria clubului';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Nu s-au găsit cluburi de carte pentru „$query”.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Înscris';
+
+  @override
+  String get clubV2LoadMore => 'Încarcă mai multe cluburi';
+
+  @override
+  String get clubV2CurrentBook => 'Se citește acum';
+
+  @override
+  String get clubV2SetBook => 'Fixează cartea clubului';
+
+  @override
+  String get clubV2ClearBook => 'Elimină cartea';
+
+  @override
+  String get clubV2BookPlaceholder => 'Caută titlul poveștii...';
+
+  @override
+  String get clubV2RoomsTitle => 'Camere';
+
+  @override
+  String get clubV2CreateRoom => 'Cameră nouă';
+
+  @override
+  String get clubV2RoomGeneral => 'general';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Te rugăm să aștepți 2 secunde între mesaje.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Pentru siguranța ta, linkurile externe și numerele de telefon sunt blocate în chatul clubului.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Încarcă mesaje mai vechi';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Nu a fost captat niciun sunet de la microfon (înregistrare silențioasă). Verificați microfonul sistemului sau alegeți un alt microfon în Studio audio.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Nu s-a detectat niciun sunet de la acest microfon. Încercați să comutați la un alt microfon mai sus sau verificați setările de sistem ale microfonului.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Scene';
+
+  @override
+  String get interactiveV2MapTab => 'Harta fluxului';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Test de joc';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Creează-ți povestea interactivă';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Scrie scene, adaugă până la 4 alegeri pentru cititor și leagă fiecare alegere de următoarea scenă sau de un final.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Start rapid cu 3 scene';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Creează o scenă de început gata de folosit, cu 2 alegeri și 2 finaluri pe care le poți edita imediat.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Scrie prima scenă';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Scenă nouă';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Gata de publicare';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count alegere/alegeri neconectată(e)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Adaugă cel puțin 1 scenă de final';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Rolul scenei';
+
+  @override
+  String get interactiveV2RoleStart => 'Început';
+
+  @override
+  String get interactiveV2RoleScene => 'Scenă';
+
+  @override
+  String get interactiveV2RoleEnding => 'Final';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Tipul finalului';
+
+  @override
+  String get interactiveV2EndingGood => 'Final bun';
+
+  @override
+  String get interactiveV2EndingBad => 'Final întunecat';
+
+  @override
+  String get interactiveV2EndingSecret => 'Final secret';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Final clasic';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Creează și scrie scena următoare';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Leagă o scenă existentă';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Deschide scena';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total finaluri descoperite';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Pasul $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Scene neconectate';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Până la 4 alegeri pe scenă';
+
+  @override
+  String get settingsV2SearchHint => 'Caută în setări...';
+
+  @override
+  String get settingsV2SectionAccount => 'Cont și profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Limbă și conținut';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Aspect și lectură';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Confidențialitate, siguranță și alerte';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Stocare, ajutor și informații legale';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Limba aplicației';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Limba dispozitivului (Automat)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Limba conținutului poveștilor';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Toate limbile';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Protejat pentru vârsta de 13–17 ani. Conținutul pentru adulți (+18) este ascuns permanent.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Preferințe pentru notificări';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Alegeți ce alerte doriți să primiți';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Capitole noi și actualizări';
+
+  @override
+  String get settingsV2NotifComments => 'Comentarii și răspunsuri';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Mesaje directe';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Cluburi de lectură';
+
+  @override
+  String get settingsV2NotifFollowers => 'Urmăritori noi și aprecieri';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Noutăți și actualizări ale platformei';
+
+  @override
+  String get settingsV2NotifStreak => 'Mementouri de lectură și scriere';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Dimensiunea implicită a fontului de lectură';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Fiecare poveste deschide un nou univers.';
+
+  @override
+  String get settingsV2CacheTitle => 'Stocare și cache';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Ștergeți imaginile din cache și fișierele temporare';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Șterge cache-ul';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Cache-ul a fost șters cu succes.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Descarcă datele mele (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Exportați profilul și preferințele ca JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Exportul datelor contului dvs. este gata.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Trimite o solicitare de asistență sau un raport de eroare';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Subiect (de ex., Redare audio, Cont)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Descrieți problema sau sugestia dvs. în detaliu...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Tichetul dvs. de asistență a fost trimis. Vom răspunde în curând!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Caută printre 30 de întrebări frecvente...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Copiază e-mailul';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Parola dvs. a fost actualizată.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'BIROUL CITITORULUI';
+
+  @override
+  String get libraryV2ResumeReading => 'Continuă lectura';
+
+  @override
+  String get libraryV2ResumeAudio => 'Continuă audio';
+
+  @override
+  String get libraryV2StatSaved => 'Salvate';
+
+  @override
+  String get libraryV2StatInProgress => 'În curs';
+
+  @override
+  String get libraryV2StatCompleted => 'Finalizate';
+
+  @override
+  String get libraryV2TabSaved => 'Salvate';
+
+  @override
+  String get libraryV2TabHistory => 'Istoric';
+
+  @override
+  String get libraryV2TabLists => 'Liste';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Toate';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interactiv';
+
+  @override
+  String get libraryV2SortRecent => 'Citite recent';
+
+  @override
+  String get libraryV2SortAdded => 'Adăugate recent';
+
+  @override
+  String get libraryV2SortTitle => 'Titlu A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'AZI';
+
+  @override
+  String get libraryV2GroupThisWeek => 'SĂPTĂMÂNA ACEASTA';
+
+  @override
+  String get libraryV2GroupEarlier => 'MAI DEMULT';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Elimină din istoric';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Șterge istoricul lecturii';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Această acțiune șterge istoricul lecturii, păstrând cărțile salvate în biblioteca ta.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Nu s-au găsit povești potrivite în biblioteca ta.';
+
+  @override
+  String get libraryV2ResetFilters => 'Resetează filtrele';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Capitole descărcate';
+
+  @override
+  String get helpV2Badge => 'CENTRU DE AJUTOR';
+
+  @override
+  String get helpV2Headline => 'Cu ce te putem ajuta astăzi?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Caută ghiduri, funcții sau întrebări...';
+
+  @override
+  String get helpV2CatAll => 'Toate subiectele';
+
+  @override
+  String get helpV2CatReading => 'Lectură și bibliotecă';
+
+  @override
+  String get helpV2CatWriting => 'Scriere și Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio și interactiv';
+
+  @override
+  String get helpV2CatMonetization => 'Monede și plăți';
+
+  @override
+  String get helpV2CatAccountSafety => 'Cont și siguranță (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Cluburi și comunitate';
+
+  @override
+  String get helpV2CatTechnical => 'Tehnic și moderare';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Cum funcționează poveștile interactive ramificate?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'În Studio, alege formatul Interactiv pentru a construi scene ramificate cu alegeri, o hartă de flux live, previzualizare Playtest și finaluri multiple (Bun, Întunecat, Secret sau Clasic).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Ce sunt Cluburile de carte și cum mă alătur?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Cluburile de carte le permit cititorilor să voteze Cartea Săptămânii, să discute capitole împreună și să urmărească anunțurile din meniul Cluburi de carte.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Cum protejează Codex utilizatorii cu vârsta între 13 și 17 ani?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Pentru vârstele 13–17 ani, conținutul pentru adulți (+18) este blocat permanent, listele de urmăritori și urmăriri sunt strict private, iar mesajele directe cu conturile 18+ sunt blocate.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Cum funcționează abonamentele de autor și prețurile personalizate pe capitol?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Autorii eligibili pot activa capitole plătite cu reduceri la deblocarea în bloc din Setările poveștii și pot aplica pentru abonamente lunare de autor cu prețuri personalizate în monede și acces timpuriu.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Cum înregistrez sau încarc narațiuni audio?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Deschide Audio Studio în editorul de capitol pentru a înregistra cu reducere de zgomot de studio și formă de undă live, sau încarcă propriul fișier MP3/WAV/M4A.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Pot mai mulți scriitori să co-scrie o poveste?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Da! Invită co-autori din fila Co-autori din Studio pentru a ajuta la redactarea capitolelor, în timp ce tu păstrezi dreptul de proprietate și controlul istoricului versiunilor.';
+
+  @override
+  String get liveSupportTitle => 'Suport live';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Conectează-te direct cu echipa potrivită de specialiști';
+
+  @override
+  String get liveSupportStartBtn => 'Începe suportul live';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Ai o conversație activă de suport live';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Deschide chatul live';
+
+  @override
+  String get liveSupportSelectCategory => 'Selectează categoria de suport';
+
+  @override
+  String get liveSupportCatAccount => 'Cont, autentificare și securitate';
+
+  @override
+  String get liveSupportCatBilling => 'Monede, abonamente și plăți';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Raportări, drepturi de autor (DMCA) și contestații';
+
+  @override
+  String get liveSupportCatTechnical => 'Eroare tehnică și Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Cluburi de carte, discuții și insigne';
+
+  @override
+  String get liveSupportCatGeneral => 'Întrebare generală și sugestie';
+
+  @override
+  String get liveSupportStatusWaiting => 'Se așteaptă un specialist';
+
+  @override
+  String get liveSupportStatusInProgress => 'Agent conectat';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Răspuns trimis — te așteptăm';
+
+  @override
+  String get liveSupportStatusClosed => 'Închis';
+
+  @override
+  String get liveSupportStatusResolved => 'Rezolvat';
+
+  @override
+  String get liveSupportMessageHint => 'Scrie mesajul tău către suport...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Încheie chatul';
+
+  @override
+  String get liveSupportRatePrompt => 'Cum a fost experiența ta cu suportul?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Tichetele mele';
+
+  @override
+  String get liveSupportFaqTab => 'Bază de cunoștințe';
+
+  @override
+  String get liveSupportEmptyTickets => 'Nu ai încă niciun tichet de suport.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Prezentare generală și stare';
+
+  @override
+  String get adminV2ModLiveSupport => 'Birou suport live';
+
+  @override
+  String get adminV2ModModeration => 'Încredere și moderare';
+
+  @override
+  String get adminV2ModFinance => 'Finanțe și magazin';
+
+  @override
+  String get adminV2ModEditorial => 'Editorial și aprobări';
+
+  @override
+  String get adminV2ModCommunity => 'Comunitate și cluburi';
+
+  @override
+  String get adminV2ModUsers => 'Utilizatori și analiză';
+
+  @override
+  String get adminV2ModSystemRbac => 'Sistem, roluri și audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Super-administrator';
+
+  @override
+  String get adminV2RoleSupport => 'Specialist suport';
+
+  @override
+  String get adminV2RoleModeration => 'Admin moderare';
+
+  @override
+  String get adminV2RoleFinance => 'Admin finanțe și plăți';
+
+  @override
+  String get adminV2RoleEditorial => 'Admin editorial';
+
+  @override
+  String get adminV2RoleCommunity => 'Admin comunitate';
+
+  @override
+  String get adminV2ClaimTicket => 'Preia tichetul';
+
+  @override
+  String get adminV2TransferTicket => 'Transferă categoria';
+
+  @override
+  String get adminV2ResolveTicket => 'Marchează ca rezolvat';
+
+  @override
+  String get adminV2InspectRequester => 'Diagnostic solicitant';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Acces restricționat: vizibil doar cât timp gestionezi acest tichet activ. Fiecare accesare este jurnalizată.';
+
+  @override
+  String get adminV2WaitingQueue => 'Coadă de așteptare';
+
+  @override
+  String get adminV2MyActiveTickets => 'Activele mele';
+
+  @override
+  String get adminV2ClosedTickets => 'Rezolvate / Închise';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Roluri personal și categorii de suport';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Atribuie roluri cu privilegii minime astfel încât fiecare admin să vadă doar spațiul său autorizat.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Salvează rolurile';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Rolurile personalului au fost actualizate și tokenurile de securitate sincronizate.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Nu ai permisiunea de a accesa acest modul.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Actualizează statisticile agregate';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Exportă CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Lunar';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Anual';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Arhetipul cititorului';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Cititor de la miezul nopții';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Maratonist al capitolelor';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Arhitect de lumi';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Păstrătorul flăcării';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Cunoscător al genurilor';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Explorator de povești';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Echivalentul a $count romane complete';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Creatori susținuți';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Ai susținut $authors creatori cu $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn =>
+      'Distribuie și revendică +5 monede bonus';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Bonusul de distribuire Wrapped a fost revendicat';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Autor favorit';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'ADN-ul poveștilor';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'h';
+
+  @override
+  String get ecoV2LbWeekly => 'Săptămâna aceasta';
+
+  @override
+  String get ecoV2LbMonthly => 'Luna aceasta';
+
+  @override
+  String get ecoV2LbAllTime => 'Dintotdeauna';
+
+  @override
+  String get ecoV2LbTabXp => 'XP și nivel';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Top serii';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Top susținători';
+
+  @override
+  String get ecoV2LbYourRank => 'Locul tău';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Top 10 săptămânal câștigă monede bonus și o ramă cu lauri de 7 zile în fiecare duminică';
+
+  @override
+  String get ecoV2LbNewBadge => 'NOU';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Creștere și motivație';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Misiuni zilnice';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Revendică cufărul zilnic (+2 monede bonus)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Citește 10 minute astăzi';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Termină 1 capitol astăzi';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Scrie 150 de cuvinte sau lasă 1 comentariu';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Serie de citit';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Serie de scris';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Folosește înghețarea gratuită a seriei ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Boost 2x XP pentru 48h (15 monede)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Obiectiv zilnic';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Creează maraton';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Sprint de lectură live';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Începe sprintul';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Confirmă prezența (+1 monedă bonus)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Sondajele clubului';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Creează sondaj';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Vot pentru cartea lunii';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Atinge pentru a dezvălui spoilerul';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Introdu parola camerei pentru deblocare';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Parolă a camerei incorectă';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Oferă bacșiș autorului recomandat';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Publică pe Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Salvează în Fotografii';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Fundal cu coperta cărții';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Poveste';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Flux';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Pătrat';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Promovează Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'RECOMANDAT';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Raportează Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Susține autorul';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Urmăriți';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Pentru tine';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio și notițe vocale';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Reordonează capitolele';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Programează publicarea';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Cotă venit coautor (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Lore bonus (PRO / Permis)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Deblocare la capitolul #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Rețea de relații';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Elimină harta';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ANALIZĂ REALĂ DE LA 1 LECTURĂ';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Sincronizează datele istorice';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Rată de finalizare';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Timp mediu de citire';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Venit net în monede';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Retenție pe capitole și pâlnie paywall';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Monede plătite (70%) vs. monede bonus (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platforme și moduri de citire';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Ore de vârf pentru citit (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Deschide portofelul';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Solicitare de asistență live în așteptare!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Un agent de asistență live s-a alăturat';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName se ocupă acum de solicitarea ta.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Răspuns de la Asistența live';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Mesaj Asistență live';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Tichet de asistență live transferat';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Insigna de Scriitor Verificat a fost aprobată!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Abonamentele de scriitor au fost activate!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Felicitări! Cererea ta a fost aprobată și activată.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Actualizare privind cererea';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Cererea ta nu a putut fi aprobată de această dată.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Clasamentul săptămânal #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Felicitări! Ai câștigat +$coins Monede Bonus și o Ramă de Lauri pentru 7 zile.';
+  }
+
+  @override
+  String get active => 'Activ';
+
+  @override
+  String get adminV2CannedChecking => 'Analizăm acum detaliile contului tău.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Ne poți trimite o captură de ecran sau pașii exacți pentru a reproduce problema?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Am remediat problema din partea noastră — te rugăm să reîmprospătezi și să verifici.';
+
+  @override
+  String get adminV2KpiCommunity => 'CLUBURI DE CARTE ȘI DISCUȚII';
+
+  @override
+  String get adminV2KpiPendingReports => 'RAPORTĂRI ÎN AȘTEPTARE';
+
+  @override
+  String get adminV2KpiTotalUsers => 'TOTAL UTILIZATORI';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ASISTENȚĂ LIVE ÎN AȘTEPTARE';
+
+  @override
+  String get adultContentLabel => 'Acces complet';
+
+  @override
+  String get audioEqMid => 'Medii';
+
+  @override
+  String get audioV2CountdownToggle => 'Numărătoare inversă 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Microfon implicit';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Microfon $n';
+  }
+
+  @override
+  String get audioVolume => 'Volum';
+
+  @override
+  String get block => 'Blochează';
+
+  @override
+  String get codexWrappedTitle => 'Anul tău literar în retrospectivă';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Încarcă mai multe răspunsuri';
+
+  @override
+  String get contents => 'Cuprins';
+
+  @override
+  String get currentBalance => 'Sold curent';
+
+  @override
+  String get deletedAccount => 'Cont șters';
+
+  @override
+  String get dismissed => 'Raportare respinsă și auditată.';
+
+  @override
+  String get followersRequirement => 'Urmăritori';
+
+  @override
+  String get free => 'Gratuit';
+
+  @override
+  String get girisYap => 'Conectare';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Conectează-te direct cu agenți de asistență specializați pe categorii și urmărește tichetele în timp real.';
+
+  @override
+  String get helpCenterHeroTitle => 'Centrul de Ajutor și Asistență Live Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'ASISTENȚĂ LIVE';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Pornește Asistența live';
+
+  @override
+  String get hidePassword => 'Ascunde parola';
+
+  @override
+  String get leaderboardKeepReading =>
+      'Continuă să citești pentru a ajunge în Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Salvate';
+
+  @override
+  String get liveSupport => 'Centru de Asistență live';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Mod sigur';
+
+  @override
+  String get myFeedback => 'Mesajele tale recente';
+
+  @override
+  String get noReadingHistory => 'Încă nu există istoric de lectură';
+
+  @override
+  String get optional => 'Opțional';
+
+  @override
+  String get paid => 'Plătit';
+
+  @override
+  String get pending => 'În așteptare';
+
+  @override
+  String get profileUnavailable => 'Profil indisponibil';
+
+  @override
+  String get refresh => 'Reîmprospătează';
+
+  @override
+  String get resolved => 'Raportare rezolvată și auditată.';
+
+  @override
+  String get retry => 'Reîncearcă';
+
+  @override
+  String get showPassword => 'Arată parola';
+
+  @override
+  String get storyRequirement => 'Povești publicate';
+
+  @override
+  String get topUp => 'Alimentează';
+
+  @override
+  String get updatesSubtitle =>
+      'Actualizări oficiale ale platformei Codex, funcții noi, note de lansare și anunțuri ale comunității în 60 de limbi.';
+
+  @override
+  String get updatesTitle => 'Actualizări și Noutăți';
+
+  @override
+  String get viewsRequirement => 'Total vizualizări';
+
+  @override
+  String get webAddedLabel => 'Adăugat';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Povestea se află deja în Recomandările editorului pentru această limbă.';
+
+  @override
+  String get webAdminAppVersionTab => 'Versiune aplicație și Operațiuni';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Cerere aprobată, utilizator notificat și înregistrare auditată.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Cerere respinsă, utilizator notificat și înregistrare auditată.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Această intrare veche din arhivă nu are un reportId asociat pentru restaurare pe server.';
+
+  @override
+  String get webAdminBanAppealTag => 'Contestație interdicție';
+
+  @override
+  String get webAdminBanUserBtn => 'Interzice utilizatorul';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Interzice / Suspendă utilizatorul raportat';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Rulezi migrateBookClubsToChannels pe server? Cluburile existente cu același ID vor fi omise în siguranță.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Cluburi de carte migrate: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Migrare Cluburi de carte vechi';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Blocat: nu poți șterge propriul cont sau vreun cont de personal/administrator.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Ajustare monede (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Ștergi această înregistrare din arhiva de moderare?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Ștergi definitiv această raportare (auditată pe server)?';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Creează eveniment Maraton de scriere';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Sigur dorești să elimini definitiv acest pachet din magazin?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Șterge elementul din coada de reîncercare';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Poveste adăugată la Recomandările editorului.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Poveste eliminată din Recomandările editorului.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Ordinea Recomandărilor editorului a fost salvată.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Recomandările editorului pe limbi';
+
+  @override
+  String get webAdminForceUpdateToggle =>
+      'Actualizare obligatorie (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Inspectează coada';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Creează eveniment Maraton';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Încarcă listele de lectură';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Evenimentul de maraton de scriere a fost creat ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratoane';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migrează Cluburile de carte';
+
+  @override
+  String get webAdminModerationNote => 'Notă';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Notă de moderare / motivul avertismentului (opțional)...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Nu au fost configurate încă ID-uri de povești pentru Recomandările editorului în această limbă.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Nu a fost găsit niciun UID de utilizator țintă în această raportare.';
+
+  @override
+  String get webAdminPackageUpdated => 'Pachetul de monede a fost actualizat.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Lipește ID-ul poveștii de adăugat...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Declanșezi funcția callable migratePrivateProfileData pe server?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Migrarea datelor personale private (PII) a fost finalizată pe server.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Migrare PII din profilurile private';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Coadă reîncercare notificări push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Aprobă plățile, inspectează vânzările din magazin și economia';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Preia și rezolvă tichetele de asistență ale cititorilor și scriitorilor';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Venit brut înregistrat (Vânzări magazin + Achiziții) minus Plăți efectuate și în așteptare:';
+
+  @override
+  String get webAdminReconciliationTab => 'Reconciliere financiară';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Motivul respingerii (opțional)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Versiunea aplicației și Comutatorul de actualizare obligatorie';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Ștergerea directă din notification_retry_queue este blocată de regulile Firestore (coadă gestionată de server).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Scrierea directă în coadă este blocată pe server; a fost trimisă o nouă notificare push utilizatorului.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Coada de reîncercare este gestionată de server (procesată automat la fiecare 30 de minute).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Coadă reîncercare Push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Elementul din coadă a fost reprogramat pentru reîncercare.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Rulează migrarea';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Caută povești pe server după titlu sau ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Nu îți poți interzice propriul cont.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Funcții callable de migrare pe server (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Durata suspendării';
+
+  @override
+  String get webAdminSystemLogsTab => 'Jurnale de sistem (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Număr de referință transfer / chitanță (opțional)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Utilizator interzis definitiv și raportare rezolvată.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Avertisment trimis utilizatorului și înregistrat.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Configurația versiunii aplicației și mustUpdate a fost salvată.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Avertizează utilizatorul';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Nu poți vizualiza acest profil în acest moment.';
+
+  @override
+  String get webCoinStoreTab => 'Magazin de monede';
+
+  @override
+  String get webDailyViewsTitle => 'Tendința de performanță pe 30 de zile';
+
+  @override
+  String get webDeletedAccountDesc => 'Acest cont Codex nu mai este activ.';
+
+  @override
+  String get webExploreStoriesCta => 'Explorează povești';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Conectează-te pentru a-ți sincroniza poveștile salvate, listele de lectură și progresul pe toate dispozitivele.';
+
+  @override
+  String get webLoadError =>
+      'Biblioteca ta nu a putut fi încărcată. Te rugăm să încerci din nou.';
+
+  @override
+  String get webLockedRoomBadge => 'CAMERĂ BLOCATĂ';
+
+  @override
+  String get webNoChaptersYet => 'Încă nu există telemetrie pentru capitole.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Această listă de lectură este privată sau nu mai este disponibilă. Conectează-te ca proprietar pentru a vedea listele private.';
+
+  @override
+  String get webResetSearchBtn => 'Resetează căutarea';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Acces refuzat sau ai fost interzis în acest club.';
+
+  @override
+  String get webRoomNotFound => 'Această cameră nu a putut fi găsită.';
+
+  @override
+  String get webRoomUnlocked => 'Cameră deblocată!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Parola nu a putut fi verificată. Te rugăm să încerci din nou.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Insignă exclusivă de susținător abonat în comentarii și cluburi.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Acces instantaneu la capitolele exclusive pentru abonați și cu acces anticipat.';
+
+  @override
+  String get webSubBenefitSupport => 'Susține direct autorul';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Citește o poveste pentru a-ți debloca Codex Wrapped!';
+
+  @override
+  String get writeYourScript =>
+      'Scrie sau lipește aici textul capitolului tău...';
+
+  @override
+  String get writer => 'scrise';
+
+  @override
+  String get yourRank => 'Locul tău';
+
+  @override
+  String get getCoins => 'Obține Monede';
+
+  @override
+  String get webAudioPlaybackError => 'Nu s-a putut reda clipul audio.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Promovează-ți citatul mai sus în fluxul de descoperire.';
+
+  @override
+  String get webBoostShort => 'Promovează';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Cody-ul tău este acum promovat pentru $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody șters.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Poveste de $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Nu s-au putut încărca mai multe Cody-uri.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Niciun Cody nu corespunde încă acestui filtru.';
+
+  @override
+  String get webPauseAudioCody => 'Pauză audio';
+
+  @override
+  String get webPlayAudioCody => 'Ascultă Cody audio';
+
+  @override
+  String get webTipShort => 'Bacșiș';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Adaugă Lore Bonus';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Note exclusive din culise, scene șterse sau lore secret *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Intrarea de lore bonus a fost ștearsă.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Notele din culise ale autorului, scenele șterse și lore-ul secret al universului sunt exclusive pentru abonații scriitorului, membrii Codex PRO și deținătorii de Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Lore Bonus Exclusiv';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Preț Lore Pass (5–25 Monede)';
+
+  @override
+  String get worldBonusLoreSaved => 'Intrarea de lore bonus a fost salvată.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ABONAT · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Titlu *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Cap. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Personaj șters.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Editează Lore Bonus';
+
+  @override
+  String get worldHideSpoilerBtn => 'Ascunde spoilerul';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price Monede';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Nu s-a putut debloca Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass deblocat! Acum ai acces la lore exclusiv.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Lore Bonus Nou';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Încă nu există lore bonus. Publică note din culise pentru abonați și deținătorii de Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Autorul nu a publicat încă lore bonus.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Progres: Cap. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Reîmprospătează accesul';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Dezvăluie spoilerul';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Conectează-te pentru a debloca Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Lasă 0 sau gol pentru a afișa imediat tuturor cititorilor.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Scut Anti-Spoiler · Cap. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Deblochează Lore Pass ($price Monede)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Se deblochează...';
+
+  @override
+  String get foundingAuthorBadge => 'Autor fondator verificat';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Autor fondator #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Aplicație pentru autor fondator';
+
+  @override
+  String get foundingAuthorMenuSub => 'Primii 100 · 0% comision';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'PROGRAMUL PRIMII 100 DE AUTORI';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Deveniți un autor fondator verificat';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Alăturați-vă primilor 100 de autori verificați ai Codex. Păstrați 100% din venitul net post-magazin și fiscal cu 0% comision de platformă Codex, bucurați-vă de o experiență fără reclame și aveți un sigiliu permanent de autor fondator pe profilul dvs.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return 'Sloturile $remaining din $max au rămas';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max verificat';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Toate cele 100 de locuri pentru autori fondatori sunt ocupate';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Vă mulțumim pentru interes. Toate cele 100 de locuri de autor fondator au fost revendicate.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Taxă de platformă Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'După depozitul obligatoriu (Apple/Google) și taxele legale, 100% din venitul net rămas vă aparține.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Experiență fără anunțuri';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Citiți și scrieți pe mobil și web complet fără reclame.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Sigiliu fondator verificat (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Ieși în evidență cu o insignă de autor fondator numerotată de aur pe profilul și povestirile tale.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Aplicați pentru a deveni un autor fondator (Primele 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Comision de platformă 0% după magazin/taxe, experiență fără anunțuri și insigna de autor fondator verificată.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Cărți scrise anterior/Povestiri *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Enumerați titlurile cărților/romanelor publicate sau aflate în desfășurare...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Conturi de social media *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Link-uri Instagram, X, TikTok, YouTube sau site-uri web (unul pe linie sau separate prin virgulă)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platforme unde sunt publicate cărțile dvs. *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Altă platformă sau nume de editor (opțional)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Link pentru vânzări de cărți tipărite (dacă este publicată în format tipărit)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble etc.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Scurtă biografie/notă a autorului (opțional)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Spune-i pe scurt echipei editoriale despre călătoria ta de scris...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Trimiteți cererea de autor fondator';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Actualizați și retrimiteți cererea';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Solicitarea dvs. de autor fondator a fost primită! Echipa noastră editorială va examina și verifica detaliile dvs.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle =>
+      'Aplicație în curs de examinare';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Echipa noastră editorială vă verifică cărțile, linkurile sociale și istoricul publicărilor. Veți fi notificat odată ce ați examinat.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Sunteți un autor fondator verificat!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Bine ați venit la Founding 100 (#$num). Comisionul dvs. de platformă Codex de 0%, accesul fără anunțuri și insigna de autor fondator sunt active.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Aplicație neaprobată';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Puteți să vă actualizați linkurile de verificare și să aplicați din nou cât timp sloturile rămân deschise.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Vă rugăm să introduceți cel puțin un titlu de carte sau de poveste.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Vă rugăm să introduceți cel puțin un cont de social media.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Vă rugăm să selectați sau să introduceți cel puțin o platformă de publicare.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Linkul de vânzări trebuie să înceapă cu https:// sau http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Autori fondatori';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Nu există aplicații de autor fondator în acest filtru.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Verificați și Aprobați';
+
+  @override
+  String get foundingAuthorAdminReject => 'Respinge';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Revocați starea';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Motiv facultativ arătat solicitantului...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Sursa: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Aprobați acest autor ca autor fondator verificat? Ei vor primi un slot permanent (din 100), 0% comision de platformă Codex și acces fără anunțuri.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Revocați statutul de autor fondator de la acest utilizator și eliberați slotul?';
+
+  @override
+  String get walletV3Eyebrow => 'AUTOR TREZAURĂ & CÂŞTIGURI';
+
+  @override
+  String get walletV3Title => 'Portofel de autor';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'FUNDAREA #$num · 0% TAXĂ DE PLATFORMĂ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% COTE DE AUTOR';
+
+  @override
+  String get walletV3WithdrawableLabel => 'SOLD NET RETRAS';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Țintă minimă de plată: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Gata de retragere';
+
+  @override
+  String get walletV3WithdrawCta => 'Solicitați plata';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Avantajul autorului fondator: ați economisit $amount în taxele platformei Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Câștigul net pe viață';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Plată în așteptare';
+
+  @override
+  String get walletV3StatPaidOut => 'Total plătit';
+
+  @override
+  String get walletV3StatReaderCoins => 'Portofel de monede Reader';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid plătit · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Economie de unitate transparentă';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Magazin TR: 1 monedă = 3,00 ₺ → Post-magazin/net fiscal 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Magazin global: 1 monedă = 0,25 USD → Post-magazin/net fiscal 0,145 USD';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'În calitate de autor fondator verificat, Codex percepe o taxă de platformă de 0%. După comisionul obligatoriu al magazinului Apple/Google și taxele legale, 100% din încasările nete ajung la dvs.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'După comisionul obligatoriu al magazinului Apple/Google și taxele legale, 70% din încasările nete merg către autor și 30% acoperă taxa platformei Codex. 0% comision de retragere suplimentară.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Defalcarea veniturilor pe viață';
+
+  @override
+  String get walletV3CatSales => 'Vânzări de capitole și povești';
+
+  @override
+  String get walletV3CatSubs => 'Abonamente pentru scriitori';
+
+  @override
+  String get walletV3CatTips => 'Sfaturi și patronaj';
+
+  @override
+  String get walletV3CatCoAuthor => 'Partajări de co-autor';
+
+  @override
+  String get walletV3CatLegacy => 'Sold blocat anterior v3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Cereri de plată';
+
+  @override
+  String get walletV3LedgerTitle => 'Registrul tranzacțiilor';
+
+  @override
+  String get walletV3FilterAll => 'Toate';
+
+  @override
+  String get walletV3FilterSales => 'Vânzări';
+
+  @override
+  String get walletV3FilterSubs => 'Abonamente';
+
+  @override
+  String get walletV3FilterTips => 'Sfaturi';
+
+  @override
+  String get walletV3FilterPayouts => 'Plăți';
+
+  @override
+  String get walletV3OriginTr => 'Piscina TR';
+
+  @override
+  String get walletV3OriginUsd => 'USD global';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Amestecat';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% comision Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Taxa Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'E-mail Wise, e-mail PayPal sau detalii SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Anulează cererea';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Ref de transfer: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Nicio tranzacție financiară nu se potrivește încă cu acest filtru.';
 }

@@ -111,6 +111,7 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
   const [confirmPassword, setConfirmPassword] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [gender, setGender] = useState("Belirtmek İstemiyorum");
+  const [ageTier, setAgeTier] = useState<13 | 18 | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -253,11 +254,16 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
         setErrorMsg(t("passwordsDoNotMatch", "Passwords do not match."));
         return;
       }
-      if (!birthDate) {
-        setErrorMsg(t("authBirthDateRequired", "Please select your birth date."));
+      if (ageTier === null) {
+        setErrorMsg(
+          t(
+            "ageDeclarationIntro",
+            "Please select your age group (13–17 Safe Mode or 18+)."
+          )
+        );
         return;
       }
-      if (!isAgeAtLeast13(birthDate)) {
+      if (birthDate && !isAgeAtLeast13(birthDate)) {
         setErrorMsg(
           t(
             "ageRestrictionError",
@@ -303,11 +309,16 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
           if (cleanName) {
             await updateProfile(cred.user, { displayName: cleanName });
           }
+          const effectiveAgeMin: 13 | 18 =
+            calculatedAge !== null && calculatedAge < 18
+              ? 13
+              : (ageTier ?? 13);
           await ensureUserProfile(cred.user, {
             name: cleanName,
             username: `@${slug}`,
-            gender,
-            birthDate,
+            gender: gender && gender !== "Belirtmek İstemiyorum" ? gender : undefined,
+            birthDate: birthDate || undefined,
+            ageDeclarationMinimum: effectiveAgeMin,
             markSetupDone: true,
           });
         } catch (profileErr) {
@@ -449,7 +460,7 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
           <div className="pointer-events-none absolute -bottom-28 -left-24 h-72 w-72 rounded-full bg-[var(--petrol-teal)]/25 blur-3xl" />
 
           <div className="relative z-10 space-y-6">
-            <Link href="/" className="inline-flex items-center gap-3 group">
+            <Link prefetch={false} href="/" className="inline-flex items-center gap-3 group">
               <div className="h-11 w-11 rounded-[14px] bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center group-hover:border-[var(--signal-coral)]/60 transition-colors">
                 <SafeImg
                   src="/logo.png"
@@ -872,11 +883,48 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
                   </div>
                 </div>
 
-                {/* Birth Date */}
+                {/* Age Tier Declaration (Required: 13-17 Safe Mode vs 18+) */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-ink-secondary">
+                    {t("ageDeclarationTitle", "Age Eligibility")} *
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setAgeTier(13)}
+                      className={`rounded-[12px] border px-3 py-2.5 text-left transition-all cursor-pointer ${
+                        ageTier === 13
+                          ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                          : "border-border-subtle bg-elevated text-ink-secondary hover:text-ink-primary"
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">13–17</div>
+                      <div className="text-[10.5px] opacity-80 leading-snug mt-0.5">
+                        {t("minorFollowListProtectedTitle", "Safe Mode")}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAgeTier(18)}
+                      className={`rounded-[12px] border px-3 py-2.5 text-left transition-all cursor-pointer ${
+                        ageTier === 18
+                          ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                          : "border-border-subtle bg-elevated text-ink-secondary hover:text-ink-primary"
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">18+</div>
+                      <div className="text-[10.5px] opacity-80 leading-snug mt-0.5">
+                        {t("adultContentLabel", "Full Access")}
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Optional Birth Date (Apple 5.1.1(v) compliant) */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-ink-secondary">
-                      {t("birthDateLabel", "Birth Date")}
+                      {t("birthDateLabel", "Birth Date")} ({t("optional", "Optional")})
                     </label>
                     {calculatedAge !== null && (
                       <span
@@ -898,16 +946,15 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
                       min="1900-01-01"
                       max={maxBirthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      required
                       className="w-full rounded-[12px] border border-border-subtle bg-elevated pl-10 pr-3.5 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
 
-                {/* Gender Selector Pills */}
+                {/* Optional Gender Selector Pills */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-ink-secondary">
-                    {t("gender", "Gender")}
+                    {t("gender", "Gender")} ({t("optional", "Optional")})
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {genderOptions.map((opt) => {
@@ -962,11 +1009,11 @@ export function AuthPortalClient({ initialMode = "login" }: AuthPortalClientProp
                 "authAgreeLegalNotice",
                 "By continuing, you agree to our Terms of Service and Privacy Policy."
               )}{" "}
-              <Link href="/terms" className="text-ink-secondary underline hover:text-coral">
+              <Link prefetch={false} href="/terms" className="text-ink-secondary underline hover:text-coral">
                 {t("webTerms", "Terms")}
               </Link>{" "}
               ·{" "}
-              <Link href="/privacy" className="text-ink-secondary underline hover:text-coral">
+              <Link prefetch={false} href="/privacy" className="text-ink-secondary underline hover:text-coral">
                 {t("webPrivacy", "Privacy")}
               </Link>
             </p>

@@ -1,15 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:codex_app/services/app_config_service.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
 import '../../skeleton/skeleton_loaders.dart';
 
-class AdminConfigTab extends StatelessWidget {
+/// Clean, 100% live Platform Settings Tab (zero dead controls, zero live `.snapshots()` billing leaks).
+/// Supports full mode (`super_admin`) and `homeSectionsOnly: true` (`editorial_admin`) for the 19-section
+/// Homepage Feed parity toggles (`app_config/home_sections`).
+class AdminConfigTab extends StatefulWidget {
   final bool isUploadingLogo;
   final VoidCallback onPickLogo;
   final VoidCallback onResetLogo;
-  final Function(String, dynamic) onUpdateGeneral;
+  final Future<void> Function(String, dynamic) onUpdateGeneral;
+  final bool homeSectionsOnly;
 
   const AdminConfigTab({
     super.key,
@@ -17,158 +22,137 @@ class AdminConfigTab extends StatelessWidget {
     required this.onPickLogo,
     required this.onResetLogo,
     required this.onUpdateGeneral,
+    this.homeSectionsOnly = false,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('app_config').doc('general').snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SearchResultSkeleton();
-        Map<String, dynamic> data = snapshot.data!.exists ? (snapshot.data!.data() as Map<String, dynamic>) : {};
-        double currentLogoSize = (data['logoSize'] as num?)?.toDouble().clamp(24.0, 56.0) ?? 40.0;
-        Color currentPrimary = AppConfig.hexToColor(data['primaryColor'] ?? "#FFA500");
-        String? currentLogoUrl = data['logoUrl'];
-
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(l10n.appearanceLogo, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Container(
-                          padding: const EdgeInsets.all(4),
-                          color: Colors.grey.withValues(alpha: 0.1),
-                          child: currentLogoUrl != null
-                              ? Image.network(currentLogoUrl, height: 50)
-                              : Image.asset('assets/images/logo.png', height: 50)),
-                      const SizedBox(width: 20),
-                      Text(l10n.currentLogo),
-                    ]),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      ElevatedButton.icon(
-                          onPressed: isUploadingLogo ? null : onPickLogo,
-                          icon: const Icon(Icons.upload),
-                          label: Text(l10n.uploadLogo)),
-                      const SizedBox(width: 10),
-                      TextButton(onPressed: onResetLogo, child: Text(l10n.varsayilan, style: const TextStyle(color: Colors.red))),
-                    ]),
-                    const Divider(),
-                    Text(l10n.logoBoyutu(currentLogoSize.toInt())),
-                    Slider(
-                        value: currentLogoSize,
-                        min: 24,
-                        max: 56,
-                        activeColor: currentPrimary,
-                        onChanged: (val) => onUpdateGeneral('logoSize', val)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            _AdminPlatformControlsCard(
-              data: data,
-              primaryColor: currentPrimary,
-              onUpdateGeneral: onUpdateGeneral,
-            ),
-            const SizedBox(height: 10),
-            _AdminHomeSectionsCard(primaryColor: currentPrimary),
-            const SizedBox(height: 10),
-            _AdminAdConfigCard(
-              data: data,
-              primaryColor: currentPrimary,
-              onUpdateGeneral: onUpdateGeneral,
-            ),
-            const SizedBox(height: 50),
-          ],
-        );
-      },
-    );
-  }
+  State<AdminConfigTab> createState() => _AdminConfigTabState();
 }
 
-class _AdminPlatformControlsCard extends StatefulWidget {
-  final Map<String, dynamic> data;
-  final Color primaryColor;
-  final Function(String, dynamic) onUpdateGeneral;
+class _AdminConfigTabState extends State<AdminConfigTab> {
+  final _db = FirebaseFirestore.instance;
+  final _maintenanceMsgCtrl = TextEditingController();
+  final _versionCtrl = TextEditingController();
+  final _iosUrlCtrl = TextEditingController();
+  final _androidUrlCtrl = TextEditingController();
 
-  const _AdminPlatformControlsCard({
-    required this.data,
-    required this.primaryColor,
-    required this.onUpdateGeneral,
-  });
-
-  @override
-  State<_AdminPlatformControlsCard> createState() =>
-      _AdminPlatformControlsCardState();
-}
-
-class _AdminPlatformControlsCardState extends State<_AdminPlatformControlsCard> {
-  late final TextEditingController _maintenanceMsgController;
+  bool _loading = true;
   bool _savingMaint = false;
+  bool _savingVersion = false;
+  Map<String, dynamic> _general = {};
+  Map<String, dynamic> _homeSections = {};
+
+  /// 19 Home Feed Sections — 100% parity with Web Admin `HOME_SECTION_KEYS`.
+  static const _allSectionKeys = <String>[
+    'hero_slider',
+    'genre_chips',
+    'reading_streak',
+    'writers_of_the_day',
+    'continue_reading',
+    'cody_button',
+    'interactive_duet',
+    'daily_quote',
+    'featured_playlists',
+    'numbered_ranking',
+    'staggered_duo',
+    'banner_ad_1',
+    'stories_of_the_day',
+    'completed_stories',
+    'codex_picks',
+    'fresh_authors',
+    'banner_ad_2',
+    'banner_ad_3',
+    'banner_ad_4',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _maintenanceMsgController = TextEditingController(
-      text: (widget.data['maintenanceMessage'] ?? '').toString(),
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _AdminPlatformControlsCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.data['maintenanceMessage'] !=
-            widget.data['maintenanceMessage'] &&
-        !_maintenanceMsgController.selection.isValid) {
-      _maintenanceMsgController.text =
-          (widget.data['maintenanceMessage'] ?? '').toString();
-    }
+    _loadConfigs();
   }
 
   @override
   void dispose() {
-    _maintenanceMsgController.dispose();
+    _maintenanceMsgCtrl.dispose();
+    _versionCtrl.dispose();
+    _iosUrlCtrl.dispose();
+    _androidUrlCtrl.dispose();
     super.dispose();
   }
 
+  Future<void> _loadConfigs() async {
+    if (mounted) setState(() => _loading = true);
+    try {
+      if (widget.homeSectionsOnly) {
+        final hSnap =
+            await _db.collection('app_config').doc('home_sections').get();
+        if (!mounted) return;
+        setState(() {
+          _homeSections = Map<String, dynamic>.from(hSnap.data() ?? const {});
+          _loading = false;
+        });
+        return;
+      }
+
+      final results = await Future.wait([
+        _db.collection('app_config').doc('general').get(),
+        _db.collection('app_config').doc('home_sections').get(),
+      ]);
+      final g = results[0].data() ?? <String, dynamic>{};
+      final h = results[1].data() ?? <String, dynamic>{};
+      if (!mounted) return;
+      _maintenanceMsgCtrl.text = (g['maintenanceMessage'] ?? '').toString();
+      _versionCtrl.text = (g['latestVersion'] ?? '').toString();
+      _iosUrlCtrl.text = (g['iosUpdateUrl'] ?? '').toString();
+      _androidUrlCtrl.text = (g['androidUpdateUrl'] ?? '').toString();
+      setState(() {
+        _general = Map<String, dynamic>.from(g);
+        _homeSections = Map<String, dynamic>.from(h);
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _toggleGeneralBool(String key, bool val) async {
+    final prev = _general[key];
+    setState(() => _general[key] = val);
+    try {
+      await widget.onUpdateGeneral(key, val);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _general[key] = prev);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
   Future<void> _saveMaintenanceMessage() async {
+    if (_savingMaint) return;
     setState(() => _savingMaint = true);
     try {
-      await FirebaseFirestore.instance
+      final msg = _maintenanceMsgCtrl.text.trim();
+      await _db
           .collection('app_config')
           .doc('general')
-          .set(
-        {'maintenanceMessage': _maintenanceMsgController.text.trim()},
-        SetOptions(merge: true),
-      );
+          .set({'maintenanceMessage': msg}, SetOptions(merge: true));
+      _general['maintenanceMessage'] = msg;
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.ayarlarBasariylaKaydedildi),
             backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${l10n.birHataOlustu}: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -176,489 +160,594 @@ class _AdminPlatformControlsCardState extends State<_AdminPlatformControlsCard> 
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final bool maintenanceEnabled = widget.data['maintenanceMode'] == true;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.gelismisOzellikler,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.appleSignInAdminTitle),
-              subtitle: Text(l10n.appleSignInAdminSubtitle),
-              value: widget.data['isAppleAuthEnabled'] ?? false,
-              activeThumbColor: widget.primaryColor,
-              onChanged: (val) => widget.onUpdateGeneral('isAppleAuthEnabled', val),
-            ),
-            const Divider(),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                l10n.webAdminConfigMaintenanceMode,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: maintenanceEnabled ? Colors.redAccent : null,
-                ),
-              ),
-              value: maintenanceEnabled,
-              activeThumbColor: Colors.redAccent,
-              onChanged: (val) => widget.onUpdateGeneral('maintenanceMode', val),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _maintenanceMsgController,
-                    decoration: InputDecoration(
-                      hintText: l10n.webAdminMaintenanceMsgPlaceholder,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      isDense: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _savingMaint ? null : _saveMaintenanceMessage,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: widget.primaryColor,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: _savingMaint
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : Text(l10n.editorPicksSave),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminAdConfigCard extends StatefulWidget {
-  final Map<String, dynamic> data;
-  final Color primaryColor;
-  final Function(String, dynamic) onUpdateGeneral;
-
-  const _AdminAdConfigCard({
-    required this.data,
-    required this.primaryColor,
-    required this.onUpdateGeneral,
-  });
-
-  @override
-  State<_AdminAdConfigCard> createState() => _AdminAdConfigCardState();
-}
-
-class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
-  late final TextEditingController _titleController;
-  late final TextEditingController _descController;
-  late final TextEditingController _imgUrlController;
-  late final TextEditingController _targetUrlController;
-  bool _isSaving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _titleController = TextEditingController(text: widget.data['adBannerTitle'] ?? '');
-    _descController = TextEditingController(text: widget.data['adBannerDescription'] ?? '');
-    _imgUrlController = TextEditingController(text: widget.data['adBannerImageUrl'] ?? '');
-    _targetUrlController = TextEditingController(text: widget.data['adBannerTargetUrl'] ?? '');
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _descController.dispose();
-    _imgUrlController.dispose();
-    _targetUrlController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveAdSettings() async {
-    setState(() => _isSaving = true);
+  Future<void> _saveVersionRelease() async {
+    final version = _versionCtrl.text.trim();
+    if (version.isEmpty || _savingVersion) return;
+    setState(() => _savingVersion = true);
     try {
-      await FirebaseFirestore.instance.collection('app_config').doc('general').set({
-        'adBannerTitle': _titleController.text.trim(),
-        'adBannerDescription': _descController.text.trim(),
-        'adBannerImageUrl': _imgUrlController.text.trim(),
-        'adBannerTargetUrl': _targetUrlController.text.trim(),
+      final buildNum =
+          version.contains('+') ? version.split('+').last.trim() : '';
+      final iosUrl = _iosUrlCtrl.text.trim();
+      final androidUrl = _androidUrlCtrl.text.trim();
+      final mustUpdate = _general['mustUpdate'] == true;
+      await _db.collection('app_config').doc('general').set({
+        'latestVersion': version,
+        'latestBuildNumber': buildNum,
+        'iosUpdateUrl': iosUrl,
+        'androidUpdateUrl': androidUrl,
+        'mustUpdate': mustUpdate,
+        'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.ayarlarBasariylaKaydedildi),
             backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${l10n.birHataOlustu}: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
         );
       }
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) setState(() => _savingVersion = false);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final bool adsEnabled = widget.data['adsEnabled'] ?? true;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.campaign_rounded, color: Colors.orange, size: 24),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.reklamYonetimi,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                      Text(
-                        l10n.reklamYonetimiAciklama,
-                        style: TextStyle(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey[600]),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Divider(),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.reklamlariEtkinlestir, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(l10n.reklamlariEtkinlestirAciklama),
-              value: adsEnabled,
-              activeThumbColor: widget.primaryColor,
-              onChanged: (val) => widget.onUpdateGeneral('adsEnabled', val),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.ozelSponsorBannerAyarlari,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                labelText: l10n.bannerBaslik,
-                hintText: l10n.ornekBannerBaslik,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                prefixIcon: const Icon(Icons.title, size: 20),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _descController,
-              decoration: InputDecoration(
-                labelText: l10n.bannerAciklama,
-                hintText: l10n.ornekBannerAciklama,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                prefixIcon: const Icon(Icons.notes, size: 20),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _imgUrlController,
-              decoration: InputDecoration(
-                labelText: l10n.bannerGorselUrl,
-                hintText: 'https://...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                prefixIcon: const Icon(Icons.image_outlined, size: 20),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _targetUrlController,
-              decoration: InputDecoration(
-                labelText: l10n.bannerHedefBaglanti,
-                hintText: 'https://...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                prefixIcon: const Icon(Icons.link, size: 20),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
-                onPressed: _isSaving ? null : _saveAdSettings,
-                icon: _isSaving
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_rounded, size: 18),
-                label: Text(l10n.reklamAyarlariniKaydet),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminHomeSectionsCard extends StatelessWidget {
-  final Color primaryColor;
-
-  const _AdminHomeSectionsCard({required this.primaryColor});
-
-  Future<void> _updateSection(BuildContext context, String key, bool value) async {
+  Future<void> _toggleHomeSection(String key, bool val) async {
+    final prev = _homeSections[key];
+    setState(() => _homeSections[key] = val);
     try {
-      await FirebaseFirestore.instance
+      await _db
           .collection('app_config')
           .doc('home_sections')
-          .set({key: value}, SetOptions(merge: true));
+          .set({key: val}, SetOptions(merge: true));
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
+        setState(() => _homeSections[key] = prev);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(AppLocalizations.of(context)!.error(e.toString())),
-              backgroundColor: Colors.red),
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
-  Future<void> _setAll(BuildContext context, bool value) async {
+  Future<void> _setAllHomeSections(bool val) async {
+    final next = {for (final k in _allSectionKeys) k: val};
+    setState(() => _homeSections.addAll(next));
     try {
-      final Map<String, bool> allSections = {
-        'hero_slider': value,
-        'genre_chips': value,
-        'reading_streak': value,
-        'writers_of_the_day': value,
-        'continue_reading': value,
-        'cody_button': value,
-        'interactive_duet': value,
-        'daily_quote': value,
-        'featured_playlists': value,
-        'numbered_ranking': value,
-        'staggered_duo': value,
-        'banner_ad_1': value,
-        'stories_of_the_day': value,
-        'completed_stories': value,
-        'codex_picks': value,
-        'fresh_authors': value,
-        'banner_ad_2': value,
-      };
-      await FirebaseFirestore.instance
+      await _db
           .collection('app_config')
           .doc('home_sections')
-          .set(allSections, SetOptions(merge: true));
-      if (context.mounted) {
+          .set(next, SetOptions(merge: true));
+      if (mounted) {
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(value
-                ? l10n.adminConfigHomeSectionsEnabled
-                : l10n.adminConfigHomeSectionsPaused),
-            backgroundColor: value ? Colors.green : Colors.orange,
+            content: Text(
+              val
+                  ? l10n.adminConfigHomeSectionsEnabled
+                  : l10n.adminConfigHomeSectionsPaused,
+            ),
+            backgroundColor: val ? Colors.green : Colors.orange,
           ),
         );
       }
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(AppLocalizations.of(context)!.error(e.toString())),
-              backgroundColor: Colors.red),
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
         );
       }
     }
   }
 
-  Widget _buildSwitchItem(
-    BuildContext context,
+  Widget _sectionSwitch(
     String key,
     String title,
     String subtitle,
     IconData icon,
-    Map<String, dynamic> config,
   ) {
-    final bool isEnabled = (config[key] as bool?) ?? true;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
+    final t = context.folio;
+    final enabled = (_homeSections[key] as bool?) ?? true;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark
-              ? (isEnabled ? Colors.white.withValues(alpha: 0.03) : Colors.black12)
-              : (isEnabled ? Colors.grey.shade50 : Colors.grey.shade100),
+          color: enabled
+              ? t.surfaceElevated
+              : t.surfaceCard.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isEnabled
-                ? primaryColor.withValues(alpha: 0.25)
-                : (isDark ? Colors.white10 : Colors.black12),
+            color: enabled
+                ? t.signalCoral.withValues(alpha: 0.28)
+                : t.borderSubtle,
           ),
         ),
         child: SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          secondary: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: (isEnabled ? primaryColor : Colors.grey).withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              icon,
-              color: isEnabled ? primaryColor : Colors.grey,
-              size: 20,
-            ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          secondary: Icon(
+            icon,
+            size: 19,
+            color: enabled ? t.signalCoral : t.inkMuted,
           ),
           title: Text(
             title,
-            style: GoogleFonts.outfit(
-              fontWeight: isEnabled ? FontWeight.w700 : FontWeight.w500,
-              fontSize: 13.5,
-              color: isEnabled
-                  ? (isDark ? Colors.white : Colors.black87)
-                  : Colors.grey,
+            style: FolioTypography.body(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: enabled ? t.inkPrimary : t.inkMuted,
             ),
           ),
           subtitle: Text(
             subtitle,
-            style: GoogleFonts.outfit(
-              fontSize: 11.5,
-              color: Colors.grey,
-            ),
+            style: FolioTypography.body(fontSize: 11, color: t.inkMuted),
           ),
-          value: isEnabled,
-          activeThumbColor: primaryColor,
-          onChanged: (val) => _updateSection(context, key, val),
+          value: enabled,
+          activeThumbColor: t.signalCoral,
+          onChanged: (v) => _toggleHomeSection(key, v),
         ),
       ),
     );
   }
 
-  Widget _buildCategoryGroup(String groupTitle, IconData groupIcon, List<Widget> children, bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 8),
-          child: Row(
+  Widget _groupHeader(String title, IconData icon) {
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: t.signalCoral),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              title,
+              style: FolioTypography.mono(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: t.inkSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHomeSectionsCard(AppLocalizations l10n, FolioTokens t) {
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.adminConfigHomeManagerTitle,
+            style: FolioTypography.display(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: t.inkPrimary,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            l10n.adminConfigHomeManagerSubtitle,
+            style: FolioTypography.body(
+              fontSize: 12,
+              color: t.inkSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Icon(groupIcon, size: 16, color: primaryColor),
-              const SizedBox(width: 8),
-              Text(
-                groupTitle,
-                style: GoogleFonts.outfit(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: isDark ? Colors.white70 : Colors.black87,
+              OutlinedButton.icon(
+                onPressed: () => _setAllHomeSections(true),
+                icon:
+                    const Icon(Icons.check_circle_outline_rounded, size: 14),
+                label: Text(l10n.adminConfigEnableAllBtn),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.green,
+                  side: const BorderSide(color: Colors.green),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _setAllHomeSections(false),
+                icon: const Icon(Icons.visibility_off_outlined, size: 14),
+                label: Text(l10n.adminConfigDisableAllBtn),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.redAccent,
+                  side: const BorderSide(color: Colors.redAccent),
+                  visualDensity: VisualDensity.compact,
                 ),
               ),
             ],
           ),
-        ),
-        ...children,
-      ],
+          const Divider(height: 20),
+          _groupHeader(
+              l10n.adminConfigGrpTopHero, Icons.view_carousel_rounded),
+          _sectionSwitch('hero_slider', l10n.adminConfigModHeroTitle,
+              l10n.adminConfigModHeroDesc, Icons.slideshow_rounded),
+          _sectionSwitch('genre_chips', l10n.adminConfigModGenresTitle,
+              l10n.adminConfigModGenresDesc, Icons.label_rounded),
+          _sectionSwitch(
+            'reading_streak',
+            l10n.adminConfigModStreakTitle,
+            l10n.adminConfigModStreakDesc,
+            Icons.local_fire_department_rounded,
+          ),
+          _sectionSwitch(
+            'writers_of_the_day',
+            l10n.adminConfigModWritersTitle,
+            l10n.adminConfigModWritersDesc,
+            Icons.people_outline_rounded,
+          ),
+          _sectionSwitch(
+            'continue_reading',
+            l10n.adminConfigModContinueTitle,
+            l10n.adminConfigModContinueDesc,
+            Icons.bookmark_added_rounded,
+          ),
+          _sectionSwitch('cody_button', l10n.adminConfigModCodyTitle,
+              l10n.adminConfigModCodyDesc, Icons.smart_toy_rounded),
+          _groupHeader(
+              l10n.adminConfigGrpSpecial, Icons.auto_awesome_rounded),
+          _sectionSwitch(
+            'interactive_duet',
+            l10n.adminConfigModDuetTitle,
+            l10n.adminConfigModDuetDesc,
+            Icons.alt_route_rounded,
+          ),
+          _sectionSwitch('daily_quote', l10n.adminConfigModQuoteTitle,
+              l10n.adminConfigModQuoteDesc, Icons.format_quote_rounded),
+          _sectionSwitch(
+            'featured_playlists',
+            l10n.adminConfigModPlaylistsTitle,
+            l10n.adminConfigModPlaylistsDesc,
+            Icons.playlist_play_rounded,
+          ),
+          _sectionSwitch(
+            'numbered_ranking',
+            l10n.adminConfigModTop10Title,
+            l10n.adminConfigModTop10Desc,
+            Icons.format_list_numbered_rounded,
+          ),
+          _sectionSwitch(
+            'staggered_duo',
+            l10n.adminConfigModStaggeredTitle,
+            l10n.adminConfigModStaggeredDesc,
+            Icons.explore_rounded,
+          ),
+          _groupHeader(l10n.adminConfigGrpShelves, Icons.menu_book_rounded),
+          _sectionSwitch(
+            'stories_of_the_day',
+            l10n.adminConfigModDailyStoriesTitle,
+            l10n.adminConfigModDailyStoriesDesc,
+            Icons.local_library_rounded,
+          ),
+          _sectionSwitch(
+            'completed_stories',
+            l10n.adminConfigModCompletedTitle,
+            l10n.adminConfigModCompletedDesc,
+            Icons.check_circle_rounded,
+          ),
+          _sectionSwitch('codex_picks', l10n.adminConfigModPicksTitle,
+              l10n.adminConfigModPicksDesc, Icons.recommend_rounded),
+          _sectionSwitch('fresh_authors', l10n.adminConfigModFreshTitle,
+              l10n.adminConfigModFreshDesc, Icons.person_add_rounded),
+          _groupHeader(l10n.adminConfigGrpGenresAds, Icons.ad_units_rounded),
+          _sectionSwitch('banner_ad_1', l10n.adminConfigModBanner1Title,
+              l10n.adminConfigModBanner1Desc, Icons.ad_units_rounded),
+          _sectionSwitch('banner_ad_2', l10n.adminConfigModBanner2Title,
+              l10n.adminConfigModBanner2Desc, Icons.ad_units_rounded),
+          _sectionSwitch(
+            'banner_ad_3',
+            '${l10n.adminConfigModBanner2Title} (#3)',
+            l10n.adminConfigModBanner2Desc,
+            Icons.ad_units_rounded,
+          ),
+          _sectionSwitch(
+            'banner_ad_4',
+            '${l10n.adminConfigModBanner2Title} (#4)',
+            l10n.adminConfigModBanner2Desc,
+            Icons.ad_units_rounded,
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('app_config').doc('home_sections').snapshots(),
-      builder: (context, snapshot) {
-        final config = snapshot.data?.data() as Map<String, dynamic>? ?? {};
+    if (_loading) {
+      return const SearchResultSkeleton(count: 5);
+    }
 
-        return Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          child: Padding(
-            padding: const EdgeInsets.all(18.0),
+    if (widget.homeSectionsOnly) {
+      return RefreshIndicator(
+        color: t.signalCoral,
+        onRefresh: _loadConfigs,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+          children: [_buildHomeSectionsCard(l10n, t)],
+        ),
+      );
+    }
+
+    final logoUrl = (_general['logoUrl'] ?? '').toString().trim();
+    final maintenanceEnabled = _general['maintenanceMode'] == true;
+    final adsEnabled = _general['adsEnabled'] != false;
+    final mustUpdate = _general['mustUpdate'] == true;
+
+    return RefreshIndicator(
+      color: t.signalCoral,
+      onRefresh: _loadConfigs,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+        children: [
+          // 1. Platform Controls (Maintenance & Global Ads Kill-Switch)
+          FolioBentoCard(
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  l10n.gelismisOzellikler,
+                  style: FolioTypography.display(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.webAdminConfigMaintenanceMode,
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      color:
+                          maintenanceEnabled ? t.statusDanger : t.inkPrimary,
+                    ),
+                  ),
+                  value: maintenanceEnabled,
+                  activeThumbColor: t.statusDanger,
+                  onChanged: (val) =>
+                      _toggleGeneralBool('maintenanceMode', val),
+                ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: primaryColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(Icons.dashboard_customize_rounded, color: primaryColor, size: 22),
+                      child: TextField(
+                        controller: _maintenanceMsgCtrl,
+                        decoration: InputDecoration(
+                          hintText: l10n.webAdminMaintenanceMsgPlaceholder,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.adminConfigHomeManagerTitle,
-                                  style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                                Text(
-                                  l10n.adminConfigHomeManagerSubtitle,
-                                  style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey),
-                                ),
-                              ],
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed:
+                          _savingMaint ? null : _saveMaintenanceMessage,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: t.signalCoral,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: _savingMaint
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(l10n.save),
+                    ),
+                  ],
+                ),
+                const Divider(height: 24),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.reklamlariEtkinlestir,
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    l10n.reklamlariEtkinlestirAciklama,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  value: adsEnabled,
+                  activeThumbColor: t.signalCoral,
+                  onChanged: (val) => _toggleGeneralBool('adsEnabled', val),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 2. Mandatory App Version Release (Mobile VersionService + `mustUpdate`)
+          FolioBentoCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.updateAvailableTitle,
+                  style: FolioTypography.display(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.adminPopupForceUpdateLabel,
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      color: mustUpdate ? t.statusDanger : t.inkPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    mustUpdate
+                        ? l10n.adminPopupForceUpdateDesc
+                        : l10n.adminPopupOptionalUpdateDesc,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  value: mustUpdate,
+                  activeThumbColor: t.statusDanger,
+                  onChanged: (val) => _toggleGeneralBool('mustUpdate', val),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _versionCtrl,
+                  decoration: InputDecoration(
+                    labelText: l10n.versionLatest,
+                    hintText: '3.2.11+79',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _iosUrlCtrl,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: '${l10n.appStoreUzerinden} · URL',
+                    hintText: 'https://apps.apple.com/app/id…',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _androidUrlCtrl,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: '${l10n.googlePlayUzerinden} · URL',
+                    hintText:
+                        'https://play.google.com/store/apps/details?id=com.codex.story.official',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ElevatedButton.icon(
+                    onPressed: _savingVersion ? null : _saveVersionRelease,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: t.signalCoral,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: _savingVersion
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.system_update_alt_rounded, size: 17),
+                    label: Text(l10n.save),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 3. Brand Logo (Live on Mobile AppBar & Web Navbar)
+          FolioBentoCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.appearanceLogo,
+                  style: FolioTypography.display(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: t.surfaceElevated,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: t.borderSubtle),
+                      ),
+                      child: logoUrl.startsWith('http')
+                          ? Image.network(logoUrl, height: 42)
+                          : Image.asset('assets/images/logo.png', height: 42),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: widget.isUploadingLogo
+                                ? null
+                                : () {
+                                    widget.onPickLogo();
+                                    Future.delayed(
+                                      const Duration(seconds: 2),
+                                      _loadConfigs,
+                                    );
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: t.signalCoral,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.upload_rounded, size: 16),
+                            label: Text(l10n.uploadLogo),
+                          ),
+                          OutlinedButton(
+                            onPressed: () {
+                              widget.onResetLogo();
+                              setState(() => _general['logoUrl'] = null);
+                            },
+                            child: Text(
+                              l10n.varsayilan,
+                              style: TextStyle(color: t.statusDanger),
                             ),
                           ),
                         ],
@@ -666,95 +755,15 @@ class _AdminHomeSectionsCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => _setAll(context, true),
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
-                      label: Text(l10n.adminConfigEnableAllBtn, style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.green,
-                        side: const BorderSide(color: Colors.green),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => _setAll(context, false),
-                      icon: const Icon(Icons.visibility_off_outlined, size: 14),
-                      label: Text(l10n.adminConfigDisableAllBtn, style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.redAccent,
-                        side: const BorderSide(color: Colors.redAccent),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
-                  ],
-                ),
-                const Divider(height: 20),
-
-                // Grup 1: Üst Vitrin & Canlı Akış
-                _buildCategoryGroup(
-                  l10n.adminConfigGrpTopHero,
-                  Icons.view_carousel_rounded,
-                  [
-                    _buildSwitchItem(context, 'hero_slider', l10n.adminConfigModHeroTitle, l10n.adminConfigModHeroDesc, Icons.slideshow_rounded, config),
-                    _buildSwitchItem(context, 'genre_chips', l10n.adminConfigModGenresTitle, l10n.adminConfigModGenresDesc, Icons.label_rounded, config),
-                    _buildSwitchItem(context, 'reading_streak', l10n.adminConfigModStreakTitle, l10n.adminConfigModStreakDesc, Icons.local_fire_department_rounded, config),
-                    _buildSwitchItem(context, 'writers_of_the_day', l10n.adminConfigModWritersTitle, l10n.adminConfigModWritersDesc, Icons.people_outline_rounded, config),
-                    _buildSwitchItem(context, 'continue_reading', l10n.adminConfigModContinueTitle, l10n.adminConfigModContinueDesc, Icons.bookmark_added_rounded, config),
-                    _buildSwitchItem(context, 'cody_button', l10n.adminConfigModCodyTitle, l10n.adminConfigModCodyDesc, Icons.smart_toy_rounded, config),
-                  ],
-                  isDark,
-                ),
-
-                // Grup 2: Özel Vitrinler & Alıntılar
-                _buildCategoryGroup(
-                  l10n.adminConfigGrpSpecial,
-                  Icons.auto_awesome_rounded,
-                  [
-                    _buildSwitchItem(context, 'interactive_duet', l10n.adminConfigModDuetTitle, l10n.adminConfigModDuetDesc, Icons.alt_route_rounded, config),
-                    _buildSwitchItem(context, 'daily_quote', l10n.adminConfigModQuoteTitle, l10n.adminConfigModQuoteDesc, Icons.format_quote_rounded, config),
-                    _buildSwitchItem(context, 'featured_playlists', l10n.adminConfigModPlaylistsTitle, l10n.adminConfigModPlaylistsDesc, Icons.playlist_play_rounded, config),
-                    _buildSwitchItem(context, 'numbered_ranking', l10n.adminConfigModTop10Title, l10n.adminConfigModTop10Desc, Icons.format_list_numbered_rounded, config),
-                    _buildSwitchItem(context, 'staggered_duo', l10n.adminConfigModStaggeredTitle, l10n.adminConfigModStaggeredDesc, Icons.explore_rounded, config),
-                  ],
-                  isDark,
-                ),
-
-                // Grup 3: Keşif Rafları & İçerik
-                _buildCategoryGroup(
-                  l10n.adminConfigGrpShelves,
-                  Icons.menu_book_rounded,
-                  [
-                    _buildSwitchItem(context, 'stories_of_the_day', l10n.adminConfigModDailyStoriesTitle, l10n.adminConfigModDailyStoriesDesc, Icons.local_library_rounded, config),
-                    _buildSwitchItem(context, 'completed_stories', l10n.adminConfigModCompletedTitle, l10n.adminConfigModCompletedDesc, Icons.check_circle_rounded, config),
-                    _buildSwitchItem(context, 'codex_picks', l10n.adminConfigModPicksTitle, l10n.adminConfigModPicksDesc, Icons.recommend_rounded, config),
-                    _buildSwitchItem(context, 'fresh_authors', l10n.adminConfigModFreshTitle, l10n.adminConfigModFreshDesc, Icons.person_add_rounded, config),
-                  ],
-                  isDark,
-                ),
-
-                // Grup 4: Reklam Alanları
-                _buildCategoryGroup(
-                  l10n.adminConfigGrpGenresAds,
-                  Icons.ad_units_rounded,
-                  [
-                    _buildSwitchItem(context, 'banner_ad_1', l10n.adminConfigModBanner1Title, l10n.adminConfigModBanner1Desc, Icons.ad_units_rounded, config),
-                    _buildSwitchItem(context, 'banner_ad_2', l10n.adminConfigModBanner2Title, l10n.adminConfigModBanner2Desc, Icons.ad_units_rounded, config),
-                  ],
-                  isDark,
-                ),
               ],
             ),
           ),
-        );
-      },
+          const SizedBox(height: 12),
+
+          // 4. 19 Home Screen Sections Visibility
+          _buildHomeSectionsCard(l10n, t),
+        ],
+      ),
     );
   }
 }
-
-

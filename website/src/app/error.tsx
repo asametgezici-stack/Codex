@@ -44,7 +44,7 @@ export default function ErrorPage({
             <RotateCcw className="h-4 w-4" />
             {t("webTryAgainBtn", "Try Again")}
           </button>
-          <Link href="/" className="folio-btn folio-btn-outline !px-5 !py-2.5 !text-xs">
+          <Link prefetch={false} href="/" className="folio-btn folio-btn-outline !px-5 !py-2.5 !text-xs">
             <Home className="h-4 w-4" />
             {t("webBackToHome", "Back to Home")}
           </Link>

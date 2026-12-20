@@ -11,14 +11,17 @@ import {
   doc,
   increment,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import {
+  Ban,
   Check,
   Eye,
   Flag,
   Heart,
   MessageSquare,
+  Pencil,
   Repeat2,
   Send,
   Share2,
@@ -62,7 +65,7 @@ export function DiscussionPostActions({
 }: Props) {
   const router = useRouter();
   const { user, profile } = useAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [likes, setLikes] = useState<string[]>(initialLikes);
   const [reposts, setReposts] = useState<string[]>(initialReposts);
   const [copied, setCopied] = useState(false);
@@ -71,6 +74,15 @@ export function DiscussionPostActions({
   const [quoteDraft, setQuoteDraft] = useState("");
   const [quoting, setQuoting] = useState(false);
   const [reported, setReported] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reporting, setReporting] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editDraft, setEditDraft] = useState(postContent);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [blockedAuthor, setBlockedAuthor] = useState(false);
+  const [blockModalOpen, setBlockModalOpen] = useState(false);
+  const [blocking, setBlocking] = useState(false);
 
   const isLiked = !!(user && likes.includes(user.uid));
   const isReposted = !!(user && reposts.includes(user.uid));
@@ -133,9 +145,14 @@ export function DiscussionPostActions({
         title: "",
         content: quoteDraft.trim(),
         category: category || "Genel",
-        language: "tr",
+        language: locale || "tr",
         isQuote: true,
         originalPostId: postId,
+        // Dual flat + nested quote schema for 100% Mobile <-> Web cross-compatibility
+        originalAuthorId: postAuthorId,
+        originalAuthorName: postAuthorName,
+        originalAuthorImage: postAuthorImage,
+        originalContent: postContent,
         originalPostData: {
           authorId: postAuthorId,
           authorName: postAuthorName,
@@ -180,23 +197,70 @@ export function DiscussionPostActions({
     } catch {}
   };
 
-  const handleReport = async () => {
+  const handleReport = () => {
     if (!requireAuth() || !user || reported) return;
-    const reason = prompt(
-      t("webReportReasonPrompt", "Briefly state your reason for reporting:"),
-      t("webReportInappropriateDefault", "Inappropriate content")
-    );
-    if (!reason || !reason.trim()) return;
-    await addDoc(collection(db, "reports"), {
-      reporterId: user.uid,
-      targetType: "discussion",
-      targetId: postId,
-      reportedUserId: postAuthorId,
-      reason: reason.trim(),
-      status: "pending",
-      createdAt: serverTimestamp(),
-    }).catch(() => {});
-    setReported(true);
+    setReportReason(t("webReportInappropriateDefault", "Inappropriate content"));
+    setReportModalOpen(true);
+  };
+
+  const handleSubmitEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || user.uid !== postAuthorId || !editDraft.trim() || savingEdit) return;
+    setSavingEdit(true);
+    try {
+      await updateDoc(doc(db, "discussions", postId), {
+        content: editDraft.trim(),
+        isEdited: true,
+        editedAt: serverTimestamp(),
+      });
+      setEditModalOpen(false);
+      router.refresh();
+    } catch {
+      // ignore cleanly
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleConfirmBlock = async () => {
+    if (!user || !postAuthorId || user.uid === postAuthorId || blocking) return;
+    setBlocking(true);
+    try {
+      await setDoc(doc(db, "users", user.uid, "blocked_users", postAuthorId), {
+        blockedAt: serverTimestamp(),
+        userName: postAuthorName || "",
+        profilePic: postAuthorImage || "",
+      });
+      setBlockedAuthor(true);
+      setBlockModalOpen(false);
+    } catch {
+      // ignore cleanly
+    } finally {
+      setBlocking(false);
+    }
+  };
+
+  const handleSubmitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || reporting || !reportReason.trim()) return;
+    setReporting(true);
+    try {
+      await addDoc(collection(db, "reports"), {
+        reporterId: user.uid,
+        targetType: "discussion",
+        targetId: postId,
+        reportedUserId: postAuthorId,
+        reason: reportReason.trim(),
+        status: "pending",
+        createdAt: serverTimestamp(),
+      });
+      setReported(true);
+      setReportModalOpen(false);
+    } catch {
+      // ignore cleanly
+    } finally {
+      setReporting(false);
+    }
   };
 
   return (
@@ -215,6 +279,7 @@ export function DiscussionPostActions({
           </button>
 
           <Link
+            prefetch={false}
             href={`/discussion/${postId}#comments`}
             className="inline-flex items-center gap-1.5 hover:text-ink-primary"
           >
@@ -272,22 +337,51 @@ export function DiscussionPostActions({
             {copied ? <Check className="h-3.5 w-3.5 text-[var(--status-success)]" /> : <Share2 className="h-3.5 w-3.5" />}
           </button>
 
-          {user && user.uid !== postAuthorId && (
+          {user && user.uid === postAuthorId && (
             <button
               type="button"
-              onClick={handleReport}
-              title={reported ? t("webReported", "Reported") : t("report", "Report")}
-              className={`inline-flex items-center gap-1 cursor-pointer ${
-                reported ? "text-coral" : "hover:text-[var(--status-danger)]"
-              }`}
+              onClick={() => {
+                setEditDraft(postContent);
+                setEditModalOpen(true);
+              }}
+              title={t("edit", "Edit")}
+              className="inline-flex items-center gap-1 hover:text-coral cursor-pointer"
             >
-              <Flag className="h-3.5 w-3.5" />
+              <Pencil className="h-3.5 w-3.5" />
             </button>
+          )}
+
+          {user && user.uid !== postAuthorId && (
+            <>
+              <button
+                type="button"
+                onClick={handleReport}
+                title={reported ? t("webReported", "Reported") : t("report", "Report")}
+                className={`inline-flex items-center gap-1 cursor-pointer ${
+                  reported ? "text-coral" : "hover:text-[var(--status-danger)]"
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!blockedAuthor) setBlockModalOpen(true);
+                }}
+                title={blockedAuthor ? t("userBlocked", "Blocked") : t("blockUser", "Block User")}
+                className={`inline-flex items-center gap-1 cursor-pointer ${
+                  blockedAuthor ? "text-[var(--status-danger)]" : "hover:text-[var(--status-danger)]"
+                }`}
+              >
+                <Ban className="h-3.5 w-3.5" />
+              </button>
+            </>
           )}
         </div>
 
         {detailHref && (
           <Link
+            prefetch={false}
             href={detailHref}
             className="font-sans font-semibold text-ink-primary hover:text-coral"
           >
@@ -295,6 +389,69 @@ export function DiscussionPostActions({
           </Link>
         )}
       </div>
+
+      {/* Inline Edit Modal */}
+      {editModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm font-sans">
+          <form onSubmit={handleSubmitEdit} className="folio-bento w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="folio-display text-lg font-bold">
+                {t("edit", "Edit")}
+              </h3>
+              <button type="button" onClick={() => setEditModalOpen(false)} className="cursor-pointer">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <textarea
+              required
+              rows={4}
+              value={editDraft}
+              onChange={(e) => setEditDraft(e.target.value)}
+              className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditModalOpen(false)} className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs">
+                {t("cancel", "Cancel")}
+              </button>
+              <button type="submit" disabled={savingEdit} className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs">
+                {savingEdit ? "..." : t("save", "Save")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Block User Confirmation Modal */}
+      {blockModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm font-sans">
+          <div className="folio-bento w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="folio-display text-lg font-bold">
+                {t("blockUser", "Block User")}
+              </h3>
+              <button type="button" onClick={() => setBlockModalOpen(false)} className="cursor-pointer">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-sm text-ink-secondary">
+              {t("blockUserConfirm", "Block this user and hide their posts?")} ({postAuthorName})
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setBlockModalOpen(false)} className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs">
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={blocking}
+                onClick={handleConfirmBlock}
+                className="folio-btn !py-2 !px-4 !text-xs bg-[var(--status-danger)] text-white"
+              >
+                {blocking ? "..." : t("block", "Block")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Quote Modal */}
       {quoteModalOpen && (
@@ -331,6 +488,57 @@ export function DiscussionPostActions({
                 {quoting ? t("webSharing", "Sharing...") : t("webShareQuote", "Share Quote")}
               </span>
             </button>
+          </form>
+        </div>
+      )}
+      {/* Nocturnal Folio Report Modal (replaces browser prompt) */}
+      {reportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm font-sans">
+          <form
+            onSubmit={handleSubmitReport}
+            className="folio-bento w-full max-w-md p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Flag className="h-4 w-4 text-[var(--status-danger)]" />
+                <h3 className="folio-display text-lg font-bold">
+                  {t("report", "Report")}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                className="cursor-pointer text-ink-muted hover:text-ink-primary"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-ink-secondary">
+              {t("webReportReasonPrompt", "Briefly state your reason for reporting:")}
+            </p>
+            <textarea
+              required
+              rows={3}
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm focus:border-coral focus:outline-none"
+            />
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={reporting || !reportReason.trim()}
+                className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs disabled:opacity-50"
+              >
+                {reporting ? t("webSending", "Sending...") : t("report", "Report")}
+              </button>
+            </div>
           </form>
         </div>
       )}

@@ -9,6 +9,7 @@ import '../../services/app_config_service.dart';
 import '../../services/auth_service.dart';
 import '../../screens/auth_screen.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
 
 class LoginDialog extends StatefulWidget {
@@ -88,8 +89,8 @@ class _LoginDialogState extends State<LoginDialog> {
       elevation: 0,
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('app_config').doc('general').snapshots(),
+      child: FutureBuilder<DocumentSnapshot>(
+        future: FirebaseFirestore.instance.collection('app_config').doc('general').get(),
         builder: (context, snapshot) {
           final l10n = AppLocalizations.of(context)!;
           final bool isApplePlatform = !kIsWeb && (Platform.isIOS || Platform.isMacOS);
@@ -128,7 +129,7 @@ class _LoginDialogState extends State<LoginDialog> {
                               Navigator.of(context, rootNavigator: true).pop(),
                         ),
                       ),
-                      Padding(
+                      SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -223,7 +224,7 @@ class _LoginDialogState extends State<LoginDialog> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12),
                                   child: Text(
-                                    l10n.or.toUpperCase(),
+                                    folioUpper(context, l10n.or),
                                     style: FolioTypography.mono(
                                       color: t.inkMuted,
                                       fontSize: 11,
@@ -355,7 +356,7 @@ class _LoginDialogState extends State<LoginDialog> {
                     ),
 
                     // Content
-                    Padding(
+                    SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(28, 36, 28, 28),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

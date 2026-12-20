@@ -312,80 +312,93 @@ class AuthorStoryCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      _buildQuickActionButton(
-                        t: t,
-                        icon: Icons.add_circle_outline_rounded,
-                        label: "+ ${l10n.chapter}",
-                        accentColor: t.signalCoral,
-                        onPressed: () {
-                          if (onAddChapter != null) {
-                            onAddChapter!();
-                          } else {
-                            openQuickAddChapter(
-                              context,
-                              storyId: storyId,
-                              storyData: data,
-                              isPublished: isPublished,
-                            );
-                          }
-                        },
-                      ),
-                      const SizedBox(width: 6),
-                      _buildQuickActionButton(
-                        t: t,
-                        icon: Icons.remove_red_eye_outlined,
-                        label: l10n.previewAction,
-                        accentColor: t.inkSecondary,
-                        onPressed: () {
-                          if (onPreview != null) {
-                            onPreview!();
-                          } else if (storyId.isNotEmpty) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => StoryDetailScreen(
-                                  storyTitle: title,
-                                  imageUrl: coverUrl,
-                                  storyId: storyId,
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: t.contrastBlock,
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.innerRadius + 2),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
-                              l10n.yonet.toUpperCase(),
-                              style: FolioTypography.mono(
-                                fontSize: 10,
-                                color: t.contrastInk,
-                              ),
+                            _buildQuickActionButton(
+                              t: t,
+                              icon: Icons.add_circle_outline_rounded,
+                              label: "+ ${l10n.chapter}",
+                              accentColor: t.signalCoral,
+                              onPressed: () {
+                                if (onAddChapter != null) {
+                                  onAddChapter!();
+                                } else {
+                                  openQuickAddChapter(
+                                    context,
+                                    storyId: storyId,
+                                    storyData: data,
+                                    isPublished: isPublished,
+                                  );
+                                }
+                              },
                             ),
-                            const SizedBox(width: 3),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 12,
-                              color: t.contrastInk,
+                            _buildQuickActionButton(
+                              t: t,
+                              icon: Icons.remove_red_eye_outlined,
+                              label: l10n.previewAction,
+                              accentColor: t.inkSecondary,
+                              onPressed: () {
+                                if (onPreview != null) {
+                                  onPreview!();
+                                } else if (storyId.isNotEmpty) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => StoryDetailScreen(
+                                        storyTitle: title,
+                                        imageUrl: coverUrl,
+                                        storyId: storyId,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: t.contrastBlock,
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius + 2,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                folioUpper(context, l10n.yonet),
+                                style: FolioTypography.mono(
+                                  fontSize: 10,
+                                  color: t.contrastInk,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 12,
+                                color: t.contrastInk,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

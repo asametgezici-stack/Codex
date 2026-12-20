@@ -119,7 +119,10 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
   const totalWords =
     story.stats.totalWords ||
     chapters.reduce((sum, ch) => sum + (ch.wordCount || 0), 0);
-  const firstChapter = chapters[0];
+  const firstChapter =
+    (story.storyFormat === "interactive"
+      ? chapters.find((ch) => ch.isRoot)
+      : undefined) || chapters[0];
   const canonicalPath = getStoryHref(story);
 
   const storyUrl = `${SITE_URL}${canonicalPath}`;
@@ -130,7 +133,7 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
     name: displayTitle,
     description: story.summary || `${displayTitle} - ${displayAuthor}`,
     bookFormat: "https://schema.org/EBook",
-    isAccessibleForFree: !story.isOriginal,
+    isAccessibleForFree: !(story.isOriginal && story.isPaid !== false),
     author: {
       "@type": "Person",
       name: displayAuthor,
@@ -193,17 +196,18 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
 
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ink-muted folio-mono uppercase">
-        <Link href="/" className="hover:text-coral">
+        <Link prefetch={false} href="/" className="hover:text-coral">
           {t("home", "Home")}
         </Link>
         <span>/</span>
-        <Link href="/explore" className="hover:text-coral">
+        <Link prefetch={false} href="/explore" className="hover:text-coral">
           {t("explore", "Explore")}
         </Link>
         {story.categories[0] && (
           <>
             <span>/</span>
             <Link
+              prefetch={false}
               href={`/explore?category=${encodeURIComponent(story.categories[0])}`}
               className="hover:text-coral"
             >
@@ -271,6 +275,7 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
                 <div className="flex flex-wrap items-center gap-2.5">
                   {story.authorId ? (
                     <Link
+                      prefetch={false}
                       href={`/user/${story.authorId}`}
                       style={
                         isMultiAuthor
@@ -302,6 +307,8 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
                       <UserBadges
                         isVerified={story.authorIsVerified}
                         isFounder={story.authorIsFounder}
+                        isFoundingAuthor={story.authorIsFoundingAuthor}
+                        foundingAuthorNumber={story.authorFoundingNumber}
                         joinIndex={story.authorJoinIndex}
                         isPremium={story.authorIsPremium}
                         size="xs"
@@ -316,6 +323,7 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
 
                   {authorsRoster.slice(1).map((co) => (
                     <Link
+                      prefetch={false}
                       key={co.uid}
                       href={`/user/${co.uid}`}
                       style={{
@@ -342,6 +350,7 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
 
                   {story.categories.map((cat) => (
                     <Link
+                      prefetch={false}
                       key={cat}
                       href={`/explore?category=${encodeURIComponent(cat)}`}
                       className="folio-badge hover:border-coral hover:text-coral transition-colors"
@@ -362,6 +371,10 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
             <StoryActionsBar
               storyId={story.id}
               storyTitle={story.title}
+              storyCover={story.coverUrl}
+              authorName={story.authorName}
+              totalChapters={Math.max(1, chapters.length || story.stats.chapters || 1)}
+              storyFormat={story.storyFormat}
               storyHref={canonicalPath}
               firstChapterId={firstChapter?.id}
               initialLikesCount={story.stats.likes}
@@ -440,12 +453,15 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
             {chapters.length > 0 ? (
               <ol className="divide-y divide-border-subtle">
                 {chapters.map((ch, idx) => {
+                  const storyIsPaid = (story as { isPaid?: boolean }).isPaid !== false;
                   const locked =
                     story.isOriginal &&
+                    storyIsPaid &&
                     (ch.hasPrivateContent || ch.isPaidLocked || idx >= story.freeChapters);
                   return (
                     <li key={ch.id}>
                       <Link
+                        prefetch={false}
                         href={`/read/${story.id}/${ch.id}`}
                         className="flex items-center justify-between gap-4 py-3.5 px-2 -mx-2 rounded-[12px] hover:bg-elevated/60 transition-colors group"
                       >
@@ -535,6 +551,7 @@ export async function StoryDetailView({ storyId }: { storyId: string }) {
               <div className="flex flex-wrap gap-1.5">
                 {story.tags.map((tag) => (
                   <Link
+                    prefetch={false}
                     key={tag}
                     href={`/explore?q=${encodeURIComponent(tag)}`}
                     className="folio-badge hover:border-coral hover:text-coral transition-colors"

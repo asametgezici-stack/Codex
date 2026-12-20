@@ -233,6 +233,15 @@ class LeaderboardService {
             isVerified: m['isVerified'] == true,
             stats: {
               'leaderboard_score': score,
+              '_metric': serverBucketKey,
+              if (m['rankDelta'] is num) 'rankDelta': (m['rankDelta'] as num).toInt(),
+              if (m['isFounder'] == true) 'isFounder': true,
+              if (m['isFoundingAuthor'] == true) 'isFoundingAuthor': true,
+              if (m['foundingAuthorNumber'] is num)
+                'foundingAuthorNumber': (m['foundingAuthorNumber'] as num).toInt(),
+              if (m['joinIndex'] is num) 'joinIndex': (m['joinIndex'] as num).toInt(),
+              if ((m['weeklyLaurelTier'] ?? '').toString().isNotEmpty)
+                'weeklyLaurelTier': m['weeklyLaurelTier'].toString(),
               _extractStatSubKey(metricKey): score,
             },
             cachedAt: DateTime.now(),
@@ -332,6 +341,8 @@ class LeaderboardService {
           user.stats = {
             ...(user.stats ?? {}),
             'leaderboard_score': score,
+            if ((data['weeklyLaurelTier'] ?? '').toString().isNotEmpty)
+              'weeklyLaurelTier': data['weeklyLaurelTier'].toString(),
             _extractStatSubKey(metricKey): score,
           };
           await AppDatabase.saveUser(user);
@@ -379,6 +390,20 @@ class LeaderboardService {
       case 'stats.comments':
       case 'stats.ratings':
         return 'top_community';
+      case 'top_xp':
+        return 'top_xp';
+      case 'top_streaks':
+        return 'top_streaks';
+      case 'top_patrons':
+        return 'top_patrons';
+      case 'weekly_readers':
+        return 'weekly_readers';
+      case 'weekly_writers':
+        return 'weekly_writers';
+      case 'monthly_readers':
+        return 'monthly_readers';
+      case 'monthly_writers':
+        return 'monthly_writers';
       default:
         return 'reader_words';
     }
@@ -394,6 +419,18 @@ class LeaderboardService {
         return 'followerCount';
       case 'top_community':
         return 'stats.comments';
+      case 'top_xp':
+        return 'xp';
+      case 'top_streaks':
+        return 'readingStreak';
+      case 'top_patrons':
+        return 'stats.gifts_sent';
+      case 'weekly_readers':
+      case 'monthly_readers':
+        return 'stats.words';
+      case 'weekly_writers':
+      case 'monthly_writers':
+        return 'stats.written_words';
       default:
         return 'stats.words';
     }
@@ -415,7 +452,9 @@ class LeaderboardService {
         return 0;
       }
 
-      if (stats['leaderboard_score'] is num) {
+      final bucket = _mapMetricToServerBucket(metricKey);
+      if (stats['leaderboard_score'] is num &&
+          (stats['_metric'] == null || stats['_metric'] == bucket)) {
         return (stats['leaderboard_score'] as num).toInt();
       }
       final key = _extractStatSubKey(metricKey);

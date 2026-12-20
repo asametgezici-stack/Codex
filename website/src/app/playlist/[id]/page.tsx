@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { StoryCard } from "@/components/StoryCard";
+import { PlaylistOwnerClient } from "./PlaylistOwnerClient";
 import { getFirestoreDoc } from "@/lib/firestore-rest";
 import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { normalizeStory } from "@/lib/public-data";
@@ -9,7 +11,14 @@ import { SITE_URL } from "@/lib/firebase-config";
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 import { Story } from "@/lib/types";
 
-export const revalidate = 120;
+export const revalidate = 600;
+
+const getPlaylistDoc = cache(async (id: string) => {
+  return (
+    (await getFirestoreDoc(`featured_playlists/${encodeURIComponent(id)}`, 600)) ||
+    (await getFirestoreDoc(`reading_lists/${encodeURIComponent(id)}`, 600))
+  );
+});
 
 export async function generateMetadata({
   params,
@@ -21,9 +30,7 @@ export async function generateMetadata({
     getRequestLocaleAndDict(),
   ]);
   const t = createServerTranslator(dict);
-  const doc =
-    (await getFirestoreDoc(`featured_playlists/${encodeURIComponent(id)}`)) ||
-    (await getFirestoreDoc(`reading_lists/${encodeURIComponent(id)}`));
+  const doc = await getPlaylistDoc(id);
   if (!doc || doc.data.isPublic === false) {
     return {
       title: t("webListNotFound", "List Not Found"),
@@ -62,11 +69,10 @@ export default async function PlaylistDetailPage({
 }) {
   const [{ id }, { dict }] = await Promise.all([params, getRequestLocaleAndDict()]);
   const t = createServerTranslator(dict);
-  const doc =
-    (await getFirestoreDoc(`featured_playlists/${encodeURIComponent(id)}`)) ||
-    (await getFirestoreDoc(`reading_lists/${encodeURIComponent(id)}`));
+  const doc = await getPlaylistDoc(id);
   if (!doc || doc.data.isPublic === false) {
-    notFound();
+    // Allow signed-in owners to view & edit their own private reading lists cleanly instead of hard 404
+    return <PlaylistOwnerClient listId={id} mode="private_loader" />;
   }
 
   const title = String(doc.data.title || doc.data.name || t("webReadingList", "Reading List"));
@@ -79,7 +85,7 @@ export default async function PlaylistDetailPage({
     : [];
 
   const storyDocs = await Promise.all(
-    storyIds.map((sid) => getFirestoreDoc(`stories/${encodeURIComponent(sid)}`, 180))
+    storyIds.map((sid) => getFirestoreDoc(`stories/${encodeURIComponent(sid)}`, 600))
   );
   const stories: Story[] = storyDocs
     .filter((d): d is NonNullable<typeof d> => d !== null)
@@ -93,6 +99,13 @@ export default async function PlaylistDetailPage({
           {t("webCollectionListBadge", "COLLECTION / LIST")}
         </span>
         <h1 className="folio-display text-3xl font-bold">{title}</h1>
+        <PlaylistOwnerClient
+          listId={id}
+          mode="owner_toolbar"
+          creatorId={String(doc.data.creatorId || "")}
+          initialIsPublic={doc.data.isPublic !== false}
+          initialStoryIds={storyIds}
+        />
         {description && <p className="text-sm text-ink-secondary max-w-2xl">{description}</p>}
         <p className="folio-mono text-xs text-ink-muted uppercase">
           {t("webCuratorStoriesCount", "CURATOR: {curator} · {count} STORIES", {
@@ -113,7 +126,7 @@ export default async function PlaylistDetailPage({
           <p className="text-sm text-ink-muted">
             {t("webNoPublishedStoriesInList", "No published stories in this list yet.")}
           </p>
-          <Link href="/explore" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/explore" className="folio-btn folio-btn-coral">
             {t("webBackToExplore", "Back to Explore")}
           </Link>
         </div>

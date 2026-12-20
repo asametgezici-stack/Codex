@@ -11,77 +11,31 @@ class StreakService {
 
   final _firestore = FirebaseFirestore.instance;
 
-  /// Record today's writing activity
+  /// Record today's writing activity via server-validated Cloud Function
   Future<void> recordWritingDay({required int wordsWritten}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null || wordsWritten <= 0) return;
 
     final today = _dateKey(DateTime.now());
-    final dayRef = _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('writing_days')
-        .doc(today);
-
     try {
-      await _firestore.runTransaction((tx) async {
-        final dayDoc = await tx.get(dayRef);
-        
-        if (dayDoc.exists) {
-          // Update existing day
-          tx.update(dayRef, {
-            'words': FieldValue.increment(wordsWritten),
-            'lastUpdate': FieldValue.serverTimestamp(),
-          });
-        } else {
-          // New day entry
-          tx.set(dayRef, {
-            'date': today,
-            'words': wordsWritten,
-            'createdAt': FieldValue.serverTimestamp(),
-            'lastUpdate': FieldValue.serverTimestamp(),
-          });
-        }
-
-        // Update streak in user stats
-        final userRef = _firestore.collection('users').doc(uid);
-        final userDoc = await tx.get(userRef);
-        if (userDoc.exists) {
-          final stats = (userDoc.data()?['stats'] as Map<String, dynamic>?) ?? {};
-          final lastWriteDate = stats['last_write_date'] as String?;
-          final currentStreak = (stats['streak'] as num?)?.toInt() ?? 0;
-          final maxStreak = (stats['max_streak'] as num?)?.toInt() ?? 0;
-          
-          final yesterday = _dateKey(DateTime.now().subtract(const Duration(days: 1)));
-          
-          int newStreak;
-          if (lastWriteDate == today) {
-            newStreak = currentStreak; // Same day, no change
-          } else if (lastWriteDate == yesterday) {
-            newStreak = currentStreak + 1; // Consecutive day
-          } else {
-            newStreak = 1; // Streak broken, start fresh
-          }
-          
-          tx.update(userRef, {
-            'stats.streak': newStreak,
-            'stats.max_streak': newStreak > maxStreak ? newStreak : maxStreak,
-            'stats.last_write_date': today,
-            'stats.written_words': FieldValue.increment(wordsWritten),
-          });
-        }
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('recordWritingProgress')
+          .call({
+        'wordDelta': wordsWritten.clamp(1, 50000),
+        'dateKey': today,
       });
     } catch (e) {
       debugPrint('StreakService error: $e');
     }
   }
 
-  /// Get writing days for heatmap calendar (last N days)
-  Future<Map<String, int>> getWritingDays({int days = 365}) async {
+  /// Get writing days for heatmap calendar (last N days, bounded)
+  Future<Map<String, int>> getWritingDays({int days = 118}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return {};
 
-    final startDate = DateTime.now().subtract(Duration(days: days));
+    final cappedDays = days.clamp(7, 366);
+    final startDate = DateTime.now().subtract(Duration(days: cappedDays));
     final startKey = _dateKey(startDate);
 
     try {
@@ -91,12 +45,14 @@ class StreakService {
           .collection('writing_days')
           .where('date', isGreaterThanOrEqualTo: startKey)
           .orderBy('date')
+          .limit(cappedDays + 2)
           .get();
 
       final result = <String, int>{};
       for (final doc in snapshot.docs) {
         final data = doc.data();
-        result[data['date'] as String] = (data['words'] as num?)?.toInt() ?? 0;
+        final k = (data['date'] ?? doc.id).toString();
+        result[k] = (data['words'] as num?)?.toInt() ?? 0;
       }
       return result;
     } catch (e) {
@@ -106,15 +62,18 @@ class StreakService {
   }
 
   /// Rescue a frozen streak using coins (server-validated Cloud Function)
-  Future<bool> rescueStreak({int coinCost = 10}) async {
+  Future<bool> rescueStreak({int coinCost = 10, String streakType = 'writing'}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return false;
 
     try {
       final today = _dateKey(DateTime.now());
-      final res = await FirebaseFunctions.instance
+      final res = await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('rescueWritingStreak')
-          .call({'dateKey': today});
+          .call({
+        'dateKey': today,
+        'streakType': streakType,
+      });
       final data = res.data as Map?;
       return data?['success'] == true;
     } catch (e) {

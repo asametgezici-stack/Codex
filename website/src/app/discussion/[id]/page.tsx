@@ -17,7 +17,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 export async function generateMetadata({
   params,
@@ -121,6 +121,7 @@ export default async function DiscussionDetailPage({
 
       <div className="flex items-center justify-between">
         <Link
+          prefetch={false}
           href="/discussions"
           className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
         >
@@ -137,6 +138,7 @@ export default async function DiscussionDetailPage({
           <div className="flex items-center gap-3">
             {discussion.authorId ? (
               <Link
+                prefetch={false}
                 href={`/user/${discussion.authorId}`}
                 className="h-11 w-11 rounded-full border border-border-subtle bg-elevated overflow-hidden flex items-center justify-center"
               >
@@ -155,6 +157,7 @@ export default async function DiscussionDetailPage({
             <div>
               {discussion.authorId ? (
                 <Link
+                  prefetch={false}
                   href={`/user/${discussion.authorId}`}
                   className="text-base font-bold text-ink-primary hover:text-coral"
                 >
@@ -211,6 +214,7 @@ export default async function DiscussionDetailPage({
 
         {discussion.isQuote && discussion.originalPostId && (
           <Link
+            prefetch={false}
             href={`/discussion/${discussion.originalPostId}`}
             className="block rounded-[14px] border border-border-subtle bg-canvas p-4 space-y-2 hover:border-coral transition-colors"
           >
@@ -237,6 +241,7 @@ export default async function DiscussionDetailPage({
 
         {discussion.storyId && discussion.storyTitle && (
           <Link
+            prefetch={false}
             href={`/story/${discussion.storyId}`}
             className="flex items-center gap-4 rounded-[14px] border border-border-subtle bg-canvas p-4 hover:border-coral transition-colors"
           >

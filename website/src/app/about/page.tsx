@@ -104,20 +104,20 @@ export default async function AboutPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-3 pt-4">
-          <Link href="/explore" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/explore" className="folio-btn folio-btn-coral">
             <Compass className="h-4 w-4" />
             <span>{t("webExploreStories", "Explore Stories")}</span>
           </Link>
-          <Link href="/help" className="folio-btn folio-btn-outline">
+          <Link prefetch={false} href="/help" className="folio-btn folio-btn-outline">
             <span>{t("helpSupport", "Help & Support")}</span>
           </Link>
-          <Link href="/privacy" className="folio-btn folio-btn-outline">
+          <Link prefetch={false} href="/privacy" className="folio-btn folio-btn-outline">
             <span>{t("webPrivacy", "Privacy Policy")}</span>
           </Link>
-          <Link href="/terms" className="folio-btn folio-btn-outline">
+          <Link prefetch={false} href="/terms" className="folio-btn folio-btn-outline">
             <span>{t("webTerms", "Terms of Service")}</span>
           </Link>
-          <Link href="/contact" className="folio-btn folio-btn-outline">
+          <Link prefetch={false} href="/contact" className="folio-btn folio-btn-outline">
             <span>{t("webContact", "Contact & Support")}</span>
           </Link>
         </div>

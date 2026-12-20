@@ -99,12 +99,13 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
   }
 
   void _loadStoryDetails() async {
-    if (widget.teaser.storyId == null) return;
+    final sid = widget.teaser.storyId?.trim() ?? '';
+    if (sid.isEmpty) return;
     
     try {
       final doc = await FirebaseFirestore.instance
           .collection('stories')
-          .doc(widget.teaser.storyId)
+          .doc(sid)
           .get();
           
       if (mounted && doc.exists) {
@@ -469,7 +470,7 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.swipeUpDiscover.toUpperCase(),
+                      folioUpper(context, l10n.swipeUpDiscover),
                       style: FolioTypography.mono(
                         color: tDark.inkSecondary,
                         fontSize: 10,
@@ -487,17 +488,21 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
   Widget _buildInfoCard(AppLocalizations l10n) {
     const tDark = FolioTokens.dark;
     final List<String> genres = [];
+    final String? trimmedStoryId = widget.teaser.storyId?.trim();
+    final bool hasStory = trimmedStoryId != null && trimmedStoryId.isNotEmpty;
 
     if (_storyCategory != null && _storyCategory!.isNotEmpty) {
       genres.add(CategoryHelper.getTranslatedCategory(context, _storyCategory!));
-    } else if (widget.teaser.storyId != null) {
+    } else if (hasStory) {
       genres.add(l10n.story);
     } else {
       genres.add(l10n.independentPost);
     }
 
-    final int fallbackMinutes = 3 + (widget.teaser.teaserText.length % 12);
-    final int readingMinutes = _storyReadingMinutes ?? fallbackMinutes;
+    final int? readingMinutes =
+        (_storyReadingMinutes != null && _storyReadingMinutes! > 0)
+            ? _storyReadingMinutes
+            : null;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -536,20 +541,23 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
                 borderColor: tDark.borderSubtle,
                 fontSize: 9.5,
               ),
-              const SizedBox(width: 6),
-              FolioMonoBadge(
-                icon: Icons.schedule_rounded,
-                label: '$readingMinutes ${l10n.readingTime}',
-                backgroundColor: tDark.surfaceElevated,
-                textColor: tDark.inkSecondary,
-                borderColor: tDark.borderSubtle,
-                fontSize: 9.5,
-              ),
+              if (readingMinutes != null) ...[
+                const SizedBox(width: 6),
+                FolioMonoBadge(
+                  icon: Icons.schedule_rounded,
+                  label: '$readingMinutes ${l10n.readingTime}',
+                  backgroundColor: tDark.surfaceElevated,
+                  textColor: tDark.inkSecondary,
+                  borderColor: tDark.borderSubtle,
+                  fontSize: 9.5,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
 
-          if (widget.teaser.storyTitle != null) ...[
+          if (widget.teaser.storyTitle != null &&
+              widget.teaser.storyTitle!.trim().isNotEmpty) ...[
             Text(
               widget.teaser.storyTitle!,
               maxLines: 1,
@@ -685,7 +693,7 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
             ],
           ),
 
-          if (widget.teaser.storyId != null) ...[
+          if (hasStory) ...[
             const SizedBox(height: 12),
             FolioTactileButton(
               label: l10n.readNow,
@@ -698,7 +706,7 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
                   context,
                   MaterialPageRoute(
                     builder: (c) => StoryDetailScreen(
-                      storyId: widget.teaser.storyId!,
+                      storyId: trimmedStoryId,
                       storyTitle: widget.teaser.storyTitle ?? l10n.untitled,
                       imageUrl: widget.teaser.backgroundImageUrl ?? '',
                     ),

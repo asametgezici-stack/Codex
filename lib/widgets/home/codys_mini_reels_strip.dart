@@ -58,9 +58,15 @@ class CodysMiniReelsStrip extends ConsumerWidget {
                   final storyId = (item['storyId'] ?? '').toString();
                   final storyTitle = (item['storyTitle'] ?? '').toString();
                   final authorName = (item['authorName'] ?? '').toString();
-                  final coverUrl = (item['coverUrl'] ?? '').toString();
-                  final quote =
-                      (item['quoteText'] ?? item['text'] ?? '').toString().trim();
+                  final coverUrl =
+                      (item['backgroundImageUrl'] ?? item['coverUrl'] ?? '')
+                          .toString();
+                  final quote = (item['teaserText'] ??
+                          item['quoteText'] ??
+                          item['text'] ??
+                          '')
+                      .toString()
+                      .trim();
                   final likes = (item['likesCount'] as num?)?.toInt() ?? 0;
 
                   return GestureDetector(
@@ -151,7 +157,7 @@ class CodysMiniReelsStrip extends ConsumerWidget {
                                               BorderRadius.circular(5),
                                         ),
                                         child: Text(
-                                          l10n.codyTitle.toUpperCase(),
+                                          folioUpper(context, l10n.codyTitle),
                                           style: FolioTypography.mono(
                                             color: Colors.white,
                                             fontSize: 8.5,

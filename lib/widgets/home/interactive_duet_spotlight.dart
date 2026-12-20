@@ -68,7 +68,7 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
     final now = DateTime.now();
     if (_cached != null &&
         _cachedAt != null &&
-        now.difference(_cachedAt!) < const Duration(minutes: 3)) {
+        now.difference(_cachedAt!) < const Duration(minutes: 15)) {
       return Future.value(_cached!);
     }
     if (_inFlight != null) return _inFlight!;
@@ -79,20 +79,20 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
         final results = await Future.wait([
           storiesRef
               .where('storyFormat', isEqualTo: 'interactive')
-              .limit(10)
+              .where('isPublished', isEqualTo: true)
+              .limit(1)
               .get(),
           storiesRef
               .where('isPublished', isEqualTo: true)
               .orderBy('stats.views', descending: true)
-              .limit(60)
+              .limit(25)
               .get(),
         ]);
 
         final interactiveDocs = results[0].docs;
         final publishedDocs = results[1].docs;
 
-        final hasInteractive =
-            interactiveDocs.any((d) => d.data()['isPublished'] == true);
+        final hasInteractive = interactiveDocs.isNotEmpty;
 
         bool hasDuet = false;
         bool hasAudio = false;

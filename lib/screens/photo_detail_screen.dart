@@ -32,6 +32,31 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
   String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
   final TextEditingController _commentController = TextEditingController();
   bool _isSendingComment = false;
+  late final Stream<DocumentSnapshot> _boardStream;
+  late Future<AggregateQuerySnapshot> _commentCountFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _boardStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.ownerId)
+        .collection('boards')
+        .doc(widget.boardId)
+        .snapshots();
+    _commentCountFuture = _fetchCommentCount();
+  }
+
+  Future<AggregateQuerySnapshot> _fetchCommentCount() {
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.ownerId)
+        .collection('boards')
+        .doc(widget.boardId)
+        .collection('comments')
+        .count()
+        .get();
+  }
 
   @override
   void dispose() {
@@ -85,7 +110,10 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
       });
 
       _commentController.clear();
-      if (mounted) FocusScope.of(context).unfocus();
+      if (mounted) {
+        setState(() => _commentCountFuture = _fetchCommentCount());
+        FocusScope.of(context).unfocus();
+      }
     } catch (e) {
       debugPrint('Yorum hatası: $e');
     } finally {
@@ -148,6 +176,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                         .doc(widget.boardId)
                         .collection('comments')
                         .orderBy('createdAt', descending: true)
+                        .limit(50)
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
@@ -301,15 +330,13 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
         fit: StackFit.expand,
         children: [
           InteractiveViewer(
-            child: Image.network(
-              widget.imageUrl,
-              fit: BoxFit.contain,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Center(
-                  child: CircularProgressIndicator(color: tDark.signalCoral),
-                );
-              },
+            minScale: 0.8,
+            maxScale: 4.0,
+            child: Center(
+              child: CodexCachedImage(
+                imageUrl: widget.imageUrl,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           Positioned(
@@ -318,12 +345,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
             child: Column(
               children: [
                 StreamBuilder<DocumentSnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(widget.ownerId)
-                      .collection('boards')
-                      .doc(widget.boardId)
-                      .snapshots(),
+                  stream: _boardStream,
                   builder: (context, snapshot) {
                     if (!snapshot.hasData || snapshot.data?.data() == null) {
                       return const SizedBox.shrink();
@@ -344,17 +366,11 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(widget.ownerId)
-                      .collection('boards')
-                      .doc(widget.boardId)
-                      .collection('comments')
-                      .snapshots(),
+                FutureBuilder<AggregateQuerySnapshot>(
+                  future: _commentCountFuture,
                   builder: (context, snapshot) {
                     final count =
-                        snapshot.hasData ? snapshot.data!.docs.length : 0;
+                        snapshot.hasData ? (snapshot.data!.count ?? 0) : 0;
                     return _buildRailAction(
                       tDark: tDark,
                       icon: Icons.chat_bubble_outline_rounded,

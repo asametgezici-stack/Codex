@@ -69,7 +69,7 @@ export default function VerifyEmailPage() {
           <h1 className="folio-display text-2xl font-bold">
             {t("loginRequired", "Please login")}
           </h1>
-          <Link href="/login" className="folio-btn folio-btn-coral inline-flex">
+          <Link prefetch={false} href="/login" className="folio-btn folio-btn-coral inline-flex">
             {t("login", "Login")}
           </Link>
         </div>

@@ -23,6 +23,7 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
   final ScrollController _scrollController = ScrollController();
   List<StoryTeaser> _teasers = [];
   bool _isLoading = true;
+  bool _isLoadingMore = false;
   bool _hasMore = true;
   DocumentSnapshot? _lastDoc;
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -50,17 +51,29 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
 
   Future<void> _fetchSavedTeasers({bool isInitial = true}) async {
     if (_currentUserId.isEmpty) {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _isLoadingMore = false;
+        });
+      }
       return;
     }
-    if (!isInitial && !_hasMore) return;
+    if (!isInitial && (!_hasMore || _isLoadingMore)) return;
+    if (isInitial) {
+      _lastDoc = null;
+      _hasMore = true;
+      _isLoadingMore = false;
+    } else {
+      setState(() => _isLoadingMore = true);
+    }
 
     Query q = FirebaseFirestore.instance
         .collection('users')
         .doc(_currentUserId)
         .collection('saved_teasers')
         .orderBy('savedAt', descending: true)
-        .limit(10);
+        .limit(12);
 
     if (_lastDoc != null && !isInitial) {
       q = q.startAfterDocument(_lastDoc!);
@@ -69,7 +82,7 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
     try {
       final snapshot = await q.get();
       if (snapshot.docs.isNotEmpty) _lastDoc = snapshot.docs.last;
-      if (snapshot.docs.length < 10) _hasMore = false;
+      if (snapshot.docs.length < 12) _hasMore = false;
 
       final newTeasers =
           snapshot.docs.map((doc) => StoryTeaser.fromFirestore(doc)).toList();
@@ -77,17 +90,23 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
       if (mounted) {
         setState(() {
           if (isInitial) {
-            _teasers = newTeasers;
+            final seen = <String>{};
+            _teasers = newTeasers.where((x) => seen.add(x.id)).toList();
           } else {
-            _teasers.addAll(newTeasers);
+            final seen = _teasers.map((x) => x.id).toSet();
+            _teasers.addAll(newTeasers.where((x) => seen.add(x.id)));
           }
           _isLoading = false;
+          _isLoadingMore = false;
         });
       }
     } catch (e) {
       debugPrint('Error fetching saved teasers: $e');
-      if (isInitial && mounted) {
-        setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          if (isInitial) _isLoading = false;
+          _isLoadingMore = false;
+        });
       }
     }
   }
@@ -168,27 +187,45 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
                 ),
               ),
             )
-          : GridView.builder(
-              controller: _scrollController,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.65,
+          : RefreshIndicator(
+              color: t.signalCoral,
+              onRefresh: () => _fetchSavedTeasers(isInitial: true),
+              child: GridView.builder(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.65,
+                ),
+                itemCount: _teasers.length + (_isLoadingMore ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index >= _teasers.length) {
+                    return Center(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: t.signalCoral,
+                        ),
+                      ),
+                    );
+                  }
+                  return _buildGridItem(
+                    context,
+                    _teasers[index],
+                    _teasers,
+                    index,
+                    l10n,
+                    t,
+                  );
+                },
               ),
-              itemCount: _teasers.length,
-              itemBuilder: (context, index) {
-                return _buildGridItem(
-                  context,
-                  _teasers[index],
-                  _teasers,
-                  index,
-                  l10n,
-                  t,
-                );
-              },
             ),
     );
   }
@@ -242,7 +279,10 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
             children: [
               if (teaser.backgroundImageUrl != null &&
                   teaser.backgroundImageUrl!.isNotEmpty)
-                Image.network(teaser.backgroundImageUrl!, fit: BoxFit.cover)
+                CodexCachedImage(
+                  imageUrl: teaser.backgroundImageUrl!,
+                  fit: BoxFit.cover,
+                )
               else
                 Container(
                   decoration: BoxDecoration(

@@ -33,6 +33,17 @@ class UserBadgeWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final bool isPremium = isActivePremium(userData);
     final bool isVerified = userData['isVerified'] ?? false;
+    // Verified Founding Author (First 100 Verified Authors — strictly separate from legacy `isFounder`!)
+    final bool isFoundingAuthor = userData['isFoundingAuthor'] == true;
+    final dynamic rawFoundingNum = userData['foundingAuthorNumber'];
+    int? foundingAuthorNumber;
+    if (rawFoundingNum is int) {
+      foundingAuthorNumber = rawFoundingNum;
+    } else if (rawFoundingNum is num) {
+      foundingAuthorNumber = rawFoundingNum.toInt();
+    } else if (rawFoundingNum is String) {
+      foundingAuthorNumber = int.tryParse(rawFoundingNum);
+    }
     final dynamic rawJoinIndex = userData['joinIndex'];
     int? joinIndex;
     if (rawJoinIndex is int) {
@@ -42,8 +53,9 @@ class UserBadgeWidget extends StatelessWidget {
     } else if (rawJoinIndex is String) {
       joinIndex = int.tryParse(rawJoinIndex);
     }
-    // Yalnızca 1 ile 1000 arasındaki gerçek kayıt sıraları Öncü (Pioneer) rozeti alır
-    final bool isPioneer = joinIndex != null && joinIndex > 0 && joinIndex <= 1000;
+    // Kurucu bayrağı veya 1..1000 gerçek kayıt sırası Öncü (Pioneer) rozeti alır
+    final bool isPioneer = userData['isFounder'] == true ||
+        (joinIndex != null && joinIndex > 0 && joinIndex <= 1000);
     final String? resolvedUid = (userId ??
             userData['uid'] ??
             userData['userId'] ??
@@ -146,6 +158,63 @@ class UserBadgeWidget extends StatelessWidget {
               ),
             ),
           ),
+        // ─── Verified Founding Author Seal (First 100 Verified Authors) ───
+        if (isFoundingAuthor)
+          Padding(
+            padding: const EdgeInsets.only(left: 4.0),
+            child: Tooltip(
+              triggerMode: TooltipTriggerMode.longPress,
+              padding: const EdgeInsets.all(12),
+              message: foundingAuthorNumber != null && foundingAuthorNumber > 0
+                  ? "${l10n.foundingAuthorBadgeNum('$foundingAuthorNumber')}\n${l10n.foundingAuthorBenefitZeroFee}"
+                  : "${l10n.foundingAuthorBadge}\n${l10n.foundingAuthorBenefitZeroFee}",
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E1017).withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.65),
+                ),
+              ),
+              textStyle: const TextStyle(color: Color(0xFFFAF7F2), fontSize: 12),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: iconSize <= 15 ? 4.5 : 6,
+                  vertical: iconSize <= 15 ? 1.5 : 2,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E1017),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.85),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.workspace_premium_rounded,
+                      color: const Color(0xFFF59E0B),
+                      size: (iconSize * 0.72).clamp(11.0, 15.0),
+                    ),
+                    if (foundingAuthorNumber != null &&
+                        foundingAuthorNumber > 0) ...[
+                      const SizedBox(width: 2.5),
+                      Text(
+                        '#$foundingAuthorNumber',
+                        style: TextStyle(
+                          color: const Color(0xFFFDE68A),
+                          fontSize: (iconSize * 0.56).clamp(9.0, 11.0),
+                          fontWeight: FontWeight.w800,
+                          height: 1.05,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
         // ─── Pioneer Badge (İlk 1000 Kullanıcı) ───
         if (isPioneer)
           Padding(
@@ -153,8 +222,9 @@ class UserBadgeWidget extends StatelessWidget {
             child: Tooltip(
               triggerMode: TooltipTriggerMode.longPress,
               padding: const EdgeInsets.all(12),
-              message:
-                  "${l10n.pioneerBadge} #$joinIndex\n${l10n.pioneerBadgeDesc}\n${l10n.registrationRank(joinIndex)}",
+              message: joinIndex != null && joinIndex > 0
+                  ? "${l10n.pioneerBadge} #$joinIndex\n${l10n.pioneerBadgeDesc}\n${l10n.registrationRank(joinIndex)}"
+                  : "${l10n.pioneerBadge}\n${l10n.pioneerBadgeDesc}",
               decoration: BoxDecoration(
                 color: Colors.amber.shade900.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(8),

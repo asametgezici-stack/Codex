@@ -2178,7 +2178,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => '在故事的详细信息页面上';
 
   @override
-  String get birKanalSecin => '选择频道';
+  String get birKanalSecin => '选择一个读书俱乐部';
 
   @override
   String get birKullanici => '一个用户';
@@ -2853,46 +2853,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeProfilePhoto => '更换头像';
 
   @override
-  String get channelCreated => '频道已成功创建';
+  String get channelCreated => '读书俱乐部创建成功';
 
   @override
-  String get channelDeleted => '频道已删除';
+  String get channelDeleted => '读书俱乐部已删除';
 
   @override
   String get channelDesc => '描述';
 
   @override
-  String get channelDescription => '频道描述';
+  String get channelDescription => '俱乐部简介';
 
   @override
-  String get channelId => '频道ID';
+  String get channelId => '读书俱乐部 ID';
 
   @override
-  String get channelIdCopiedToClipboard => '转载到剪辑板的道ID';
+  String get channelIdCopiedToClipboard => '读书俱乐部 ID 已复制到剪贴板';
 
   @override
   String get channelMembers => '成员';
 
   @override
-  String get channelName => '频道名称';
+  String get channelName => '俱乐部名称';
 
   @override
   String get channelNameHint => '例如: 读书俱乐部';
 
   @override
-  String get channelNameOnProfile => '个人资料上的频道名称';
+  String get channelNameOnProfile => '个人主页上的读书俱乐部名称';
 
   @override
-  String get channelOwner => '频道所有者';
+  String get channelOwner => '俱乐部创始人';
 
   @override
-  String get channelTitle => '频道';
+  String get channelTitle => '读书俱乐部';
 
   @override
-  String get channelType => '频道类型';
+  String get channelType => '读书俱乐部类型';
 
   @override
-  String get channels => '频道';
+  String get channels => '读书俱乐部';
 
   @override
   String get chapter => '章节';
@@ -3385,7 +3385,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\n我在 Codex 应用程序上发现了这个伟大的科迪！ ✨\n立即下载：play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\n我在 Codex 应用程序上发现了这个伟大的科迪！ ✨\n立即下载：https://codexstories.com';
   }
 
   @override
@@ -3883,10 +3883,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createButton => '创建';
 
   @override
-  String get createChannel => '创建频道';
+  String get createChannel => '创建读书俱乐部';
 
   @override
-  String get createChannelTitle => '创建频道';
+  String get createChannelTitle => '创建读书俱乐部';
 
   @override
   String get createCody => '创建科迪';
@@ -3925,7 +3925,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createTestData => '创建测试数据 (50 用户)';
 
   @override
-  String get createTextChannel => '创建文字频道';
+  String get createTextChannel => '创建文字房间';
 
   @override
   String get createdBoards => '已创建动态';
@@ -4125,13 +4125,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAllWarning => '确定要删除所有通知吗？';
 
   @override
-  String get deleteChannel => '删除频道';
+  String get deleteChannel => '删除读书俱乐部';
 
   @override
-  String get deleteChannel1 => '删除频道?';
+  String get deleteChannel1 => '删除读书俱乐部？';
 
   @override
-  String get deleteChannelConfirm => '确定要删除此频道吗？此操作不可撤销。';
+  String get deleteChannelConfirm => '确定要删除这个读书俱乐部吗？此操作无法撤销。';
 
   @override
   String get deleteChapter => '删除章节';
@@ -4631,10 +4631,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editAudioChapter => '编辑章节';
 
   @override
-  String get editChannel => '编辑频道';
+  String get editChannel => '编辑读书俱乐部';
 
   @override
-  String get editChannel1 => '编辑频道';
+  String get editChannel1 => '编辑读书俱乐部';
 
   @override
   String get editChapter => '编辑章节';
@@ -6313,8 +6313,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpFaq20Q => '阅读列表是如何工作的?';
 
   @override
-  String get helpFaq21A =>
-      '您可以使用应用程序内通讯功能与其他用户进行面对面聊天.您还可以加入社区道进行组织围绕特定主题的团体对话.';
+  String get helpFaq21A => '你可以使用应用内私信与其他用户一对一聊天，也可以加入围绕特定故事和主题建立的读书俱乐部参与群组交流。';
 
   @override
   String get helpFaq21Q => '聊天/消息传递是如何工作的?';
@@ -7080,7 +7079,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get join => '加入';
 
   @override
-  String get joinChannel => '加入频道';
+  String get joinChannel => '加入俱乐部';
 
   @override
   String get joinRoom => '加入房间';
@@ -7130,16 +7129,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kalpCarpintisi => '心悸';
 
   @override
-  String get kanalBulunamadi => '找不到频道。';
+  String get kanalBulunamadi => '未找到该读书俱乐部。';
 
   @override
-  String get kanalaHenuzMesajGonderilmemis => '尚未向该频道发送任何消息。';
+  String get kanalaHenuzMesajGonderilmemis => '该读书俱乐部中还没有任何消息。';
 
   @override
-  String get kanallar => '渠道';
+  String get kanallar => '读书俱乐部';
 
   @override
-  String get kanallardaAra => '在频道中搜索...';
+  String get kanallardaAra => '在读书俱乐部中搜索...';
 
   @override
   String get kapagiDegistir => '更换盖子';
@@ -7241,7 +7240,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kategoriZorunlu => '分类 *';
 
   @override
-  String get kategorilerVeKanallar => '类别和频道';
+  String get kategorilerVeKanallar => '分类与房间';
 
   @override
   String get kategorisiz => '未分类';
@@ -7540,13 +7539,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get leaderboardSubtitle => 'Codex 上排名靠前的作家、热门作品和最活跃的读者';
 
   @override
-  String get leaveChannel => '离开频道';
+  String get leaveChannel => '退出读书俱乐部';
 
   @override
-  String get leaveChannel1 => '离开频道?';
+  String get leaveChannel1 => '退出读书俱乐部？';
 
   @override
-  String get leaveChannelConfirm => '确定要离开此频道吗？';
+  String get leaveChannelConfirm => '确定要退出这个读书俱乐部吗？';
 
   @override
   String get legalAndDisclaimer => '法律及免责声明';
@@ -7813,7 +7812,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locked => '已锁定';
 
   @override
-  String get lockedChannel => '锁定频道 (受密码保护)';
+  String get lockedChannel => '加密房间（密码保护）';
 
   @override
   String get lockedChapter => '锁定章节';
@@ -8608,7 +8607,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noBookmarks => '尚未有书签';
 
   @override
-  String get noChannels => '未找到频道';
+  String get noChannels => '暂无读书俱乐部。';
 
   @override
   String get noChapters => '暂无章节。';
@@ -9130,7 +9129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onlineStatus => '在线';
 
   @override
-  String get onlyAdminsCanPost => '此频道只有管理员可以发帖。';
+  String get onlyAdminsCanPost => '只有俱乐部管理员可以在此房间发言。';
 
   @override
   String get onlyAdminsCanPostInRoom => '只有管理员可以在此房间发布内容。';
@@ -9534,7 +9533,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pleaseRecordAudio => '请录制一段音频';
 
   @override
-  String get pleaseSelectAChannel => '请选择频道图片';
+  String get pleaseSelectAChannel => '请选择读书俱乐部图片';
 
   @override
   String get podcastAudioStudioHeader => '音频工作室 // rec';
@@ -9933,7 +9932,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => '个人资料中的频道名称';
+  String get profildekiKanalAdi => '个人资料中的读书俱乐部名称';
 
   @override
   String get profile => '个人';
@@ -10922,7 +10921,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchByUsername => '根据用户名搜索...';
 
   @override
-  String get searchChannels => '搜索频道';
+  String get searchChannels => '搜索读书俱乐部...';
 
   @override
   String get searchChapterHint => '搜索章节名称或编号...';
@@ -11296,7 +11295,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareAtTime => '分享此时间点';
 
   @override
-  String get shareChannel => '分享频道';
+  String get shareChannel => '分享读书俱乐部';
 
   @override
   String get shareImage => '分享图片';
@@ -11346,7 +11345,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => '分享到道';
+  String get shareToChannel => '分享到读书俱乐部';
 
   @override
   String get shareVideo => '分享视频';
@@ -12530,10 +12529,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get termsOfUseTitle => '使用条款';
 
   @override
-  String get textChannel => '文字频道';
+  String get textChannel => '文字房间';
 
   @override
-  String get textChannels => '文字频道';
+  String get textChannels => '文字房间';
 
   @override
   String get theme => '主题';
@@ -13408,7 +13407,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      '您可以通过应用内消息与其他用户一对一聊天。您还可以通过加入社区频道来参与群聊。频道围绕特定主题进行组织。';
+      '你可以通过应用内消息与其他用户一对一聊天，也可以加入按故事和主题组织的读书俱乐部参与群聊。';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel => '单击上方可向打开该应用程序的用户显示特别公告。';
@@ -13661,7 +13660,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webAboutCard3Title => '在60种语言中获取';
 
   @override
-  String get webAboutCard4Body => '通过书俱乐部,讨论线程,消息道和每周的排名榜进行互动.';
+  String get webAboutCard4Body => '通过读书俱乐部、讨论帖、私信和每周排行榜保持互动。';
 
   @override
   String get webAboutCard4Title => '现场社区';
@@ -14339,10 +14338,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webChangePasswordDesc => '确保您的帐户密码安全更新';
 
   @override
-  String get webChannelDefault => '频道';
+  String get webChannelDefault => '读书俱乐部';
 
   @override
-  String get webChannelImageSelected => '选择的图像';
+  String get webChannelImageSelected => '已选择读书俱乐部图片';
 
   @override
   String get webChapterContentPlaceholder => '在这里写下你的章节文本...';
@@ -14493,7 +14492,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webCommentsUpper => '评论';
 
   @override
-  String get webCommunityChannelsFeature => '社区频道';
+  String get webCommunityChannelsFeature => '读书俱乐部';
 
   @override
   String get webCommunityUpper => '社区';
@@ -15265,7 +15264,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webMenu => '菜单';
 
   @override
-  String get webMessagesLoginPrompt => '登录与读者和作家聊天,并加入频道.';
+  String get webMessagesLoginPrompt => '登录即可与读者和作者聊天并加入读书俱乐部。';
 
   @override
   String get webMicPermissionDenied => '麦克风许可被拒绝.';
@@ -15761,7 +15760,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webRetakeQuiz => '复试测试';
 
   @override
-  String get webRule1Body => '在讨论,评论和消息道中,严格禁止使用仇恨言论,骚扰,威胁和未经授权分享个人信息.';
+  String get webRule1Body => '在讨论、评论和读书俱乐部中严禁仇恨言论、骚扰、威胁以及未经授权分享他人个人信息。';
 
   @override
   String get webRule1Title => '1.尊重的沟通和安全';
@@ -15821,7 +15820,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webSelectChapter => '选择一个章节';
 
   @override
-  String get webSelectChatOrChannel => '从左边列表中选择聊天或频道.';
+  String get webSelectChatOrChannel => '请从列表中选择一个聊天或读书俱乐部。';
 
   @override
   String get webSelectCover => '选择封面';
@@ -16318,7 +16317,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webUploadAudioBtn => '上传音频';
 
   @override
-  String get webUploadChannelImage => '上传频道图像';
+  String get webUploadChannelImage => '上传读书俱乐部图片';
 
   @override
   String get webUploadCoverImage => '上传封面图片';
@@ -16648,7 +16647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webWritingCalendar => '写作日历';
 
   @override
-  String get webWritingStreak => '写作系列';
+  String get webWritingStreak => '连续写作天数';
 
   @override
   String get webWritingStyleFieldLabel => '写作风格';
@@ -16874,7 +16873,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wrappedWriterSoul => '作家的灵魂';
 
   @override
-  String get wrappedWriterSoulDesc => '写下的话';
+  String get wrappedWriterSoulDesc => '已写字数';
 
   @override
   String wrappedYourYear(int year) {
@@ -17389,7 +17388,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zamanyolculugu => '时光旅行';
 
   @override
-  String get zatenBirKanalinizVar => '您已经有一个频道了。您只能创建一个频道。';
+  String get zatenBirKanalinizVar => '你已经拥有一个读书俱乐部，每位用户只能创建一个免费俱乐部。';
 
   @override
   String get zirveOdakClimax => '峰会焦点（高潮）';
@@ -17631,7 +17630,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webManageInApp => '管理计划';
 
   @override
-  String get webMessages => '消息和道';
+  String get webMessages => '消息与读书俱乐部';
 
   @override
   String get webMoodLabel => '阅读心情';
@@ -18923,7 +18922,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noDescriptionProvided => '暂无简介。';
 
   @override
-  String get unnamedChannel => '未命名频道';
+  String get unnamedChannel => '未命名读书俱乐部';
 
   @override
   String get noDescriptionShort => '暂无简介';
@@ -19350,4 +19349,2307 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => '选填';
+
+  @override
+  String get ageDeclarationTitle => '确认你的年龄';
+
+  @override
+  String get ageDeclarationIntro => '请选择且仅选择一项适用于你的声明。必须选择一项才能继续。';
+
+  @override
+  String get ageDeclaration13Plus => '我确认自己已满13岁。';
+
+  @override
+  String get ageDeclaration13Description => '你可以使用此应用，但标记为18+的故事仍会锁定。';
+
+  @override
+  String get ageDeclaration18Plus => '我确认自己已满18岁。';
+
+  @override
+  String get ageDeclaration18Description => '此选项会解锁标记为18+的故事。只有在情况属实时才选择。';
+
+  @override
+  String get storyContentNeedsReview =>
+      '此故事可能含有需要标记为 18+ 的成人用语。发布前请将其标记为 18+ 或修改文本。';
+
+  @override
+  String get adminModerationHideConfirm => '要向读者隐藏此举报内容吗？举报章节会隐藏整个故事。之后可以恢复。';
+
+  @override
+  String get adminModerationRestore => '恢复内容';
+
+  @override
+  String get minorFollowListPrivateTitle => '关注列表受保护';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '为了 13-17 岁用户的安全，关注者和关注列表是私有的，只有帐户所有者可见。';
+
+  @override
+  String get updatesAndNews => '更新与新闻';
+
+  @override
+  String get updatesAndNewsSubtitle => '平台变更日志、版本和官方公告';
+
+  @override
+  String get updatesFilterAll => '全部';
+
+  @override
+  String get updatesCategoryUpdate => '更新';
+
+  @override
+  String get updatesCategoryFeature => '新功能';
+
+  @override
+  String get updatesCategoryNews => '新闻动态';
+
+  @override
+  String get updatesCategoryMaintenance => '通知';
+
+  @override
+  String get updatesEmptyTitle => '你们都被困住了';
+
+  @override
+  String get updatesEmptySubtitle => '新的平台更新、功能和官方公告将出现在这里。';
+
+  @override
+  String get updatesNewBadge => '新';
+
+  @override
+  String get updatesPinnedBadge => '固定';
+
+  @override
+  String get updatesAutoTranslatedHint => '自动翻译为您的语言';
+
+  @override
+  String get updatesMarkAllRead => '标记全部已读';
+
+  @override
+  String get updatesSendPushToggleTitle => '向所有用户发送推送通知';
+
+  @override
+  String get updatesSendPushToggleSubtitle => '以所有 60 种语言提供本地化推送通知';
+
+  @override
+  String get updatesPublishButton => '发布和翻译（60 种语言）';
+
+  @override
+  String get updatesTranslatingProgress => '翻译成 60 种语言...';
+
+  @override
+  String get updatesAdminTabFeed => '新闻与更新';
+
+  @override
+  String get updatesAdminTabPopups => '弹出横幅';
+
+  @override
+  String get updatesVersionTagHint => '版本标签（可选，例如 v3.2.11）';
+
+  @override
+  String get updatesPinToggle => '固定到顶部';
+
+  @override
+  String get updatesPushSentLabel => '推送已发送';
+
+  @override
+  String get dmSafetyRestrictedNotice => '直接消息传递受到儿童安全规则或用户隐私设置的限制。';
+
+  @override
+  String get privacySafetyCenterTitle => '隐私与安全';
+
+  @override
+  String get dmPolicyTitle => '谁可以直接给您发消息？';
+
+  @override
+  String get dmPolicyEveryone => '大家';
+
+  @override
+  String get dmPolicyFollowing => '我关注的人';
+
+  @override
+  String get dmPolicyNone => '没有人';
+
+  @override
+  String get hideFollowListsSettingTitle => '隐藏我的关注者和关注列表';
+
+  @override
+  String get hideFollowListsSettingSubtitle => '只有您可以查看您的关注列表（13-17 岁始终启用）。';
+
+  @override
+  String get mutedTagsTitle => '静音标签';
+
+  @override
+  String get mutedTagsSubtitle => '从您的发现源中隐藏包含这些标签的故事。';
+
+  @override
+  String get mutedTagsInputHint => '添加标签（例如恐怖、剧透）';
+
+  @override
+  String get adminModerationArchiveTitle => '审核存档';
+
+  @override
+  String get adminAutoQuarantineBadge => '自动隔离';
+
+  @override
+  String get adminHideAndArchiveBtn => '隐藏和存档';
+
+  @override
+  String get adminRestoreQuarantineBtn => '从隔离区恢复';
+
+  @override
+  String get adminContentHiddenArchived => '内容隐藏并存档。';
+
+  @override
+  String get adminContentRestored => '从隔离区恢复的内容。';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => '重建排行榜';
+
+  @override
+  String get adminLeaderboardRebuilt => '排行榜刷新干净。';
+
+  @override
+  String get adminSendDirectNotifTitle => '直接用户通知和配置文件修复';
+
+  @override
+  String get adminRepairProfilesBtn => '修复丢失的配置文件';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn => '清理无效的精选 ID';
+
+  @override
+  String get adminFeaturedCleanupDone => '特色清理完成';
+
+  @override
+  String get adminShowEditorPicksToggle => '在主页上显示编辑精选部分';
+
+  @override
+  String get adminImportReadingListsTitle => '从用户阅读列表导入';
+
+  @override
+  String get adminVersionBrandingTitle => '应用程序版本、商店链接和品牌';
+
+  @override
+  String get adminEconomySettingsTitle => '经济设置';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => '设置默认包';
+
+  @override
+  String get adminMigratePaidChaptersBtn => '迁移付费章节';
+
+  @override
+  String get accountSuspendedTitle => '账户被暂停';
+
+  @override
+  String get accountSuspendedSubtitle => '由于违反 Codex 社区准则，您的帐户已被暂停。';
+
+  @override
+  String get adminCmdCenterTitle => '指挥中心';
+
+  @override
+  String get adminCmdStories => '故事';
+
+  @override
+  String get adminCmdCommunity => '社区';
+
+  @override
+  String get adminCmdRegistries => '用户名和标签';
+
+  @override
+  String get adminCmdLedger => '硬币账本';
+
+  @override
+  String get adminCmdAuditLogs => '审核日志';
+
+  @override
+  String get adminUserGovernanceTitle => '用户制裁和年龄安全';
+
+  @override
+  String get adminDeletedUsersTab => '已删除的用户';
+
+  @override
+  String get adminManageUserBtn => '管理';
+
+  @override
+  String get webAdminUserSuspendedMsg => '帐户被暂停且授权被撤销。';
+
+  @override
+  String get webAdminUserUnbannedMsg => '暂停已解除并已恢复授权。';
+
+  @override
+  String get storePackDesc50 => '解锁您的第一个付费章节并支持最喜欢的作者。';
+
+  @override
+  String get storePackDesc100 => '顺利阅读正在出版的连续剧，每枚硬币可节省 5%。';
+
+  @override
+  String get storePackDesc500 => '非常适合完整小说和作家订阅，可节省 10%。';
+
+  @override
+  String get storePackDesc1000 => '为狂热读者提供的最佳价值收藏包，可节省 15%。';
+
+  @override
+  String get storePremiumSubtitle => '无广告阅读、+45 每月奖励金币和独家 PRO 福利。';
+
+  @override
+  String get storePerMonth => '/ 月';
+
+  @override
+  String get chatV2PrimaryTab => '主要';
+
+  @override
+  String get chatV2RequestsTab => '消息请求';
+
+  @override
+  String get chatV2UnreadFilter => '未读';
+
+  @override
+  String get chatV2ArchivedFilter => '已归档';
+
+  @override
+  String get chatV2SearchChatsHint => '搜索聊天或联系人...';
+
+  @override
+  String get chatV2SearchInChatHint => '在对话中搜索...';
+
+  @override
+  String get chatV2Online => '当前在线';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return '最近在线 $time';
+  }
+
+  @override
+  String get chatV2PinChat => '置顶聊天';
+
+  @override
+  String get chatV2UnpinChat => '取消置顶';
+
+  @override
+  String get chatV2MuteChat => '静音';
+
+  @override
+  String get chatV2UnmuteChat => '取消静音';
+
+  @override
+  String get chatV2ArchiveChat => '归档';
+
+  @override
+  String get chatV2UnarchiveChat => '取消归档';
+
+  @override
+  String get chatV2MarkRead => '标记为已读';
+
+  @override
+  String get chatV2RequestBannerTitle => '消息请求';
+
+  @override
+  String get chatV2RequestBannerDesc => '接受后可将此聊天移至主要收件箱并共享已读回执。';
+
+  @override
+  String get chatV2AcceptRequest => '接受';
+
+  @override
+  String get chatV2DeclineRequest => '拒绝';
+
+  @override
+  String get chatV2DeleteForMe => '为我删除';
+
+  @override
+  String get chatV2DeleteForEveryone => '为所有人删除';
+
+  @override
+  String get chatV2ShareStory => '分享故事';
+
+  @override
+  String get chatV2ShareQuote => '分享语录';
+
+  @override
+  String get chatV2PickStoryTitle => '选择要分享的故事';
+
+  @override
+  String get chatV2QuoteHint => '写下喜欢的句子或语录...';
+
+  @override
+  String get chatV2CaptionHint => '添加说明...';
+
+  @override
+  String get chatV2RecordingVoice => '正在录音...';
+
+  @override
+  String get chatV2VoicePermissionDenied => '发送语音消息需要麦克风权限。';
+
+  @override
+  String get chatV2ChatInfo => '聊天信息';
+
+  @override
+  String get chatV2SharedMedia => '共享媒体和故事';
+
+  @override
+  String get chatV2NoSharedMedia => '暂无共享媒体。';
+
+  @override
+  String get chatV2Copied => '已复制到剪贴板';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count 条新消息';
+  }
+
+  @override
+  String get chatV2MinorWallNotice => '由于账号安全或隐私设置，暂不可使用私信功能。';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice => '为了您的安全，不允许分享电话号码或外部聊天链接。';
+
+  @override
+  String get chatV2LoadOlder => '加载更早的消息';
+
+  @override
+  String get audioV2StudioTitle => '音频工作室';
+
+  @override
+  String get audioV2StepRecord => '录制';
+
+  @override
+  String get audioV2StepMaster => '工作室混音';
+
+  @override
+  String get audioV2StepPublish => '发布';
+
+  @override
+  String get audioV2ImportAudio => '导入音频';
+
+  @override
+  String get audioV2ImportAudioHint => 'MP3, M4A, WAV, OGG — 发布前进行编辑与母带处理';
+
+  @override
+  String get audioV2PresetsTitle => '一键工作室预设';
+
+  @override
+  String get audioV2PresetOriginal => '原声';
+
+  @override
+  String get audioV2PresetBroadcast => '广播专业版';
+
+  @override
+  String get audioV2PresetWarmBook => '温暖有声书';
+
+  @override
+  String get audioV2PresetDeepClean => '深度降噪';
+
+  @override
+  String get audioV2PresetCinematic => '电影质感';
+
+  @override
+  String get audioV2CompareOriginal => '原声';
+
+  @override
+  String get audioV2CompareMastered => '母带处理后';
+
+  @override
+  String get audioV2NoiseLevel => '背景降噪';
+
+  @override
+  String get audioV2NoiseOff => '关闭';
+
+  @override
+  String get audioV2NoiseLight => '轻度';
+
+  @override
+  String get audioV2NoiseStudio => '工作室';
+
+  @override
+  String get audioV2NoiseMax => '最大';
+
+  @override
+  String get audioV2LoudnessNorm => '自动音量 (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc => '广播级响度均衡与防削波限幅器';
+
+  @override
+  String get audioV2TrimSection => '裁剪开头与结尾';
+
+  @override
+  String get audioV2TrimStart => '开始';
+
+  @override
+  String get audioV2TrimEnd => '结束';
+
+  @override
+  String get audioV2ClipWarning => '削波';
+
+  @override
+  String get audioV2InputLevel => '输入电平';
+
+  @override
+  String get audioV2SelectMic => '麦克风';
+
+  @override
+  String get audioV2MasteringApplied => '已应用工作室母带处理';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return '音频处理失败: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => '音频';
+
+  @override
+  String get audioV2ReadAlongMode => '同步跟读';
+
+  @override
+  String get audioV2SleepTimer => '睡眠定时';
+
+  @override
+  String get audioV2NarratorSelect => '旁白';
+
+  @override
+  String get audioV2OpenAudioStudio => '音频工作室';
+
+  @override
+  String get audioV2ResetEffects => '重置';
+
+  @override
+  String get audioV2RenderPreview => '处理并预览';
+
+  @override
+  String get commentV2Title => '评论';
+
+  @override
+  String get commentV2FilterAll => '全部';
+
+  @override
+  String get commentV2FilterQuoted => '引用';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return '第 $number 段';
+  }
+
+  @override
+  String get commentV2SelectHint => '选择章节中的文字进行引用，或分享你的想法...';
+
+  @override
+  String get commentV2WritePlaceholder => '写评论...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return '回复 $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return '正在回复 $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => '已选片段';
+
+  @override
+  String get commentV2ActionQuoteComment => '评论';
+
+  @override
+  String get commentV2ActionLike => '点赞';
+
+  @override
+  String get commentV2ActionReply => '回复';
+
+  @override
+  String get commentV2ActionReport => '举报';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return '查看回复 ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => '收起回复';
+
+  @override
+  String get commentV2LoadMore => '加载更早的评论';
+
+  @override
+  String get commentV2AuthorBadge => '作者';
+
+  @override
+  String get commentV2CooldownNotice => '请稍等片刻再发表评论。';
+
+  @override
+  String get commentV2ReportTitle => '举报评论';
+
+  @override
+  String get commentV2ReportReasonSpam => '垃圾信息或广告';
+
+  @override
+  String get commentV2ReportReasonHarassment => '骚扰或仇恨言论';
+
+  @override
+  String get commentV2ReportReasonSpoiler => '未标注剧透';
+
+  @override
+  String get commentV2ReportReasonInappropriate => '不当内容';
+
+  @override
+  String get commentV2ReportSuccess => '感谢反馈。该评论已提交审核。';
+
+  @override
+  String get clubV2TabTitle => '读书俱乐部';
+
+  @override
+  String get clubV2MyClubs => '已加入';
+
+  @override
+  String get clubV2Discover => '发现';
+
+  @override
+  String get clubV2CatAll => '全部';
+
+  @override
+  String get clubV2CatGeneral => '综合';
+
+  @override
+  String get clubV2CatFantasy => '奇幻';
+
+  @override
+  String get clubV2CatRomance => '言情';
+
+  @override
+  String get clubV2CatSciFi => '科幻';
+
+  @override
+  String get clubV2CatMystery => '悬疑';
+
+  @override
+  String get clubV2CatWriters => '作家';
+
+  @override
+  String get clubV2CategoryLabel => '俱乐部类别';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '未找到与“$query”相关的读书俱乐部。';
+  }
+
+  @override
+  String get clubV2JoinedBadge => '已加入';
+
+  @override
+  String get clubV2LoadMore => '加载更多俱乐部';
+
+  @override
+  String get clubV2CurrentBook => '正在阅读';
+
+  @override
+  String get clubV2SetBook => '置顶俱乐部图书';
+
+  @override
+  String get clubV2ClearBook => '移除图书';
+
+  @override
+  String get clubV2BookPlaceholder => '搜索故事标题...';
+
+  @override
+  String get clubV2RoomsTitle => '房间';
+
+  @override
+  String get clubV2CreateRoom => '新建房间';
+
+  @override
+  String get clubV2RoomGeneral => '综合';
+
+  @override
+  String get clubV2FloodCooldown => '每次发送消息请间隔 2 秒。';
+
+  @override
+  String get clubV2MinorLinkBlocked => '为了您的安全，俱乐部聊天中已屏蔽外部链接和电话号码。';
+
+  @override
+  String get clubV2LoadOlderMessages => '加载更早的消息';
+
+  @override
+  String get audioV2SilentMicError =>
+      '未能从麦克风录到任何声音（静音录音）。请检查您的系统麦克风，或在音频工作室中选择其他麦克风。';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      '未检测到来自此麦克风的声音。请尝试在上方切换到其他麦克风，或检查您的系统麦克风设置。';
+
+  @override
+  String get interactiveV2ScenesTab => '场景';
+
+  @override
+  String get interactiveV2MapTab => '流程图';
+
+  @override
+  String get interactiveV2PlaytestTab => '试玩测试';
+
+  @override
+  String get interactiveV2QuickStartTitle => '创作您的互动故事';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      '编写场景，为读者添加最多 4 个选项，并将每个选项链接到下一个场景或结局。';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => '快速 3 场景模板';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      '创建一个包含 2 个选项和 2 个结局的就绪开始场景，您可以立即进行编辑。';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => '编写第一个场景';
+
+  @override
+  String get interactiveV2AddSceneBtn => '新建场景';
+
+  @override
+  String get interactiveV2ReadyToPublish => '已准备好发布';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count 个未链接的选项';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning => '请至少添加 1 个结局场景';
+
+  @override
+  String get interactiveV2SceneTypeLabel => '场景角色';
+
+  @override
+  String get interactiveV2RoleStart => '开始';
+
+  @override
+  String get interactiveV2RoleScene => '场景';
+
+  @override
+  String get interactiveV2RoleEnding => '结局';
+
+  @override
+  String get interactiveV2EndingToneLabel => '结局类型';
+
+  @override
+  String get interactiveV2EndingGood => '美好结局';
+
+  @override
+  String get interactiveV2EndingBad => '黑暗结局';
+
+  @override
+  String get interactiveV2EndingSecret => '隐藏结局';
+
+  @override
+  String get interactiveV2EndingNeutral => '经典结局';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => '创建并编写下一个场景';
+
+  @override
+  String get interactiveV2LinkExistingScene => '链接现有场景';
+
+  @override
+  String get interactiveV2OpenLinkedScene => '打开场景';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '已发现 $found/$total 个结局';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return '第 $step 步';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => '未连接的场景';
+
+  @override
+  String get interactiveV2MaxFourChoices => '每个场景最多 4 个选项';
+
+  @override
+  String get settingsV2SearchHint => '搜索设置...';
+
+  @override
+  String get settingsV2SectionAccount => '账号与个人资料';
+
+  @override
+  String get settingsV2SectionLanguageContent => '语言与内容';
+
+  @override
+  String get settingsV2SectionAppearanceReading => '外观与阅读';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => '隐私、安全与提醒';
+
+  @override
+  String get settingsV2SectionStorageSupport => '存储、帮助与法律条款';
+
+  @override
+  String get settingsV2AppLanguageTitle => '应用语言';
+
+  @override
+  String get settingsV2AppLanguageAuto => '设备语言（自动）';
+
+  @override
+  String get settingsV2ContentLanguageTitle => '故事内容语言';
+
+  @override
+  String get settingsV2ContentLanguageAll => '所有语言';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '受 13–17 岁青少年保护。成人（+18）内容已永久隐藏。';
+
+  @override
+  String get settingsV2NotificationsTitle => '通知偏好设置';
+
+  @override
+  String get settingsV2NotificationsSubtitle => '选择您希望接收的提醒';
+
+  @override
+  String get settingsV2NotifNewChapters => '新章节与更新';
+
+  @override
+  String get settingsV2NotifComments => '评论与回复';
+
+  @override
+  String get settingsV2NotifDirectMessages => '私信';
+
+  @override
+  String get settingsV2NotifBookClubs => '读书俱乐部';
+
+  @override
+  String get settingsV2NotifFollowers => '新粉丝与点赞';
+
+  @override
+  String get settingsV2NotifAnnouncements => '平台新闻与更新';
+
+  @override
+  String get settingsV2NotifStreak => '阅读与写作提醒';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => '默认阅读字体大小';
+
+  @override
+  String get settingsV2ReadingSampleText => '每个故事都开启一个全新的宇宙。';
+
+  @override
+  String get settingsV2CacheTitle => '存储与缓存';
+
+  @override
+  String get settingsV2CacheSubtitle => '清除缓存的图片和临时文件';
+
+  @override
+  String get settingsV2CacheClearBtn => '清除缓存';
+
+  @override
+  String get settingsV2CacheClearedMsg => '缓存已成功清除。';
+
+  @override
+  String get settingsV2ExportDataTitle => '下载我的数据（GDPR）';
+
+  @override
+  String get settingsV2ExportDataSubtitle => '将您的个人资料和偏好设置导出为 JSON';
+
+  @override
+  String get settingsV2ExportDataDone => '您的账号数据导出已准备就绪。';
+
+  @override
+  String get settingsV2SupportFormTitle => '发送支持请求或错误报告';
+
+  @override
+  String get settingsV2SupportSubjectHint => '主题（例如：音频播放、账号）';
+
+  @override
+  String get settingsV2SupportMessageHint => '详细描述您的问题或建议...';
+
+  @override
+  String get settingsV2SupportSentSuccess => '您的支持工单已发送。我们将很快回复！';
+
+  @override
+  String get settingsV2FaqSearchHint => '搜索 30 个常见问题...';
+
+  @override
+  String get settingsV2CopyEmailBtn => '复制邮箱';
+
+  @override
+  String get settingsV2PasswordUpdated => '您的密码已更新。';
+
+  @override
+  String get libraryV2ReaderDeskBadge => '阅读台';
+
+  @override
+  String get libraryV2ResumeReading => '继续阅读';
+
+  @override
+  String get libraryV2ResumeAudio => '继续收听';
+
+  @override
+  String get libraryV2StatSaved => '已收藏';
+
+  @override
+  String get libraryV2StatInProgress => '阅读中';
+
+  @override
+  String get libraryV2StatCompleted => '已读完';
+
+  @override
+  String get libraryV2TabSaved => '已收藏';
+
+  @override
+  String get libraryV2TabHistory => '历史记录';
+
+  @override
+  String get libraryV2TabLists => '书单';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => '离线';
+
+  @override
+  String get libraryV2FilterAll => '全部';
+
+  @override
+  String get libraryV2FilterAudio => '有声';
+
+  @override
+  String get libraryV2FilterInteractive => '互动';
+
+  @override
+  String get libraryV2SortRecent => '最近阅读';
+
+  @override
+  String get libraryV2SortAdded => '最近添加';
+
+  @override
+  String get libraryV2SortTitle => '标题 A–Z';
+
+  @override
+  String get libraryV2GroupToday => '今天';
+
+  @override
+  String get libraryV2GroupThisWeek => '本周';
+
+  @override
+  String get libraryV2GroupEarlier => '更早';
+
+  @override
+  String get libraryV2RemoveFromHistory => '从历史记录移除';
+
+  @override
+  String get libraryV2ClearHistoryTitle => '清除阅读历史';
+
+  @override
+  String get libraryV2ClearHistoryConfirm => '此操作将清除您的阅读历史记录，同时保留书架中已收藏的书籍。';
+
+  @override
+  String get libraryV2NoSearchMatch => '书架中未找到匹配的故事。';
+
+  @override
+  String get libraryV2ResetFilters => '重置筛选';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => '已下载章节';
+
+  @override
+  String get helpV2Badge => '帮助中心';
+
+  @override
+  String get helpV2Headline => '今天有什么可以帮您？';
+
+  @override
+  String get helpV2SearchPlaceholder => '搜索指南、功能或常见问题...';
+
+  @override
+  String get helpV2CatAll => '全部主题';
+
+  @override
+  String get helpV2CatReading => '阅读与书架';
+
+  @override
+  String get helpV2CatWriting => '写作与工作室';
+
+  @override
+  String get helpV2CatAudioInteractive => '音频与互动';
+
+  @override
+  String get helpV2CatMonetization => '金币与提现';
+
+  @override
+  String get helpV2CatAccountSafety => '账号与 13–17 岁安全';
+
+  @override
+  String get helpV2CatCommunity => '读书会与社区';
+
+  @override
+  String get helpV2CatTechnical => '技术与审核';
+
+  @override
+  String get helpV2NewFaqInteractiveQ => '互动分支故事是如何运作的？';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      '在工作室中选择“互动”格式，即可创建带有选项的分支场景、实时流程图、试玩预览以及多种结局（美好、黑暗、隐藏或经典）。';
+
+  @override
+  String get helpV2NewFaqBookClubsQ => '什么是读书会，如何加入？';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      '读书会可以让读者投票选出每周之书、一起讨论章节，并在读书会菜单中关注俱乐部公告。';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ => 'Codex 如何保护 13–17 岁用户？';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '对于 13–17 岁用户，成人（+18）内容将被永久锁定，粉丝和关注列表严格保密，且禁止与 18+ 账号进行私信互动。';
+
+  @override
+  String get helpV2NewFaqWriterSubQ => '作家订阅和自定义章节定价是如何运作的？';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      '符合条件的作者可在故事设置中启用付费章节与批量解锁折扣，还可申请按月计费的作家订阅服务，享受自定义金币定价与抢先阅读权益。';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ => '如何录制或上传有声旁白？';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      '在章节编辑器中打开音频工作室，即可使用录音室级降噪和实时波形反馈进行录制，或上传您自己的 MP3/WAV/M4A 旁白文件。';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ => '多位作者可以合著一个故事吗？';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      '可以！您可在工作室的“合著者”标签页中邀请其他作者协助撰写章节草稿，同时保留作品所有权与版本历史控制权。';
+
+  @override
+  String get liveSupportTitle => '在线客服';
+
+  @override
+  String get liveSupportSubtitle => '直接联系对应的专业支持团队';
+
+  @override
+  String get liveSupportStartBtn => '开始在线客服';
+
+  @override
+  String get liveSupportActiveBanner => '您有一个正在进行的在线客服对话';
+
+  @override
+  String get liveSupportOpenChatBtn => '打开在线聊天';
+
+  @override
+  String get liveSupportSelectCategory => '选择支持类别';
+
+  @override
+  String get liveSupportCatAccount => '账号、登录与安全';
+
+  @override
+  String get liveSupportCatBilling => '金币、订阅与提现';
+
+  @override
+  String get liveSupportCatModeration => '举报、版权（DMCA）与申诉';
+
+  @override
+  String get liveSupportCatTechnical => '技术故障与音频工作室';
+
+  @override
+  String get liveSupportCatCommunity => '读书会、讨论与徽章';
+
+  @override
+  String get liveSupportCatGeneral => '一般问题与建议';
+
+  @override
+  String get liveSupportStatusWaiting => '等待专员接入';
+
+  @override
+  String get liveSupportStatusInProgress => '客服已接入';
+
+  @override
+  String get liveSupportStatusWaitingUser => '已回复 — 等待您响应';
+
+  @override
+  String get liveSupportStatusClosed => '已关闭';
+
+  @override
+  String get liveSupportStatusResolved => '已解决';
+
+  @override
+  String get liveSupportMessageHint => '输入您要发送给客服的消息...';
+
+  @override
+  String get liveSupportCloseTicketBtn => '结束对话';
+
+  @override
+  String get liveSupportRatePrompt => '您对本次客服体验满意吗？';
+
+  @override
+  String get liveSupportMyTicketsTab => '我的工单';
+
+  @override
+  String get liveSupportFaqTab => '知识库';
+
+  @override
+  String get liveSupportEmptyTickets => '您暂无客服工单。';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex 指挥工作室';
+
+  @override
+  String get adminV2ModOverview => '概览与健康状态';
+
+  @override
+  String get adminV2ModLiveSupport => '在线客服台';
+
+  @override
+  String get adminV2ModModeration => '信任与审核';
+
+  @override
+  String get adminV2ModFinance => '财务与商店';
+
+  @override
+  String get adminV2ModEditorial => '编辑与审批';
+
+  @override
+  String get adminV2ModCommunity => '社区与读书会';
+
+  @override
+  String get adminV2ModUsers => '用户与分析';
+
+  @override
+  String get adminV2ModSystemRbac => '系统、角色与审计';
+
+  @override
+  String get adminV2RoleSuperAdmin => '超级管理员';
+
+  @override
+  String get adminV2RoleSupport => '客服专员';
+
+  @override
+  String get adminV2RoleModeration => '审核管理员';
+
+  @override
+  String get adminV2RoleFinance => '财务与结算管理员';
+
+  @override
+  String get adminV2RoleEditorial => '编辑管理员';
+
+  @override
+  String get adminV2RoleCommunity => '社区管理员';
+
+  @override
+  String get adminV2ClaimTicket => '认领工单';
+
+  @override
+  String get adminV2TransferTicket => '转交类别';
+
+  @override
+  String get adminV2ResolveTicket => '标记为已解决';
+
+  @override
+  String get adminV2InspectRequester => '提交者诊断信息';
+
+  @override
+  String get adminV2ScopedPrivacyNote => '受限访问：仅在您处理此活跃工单期间可见。每次查看均会记入日志。';
+
+  @override
+  String get adminV2WaitingQueue => '等待队列';
+
+  @override
+  String get adminV2MyActiveTickets => '我处理中';
+
+  @override
+  String get adminV2ClosedTickets => '已解决 / 已关闭';
+
+  @override
+  String get adminV2AssignRolesTitle => '员工角色与客服类别';
+
+  @override
+  String get adminV2AssignRolesSubtitle => '分配最小权限角色，使每位管理员仅能查看其获授权的工作区。';
+
+  @override
+  String get adminV2SaveRolesBtn => '保存员工角色';
+
+  @override
+  String get adminV2RolesSavedMsg => '员工角色已更新，安全令牌已同步。';
+
+  @override
+  String get adminV2NoRoleAccess => '您没有权限访问此模块。';
+
+  @override
+  String get adminV2RefreshStatsBtn => '刷新汇总统计';
+
+  @override
+  String get adminV2ExportCsvBtn => '导出 CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => '月度';
+
+  @override
+  String get ecoV2WrappedAnnual => '年度';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => '读者类型';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => '午夜翻页人';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => '章节马拉松跑者';
+
+  @override
+  String get ecoV2WrappedArchArchitect => '世界架构师';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => '薪火守护者';
+
+  @override
+  String get ecoV2WrappedArchPolymath => '跨界博学者';
+
+  @override
+  String get ecoV2WrappedArchExplorer => '故事探索者';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '相当于 $count 部完整长篇小说';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => '支持的创作者';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return '你已使用 $coins 枚 Codex Coin 支持了 $authors 位创作者';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => '分享并领取 +5 奖励金币';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => '已领取 Wrapped 分享奖励';
+
+  @override
+  String get ecoV2WrappedTopAuthor => '最爱作者';
+
+  @override
+  String get ecoV2WrappedGenreDna => '故事基因';
+
+  @override
+  String get ecoV2WrappedMinUnit => '分钟';
+
+  @override
+  String get ecoV2WrappedHourUnit => '小时';
+
+  @override
+  String get ecoV2LbWeekly => '本周';
+
+  @override
+  String get ecoV2LbMonthly => '本月';
+
+  @override
+  String get ecoV2LbAllTime => '总榜';
+
+  @override
+  String get ecoV2LbTabXp => 'XP 与等级';
+
+  @override
+  String get ecoV2LbTabStreaks => '最佳连读榜';
+
+  @override
+  String get ecoV2LbTabPatrons => '首席赞助榜';
+
+  @override
+  String get ecoV2LbYourRank => '你的排名';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner => '每周周日，周榜前 10 名可获得奖励金币与 7 天桂冠头像框';
+
+  @override
+  String get ecoV2LbNewBadge => '新';
+
+  @override
+  String get ecoV2GrowthHubTitle => '成长与激励';
+
+  @override
+  String get ecoV2DailyQuestsTitle => '每日任务';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => '领取每日宝箱 (+2 奖励金币)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => '今日阅读满 10 分钟';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => '今日读完 1 个章节';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment => '撰写 150 字或发表 1 条评论';
+
+  @override
+  String get ecoV2ReadingStreakTab => '连续阅读';
+
+  @override
+  String get ecoV2WritingStreakTab => '连续写作';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return '使用免费连胜冻结卡 ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 小时双倍 XP 加速 (15 金币)';
+
+  @override
+  String get ecoV2StreakTargetEdit => '每日目标';
+
+  @override
+  String get ecoV2CreateMarathonBtn => '创建马拉松活动';
+
+  @override
+  String get ecoV2ClubSprintTitle => '实时共读冲刺';
+
+  @override
+  String get ecoV2ClubSprintStart => '开始冲刺';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => '打卡签到 (+1 奖励金币)';
+
+  @override
+  String get ecoV2ClubPollTitle => '俱乐部投票';
+
+  @override
+  String get ecoV2ClubPollCreate => '发起投票';
+
+  @override
+  String get ecoV2ClubBookOfMonth => '本月好书投票';
+
+  @override
+  String get ecoV2ClubSpoilerHint => '轻触查看剧透';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => '请输入房间密码以解锁';
+
+  @override
+  String get ecoV2ClubWrongPassword => '房间密码错误';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => '打赏精选作者';
+
+  @override
+  String get ecoV2QuotePublishCodys => '发布到 Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => '保存到相册';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => '书籍封面背景';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 竖屏故事';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 动态卡片';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 正方形';
+
+  @override
+  String get ecoV2CodysBoostBtn => '助推 Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => '精选推荐';
+
+  @override
+  String get ecoV2CodysReportBtn => '举报 Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => '打赏作者';
+
+  @override
+  String get ecoV2CodysFollowingTab => '关注';
+
+  @override
+  String get ecoV2CodysForYouTab => '为你推荐';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => '音频与语音笔记';
+
+  @override
+  String get ecoV2StudioReorderChapters => '调整章节顺序';
+
+  @override
+  String get ecoV2StudioScheduleChapter => '定时发布';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => '合著作者收益分成 (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => '额外设定集 (PRO / 通行证)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => '第 # 章解锁';
+
+  @override
+  String get ecoV2WorldVisualRelations => '人物关系网';
+
+  @override
+  String get ecoV2WorldRemoveMap => '移除地图';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '单次阅读真实分析';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => '同步历史数据';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => '完读率';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => '平均阅读时长';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => '净金币收入';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => '章节留存与付费墙漏斗';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus => '付费金币 (70%) vs 奖励金币 (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => '平台与阅读模式';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => '阅读高峰时段 (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => '打开钱包';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle => '有实时客服请求正在等待处理！';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName（$category）：$subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => '实时客服专员已加入';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName 正在协助处理你的请求。';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => '实时客服回复';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => '实时客服消息';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => '实时客服工单已转交';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle => '认证作者徽章已通过审核！';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => '作者订阅功能已开启！';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody => '恭喜！你的申请已通过审核并激活。';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => '申请状态更新';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return '抱歉，你的申请暂未能通过审核。$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 每周排行榜第 $rank 名！';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return '恭喜！你赢得了 +$coins 奖励金币和 7 天月桂头像框。';
+  }
+
+  @override
+  String get active => '活跃';
+
+  @override
+  String get adminV2CannedChecking => '我们正在查看你的账户详情。';
+
+  @override
+  String get adminV2CannedNeedInfo => '能否提供一张截图或复现该问题的具体步骤？';
+
+  @override
+  String get adminV2CannedResolved => '我们已修复此问题，请刷新页面并确认。';
+
+  @override
+  String get adminV2KpiCommunity => '读书俱乐部与讨论';
+
+  @override
+  String get adminV2KpiPendingReports => '待处理举报';
+
+  @override
+  String get adminV2KpiTotalUsers => '总用户数';
+
+  @override
+  String get adminV2KpiWaitingSupport => '等待实时客服';
+
+  @override
+  String get adultContentLabel => '完整访问权限';
+
+  @override
+  String get audioEqMid => '中频';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 倒计时';
+
+  @override
+  String get audioV2DefaultMic => '默认麦克风';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return '麦克风 $n';
+  }
+
+  @override
+  String get audioVolume => '音量';
+
+  @override
+  String get block => '屏蔽';
+
+  @override
+  String get codexWrappedTitle => '你的年度文学回顾';
+
+  @override
+  String get commentV2LoadMoreReplies => '加载更多回复';
+
+  @override
+  String get contents => '目录';
+
+  @override
+  String get currentBalance => '当前余额';
+
+  @override
+  String get deletedAccount => '已注销账户';
+
+  @override
+  String get dismissed => '举报已驳回并记入审计日志。';
+
+  @override
+  String get followersRequirement => '粉丝数';
+
+  @override
+  String get free => '免费';
+
+  @override
+  String get girisYap => '登录';
+
+  @override
+  String get helpCenterHeroSubtitle => '按类别直接联系专业客服专员，并实时跟踪你的工单进度。';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex 帮助与实时客服中心';
+
+  @override
+  String get helpCenterLiveBadge => '实时客服';
+
+  @override
+  String get helpCenterStartLiveBtn => '发起实时客服';
+
+  @override
+  String get hidePassword => '隐藏密码';
+
+  @override
+  String get leaderboardKeepReading => '继续加油，冲进前 25 名！';
+
+  @override
+  String get libraryV2SavedTab => '已收藏';
+
+  @override
+  String get liveSupport => '实时客服中心';
+
+  @override
+  String get minorFollowListProtectedTitle => '安全模式';
+
+  @override
+  String get myFeedback => '你最近的消息';
+
+  @override
+  String get noReadingHistory => '暂无阅读记录';
+
+  @override
+  String get optional => '选填';
+
+  @override
+  String get paid => '付费';
+
+  @override
+  String get pending => '待处理';
+
+  @override
+  String get profileUnavailable => '个人主页不可用';
+
+  @override
+  String get refresh => '刷新';
+
+  @override
+  String get resolved => '举报已解决并记入审计日志。';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get showPassword => '显示密码';
+
+  @override
+  String get storyRequirement => '已发布故事';
+
+  @override
+  String get topUp => '充值';
+
+  @override
+  String get updatesSubtitle => '提供 60 种语言的 Codex 官方平台更新、新功能、版本说明及社区公告。';
+
+  @override
+  String get updatesTitle => '更新与资讯';
+
+  @override
+  String get viewsRequirement => '总浏览量';
+
+  @override
+  String get webAddedLabel => '已添加';
+
+  @override
+  String get webAdminAlreadyInEditorPicks => '该故事已在该语言的编辑精选列表中。';
+
+  @override
+  String get webAdminAppVersionTab => '应用版本与运维';
+
+  @override
+  String get webAdminApplicationApproved => '申请已通过，已通知用户并记录审计日志。';
+
+  @override
+  String get webAdminApplicationRejected => '申请已拒绝，已通知用户并记录审计日志。';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      '此旧版归档记录缺少关联的 reportId，无法在服务器端恢复。';
+
+  @override
+  String get webAdminBanAppealTag => '封禁申诉';
+
+  @override
+  String get webAdminBanUserBtn => '封禁用户';
+
+  @override
+  String get webAdminBanUserTitle => '封禁 / 停用被举报用户';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      '要在服务器端运行 migrateBookClubsToChannels 吗？具有相同 ID 的现有俱乐部将被安全跳过。';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return '已迁移读书俱乐部：$count。';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => '迁移旧版读书俱乐部';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      '操作被阻止：无法删除你自己的账户或任何工作人员/管理员账户。';
+
+  @override
+  String get webAdminCoinDeltaLabel => '金币变动 (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive => '删除此审核归档记录？';
+
+  @override
+  String get webAdminConfirmDeleteReport => '永久删除此举报（服务器端将进行审计记录）？';
+
+  @override
+  String get webAdminCreateMarathonTitle => '创建写作马拉松活动';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg => '确定要永久移除此商店礼包吗？';
+
+  @override
+  String get webAdminDeleteRetryTitle => '删除重试队列项';
+
+  @override
+  String get webAdminEditorPickAdded => '已将故事添加到编辑精选。';
+
+  @override
+  String get webAdminEditorPickRemoved => '已将故事从编辑精选中移除。';
+
+  @override
+  String get webAdminEditorPickReordered => '编辑精选顺序已保存。';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => '各语言编辑精选';
+
+  @override
+  String get webAdminForceUpdateToggle => '强制更新 (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => '检查队列';
+
+  @override
+  String get webAdminLaunchMarathonBtn => '创建马拉松活动';
+
+  @override
+  String get webAdminLoadReadingListsBtn => '加载书单';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return '写作马拉松活动已创建（$id）。';
+  }
+
+  @override
+  String get webAdminMarathonsTab => '马拉松';
+
+  @override
+  String get webAdminMigrateClubsBtn => '迁移读书俱乐部';
+
+  @override
+  String get webAdminModerationNote => '备注';
+
+  @override
+  String get webAdminModerationNotePlaceholder => '可选审核备注 / 警告原因...';
+
+  @override
+  String get webAdminNoEditorPicksForLang => '该语言尚未配置编辑精选故事 ID。';
+
+  @override
+  String get webAdminNoTargetUserErr => '此举报中未找到目标用户的 UID。';
+
+  @override
+  String get webAdminPackageUpdated => '金币礼包已更新。';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder => '粘贴要添加的故事 ID...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      '要触发服务器端可调用函数 migratePrivateProfileData 吗？';
+
+  @override
+  String get webAdminPiiMigrationDone => '私密个人身份信息（PII）迁移已在服务器端完成。';
+
+  @override
+  String get webAdminPiiMigrationTitle => '迁移私密资料 PII';
+
+  @override
+  String get webAdminPushRetryQueueLabel => '推送重试队列';
+
+  @override
+  String get webAdminQuickFinanceDesc => '审批提现、查看商店销售与经济数据';
+
+  @override
+  String get webAdminQuickLiveSupportDesc => '认领并处理来自读者与作者的客服工单';
+
+  @override
+  String get webAdminReconciliationNetLabel => '记录总收入（商店销售 + 购买）减去已支付及待支付款项：';
+
+  @override
+  String get webAdminReconciliationTab => '财务对账';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => '拒绝原因（选填）';
+
+  @override
+  String get webAdminRemoteVersionTitle => '应用版本与强制更新开关';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Firestore 规则已锁定对 notification_retry_queue 的直接删除（由服务器管理的队列）。';
+
+  @override
+  String get webAdminRetryDispatchedFallback => '直接写入队列已被服务器锁定；已向用户发送新的推送通知。';
+
+  @override
+  String get webAdminRetryQueueServerManaged => '重试队列由服务器管理（每 30 分钟自动处理一次）。';
+
+  @override
+  String get webAdminRetryQueueTab => '推送重试队列 (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg => '队列项已安排重新尝试。';
+
+  @override
+  String get webAdminRunMigrationBtn => '运行迁移';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder => '按标题或 ID 搜索服务器上的故事...';
+
+  @override
+  String get webAdminSelfActionBlocked => '你不能封禁自己的账户。';
+
+  @override
+  String get webAdminServerCallablesTitle => '服务器端迁移可调用函数（Super Admin）';
+
+  @override
+  String get webAdminSuspendDuration => '停用时长';
+
+  @override
+  String get webAdminSystemLogsTab => '系统日志 (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder => '转账 / 收据参考号（选填）';
+
+  @override
+  String get webAdminUserBannedMsg => '用户已永久封禁，举报已处理。';
+
+  @override
+  String get webAdminUserWarnedMsg => '警告已发送给用户并记录在案。';
+
+  @override
+  String get webAdminVersionConfigSaved => '应用版本与 mustUpdate 配置已保存。';
+
+  @override
+  String get webAdminWarnUserBtn => '警告用户';
+
+  @override
+  String get webBlockedProfileDesc => '你目前无法查看此个人主页。';
+
+  @override
+  String get webCoinStoreTab => '金币商店';
+
+  @override
+  String get webDailyViewsTitle => '30 天数据趋势';
+
+  @override
+  String get webDeletedAccountDesc => '此 Codex 账户已不再活跃。';
+
+  @override
+  String get webExploreStoriesCta => '探索故事';
+
+  @override
+  String get webLibraryLoginPrompt => '登录以在所有设备上同步你收藏的故事、书单和阅读进度。';
+
+  @override
+  String get webLoadError => '无法加载你的书库，请重试。';
+
+  @override
+  String get webLockedRoomBadge => '加密房间';
+
+  @override
+  String get webNoChaptersYet => '暂无章节遥测数据。';
+
+  @override
+  String get webPrivateListNotice => '该书单为私密状态或已不可用。请以拥有者身份登录查看私密书单。';
+
+  @override
+  String get webResetSearchBtn => '重置搜索';
+
+  @override
+  String get webRoomAccessDenied => '访问被拒绝，或你已被该俱乐部封禁。';
+
+  @override
+  String get webRoomNotFound => '未找到该房间。';
+
+  @override
+  String get webRoomUnlocked => '房间已解锁！';
+
+  @override
+  String get webRoomVerifyFailed => '无法验证密码，请重试。';
+
+  @override
+  String get webSubBenefitBadge => '评论与俱乐部中的专属订阅支持者徽章。';
+
+  @override
+  String get webSubBenefitEarlyAccess => '即时阅读订阅专享与抢先体验章节。';
+
+  @override
+  String get webSubBenefitSupport => '直接支持作者';
+
+  @override
+  String get wrappedNotEnoughData => '阅读一个故事即可解锁你的 Codex Wrapped！';
+
+  @override
+  String get writeYourScript => '在此撰写或粘贴你的章节正文...';
+
+  @override
+  String get writer => '已写';
+
+  @override
+  String get yourRank => '你的排名';
+
+  @override
+  String get getCoins => '获取金币';
+
+  @override
+  String get webAudioPlaybackError => '无法播放音频片段。';
+
+  @override
+  String get webBoostCodySubtitle => '在发现推荐流中将你的引语推至更靠前的位置。';
+
+  @override
+  String get webBoostShort => '推广';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return '你的 Cody 现已获得 $duration 的推广！';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody 已删除。';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return '故事作者：$author';
+  }
+
+  @override
+  String get webLoadMoreFailed => '无法加载更多 Cody。';
+
+  @override
+  String get webNoCodysInFilter => '暂无符合此筛选条件的 Cody。';
+
+  @override
+  String get webPauseAudioCody => '暂停音频';
+
+  @override
+  String get webPlayAudioCody => '收听语音 Cody';
+
+  @override
+  String get webTipShort => '打赏';
+
+  @override
+  String get worldAddBonusLoreBtn => '添加额外设定集';
+
+  @override
+  String get worldBonusLoreContentRequired => '独家幕后笔记、删减片段或隐藏世界观设定 *';
+
+  @override
+  String get worldBonusLoreDeleted => '额外设定条目已删除。';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      '作者的幕后笔记、删减片段及隐藏世界观设定仅限作者订阅者、Codex PRO 会员和 Lore Pass 持有者专享。';
+
+  @override
+  String get worldBonusLoreLockedTitle => '独家额外设定';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass 价格（5–25 金币）';
+
+  @override
+  String get worldBonusLoreSaved => '额外设定条目已保存。';
+
+  @override
+  String get worldBonusLoreTierBadge => '订阅者 · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => '标题 *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return '第 $chapter+ 章';
+  }
+
+  @override
+  String get worldCharDeleted => '角色已删除。';
+
+  @override
+  String get worldEditBonusLoreTitle => '编辑额外设定';
+
+  @override
+  String get worldHideSpoilerBtn => '隐藏剧透';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price 金币';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => '无法解锁 Lore Pass。';
+
+  @override
+  String get worldLorePassUnlockedMsg => 'Lore Pass 已解锁！你现在可以查看独家设定内容。';
+
+  @override
+  String get worldNewBonusLoreTitle => '新建额外设定';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      '暂无额外设定。为订阅者和 Lore Pass 持有者发布幕后笔记吧！';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty => '作者尚未发布任何额外设定。';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return '进度：第 $chapter 章';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => '刷新权限';
+
+  @override
+  String get worldRevealSpoilerBtn => '查看剧透';
+
+  @override
+  String get worldSignInToUnlockLore => '登录以解锁 Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint => '留空或填 0 可立即向所有读者显示。';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return '防剧透保护 · 第 $chapter 章';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return '解锁 Lore Pass（$price 金币）';
+  }
+
+  @override
+  String get worldUnlockingLorePass => '正在解锁...';
+
+  @override
+  String get foundingAuthorBadge => '经过验证的创始作者';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return '创始作者#$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => '创始作者申请';
+
+  @override
+  String get foundingAuthorMenuSub => '前 100 · 0% 佣金';
+
+  @override
+  String get foundingAuthorHeroEyebrow => '前 100 位作者计划';
+
+  @override
+  String get foundingAuthorHeroTitle => '成为经过验证的创始作者';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      '加入 Codex 的前 100 位经过验证的作者。以 0% 的 Codex 平台佣金保留 100% 的店后和税净收入，享受无广告的体验，并在您的个人资料上带有永久的创始作者印章。';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining 或 $max 插槽左侧';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max 已验证';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle => '100 位创始作者名额已全部满';
+
+  @override
+  String get foundingAuthorSlotsFullDesc => '感谢您的关注。全部 100 个创始作者名额均已被认领。';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex 平台费用';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      '扣除强制商店（Apple/Google）和法定税后，剩余净收入的 100% 归您所有。';
+
+  @override
+  String get foundingAuthorBenefitAdFree => '无广告体验';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc => '在移动设备和网络上阅读和写作，完全没有广告。';
+
+  @override
+  String get foundingAuthorBenefitBadge => '经过验证的创始印章 (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      '在您的个人资料和故事中佩戴带有编号的金色创始作者徽章，让您脱颖而出。';
+
+  @override
+  String get foundingAuthorStepToggleTitle => '申请成为创始作者（前 100 名）';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '扣除商店/税费、无广告体验和经过验证的创始作者徽章后，平台佣金为 0%。';
+
+  @override
+  String get foundingAuthorFieldBooksLabel => '以前写过的书/故事 *';
+
+  @override
+  String get foundingAuthorFieldBooksHint => '列出您已出版或正在出版的书籍/小说的标题...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => '社交媒体帐户 *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram、X、TikTok、YouTube 或网站链接（每行一个或以逗号分隔）';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel => '您的书籍发布的平台 *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint => '其他平台或发布商名称（可选）';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel => '印刷书籍销售链接（如果以印刷形式出版）';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://...（亚马逊、Kitapyurdu、D&R、Barnes & Noble 等）';
+
+  @override
+  String get foundingAuthorFieldNoteLabel => '简短的作者简介/注释（可选）';
+
+  @override
+  String get foundingAuthorFieldNoteHint => '向编辑团队简要介绍一下您的写作历程......';
+
+  @override
+  String get foundingAuthorSubmitBtn => '提交创始作者申请';
+
+  @override
+  String get foundingAuthorReapplyBtn => '更新并重新提交申请';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      '您的创始作者申请已收到！我们的编辑团队将审核并验证您的详细信息。';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => '申请正在审核中';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      '我们的编辑团队正在验证您的图书、社交链接和出版历史。审核后您将收到通知。';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle => '您是经过验证的创始作者！';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return '欢迎来到建国 100 强 (#$num)。您的 0% Codex 平台佣金、无广告访问权限和创始作者徽章均已激活。';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => '申请未获批准';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc => '您可以更新您的验证链接并在插槽保持开放状态时再次申请。';
+
+  @override
+  String get foundingAuthorValidationBooks => '请输入至少一本书或故事的标题。';
+
+  @override
+  String get foundingAuthorValidationSocials => '请输入至少一个社交媒体帐户。';
+
+  @override
+  String get foundingAuthorValidationPlatforms => '请选择或输入至少一个发布平台。';
+
+  @override
+  String get foundingAuthorValidationUrl => '销售链接必须以 https:// 或 http:// 开头';
+
+  @override
+  String get foundingAuthorAdminTabTitle => '创始作者';
+
+  @override
+  String get foundingAuthorAdminEmpty => '此过滤器中没有创始作者申请。';
+
+  @override
+  String get foundingAuthorAdminApprove => '验证并批准';
+
+  @override
+  String get foundingAuthorAdminReject => '拒绝';
+
+  @override
+  String get foundingAuthorAdminRevoke => '撤销状态';
+
+  @override
+  String get foundingAuthorAdminRejectHint => '向申请人显示的可选原因...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      '批准该作者作为经过验证的创始作者？他们将获得永久插槽（满分 100 个）、0% Codex 平台佣金和无广告访问权限。';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke => '撤销该用户的创始作者身份并释放其位置？';
+
+  @override
+  String get walletV3Eyebrow => '作者财务和收益';
+
+  @override
+  String get walletV3Title => '作者钱包';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return '创始人 #$num · 0% 平台费用';
+  }
+
+  @override
+  String get walletV3StandardRatePill => '标准·70% 作者份额';
+
+  @override
+  String get walletV3WithdrawableLabel => '可提取净余额';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return '最低支付目标：$target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => '准备撤回';
+
+  @override
+  String get walletV3WithdrawCta => '请求付款';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return '创始作者优势：您在Codex平台上节省了$amount的费用！';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => '终生净收益';
+
+  @override
+  String get walletV3StatPendingEscrow => '待付款';
+
+  @override
+  String get walletV3StatPaidOut => '总支出';
+
+  @override
+  String get walletV3StatReaderCoins => '读者钱包';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid 付费 · $bonus 奖金';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => '透明的单位经济效益';
+
+  @override
+  String get walletV3UnitEconomicsTr => 'TR 商店：1 个硬币 = 3.00 ₺ → 邮局/税净额 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      '全球商店：1 个硬币 = 0.25 美元 → 商店后/税净额 0.145 美元';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      '作为经过验证的创始作者，Codex 收取 0% 的平台费用。在扣除强制性 Apple/Google 商店佣金和法定税费后，100% 的净收益归您所有。';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      '扣除强制性 Apple/Google 商店佣金和法定税费后，净收益的 70% 归作者所有，30% 支付 Codex 平台费用。 0% 额外提款费。';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => '终身收入明细';
+
+  @override
+  String get walletV3CatSales => '章节和故事销售';
+
+  @override
+  String get walletV3CatSubs => '作家订阅';
+
+  @override
+  String get walletV3CatTips => '提示与赞助';
+
+  @override
+  String get walletV3CatCoAuthor => '合著者股份';
+
+  @override
+  String get walletV3CatLegacy => 'v3 之前的锁定余额';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return '读卡器来源组合：TR $trAmt·全球美元 $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => '付款请求';
+
+  @override
+  String get walletV3LedgerTitle => '交易账本';
+
+  @override
+  String get walletV3FilterAll => '全部';
+
+  @override
+  String get walletV3FilterSales => '销售';
+
+  @override
+  String get walletV3FilterSubs => '订阅';
+
+  @override
+  String get walletV3FilterTips => '温馨提示';
+
+  @override
+  String get walletV3FilterPayouts => '支出';
+
+  @override
+  String get walletV3OriginTr => 'TR池';
+
+  @override
+  String get walletV3OriginUsd => '全球美元';
+
+  @override
+  String get walletV3OriginBonus => '奖金';
+
+  @override
+  String get walletV3OriginMixed => '混合';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex 费用';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex费用（$pct%）：-$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => '最大';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise 电子邮件、PayPal 电子邮件或 SWIFT / IBAN 详细信息';
+
+  @override
+  String get walletV3CancelRequest => '取消请求';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return '转账编号：$ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger => '尚无符合此过滤器的金融交易。';
 }

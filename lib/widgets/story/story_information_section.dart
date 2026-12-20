@@ -124,7 +124,7 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                             color: badgeAccent, size: 15),
                         const SizedBox(width: 6),
                         Text(
-                          l10n.about.toUpperCase(),
+                          folioUpper(context, l10n.about),
                           style: FolioTypography.mono(
                             color: t.inkMuted,
                             letterSpacing: 1.0,
@@ -198,7 +198,7 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  l10n.characters.toUpperCase(),
+                  folioUpper(context, l10n.characters),
                   style: FolioTypography.mono(
                     color: t.inkMuted,
                     letterSpacing: 1.2,
@@ -363,7 +363,7 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.exploreStoryWorld.toUpperCase(),
+                      folioUpper(context, l10n.exploreStoryWorld),
                       style: FolioTypography.mono(
                         color: t.signalCoral,
                         letterSpacing: 1.0,

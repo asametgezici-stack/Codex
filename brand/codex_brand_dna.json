@@ -1,0 +1,121 @@
+{
+  "name": "Codex - Read & Write",
+  "handle": "@codex_read_write",
+  "website": "https://codexstories.com",
+  "aesthetic_overview": "Nocturnal, atmospheric literary visual identity pairing deep midnight charcoal surfaces (#0E1017) with luminous Codex orange light trails (#F97316), glowing burnt amber embers (#EA580C), and warm ivory parchment pages (#FAF7F2). Seamless dual-theme product experience supporting both system preference and manual switching between Midnight Charcoal (dark) and Warm Ivory Parchment (light).",
+  "colors": {
+    "background": {
+      "name": "Midnight Charcoal",
+      "hex": "#0E1017"
+    },
+    "primary": {
+      "name": "Codex Orange",
+      "hex": "#F97316"
+    },
+    "accent": {
+      "name": "Burnt Amber",
+      "hex": "#EA580C"
+    },
+    "secondary": {
+      "name": "Warm Ivory Parchment",
+      "hex": "#FAF7F2"
+    },
+    "ui_dark": {
+      "canvas": "#0E1017",
+      "surface_card": "#161923",
+      "surface_elevated": "#202433",
+      "border_subtle": "#2C3245",
+      "ink_primary": "#FAF7F2",
+      "ink_secondary": "#B2B7C4",
+      "ink_muted": "#72788A",
+      "primary": "#F97316",
+      "accent": "#EA580C",
+      "secondary_info": "#3FA7B8"
+    },
+    "ui_light": {
+      "canvas": "#FAF7F2",
+      "surface_card": "#FFFFFF",
+      "surface_elevated": "#F2ECE2",
+      "border_subtle": "#E2D9C9",
+      "ink_primary": "#0E1017",
+      "ink_secondary": "#4B4E59",
+      "ink_muted": "#7E818C",
+      "primary": "#EA580C",
+      "accent": "#F97316",
+      "secondary_info": "#0E4D64"
+    }
+  },
+  "typography": {
+    "heading": {
+      "font_family": "Playfair Display",
+      "weight": "700"
+    },
+    "body": {
+      "font_family": "Inter",
+      "weight": "500"
+    },
+    "mono": {
+      "font_family": "JetBrains Mono",
+      "weight": "600"
+    }
+  },
+  "theme_mode": {
+    "default": "system",
+    "modes": ["system", "dark", "light"]
+  },
+  "platform_pillars": [
+    "60-language reading, writing & global literary community (Android, iOS & codexstories.com)",
+    "Three immersive formats: Written Novels & Serials, Interactive Branching Stories, and Audio Stories",
+    "Complete Writer Studio with Scheduled Publishing, Co-Authoring, Writing Streaks & Reader Analytics",
+    "Quote Studio for creating shareable literary cards from any story",
+    "Book Clubs, Discussions, Story Teasers, Live Reading/Audio Rooms & Reading Challenges",
+    "Built-in 13-17 Youth Safety protections, private follow lists & automated moderation"
+  ],
+  "do": [
+    "Place the official Codex logo as a clean, small flat 2D mark in the bottom-right corner with generous negative space",
+    "Use deep midnight charcoal (#0E1017) as the primary nocturnal backdrop with high-contrast chiaroscuro rim lighting, and warm ivory parchment (#FAF7F2) for daylight editorial surfaces",
+    "Pair bold off-white serif headlines (Playfair Display 700, #FAF7F2) with crisp Codex orange sans-serif accents (Inter 500, #F97316 / #EA580C) in clean negative space",
+    "Incorporate glowing orange light ribbons, wax seals, bookmarks, fountain-pen nibs, or acoustic waves to connect reading, writing, and audio storytelling"
+  ],
+  "dont": [
+    "Do not distort, recolor, or turn the flat 2D Codex logo into a 3D scene prop or creature",
+    "Do not render mockups, device frames, borders, or drop shadows around full-bleed campaign assets",
+    "Do not clutter text areas or invent unverified taglines, prices, or contact details"
+  ],
+  "reference_assets": [
+    {
+      "display_name": "Codex Logo",
+      "role": "logo",
+      "placement": "bottom-right corner",
+      "path": "assets/images/logo1.png"
+    },
+    {
+      "display_name": "Codex Store Bespoke Emblems",
+      "role": "store_icons",
+      "paths": [
+        "assets/images/store/codex_balance.png",
+        "assets/images/store/coin_50.png",
+        "assets/images/store/coin_100.png",
+        "assets/images/store/coin_500.png",
+        "assets/images/store/coin_1000.png",
+        "assets/images/store/codex_premium.png"
+      ]
+    },
+    {
+      "display_name": "Codex Wrapped Orrery Reference",
+      "role": "style_reference"
+    },
+    {
+      "display_name": "Story Teasers Wax Seal Reference",
+      "role": "style_reference"
+    },
+    {
+      "display_name": "Podcast Studio Microphone Reference",
+      "role": "style_reference"
+    },
+    {
+      "display_name": "Reading Challenges Compass Reference",
+      "role": "style_reference"
+    }
+  ]
+}

@@ -6,12 +6,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/voice_note_service.dart';
 
 import 'coin_store_screen.dart';
 import 'create_teaser_screen.dart';
+import 'quote_studio_screen.dart';
 import '../services/notification_service.dart';
 import '../services/smart_retention_notification_service.dart';
 import '../services/ad_helper.dart';
@@ -23,6 +24,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/story/tip_dialog.dart';
 import '../services/reading_activity_service.dart';
 import '../services/reading_habit_service.dart';
+import '../services/age_eligibility_service.dart';
 import '../services/home_widget_service.dart';
 
 import '../widgets/reading/chapter_locked_view.dart';
@@ -32,7 +34,6 @@ import '../widgets/reading/comments_bottom_sheet.dart';
 import '../widgets/reading/paragraph_with_comments.dart';
 import '../utils/co_author_helper.dart';
 import '../utils/micro_interaction_helper.dart';
-import '../widgets/reading/quote_share_dialog.dart';
 import '../widgets/discussion/create_post_sheet.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,9 +47,20 @@ import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/reading/story_choice_poll_widget.dart';
+import '../widgets/common/report_content_dialog.dart';
 import '../widgets/reading/smart_auto_scroll_controller.dart';
 
-enum ReadingTheme { light, dark, sepia, paper, sakura, lavender, mint, peach, berry }
+enum ReadingTheme {
+  light,
+  dark,
+  sepia,
+  paper,
+  sakura,
+  lavender,
+  mint,
+  peach,
+  berry
+}
 
 class ReadingScreen extends ConsumerStatefulWidget {
   final String storyTitle;
@@ -64,6 +76,7 @@ class ReadingScreen extends ConsumerStatefulWidget {
   final String? authorNoteAudioUrl;
   final List<DocumentSnapshot>?
       preloadedChapters; // OPTIMIZATION: reuse chapter list
+  final bool isAdminModerationPreview;
 
   const ReadingScreen({
     super.key,
@@ -79,6 +92,7 @@ class ReadingScreen extends ConsumerStatefulWidget {
     this.initialAction,
     this.authorNoteAudioUrl,
     this.preloadedChapters,
+    this.isAdminModerationPreview = false,
   });
 
   @override
@@ -88,6 +102,7 @@ class ReadingScreen extends ConsumerStatefulWidget {
 class _ReadingScreenState extends ConsumerState<ReadingScreen>
     with TickerProviderStateMixin {
   bool _isInitialized = false;
+  bool _isMatureContentBlocked = false;
   // Görünüm Ayarları
   double _fontSize = 20.0;
   ReadingTheme _activeTheme = ReadingTheme.paper;
@@ -129,7 +144,6 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   // TTS & Veri
   final TtsService _ttsService = TtsService();
   final VoiceNoteService _authorVoiceNoteService = VoiceNoteService();
-  final TextEditingController _commentController = TextEditingController();
   List<DocumentSnapshot> _allChapters = [];
   DateTime? _startTime;
 
@@ -152,6 +166,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   // Wattpad tarzı inline yorumlar
   Map<int, int> _paragraphCommentCounts = {};
   String? _selectedQuote;
+  final ValueNotifier<({String text, int paragraphIndex})?> _selectionNotifier =
+      ValueNotifier<({String text, int paragraphIndex})?>(null);
   String _selectedTtsLanguage = "tr-TR";
   String? _cachedFullText;
   final ValueNotifier<double> _scrollProgressNotifier = ValueNotifier(0.0);
@@ -196,7 +212,6 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -212,7 +227,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         premiumProvider,
         (previous, next) {
           if (!mounted) return;
-          if (next.isActive) {
+          if (next.isAdFree) {
             _cancelAdSdkListener?.call();
             _cancelAdSdkListener = null;
             _interstitialAd?.dispose();
@@ -238,9 +253,32 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isInitialized) {
-      _initAppFlowyController();
       _isInitialized = true;
+      _initializeReaderWithAgeCheck();
     }
+  }
+
+  Future<void> _initializeReaderWithAgeCheck() async {
+    if (!widget.isAdminModerationPreview) {
+      try {
+        final storyDoc = await FirebaseFirestore.instance
+            .collection('stories')
+            .doc(widget.storyId)
+            .get()
+            .timeout(const Duration(seconds: 4));
+        final storyData = storyDoc.data() ?? {};
+        if (AgeEligibilityService.isMatureStory(storyData) &&
+            !(await AgeEligibilityService.canAccessMatureContent(
+              currentUserId,
+            ))) {
+          if (mounted) setState(() => _isMatureContentBlocked = true);
+          return;
+        }
+      } catch (e) {
+        debugPrint('Mature-content age check unavailable: $e');
+      }
+    }
+    await _initAppFlowyController();
   }
 
   void _onScroll() {
@@ -255,25 +293,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     }
   }
 
-  // OPTIMIZED: One-time get instead of realtime stream
+  // BILLING-SAFE: Shares ONE capped query with the unified comments sheet (zero double reads!)
   void _loadCommentCounts() async {
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .collection('chapters')
-          .doc(widget.chapterId)
-          .collection('inline_comments')
-          .get();
-      final counts = <int, int>{};
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        final paragraphIndex = data['paragraphIndex'] as int?;
-        if (paragraphIndex != null) {
-          counts[paragraphIndex] = (counts[paragraphIndex] ?? 0) + 1;
-        }
+      final feed = await ChapterCommentsCache.fetchInitial(
+        widget.storyId,
+        widget.chapterId,
+      );
+      final counts = ChapterCommentsCache.computeParagraphCounts(feed.items);
+      if (mounted) {
+        setState(() {
+          _paragraphCommentCounts = counts;
+          if (_localCommentsCount < feed.items.length) {
+            _localCommentsCount = feed.items.length;
+          }
+        });
       }
-      if (mounted) setState(() => _paragraphCommentCounts = counts);
     } catch (e) {
       debugPrint('Comment counts error: $e');
     }
@@ -305,7 +340,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _ttsService.dispose();
     _authorVoiceNoteService.dispose();
     _ttsHighlightNotifier.dispose();
-    _commentController.dispose();
+    _selectionNotifier.dispose();
     _editorState?.dispose();
     _editorState = null;
     _scrollProgressNotifier.dispose();
@@ -370,7 +405,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   void _onFocusTimerComplete() {
     _stopFocusTimer();
-    
+
     // Award XP
     XpService().awardXp(XpAction.focusReading);
 
@@ -378,34 +413,45 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     MicroInteractionHelper.triggerHaptic();
 
     // Show congratulations
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) {
+        final t = context.folio;
         return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF14142B) : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: t.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: t.borderSubtle),
+          ),
           title: Row(
             children: [
-              const Icon(Icons.stars_rounded, color: Colors.orange, size: 28),
+              Icon(Icons.stars_rounded, color: t.signalCoral, size: 26),
               const SizedBox(width: 8),
-              Text(
-                l10n.focusModeCongrats,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  l10n.focusModeCongrats,
+                  style: FolioTypography.display(
+                    fontSize: 17,
+                    color: t.inkPrimary,
+                  ),
+                ),
               ),
             ],
           ),
           content: Text(
             l10n.focusModeComplete,
-            style: GoogleFonts.outfit(fontSize: 15),
+            style: FolioTypography.body(fontSize: 14.5, color: t.inkSecondary),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
                 l10n.focusModeClose,
-                style: GoogleFonts.outfit(color: Colors.orange, fontWeight: FontWeight.bold),
+                style: FolioTypography.body(
+                  color: t.signalCoral,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -421,20 +467,26 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   void _showFocusTimerDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final t = context.folio;
             return AlertDialog(
-              backgroundColor: isDark ? const Color(0xFF14142B) : Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              backgroundColor: t.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: t.borderSubtle),
+              ),
               title: Center(
                 child: Text(
                   l10n.focusModeTitle,
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                  style: FolioTypography.display(
+                    fontSize: 18,
+                    color: t.inkPrimary,
+                  ),
                 ),
               ),
               content: Column(
@@ -443,37 +495,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                   if (!_isTimerActive) ...[
                     Text(
                       l10n.focusModeDescription,
-                      style: GoogleFonts.outfit(fontSize: 14, color: isDark ? Colors.white60 : Colors.black54),
+                      style: FolioTypography.body(
+                        fontSize: 13.5,
+                        color: t.inkSecondary,
+                      ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    const SizedBox(height: 22),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
                       children: [
                         _focusDurationButton(15, setDialogState),
                         _focusDurationButton(25, setDialogState),
                         _focusDurationButton(45, setDialogState),
                       ],
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          _startFocusTimer(10); // 10 seconds for testing
-                        });
-                        Navigator.pop(ctx);
-                        _showFocusTimerDialog(); // reopen to show active countdown
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey.shade700,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      ),
-                      child: Text(
-                        l10n.focusModeTestLabel,
-                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
                     ),
                   ] else ...[
                     // Circular progress countdown
@@ -487,17 +524,18 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                             value: _focusInitialSeconds > 0
                                 ? _focusRemainingSeconds / _focusInitialSeconds
                                 : 0,
-                            strokeWidth: 8,
-                            backgroundColor: isDark ? Colors.white10 : Colors.grey.shade200,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
+                            strokeWidth: 7,
+                            backgroundColor: t.surfaceElevated,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(t.signalCoral),
                           ),
                         ),
                         Text(
                           _formatFocusTime(_focusRemainingSeconds),
-                          style: GoogleFonts.outfit(
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
+                          style: FolioTypography.mono(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkPrimary,
                           ),
                         ),
                       ],
@@ -517,11 +555,18 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                             });
                             setDialogState(() {});
                           },
-                          icon: Icon(_isTimerPaused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-                          label: Text(_isTimerPaused ? l10n.focusModeResume : l10n.focusModePause),
+                          icon: Icon(_isTimerPaused
+                              ? Icons.play_arrow_rounded
+                              : Icons.pause_rounded),
+                          label: Text(_isTimerPaused
+                              ? l10n.focusModeResume
+                              : l10n.focusModePause),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
+                            backgroundColor: t.signalCoral,
                             foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                         OutlinedButton.icon(
@@ -531,10 +576,16 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                             });
                             Navigator.pop(ctx);
                           },
-                          icon: const Icon(Icons.stop_rounded, color: Colors.redAccent),
-                          label: Text(l10n.focusModeStop, style: const TextStyle(color: Colors.redAccent)),
+                          icon: Icon(Icons.stop_rounded, color: t.statusDanger),
+                          label: Text(
+                            l10n.focusModeStop,
+                            style: TextStyle(color: t.statusDanger),
+                          ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.redAccent),
+                            side: BorderSide(color: t.statusDanger),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                       ],
@@ -548,7 +599,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                     onPressed: () => Navigator.pop(ctx),
                     child: Text(
                       l10n.focusModeClose,
-                      style: GoogleFonts.outfit(color: Colors.grey),
+                      style: FolioTypography.body(color: t.inkMuted),
                     ),
                   ),
               ],
@@ -559,8 +610,10 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
-  Widget _focusDurationButton(int minutes, void Function(void Function()) setDialogState) {
+  Widget _focusDurationButton(
+      int minutes, void Function(void Function()) setDialogState) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return ElevatedButton(
       onPressed: () {
         setState(() {
@@ -569,14 +622,19 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         setDialogState(() {});
       },
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.orange,
+        backgroundColor: t.signalCoral,
         foregroundColor: Colors.white,
+        elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
       child: Text(
         l10n.focusModeMinutes(minutes),
-        style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
+        style: FolioTypography.mono(
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -778,7 +836,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             .get();
         final data = chapterDoc.data();
         if (data != null) {
-          if (data['authorId'] is String && (data['authorId'] as String).isNotEmpty) {
+          if (data['authorId'] is String &&
+              (data['authorId'] as String).isNotEmpty) {
             _chapterAuthorId = data['authorId'] as String;
           }
           if (data['paragraphAuthors'] is List) {
@@ -790,7 +849,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         final bool hasPrivateContent =
             data?['hasPrivateContent'] == true || data?['isPaidLocked'] == true;
         if (chapterDoc.exists &&
-            (remoteContent == null || remoteContent.toString().trim().isEmpty) &&
+            (remoteContent == null ||
+                remoteContent.toString().trim().isEmpty) &&
             hasPrivateContent &&
             !_isLocked) {
           try {
@@ -802,7 +862,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             remoteContent = pData?['content'];
             if (pData?['paragraphAuthors'] is List) {
               _paragraphAuthors = List<String>.from(
-                  (pData!['paragraphAuthors'] as List).map((e) => e.toString()));
+                  (pData!['paragraphAuthors'] as List)
+                      .map((e) => e.toString()));
             }
           } catch (_) {
             try {
@@ -816,7 +877,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               remoteContent = resMap?['content'];
               if (resMap?['paragraphAuthors'] is List) {
                 _paragraphAuthors = List<String>.from(
-                    (resMap!['paragraphAuthors'] as List).map((e) => e.toString()));
+                    (resMap!['paragraphAuthors'] as List)
+                        .map((e) => e.toString()));
               }
               if (resMap?['authorId'] is String &&
                   (resMap!['authorId'] as String).isNotEmpty) {
@@ -975,7 +1037,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       bool isOriginal = data['isOriginal'] ?? false;
       int freeChapters = data['freeChapters'] ?? 3;
       final int customChapterPrice = data['customChapterPrice'] ?? 5;
-      
+
       // Fetch current reader's profile to extract gender and birthDate for analytics
       String? readerGender;
       String? readerAgeGroup;
@@ -984,21 +1046,27 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             .collection('users')
             .doc(currentUserId)
             .get();
-            
+
         if (readerDoc.exists) {
           final rData = readerDoc.data();
           if (rData != null) {
             // 1. Get gender
             final dbGender = rData['gender'] as String?;
-            if (dbGender == 'Kadın') readerGender = 'female';
-            else if (dbGender == 'Erkek') readerGender = 'male';
-            else readerGender = 'other';
-            
+            if (dbGender == 'Kadın')
+              readerGender = 'female';
+            else if (dbGender == 'Erkek')
+              readerGender = 'male';
+            else
+              readerGender = 'other';
+
             // 2. Calculate age group
             final age = (rData['age'] as num?)?.toInt();
-            if (age != null && age >= 13 && age <= 17) readerAgeGroup = '13-17';
-            else if (age != null && age >= 18 && age <= 24) readerAgeGroup = '18-24';
-            else if (age != null && age >= 25 && age <= 34) readerAgeGroup = '25-34';
+            if (age != null && age >= 13 && age <= 17)
+              readerAgeGroup = '13-17';
+            else if (age != null && age >= 18 && age <= 24)
+              readerAgeGroup = '18-24';
+            else if (age != null && age >= 25 && age <= 34)
+              readerAgeGroup = '25-34';
             else if (age != null && age >= 35) readerAgeGroup = '35+';
           }
         }
@@ -1096,14 +1164,16 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       'stats.views': FieldValue.increment(1),
       'stats.totalReadSeconds': FieldValue.increment(60),
     };
-    
+
     if (_readerGender != null) {
-      storyUpdates['demographics.gender.$_readerGender'] = FieldValue.increment(1);
+      storyUpdates['demographics.gender.$_readerGender'] =
+          FieldValue.increment(1);
     }
     if (_readerAgeGroup != null) {
-      storyUpdates['demographics.age.$_readerAgeGroup'] = FieldValue.increment(1);
+      storyUpdates['demographics.age.$_readerAgeGroup'] =
+          FieldValue.increment(1);
     }
-    
+
     firestore.collection('stories').doc(widget.storyId).update(storyUpdates);
 
     // 2. Update author stats (best-effort fallback; cross-user rules forbid client stats writes)
@@ -1115,7 +1185,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
     // 3. Record daily read view
     final now = DateTime.now();
-    final dateStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     firestore
         .collection('stories')
         .doc(widget.storyId)
@@ -1178,7 +1249,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   // --- Aksiyonlar ---
   void _toggleLike() async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isLiked = !_isLiked;
       // OPTIMIZATION: Update local counter for immediate UI feedback
@@ -1211,7 +1282,6 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
     if (_isLiked) {
       _recordHabitSignal('like');
-      XpService().awardXp(XpAction.likeStory);
       final user = FirebaseAuth.instance.currentUser;
       final name = user?.displayName ?? l10n.anonymous;
 
@@ -1244,7 +1314,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     setState(() => _isLoading = true);
     try {
       final result =
-          await FirebaseFunctions.instance.httpsCallable('unlockChapter').call({
+          await FirebaseFunctions.instanceFor(region: 'us-central1')
+              .httpsCallable('unlockChapter')
+              .call({
         'storyId': widget.storyId,
         'chapterId': widget.chapterId,
         'authorId': widget.authorId,
@@ -1274,7 +1346,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   void _showLowBalanceDialog() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -1297,118 +1369,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             ));
   }
 
-  void _submitComment({String? quote, int? paragraphIndex}) async {
-      final l10n = AppLocalizations.of(context)!;
-    if (_commentController.text.trim().isEmpty) return;
-    XpService().awardXp(XpAction.writeComment);
-    final userDoc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(currentUserId)
-        .get();
-    final userData = userDoc.data() ?? {};
-
-    final storyRef =
-        FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
-    final chapterRef = storyRef.collection('chapters').doc(widget.chapterId);
-
-    // Inline comment ise (quote varsa) inline_comments koleksiyonuna yaz
-    if (quote != null && quote.isNotEmpty) {
-      final commentText = _commentController.text.trim();
-      final inlineCommentData = {
-        'comment': commentText,
-        'text': commentText,
-        'selection': quote,
-        'quote': quote,
-        'paragraphIndex': paragraphIndex,
-        'userId': currentUserId,
-        'userName': userData['name'] ?? l10n.userColumn,
-        'userPic': userData['profilePic'] ?? "",
-        'timestamp': FieldValue.serverTimestamp(),
-      };
-
-      await chapterRef.collection('inline_comments').add(inlineCommentData);
-      if (paragraphIndex != null && mounted) {
-        setState(() {
-          _paragraphCommentCounts[paragraphIndex] =
-              (_paragraphCommentCounts[paragraphIndex] ?? 0) + 1;
-        });
-      }
-
-      // Bildirim gönder
-      NotificationService.sendInAppNotification(
-          targetUserId: widget.authorId,
-          title: l10n.commentNotificationTitle,
-          body: l10n.quoteCommentNotificationBody(
-              userData['name'] ?? l10n.userColumn, quote),
-          type: 'inline_comment',
-          relatedId: widget.storyId,
-          chapterId: widget.chapterId,
-          data: {
-            'paragraphIndex': paragraphIndex,
-            'storyTitle': widget.storyTitle
-          });
-    } else {
-      // Normal bölüm yorumu
-      final commentData = {
-        'text': _commentController.text.trim(),
-        'userId': currentUserId,
-        'userName': userData['name'] ?? l10n.userColumn,
-        'userPic': userData['profilePic'] ?? "",
-        'createdAt': FieldValue.serverTimestamp(),
-      };
-
-      // Generate a shared ID
-      final commentId = chapterRef.collection('comments').doc().id;
-
-      // 1. Write to Chapter Subcollection
-      await chapterRef.collection('comments').doc(commentId).set(commentData);
-
-      // 2. Write to Story Subcollection (for aggregation)
-      await storyRef.collection('comments').doc(commentId).set({
-        ...commentData,
-        'chapterId': widget.chapterId,
-        'chapterTitle': widget.chapterTitle,
-      });
-
-      // 3. Update Counts
-      await chapterRef.update({'comments': FieldValue.increment(1)});
-      await storyRef.update({'stats.comments': FieldValue.increment(1)});
-
-      // Bildirim gönder (deterministik ID ile sunucu yedek tetikleyicisiyle çakışmaz)
-      NotificationService.sendInAppNotification(
-          targetUserId: widget.authorId,
-          title: l10n.commentNotificationTitle,
-          body: "${userData['name']}: ${_commentController.text.trim()}",
-          type: 'comment',
-          relatedId: widget.storyId,
-          chapterId: widget.chapterId,
-          storyTitle: widget.storyTitle,
-          notificationId: 'story_comment_$commentId');
-
-      NotificationService.handleMentions(
-        content: _commentController.text.trim(),
-        type: 'story_comment',
-        senderId: currentUserId,
-        senderName: userData['name'] ?? l10n.anonymous,
-        senderImg: userData['profilePic'],
-        relatedId: widget.storyId,
-      );
-    }
-
-    _commentController.clear();
-    if (mounted) {
-      Navigator.pop(context); // Close sheet if open
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.commentSent)));
-    }
-  }
-
   // --- Reklam ve Navigasyon Mantığı ---
 
   bool get _canServeReadingAds {
     if (kIsWeb || !AppConfig.adsEnabled) return false;
     final premiumState = ref.read(premiumProvider);
-    return !premiumState.isLoading && !premiumState.isActive;
+    return !premiumState.isLoading && !premiumState.isAdFree;
   }
 
   void _loadInterstitialAd() {
@@ -1491,7 +1457,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   void _handleNextNavigation() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     if (_nextChapterDocToNavigate != null &&
         _nextChapterIndexToNavigate != null) {
       final data = _nextChapterDocToNavigate!.data() as Map<String, dynamic>;
@@ -1548,18 +1514,39 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     }
 
     final int addedMinutes = minutes >= 0.5 ? minutes.round() : 0;
-    if (addedMinutes > 0 || finalWords > 0) {
-      FirebaseFirestore.instance.collection('users').doc(currentUserId).set({
-        'stats': {
-          if (addedMinutes > 0)
-            'total_read_minutes': FieldValue.increment(addedMinutes),
-          if (finalWords > 0) 'words': FieldValue.increment(finalWords),
-          'last_active_date': FieldValue.serverTimestamp()
-        }
-      }, SetOptions(merge: true));
+    if (seconds >= 5 || finalWords > 0) {
+      final now = DateTime.now();
+      final dateKey =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final platform = kIsWeb
+          ? 'web'
+          : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
+      final localeCode =
+          mounted ? Localizations.localeOf(context).languageCode : 'tr';
+      final totalParas = _editorState?.document.root.children.length ?? 0;
+      FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('recordChapterSession')
+          .call({
+        'storyId': widget.storyId,
+        'chapterId': widget.chapterId,
+        'chapterIndex': widget.chapterIndex,
+        'chapterTitle': widget.chapterTitle,
+        'dwellSeconds': seconds.clamp(1, 3600),
+        'wordsRead': finalWords,
+        'reachedEnd': _maxScrollProgress >= 0.85 && seconds >= 8,
+        'isFirstOpen': true,
+        'platform': platform,
+        'mode': 'text',
+        'locale': localeCode,
+        'totalParagraphs': totalParas,
+        'lastActiveParagraph':
+            ((_maxScrollProgress * totalParas).floor())
+                .clamp(0, totalParas == 0 ? 0 : totalParas - 1),
+        'dateKey': dateKey,
+      }).then((_) {}, onError: (_) {});
 
       debugPrint(
-          "📊 Stats Updated: $addedMinutes min, $finalWords words (Scroll: ${(_maxScrollProgress * 100).toInt()}%)");
+          "📊 Server Telemetry Synced: $addedMinutes min, $finalWords words (Scroll: ${(_maxScrollProgress * 100).toInt()}%)");
     }
   }
 
@@ -1604,32 +1591,73 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
-  void _showCommentsSheet() {
-    showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (ctx) => CommentsBottomSheet(
-            storyId: widget.storyId,
-            chapterId: widget.chapterId,
-            controller: _commentController,
-            onSubmit: _submitComment));
+  void _scrollToParagraph(int paragraphIndex) {
+    final ctx = _paragraphKeys[paragraphIndex]?.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 360),
+        curve: Curves.easeOutCubic,
+        alignment: 0.25,
+      );
+    }
   }
 
-  void _showInlineCommentDialog(String selectedText, [int? selectionIndex]) {
+  void _handleCommentCountChanged(int delta, int? paragraphIndex) {
+    if (!mounted) return;
+    setState(() {
+      _localCommentsCount = (_localCommentsCount + delta).clamp(0, 1000000);
+      if (paragraphIndex != null && paragraphIndex >= 0) {
+        final next =
+            ((_paragraphCommentCounts[paragraphIndex] ?? 0) + delta)
+                .clamp(0, 1000000);
+        if (next == 0) {
+          _paragraphCommentCounts.remove(paragraphIndex);
+        } else {
+          _paragraphCommentCounts[paragraphIndex] = next;
+        }
+      }
+    });
+  }
+
+  void _showCommentsSheet({
+    String? initialQuote,
+    int? initialParagraphIndex,
+    int? filterParagraphIndex,
+  }) {
+    _selectionNotifier.value = null;
     showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (ctx) => CommentsBottomSheet(
-            storyId: widget.storyId,
-            chapterId: widget.chapterId,
-            controller: _commentController,
-            onSubmit: () {
-              // Pass detailed inline info
-              _submitComment(
-                  quote: selectedText, paragraphIndex: selectionIndex);
-            }));
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => CommentsBottomSheet(
+        storyId: widget.storyId,
+        chapterId: widget.chapterId,
+        authorId: widget.authorId,
+        storyTitle: widget.storyTitle,
+        chapterTitle: widget.chapterTitle,
+        initialQuote: initialQuote,
+        initialParagraphIndex: initialParagraphIndex,
+        filterParagraphIndex: filterParagraphIndex,
+        onCommentCountChanged: _handleCommentCountChanged,
+        onJumpToParagraph: _scrollToParagraph,
+      ),
+    );
+  }
+
+  Future<void> _reportChapter() => ReportContentDialog.show(
+        context,
+        targetType: 'chapter',
+        targetId: widget.chapterId,
+        storyId: widget.storyId,
+        chapterId: widget.chapterId,
+      );
+
+  void _showInlineCommentDialog(String selectedText, [int? selectionIndex]) {
+    _showCommentsSheet(
+      initialQuote: selectedText,
+      initialParagraphIndex: selectionIndex,
+    );
   }
 
   Widget _buildAuthorVoiceNotePlayer(String url) {
@@ -1701,6 +1729,50 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMatureContentBlockedView() {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    return Scaffold(
+      backgroundColor: t.bgCanvas,
+      appBar: AppBar(
+        backgroundColor: t.bgCanvas,
+        title: Text(l10n.adultContentWarning),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: FolioBentoCard(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_rounded, size: 46, color: t.signalCoral),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.adultContentWarning,
+                  textAlign: TextAlign.center,
+                  style: FolioTypography.display(
+                    fontSize: 20,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.ageBadgeUpper('18'),
+                  style: FolioTypography.mono(
+                    fontSize: 14,
+                    color: t.signalCoral,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -1795,6 +1867,10 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   Widget build(BuildContext context) {
     if (currentUserId.isEmpty) {
       return _buildGuestBlockedView(context);
+    }
+
+    if (_isMatureContentBlocked) {
+      return _buildMatureContentBlockedView();
     }
 
     if (_isLoading) {
@@ -1910,6 +1986,91 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               child: _buildTtsFloatingOverlay(),
             ),
           ),
+        // Floating Text-Selection Action Pill (100% reliable on iOS & Android)
+        ValueListenableBuilder<({String text, int paragraphIndex})?>(
+          valueListenable: _selectionNotifier,
+          builder: (context, sel, _) {
+            if (sel == null || sel.text.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            final t = context.folio;
+            final l10n = AppLocalizations.of(context)!;
+            return Positioned(
+              bottom: 76,
+              left: 16,
+              right: 16,
+              child: Center(
+                child: Material(
+                  color: const Color(0xFF141722),
+                  elevation: 8,
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        InkWell(
+                          onTap: () => _showInlineCommentDialog(
+                              sel.text, sel.paragraphIndex),
+                          borderRadius: BorderRadius.circular(18),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: t.signalCoral,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.chat_bubble_outline_rounded,
+                                    size: 14, color: Colors.white),
+                                const SizedBox(width: 6),
+                                Text(
+                                  l10n.commentV2ActionQuoteComment,
+                                  style: FolioTypography.body(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          icon: Icon(Icons.format_quote_rounded,
+                              size: 18, color: t.signalCoral),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            final q = sel.text;
+                            _selectionNotifier.value = null;
+                            _showQuotePreview(q);
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded,
+                              size: 16, color: Colors.white70),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _selectionNotifier.value = null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
         if (_warmthLevel > 0)
           Positioned.fill(
             child: IgnorePointer(
@@ -1949,7 +2110,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   Widget _buildTtsFloatingOverlay() {
     final t = context.folio;
     final paragraphs = _getSpeakableParagraphs();
-    final curIdx = paragraphs.indexWhere((e) => e.key == _activeTtsParagraphIndex);
+    final curIdx =
+        paragraphs.indexWhere((e) => e.key == _activeTtsParagraphIndex);
     final posLabel = paragraphs.isEmpty
         ? '0/0'
         : '${(curIdx >= 0 ? curIdx : 0) + 1}/${paragraphs.length}';
@@ -2025,8 +2187,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
                 decoration: BoxDecoration(
                   color: t.contrastInk.withValues(alpha: 0.1),
-                  borderRadius:
-                      BorderRadius.circular(FolioMetrics.innerRadius),
+                  borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2128,7 +2289,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(99),
-                    border: Border.all(color: _textColor.withValues(alpha: 0.2)),
+                    border:
+                        Border.all(color: _textColor.withValues(alpha: 0.2)),
                   ),
                   child: Text(
                     _showCoAuthorColors ? l10n.hideItem : l10n.showItem,
@@ -2211,7 +2373,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     }
 
     String resolveUidForSeq(int s) {
-      if (s >= 0 && s < _paragraphAuthors.length && _paragraphAuthors[s].isNotEmpty) {
+      if (s >= 0 &&
+          s < _paragraphAuthors.length &&
+          _paragraphAuthors[s].isNotEmpty) {
         return _paragraphAuthors[s];
       }
       return _chapterAuthorId.isNotEmpty ? _chapterAuthorId : widget.authorId;
@@ -2263,47 +2427,48 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               coAuthorColor: paraAuthorColor,
               coAuthorLabel: paraAuthorLabel,
               onCommentTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => ParagraphCommentsSheet(
-                  storyId: widget.storyId,
-                  chapterId: widget.chapterId,
-                  authorId: widget.authorId,
-                  storyTitle: widget.storyTitle,
-                  chapterTitle: widget.chapterTitle,
-                  paragraphIndex: index,
-                  paragraphText: text,
-                ),
-              );
-            },
-            onSelectionComment: (selectedText, paragraphIndex) {
-              _showInlineCommentDialog(selectedText, paragraphIndex);
-            },
-            onSelectionShare: (selectedText, paragraphIndex) {
-              _showQuotePreview(selectedText);
-            },
-            onSelectionShareToCodys: (selectedText, paragraphIndex) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CreateTeaserScreen(
-                    storyId: widget.storyId,
-                    storyData: {
-                      'title': widget.storyTitle,
-                      'authorName': widget.authorName,
-                    },
-                    initialText: selectedText,
-                    storyAuthorName: widget.authorName,
+                _showCommentsSheet(
+                  initialQuote: text,
+                  initialParagraphIndex: index,
+                  filterParagraphIndex: commentCount > 0 ? index : null,
+                );
+              },
+              onSelectionComment: (selectedText, paragraphIndex) {
+                _showInlineCommentDialog(selectedText, paragraphIndex);
+              },
+              onSelectionShare: (selectedText, paragraphIndex) {
+                _selectionNotifier.value = null;
+                _showQuotePreview(selectedText);
+              },
+              onSelectionShareToCodys: (selectedText, paragraphIndex) {
+                _selectionNotifier.value = null;
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CreateTeaserScreen(
+                      storyId: widget.storyId,
+                      storyData: {
+                        'title': widget.storyTitle,
+                        'authorName': widget.authorName,
+                      },
+                      initialText: selectedText,
+                      storyAuthorName: widget.authorName,
+                    ),
                   ),
-                ),
-              );
-            },
-            onSelectionChanged: (selectedText, paragraphIndex) {
-              // OPTIMIZATION: Don't call setState during selection to avoid rebuilds
-              _selectedQuote = selectedText;
-            },
+                );
+              },
+              onSelectionChanged: (selectedText, paragraphIndex) {
+                // OPTIMIZATION: ValueNotifier updates ONLY the tiny floating pill without rebuilding reader prose!
+                _selectedQuote = selectedText;
+                final clean = selectedText?.trim() ?? '';
+                if (clean.length >= 2) {
+                  _selectionNotifier.value =
+                      (text: clean, paragraphIndex: paragraphIndex);
+                } else if (_selectionNotifier.value?.paragraphIndex ==
+                    paragraphIndex) {
+                  _selectionNotifier.value = null;
+                }
+              },
             ),
           );
         },
@@ -2346,7 +2511,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
       decoration: BoxDecoration(
         color: _bgColor,
-        border: Border(bottom: BorderSide(color: _textColor.withValues(alpha: 0.05))),
+        border: Border(
+            bottom: BorderSide(color: _textColor.withValues(alpha: 0.05))),
       ),
       child: Row(
         children: [
@@ -2361,27 +2527,59 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(widget.storyTitle,
-                    style: GoogleFonts.outfit(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    style: FolioTypography.display(
+                        fontSize: 14.5,
                         color: _textColor),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
                 Text(widget.chapterTitle,
-                    style: GoogleFonts.outfit(
-                        fontSize: 11, color: _textColor.withValues(alpha: 0.5)),
+                    style: FolioTypography.mono(
+                        fontSize: 10.5,
+                        color: _textColor.withValues(alpha: 0.55)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(
-              _isTimerActive ? Icons.timer_rounded : Icons.timer_outlined,
-              color: _isTimerActive ? Colors.orange : _textColor,
-            ),
-            tooltip: AppLocalizations.of(context)!.focusModeTooltip,
-            onPressed: () => _showFocusTimerDialog(),
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert_rounded, color: _textColor),
+            onSelected: (action) {
+              if (action == 'focus') {
+                _showFocusTimerDialog();
+              } else if (action == 'report') {
+                _reportChapter();
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'focus',
+                child: Row(
+                  children: [
+                    Icon(
+                      _isTimerActive
+                          ? Icons.timer_rounded
+                          : Icons.timer_outlined,
+                      color: _isTimerActive
+                          ? context.folio.signalCoral
+                          : _textColor,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(l10n.focusModeTooltip),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'report',
+                child: Row(
+                  children: [
+                    Icon(Icons.flag_outlined,
+                        color: context.folio.statusDanger),
+                    const SizedBox(width: 10),
+                    Text(l10n.reportPost),
+                  ],
+                ),
+              ),
+            ],
           ),
           IconButton(
             icon: Icon(Icons.text_format_rounded, color: _textColor),
@@ -2392,7 +2590,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               _showAutoScrollOverlay
                   ? Icons.remove_red_eye_rounded
                   : Icons.remove_red_eye_outlined,
-              color: _showAutoScrollOverlay ? Colors.orange : _textColor,
+              color: _showAutoScrollOverlay
+                  ? context.folio.signalCoral
+                  : _textColor,
             ),
             tooltip: l10n.ellerSerbestAkilliKaydirma,
             onPressed: _toggleAutoScroll,
@@ -2423,30 +2623,46 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   Widget _buildChapterHeader() {
+    final t = context.folio;
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 40, 32, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(AppLocalizations.of(context)!.chapterWithNumber(widget.chapterIndex + 1).toUpperCase(),
-              style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.orange,
-                  letterSpacing: 2)),
+          Text(
+            folioUpper(
+              context,
+              AppLocalizations.of(context)!
+                  .chapterWithNumber(widget.chapterIndex + 1),
+            ),
+            style: FolioTypography.mono(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: t.signalCoral,
+              letterSpacing: 1.8,
+            ),
+          ),
           const SizedBox(height: 12),
-          Text(widget.chapterTitle,
-              style: GoogleFonts.outfit(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
-                color: _textColor,
-                height: 1.1,
-              )),
-          const SizedBox(height: 24),
+          Text(
+            widget.chapterTitle,
+            style: FolioTypography.display(
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              color: _textColor,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 22),
           UnconstrainedBox(
             alignment: Alignment.centerLeft,
             child: Container(
-                height: 2, width: 40, color: Colors.orange.withValues(alpha: 0.5)),
+              height: 2.5,
+              width: 44,
+              decoration: BoxDecoration(
+                color: t.signalCoral.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
           ),
         ],
       ),
@@ -2491,12 +2707,20 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           crossAxisAlignment:
               isNext ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
-            Text(isNext ? AppLocalizations.of(context)!.nextChapter : AppLocalizations.of(context)!.prevChapter,
-                style: GoogleFonts.outfit(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    color: _textColor.withValues(alpha: 0.4),
-                    letterSpacing: 1)),
+            Text(
+              folioUpper(
+                context,
+                isNext
+                    ? AppLocalizations.of(context)!.nextChapter
+                    : AppLocalizations.of(context)!.prevChapter,
+              ),
+              style: FolioTypography.mono(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: _textColor.withValues(alpha: 0.45),
+                letterSpacing: 1,
+              ),
+            ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment:
@@ -2507,11 +2731,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                 if (!isNext) const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    AppLocalizations.of(context)!.chapterWithNumber(widget.chapterIndex + (isNext ? 2 : 0)),
-                    style: GoogleFonts.outfit(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: _textColor),
+                    AppLocalizations.of(context)!.chapterWithNumber(
+                        widget.chapterIndex + (isNext ? 2 : 0)),
+                    style: FolioTypography.display(
+                      fontSize: 14,
+                      color: _textColor,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2534,7 +2759,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
       decoration: BoxDecoration(
         color: _bgColor.withValues(alpha: 0.95),
-        border: Border(top: BorderSide(color: _textColor.withValues(alpha: 0.05))),
+        border:
+            Border(top: BorderSide(color: _textColor.withValues(alpha: 0.05))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -2543,10 +2769,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               Icons.favorite_rounded,
               "${_localLikesCount}",
               _isLiked ? Colors.red : _textColor.withValues(alpha: 0.5),
-              () => _toggleLike(),
-              onTapDown: (details) {
-                _lastTapPosition = details.globalPosition;
-              }),
+              () => _toggleLike(), onTapDown: (details) {
+            _lastTapPosition = details.globalPosition;
+          }),
           _bottomAction(Icons.chat_bubble_rounded, "${_localCommentsCount}",
               _textColor.withValues(alpha: 0.5), () => _showCommentsSheet()),
           if (widget.authorName.toLowerCase() != "codex library")
@@ -2558,12 +2783,11 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                   : Icons.bookmark_add_outlined,
               "",
               isInLibrary ? Colors.green : _textColor.withValues(alpha: 0.5),
-              () => _toggleBookmark(),
-              onTapDown: (details) {
-                _lastTapPosition = details.globalPosition;
-              }),
-          _bottomAction(Icons.share_rounded, "", _textColor.withValues(alpha: 0.5),
-            () => _showShareOptions()),
+              () => _toggleBookmark(), onTapDown: (details) {
+            _lastTapPosition = details.globalPosition;
+          }),
+          _bottomAction(Icons.share_rounded, "",
+              _textColor.withValues(alpha: 0.5), () => _showShareOptions()),
         ],
       ),
     );
@@ -2595,7 +2819,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   Future<void> _sendTip(int amount) async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ref.read(storyDetailsProvider(widget.storyId).notifier).sendTip(
           authorId: widget.authorId,
@@ -2634,7 +2858,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         }
       }
     } catch (e) {
-      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") ||
+          e.toString().contains("YETERSİZ")) {
         _showLowBalanceDialog();
       } else {
         ScaffoldMessenger.of(context)
@@ -2671,8 +2896,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
-    void _showShareOptions() {
-        final l10n = AppLocalizations.of(context)!;
+  void _showShareOptions() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -2687,7 +2912,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 40, height: 4,
+                width: 40,
+                height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
                   color: Colors.grey[400],
@@ -2696,19 +2922,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               ),
               Text(
                 l10n.sharePost,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
               const SizedBox(height: 20),
               ListTile(
                 leading: Container(
-                  width: 48, height: 48,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.format_quote_rounded, color: Colors.white),
+                  child: const Icon(Icons.format_quote_rounded,
+                      color: Colors.white),
                 ),
                 title: Text(l10n.shareQuote),
                 subtitle: Text(
@@ -2725,7 +2954,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               const SizedBox(height: 8),
               ListTile(
                 leading: Container(
-                  width: 48, height: 48,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
@@ -2747,7 +2977,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               const SizedBox(height: 8),
               ListTile(
                 leading: Container(
-                  width: 48, height: 48,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFF00C9FF), Color(0xFF92FE9D)],
@@ -2804,21 +3035,24 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   void _showQuotePreview(String text) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     if (text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.selectTextToShare)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.selectTextToShare)));
       return;
     }
-    showDialog(
-        context: context,
-        builder: (ctx) => QuoteShareDialog(
-              quote: text,
-              storyTitle: widget.storyTitle,
-              authorName: widget.authorName,
-            ));
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => QuoteStudioScreen(
+          quote: text,
+          storyTitle: widget.storyTitle,
+          authorName: widget.authorName,
+          coverUrl: widget.imageUrl,
+        ),
+      ),
+    );
   }
-
 
   void _toggleAutoScroll() {
     setState(() {
@@ -2864,10 +3098,12 @@ class _StoryFriendSelectionSheet extends StatefulWidget {
   });
 
   @override
-  State<_StoryFriendSelectionSheet> createState() => _StoryFriendSelectionSheetState();
+  State<_StoryFriendSelectionSheet> createState() =>
+      _StoryFriendSelectionSheetState();
 }
 
-class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> {
+class _StoryFriendSelectionSheetState
+    extends State<_StoryFriendSelectionSheet> {
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
@@ -2889,7 +3125,7 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
       String targetUserId, String targetName, String? targetImg) async {
     if (_isSending) return;
     setState(() => _isSending = true);
-    
+
     final l10n = AppLocalizations.of(context)!;
     final String chatId = _getChatId(_currentUserId, targetUserId);
 
@@ -2938,7 +3174,7 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
     );
 
     if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
+      final l10n = AppLocalizations.of(context)!;
       Navigator.pop(context);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.sentTo(targetName))));
@@ -2947,7 +3183,7 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
 
   @override
   Widget build(BuildContext context) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final keyboardPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -2984,12 +3220,14 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
                 ),
                 // Story preview
                 Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: Colors.orange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.orange.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -2997,10 +3235,11 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
                         borderRadius: BorderRadius.circular(4),
                         child: Image.network(
                           widget.storyCover,
-                          width: 36, height: 54,
+                          width: 36,
+                          height: 54,
                           fit: BoxFit.cover,
-                          errorBuilder: (c, e, s) =>
-                              Container(width: 36, height: 54, color: Colors.grey),
+                          errorBuilder: (c, e, s) => Container(
+                              width: 36, height: 54, color: Colors.grey),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -3009,19 +3248,24 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(widget.storyTitle,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 13),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
                             Text(widget.storyAuthor,
-                                style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                style: const TextStyle(
+                                    fontSize: 11, color: Colors.grey)),
                           ],
                         ),
                       ),
-                      const Icon(Icons.auto_stories, color: Colors.orange, size: 20),
+                      const Icon(Icons.auto_stories,
+                          color: Colors.orange, size: 20),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) =>
@@ -3041,6 +3285,7 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
                         .collection('users')
                         .doc(_currentUserId)
                         .collection('following')
+                        .limit(100)
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {

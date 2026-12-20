@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../services/age_eligibility_service.dart';
 import '../services/user_service.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/common/codex_cached_image.dart';
@@ -28,6 +29,115 @@ class _FollowListScreenState extends State<FollowListScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+  bool _checkingAccess = true;
+  bool _isMinorRestricted = false;
+  Stream<QuerySnapshot>? _followStream;
+  String _cachedUserIdsKey = '';
+  Future<List<Map<String, dynamic>>>? _cachedUsersFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkMinorAccess();
+  }
+
+  Future<void> _checkMinorAccess() async {
+    if (widget.userId == _currentUserId) {
+      _initStream();
+      if (mounted) setState(() => _checkingAccess = false);
+      return;
+    }
+    try {
+      bool viewerIsAdmin = false;
+      if (_currentUserId.isNotEmpty) {
+        try {
+          final token =
+              await FirebaseAuth.instance.currentUser?.getIdTokenResult();
+          if (token?.claims?['admin'] == true ||
+              token?.claims?['role'] == 'admin') {
+            viewerIsAdmin = true;
+          }
+        } catch (_) {}
+      }
+      if (!viewerIsAdmin) {
+        final targetDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(widget.userId)
+            .get();
+        if (AgeEligibilityService.isMinorProfileData(targetDoc.data())) {
+          if (mounted) {
+            setState(() {
+              _isMinorRestricted = true;
+              _checkingAccess = false;
+            });
+          }
+          return;
+        }
+      }
+    } catch (_) {
+      // Fall through to Firestore rules enforcement
+    }
+    _initStream();
+    if (mounted) setState(() => _checkingAccess = false);
+  }
+
+  void _initStream() {
+    _followStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.userId)
+        .collection(widget.isFollowers ? 'followers' : 'following')
+        .limit(100)
+        .snapshots();
+  }
+
+  Widget _buildMinorProtectedNotice(AppLocalizations l10n, FolioTokens t) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: t.petrolTeal.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  Icons.shield_outlined,
+                  color: t.petrolTeal,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.minorFollowListPrivateTitle,
+                textAlign: TextAlign.center,
+                style: FolioTypography.display(
+                  color: t.inkPrimary,
+                  fontSize: 17,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.minorFollowListPrivateNotice,
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(
+                  color: t.inkSecondary,
+                  fontSize: 13.5,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -41,41 +151,44 @@ class _FollowListScreenState extends State<FollowListScreen> {
       final firestore = FirebaseFirestore.instance;
 
       await firestore.runTransaction((transaction) async {
-        transaction.delete(firestore
-            .collection('users')
-            .doc(_currentUserId)
-            .collection('following')
-            .doc(targetId));
-        transaction.delete(firestore
-            .collection('users')
-            .doc(targetId)
-            .collection('followers')
-            .doc(_currentUserId));
+        final currentUserRef = firestore.collection('users').doc(_currentUserId);
+        final targetUserRef = firestore.collection('users').doc(targetId);
+        final followingRef = currentUserRef.collection('following').doc(targetId);
+        final followerRef = targetUserRef.collection('followers').doc(_currentUserId);
 
-        final currentUserDoc = await transaction
-            .get(firestore.collection('users').doc(_currentUserId));
-        final targetUserDoc =
-            await transaction.get(firestore.collection('users').doc(targetId));
+        // Firestore requires ALL reads BEFORE any writes inside a transaction
+        final currentUserDoc = await transaction.get(currentUserRef);
+        final targetUserDoc = await transaction.get(targetUserRef);
+        final followingDoc = await transaction.get(followingRef);
+        if (!followingDoc.exists) return;
 
         final currentData = currentUserDoc.data();
         final targetData = targetUserDoc.data();
-        int currentFollowing = 0;
-        if (currentData is Map<String, dynamic>) {
-          final stats = currentData['stats'] as Map<String, dynamic>?;
-          currentFollowing = (stats?['following'] as int?) ?? 0;
-        }
-        int targetFollowers = 0;
-        if (targetData is Map<String, dynamic>) {
-          targetFollowers = (targetData['followerCount'] as int?) ?? 0;
-        }
+        final currentStats =
+            (currentData?['stats'] as Map<String, dynamic>?) ?? const {};
+        final targetStats =
+            (targetData?['stats'] as Map<String, dynamic>?) ?? const {};
+        final int currentFollowing =
+            ((currentStats['following'] as num?) ?? 0).toInt();
+        final int targetFollowerCount =
+            ((targetData?['followerCount'] as num?) ?? 0).toInt();
+        final int targetStatsFollowers =
+            ((targetStats['followers'] as num?) ?? targetFollowerCount).toInt();
 
-        transaction.update(firestore.collection('users').doc(_currentUserId), {
-          'stats.following': (currentFollowing > 0) ? currentFollowing - 1 : 0,
-        });
-        transaction.update(firestore.collection('users').doc(targetId), {
-          'followerCount': (targetFollowers > 0) ? targetFollowers - 1 : 0,
-          'stats.followers': (targetFollowers > 0) ? targetFollowers - 1 : 0,
-        });
+        transaction.delete(followingRef);
+        transaction.delete(followerRef);
+
+        if (currentFollowing > 0) {
+          transaction.update(currentUserRef, {
+            'stats.following': currentFollowing - 1,
+          });
+        }
+        if (targetFollowerCount > 0 && targetStatsFollowers > 0) {
+          transaction.update(targetUserRef, {
+            'followerCount': targetFollowerCount - 1,
+            'stats.followers': targetStatsFollowers - 1,
+          });
+        }
       });
 
       if (mounted) {
@@ -145,7 +258,7 @@ class _FollowListScreenState extends State<FollowListScreen> {
                 controller: _searchController,
                 style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: l10n.searchBook,
+                  hintText: l10n.searchUser,
                   hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 13.5),
                   prefixIcon: Icon(
                     Icons.search_rounded,
@@ -165,15 +278,35 @@ class _FollowListScreenState extends State<FollowListScreen> {
           ),
         ),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(widget.userId)
-            .collection(widget.isFollowers ? 'followers' : 'following')
-            .limit(100)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: _checkingAccess
+          ? const SingleChildScrollView(child: SearchResultSkeleton(count: 6))
+          : _isMinorRestricted
+              ? _buildMinorProtectedNotice(l10n, t)
+              : StreamBuilder<QuerySnapshot>(
+                  stream: _followStream,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      final errStr = snapshot.error.toString().toLowerCase();
+                      if (errStr.contains('permission-denied') ||
+                          errStr.contains('permission_denied')) {
+                        return _buildMinorProtectedNotice(l10n, t);
+                      }
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: FolioBentoCard(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.unknownError,
+                              textAlign: TextAlign.center,
+                              style: FolioTypography.body(
+                                  color: t.inkSecondary, fontSize: 14),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
             return const SingleChildScrollView(child: SearchResultSkeleton(count: 6));
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -193,9 +326,14 @@ class _FollowListScreenState extends State<FollowListScreen> {
 
           final List<String> userIds =
               snapshot.data!.docs.map((doc) => doc.id).toList();
+          final idsKey = userIds.join(',');
+          if (_cachedUsersFuture == null || _cachedUserIdsKey != idsKey) {
+            _cachedUserIdsKey = idsKey;
+            _cachedUsersFuture = UserService.instance.getUsersByIds(userIds);
+          }
 
           return FutureBuilder<List<Map<String, dynamic>>>(
-            future: UserService.instance.getUsersByIds(userIds),
+            future: _cachedUsersFuture,
             builder: (context, usersSnap) {
               if (!usersSnap.hasData) {
                 return const SingleChildScrollView(child: SearchResultSkeleton(count: 6));

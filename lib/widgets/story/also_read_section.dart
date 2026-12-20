@@ -7,13 +7,11 @@ import '../../theme/mobile_folio_theme.dart';
 import '../../screens/story_detail_screen.dart';
 import '../mobile/folio_bento.dart';
 
-/// "Bunu okuyanlar şunu da okudu" — Amazon-style collaborative filtering
-/// widget shown on story detail pages.
+/// "Bunu okuyanlar şunu da okudu" — Lightweight, cached category & popularity
+/// recommendations shown on story detail pages.
 ///
-/// Algorithm:
-/// 1. Find users who have this story in their library
-/// 2. Collect other stories from those users' libraries
-/// 3. Rank by frequency and show top N
+/// Uses the indexed `categories` + `isPublished` + `stats.views` query with a
+/// 10-minute in-memory TTL cache to avoid N+1 `readers` subcollection scans.
 class AlsoReadSection extends StatefulWidget {
   final String storyId;
   final String? storyGenre;
@@ -29,9 +27,12 @@ class AlsoReadSection extends StatefulWidget {
 }
 
 class _AlsoReadSectionState extends State<AlsoReadSection> {
+  static const Duration _cacheTtl = Duration(minutes: 10);
+  static final Map<String, List<Map<String, dynamic>>> _poolCache = {};
+  static final Map<String, DateTime> _poolCacheAt = {};
+
   List<Map<String, dynamic>> _recommendations = [];
   bool _isLoading = true;
-  int _totalReaders = 0;
 
   @override
   void initState() {
@@ -41,91 +42,28 @@ class _AlsoReadSectionState extends State<AlsoReadSection> {
 
   Future<void> _fetchAlsoRead() async {
     try {
-      final firestore = FirebaseFirestore.instance;
+      final genre = widget.storyGenre?.trim();
+      final cacheKey = (genre != null && genre.isNotEmpty)
+          ? 'cat:$genre'
+          : 'popular:all';
 
-      // 1. Find recent readers of this story (via library sub-collections)
-      // We query the story's "readers" sub-collection
-      final readersSnap = await firestore
-          .collection('stories')
-          .doc(widget.storyId)
-          .collection('readers')
-          .orderBy('readAt', descending: true)
-          .limit(50)
-          .get();
-
-      if (readersSnap.docs.isEmpty) {
-        // Fallback: query by genre
-        if (widget.storyGenre != null) {
-          await _fetchByGenre();
-        }
-        if (mounted) setState(() => _isLoading = false);
-        return;
+      List<Map<String, dynamic>> pool;
+      final cached = _poolCache[cacheKey];
+      final cachedAt = _poolCacheAt[cacheKey];
+      if (cached != null &&
+          cachedAt != null &&
+          DateTime.now().difference(cachedAt) < _cacheTtl) {
+        pool = cached;
+      } else {
+        pool = await _queryPool(genre);
+        _poolCache[cacheKey] = pool;
+        _poolCacheAt[cacheKey] = DateTime.now();
       }
 
-      _totalReaders = readersSnap.docs.length;
-      final readerIds = readersSnap.docs.map((d) => d.id).toList();
-
-      // 2. For each reader, find other stories they also read
-      //    (via stories/{otherStoryId}/readers/{readerId})
-      //    We scan popular stories in the same genre and check reader overlap.
-      final Map<String, int> storyFrequency = {};
-
-      // Get candidate stories from same genre
-      if (widget.storyGenre != null) {
-        final candidateSnap = await firestore
-            .collection('stories')
-            .where('genre', isEqualTo: widget.storyGenre)
-            .where('status', isEqualTo: 'published')
-            .orderBy('stats.views', descending: true)
-            .limit(20)
-            .get();
-
-        for (final candidateDoc in candidateSnap.docs) {
-          if (candidateDoc.id == widget.storyId) continue;
-
-          // Check how many of our readers also read this story
-          final candidateReadersSnap = await firestore
-              .collection('stories')
-              .doc(candidateDoc.id)
-              .collection('readers')
-              .limit(50)
-              .get();
-
-          final candidateReaderIds =
-              candidateReadersSnap.docs.map((d) => d.id).toSet();
-          final overlap =
-              readerIds.where((id) => candidateReaderIds.contains(id)).length;
-
-          if (overlap > 0) {
-            storyFrequency[candidateDoc.id] = overlap;
-          }
-        }
-      }
-
-      // Fallback: if no overlap found, use genre-based
-      if (storyFrequency.isEmpty) {
-        if (widget.storyGenre != null) await _fetchByGenre();
-        if (mounted) setState(() => _isLoading = false);
-        return;
-      }
-
-      // 3. Sort by overlap frequency, take top 8
-      final sorted = storyFrequency.entries.toList()
-        ..sort((a, b) => b.value.compareTo(a.value));
-      final topIds = sorted.take(8).map((e) => e.key).toList();
-
-      // 4. Fetch actual story docs
-      final List<Map<String, dynamic>> results = [];
-      for (final sid in topIds) {
-        final storyDoc = await firestore.collection('stories').doc(sid).get();
-        if (storyDoc.exists) {
-          final data = storyDoc.data()!;
-          data['id'] = storyDoc.id;
-          data['_matchPercent'] =
-              ((storyFrequency[sid]! / _totalReaders) * 100).round();
-          results.add(data);
-        }
-      }
+      final results = pool
+          .where((story) => story['id'] != widget.storyId)
+          .take(8)
+          .toList();
 
       if (mounted) {
         setState(() {
@@ -139,28 +77,55 @@ class _AlsoReadSectionState extends State<AlsoReadSection> {
     }
   }
 
-  Future<void> _fetchByGenre() async {
-    try {
-      final snap = await FirebaseFirestore.instance
-          .collection('stories')
-          .where('genre', isEqualTo: widget.storyGenre)
-          .where('status', isEqualTo: 'published')
-          .orderBy('stats.views', descending: true)
-          .limit(8)
-          .get();
+  Future<List<Map<String, dynamic>>> _queryPool(String? genre) async {
+    final firestore = FirebaseFirestore.instance;
+    List<Map<String, dynamic>> results = [];
 
-      final results = snap.docs
-          .where((d) => d.id != widget.storyId)
-          .map((d) {
-        final data = d.data();
-        data['id'] = d.id;
-        return data;
-      }).toList();
+    if (genre != null && genre.isNotEmpty) {
+      try {
+        final snap = await firestore
+            .collection('stories')
+            .where('isPublished', isEqualTo: true)
+            .where('categories', arrayContains: genre)
+            .orderBy('stats.views', descending: true)
+            .limit(10)
+            .get();
 
-      if (mounted) setState(() => _recommendations = results);
-    } catch (e) {
-      debugPrint('AlsoReadSection genre fallback error: $e');
+        results = snap.docs
+            .where((d) => d.data()['moderationHidden'] != true)
+            .map((d) {
+          final data = Map<String, dynamic>.from(d.data());
+          data['id'] = d.id;
+          return data;
+        }).toList();
+      } catch (e) {
+        debugPrint('AlsoReadSection category query error: $e');
+      }
     }
+
+    if (results.length < 3) {
+      try {
+        final fallbackSnap = await firestore
+            .collection('stories')
+            .where('isPublished', isEqualTo: true)
+            .orderBy('stats.views', descending: true)
+            .limit(10)
+            .get();
+
+        final existingIds = results.map((s) => s['id']).toSet();
+        for (final d in fallbackSnap.docs) {
+          if (existingIds.contains(d.id)) continue;
+          if (d.data()['moderationHidden'] == true) continue;
+          final data = Map<String, dynamic>.from(d.data());
+          data['id'] = d.id;
+          results.add(data);
+        }
+      } catch (e) {
+        debugPrint('AlsoReadSection popular fallback error: $e');
+      }
+    }
+
+    return results;
   }
 
   @override

@@ -163,14 +163,20 @@ class ChapterVersionService {
   }
 
   Future<void> _prune(CollectionReference<Map<String, dynamic>> col) async {
-    final snap = await col
-        .orderBy('createdAt', descending: true)
-        .limit(maxVersions + 20)
+    // Cheap aggregation count prevents downloading 50 full-text docs on every save!
+    final agg = await col.count().get();
+    final total = agg.count ?? 0;
+    if (total <= maxVersions + 5) return;
+
+    final excess = (total - maxVersions).clamp(1, 25);
+    final oldestSnap = await col
+        .orderBy('createdAt', descending: false)
+        .limit(excess)
         .get();
-    if (snap.docs.length <= maxVersions) return;
+    if (oldestSnap.docs.isEmpty) return;
 
     final batch = _firestore.batch();
-    for (final doc in snap.docs.skip(maxVersions)) {
+    for (final doc in oldestSnap.docs) {
       batch.delete(doc.reference);
     }
     await batch.commit();

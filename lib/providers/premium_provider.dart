@@ -8,9 +8,11 @@ import '../services/user_session_stream.dart';
 
 part 'premium_provider.g.dart';
 
-/// Premium subscription state
+/// Premium subscription & ad-free state (includes Verified Founding Authors).
 class PremiumState {
   final bool isPremium;
+  final bool isFoundingAuthor;
+  final int? foundingAuthorNumber;
   final DateTime? premiumExpiryDate;
   final String? subscriptionId;
   final bool isLoading;
@@ -18,6 +20,8 @@ class PremiumState {
 
   const PremiumState({
     this.isPremium = false,
+    this.isFoundingAuthor = false,
+    this.foundingAuthorNumber,
     this.premiumExpiryDate,
     this.subscriptionId,
     this.isLoading = true,
@@ -26,6 +30,8 @@ class PremiumState {
 
   PremiumState copyWith({
     bool? isPremium,
+    bool? isFoundingAuthor,
+    int? foundingAuthorNumber,
     DateTime? premiumExpiryDate,
     String? subscriptionId,
     bool? isLoading,
@@ -33,6 +39,8 @@ class PremiumState {
   }) {
     return PremiumState(
       isPremium: isPremium ?? this.isPremium,
+      isFoundingAuthor: isFoundingAuthor ?? this.isFoundingAuthor,
+      foundingAuthorNumber: foundingAuthorNumber ?? this.foundingAuthorNumber,
       premiumExpiryDate: premiumExpiryDate ?? this.premiumExpiryDate,
       subscriptionId: subscriptionId ?? this.subscriptionId,
       isLoading: isLoading ?? this.isLoading,
@@ -40,7 +48,7 @@ class PremiumState {
     );
   }
 
-  /// Check if premium is still valid (not expired).
+  /// Check if paid Codex Premium subscription is still valid (not expired).
   /// Matches backend `hasActivePremium`: `premiumExpiryDate == null` is treated
   /// as an admin lifetime pass when `isPremium == true`.
   bool get isActive {
@@ -48,6 +56,11 @@ class PremiumState {
     if (premiumExpiryDate == null) return true;
     return premiumExpiryDate!.isAfter(DateTime.now());
   }
+
+  /// Ad-free entitlement: granted automatically to active Codex Premium members
+  /// AND Verified Founding Authors (`isFoundingAuthor == true`) without falsely
+  /// claiming a paid subscription expiry date.
+  bool get isAdFree => isActive || isFoundingAuthor;
 }
 
 DateTime? parsePremiumExpiryDate(dynamic raw) {
@@ -186,6 +199,11 @@ class Premium extends _$Premium {
 
         final data = snapshot.data()!;
         final rawIsPremium = data['isPremium'] == true;
+        final isFoundingAuthor = data['isFoundingAuthor'] == true;
+        final rawFoundingNum = data['foundingAuthorNumber'];
+        final int? foundingNum = rawFoundingNum is num
+            ? rawFoundingNum.toInt()
+            : (rawFoundingNum is String ? int.tryParse(rawFoundingNum) : null);
         final expiryDate = parsePremiumExpiryDate(data['premiumExpiryDate']);
         final subscriptionId = data['subscriptionId'] as String?;
 
@@ -196,6 +214,8 @@ class Premium extends _$Premium {
 
         state = PremiumState(
           isPremium: isStillPremium,
+          isFoundingAuthor: isFoundingAuthor,
+          foundingAuthorNumber: foundingNum,
           premiumExpiryDate: expiryDate,
           subscriptionId: subscriptionId,
           isLoading: false,

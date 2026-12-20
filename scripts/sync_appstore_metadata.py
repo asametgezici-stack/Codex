@@ -316,11 +316,13 @@ def sync_app_store_localizations(
         whats_new = fields.get("whatsNew", "").strip()
         promo = fields.get("promotionalText", "").strip()
         desc = fields.get("description", "").strip()
+        keywords = fields.get("keywords", "").strip()
+        support_url = fields.get("supportUrl", "").strip() or DEFAULT_SUPPORT_URL
+        marketing_url = fields.get("marketingUrl", "").strip() or DEFAULT_MARKETING_URL
 
         if locale in existing_by_locale:
             loc_item = existing_by_locale[locale]
             loc_id = loc_item["id"]
-            existing_attrs = loc_item.get("attributes", {})
             attrs: dict[str, Any] = {}
             if promo_only:
                 if promo:
@@ -330,12 +332,12 @@ def sync_app_store_localizations(
                     attrs["description"] = desc
                 if promo:
                     attrs["promotionalText"] = promo
+                if keywords:
+                    attrs["keywords"] = keywords[:100]
                 if whats_new:
                     attrs["whatsNew"] = whats_new
-                if not existing_attrs.get("supportUrl"):
-                    attrs["supportUrl"] = DEFAULT_SUPPORT_URL
-                if not existing_attrs.get("marketingUrl"):
-                    attrs["marketingUrl"] = DEFAULT_MARKETING_URL
+                attrs["supportUrl"] = support_url
+                attrs["marketingUrl"] = marketing_url
 
             if not attrs:
                 continue
@@ -390,9 +392,11 @@ def sync_app_store_localizations(
                 "description": desc,
                 "promotionalText": promo,
                 "whatsNew": whats_new,
-                "supportUrl": DEFAULT_SUPPORT_URL,
-                "marketingUrl": DEFAULT_MARKETING_URL,
+                "supportUrl": support_url,
+                "marketingUrl": marketing_url,
             }
+            if keywords:
+                attrs["keywords"] = keywords[:100]
             if dry_run:
                 print(f"  [dry-run] POST {locale} keys={list(attrs.keys())}")
                 created += 1
@@ -529,6 +533,86 @@ def sync_testflight_notes(
     print(f"TestFlight notes summary: ok={ok_count}, failed={fail_count}")
 
 
+def sync_app_info_localizations(
+    client: AppStoreConnectClient,
+    app_id: str,
+    metadata: dict[str, dict[str, str]],
+    dry_run: bool,
+) -> tuple[int, int, int]:
+    """Sync editable App Info localizations (name, subtitle, privacyPolicyUrl) without touching screenshots."""
+    infos = client.paginate(f"/apps/{app_id}/appInfos", params={"limit": "20"})
+    editable = None
+    for inf in infos:
+        st = inf.get("attributes", {}).get("appStoreState", "")
+        if st in EDITABLE_STATES:
+            editable = inf
+            break
+    if editable is None:
+        states = [i.get("attributes", {}).get("appStoreState", "") for i in infos]
+        print(f"NOTE: No editable App Info found (states={states}); skipping appInfoLocalizations (name/subtitle/privacy).")
+        return 0, 0, 0
+
+    info_id = editable["id"]
+    existing_list = client.paginate(f"/appInfos/{info_id}/appInfoLocalizations", params={"limit": "200"})
+    existing_by_locale = {x.get("attributes", {}).get("locale", ""): x for x in existing_list}
+    updated = created = failed = 0
+
+    for locale, fields in metadata.items():
+        name = fields.get("name", "").strip()
+        subtitle = fields.get("subtitle", "").strip()
+        privacy_url = fields.get("privacyPolicyUrl", "").strip() or "https://codexstories.com/privacy"
+        if not name and not subtitle:
+            continue
+        attrs: dict[str, Any] = {}
+        if name:
+            attrs["name"] = name[:30]
+        if subtitle:
+            attrs["subtitle"] = subtitle[:30]
+        if privacy_url:
+            attrs["privacyPolicyUrl"] = privacy_url
+
+        if locale in existing_by_locale:
+            loc_id = existing_by_locale[locale]["id"]
+            if dry_run:
+                print(f"  [dry-run] PATCH appInfo {locale} name={attrs.get('name')!r}")
+                updated += 1
+                continue
+            resp = client.request(
+                "PATCH",
+                f"/appInfoLocalizations/{loc_id}",
+                json_body={"data": {"type": "appInfoLocalizations", "id": loc_id, "attributes": attrs}},
+            )
+            if resp.ok:
+                updated += 1
+            else:
+                failed += 1
+                print(f"  [APPINFO PATCH FAIL] {locale} ({resp.status_code}): {format_api_error(resp)}")
+        else:
+            if dry_run:
+                print(f"  [dry-run] POST appInfo {locale} name={attrs.get('name')!r}")
+                created += 1
+                continue
+            resp = client.request(
+                "POST",
+                "/appInfoLocalizations",
+                json_body={
+                    "data": {
+                        "type": "appInfoLocalizations",
+                        "attributes": {"locale": locale, **attrs},
+                        "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info_id}}},
+                    }
+                },
+            )
+            if resp.ok:
+                created += 1
+            else:
+                failed += 1
+                print(f"  [APPINFO POST FAIL] {locale} ({resp.status_code}): {format_api_error(resp)}")
+
+    print(f"App Info localizations sync: updated={updated}, created={created}, failed={failed}")
+    return updated, created, failed
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Sync App Store Connect localized metadata.")
@@ -556,6 +640,15 @@ def main() -> int:
     issuer_id = os.environ.get("APPSTORE_ISSUER_ID", "").strip()
     key_b64 = os.environ.get("APPSTORE_API_KEY_BASE64", "").strip()
     if not (key_id and issuer_id and key_b64):
+        local_cfg = Path.home() / ".gemini" / "secrets" / "appstore_connect.json"
+        if local_cfg.exists():
+            cfg = json.loads(local_cfg.read_text(encoding="utf-8"))
+            key_id = cfg.get("key_id", "").strip()
+            issuer_id = cfg.get("issuer_id", "").strip()
+            p8 = Path(cfg.get("p8_path", ""))
+            if p8.exists():
+                key_b64 = p8.read_text(encoding="utf-8")
+    if not (key_id and issuer_id and key_b64):
         raise SystemExit("ERROR: Missing APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, or APPSTORE_API_KEY_BASE64.")
 
     private_key_pem = decode_private_key(key_b64)
@@ -570,6 +663,7 @@ def main() -> int:
     print(f"Connected to App Store Connect app: {app_name} (id={app_id}, bundleId={args.bundle_id})")
 
     if not args.testflight_only:
+        sync_app_info_localizations(client, app_id, metadata, dry_run=args.dry_run)
         version_obj, version_state = find_or_create_editable_version(
             client,
             app_id,

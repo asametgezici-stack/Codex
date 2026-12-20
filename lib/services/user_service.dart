@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 
 class UserService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final Map<String, ({DateTime at, List<Map<String, dynamic>> items})>
+      _searchCache = {};
+  static const Duration _searchCacheTtl = Duration(seconds: 60);
 
   // Singleton pattern
   static final UserService instance = UserService._();
@@ -122,6 +125,12 @@ class UserService {
     if (trLower.isEmpty) return [];
 
     final bool isSignedIn = FirebaseAuth.instance.currentUser != null;
+    final cacheKey = '${isSignedIn ? 'u' : 'g'}:$trLower:${excludeUid ?? ''}:$limit';
+    final cached = _searchCache[cacheKey];
+    if (cached != null &&
+        DateTime.now().difference(cached.at) < _searchCacheTtl) {
+      return cached.items;
+    }
     final Map<String, Map<String, dynamic>> mergedById = {};
 
     void ingestDoc(String id, Map<String, dynamic> raw, {bool preferOverride = false}) {
@@ -167,7 +176,7 @@ class UserService {
               .orderBy('name_lowercase')
               .where('name_lowercase', isGreaterThanOrEqualTo: trLower)
               .where('name_lowercase', isLessThan: '$trLower\uf8ff')
-              .limit(25),
+              .limit(12),
         ).then((snap) {
           if (snap == null) return;
           for (final d in snap.docs) {
@@ -176,7 +185,7 @@ class UserService {
         }),
       );
 
-      // 2. Prefix on name_lowercase with standard Dart lowercase (in case stored with İ->i\u0307)
+      // 2. Prefix on name_lowercase with standard Dart lowercase (only if differs)
       if (rawLower != trLower) {
         tasks.add(
           safeGet(
@@ -184,7 +193,7 @@ class UserService {
                 .orderBy('name_lowercase')
                 .where('name_lowercase', isGreaterThanOrEqualTo: rawLower)
                 .where('name_lowercase', isLessThan: '$rawLower\uf8ff')
-                .limit(20),
+                .limit(10),
           ).then((snap) {
             if (snap == null) return;
             for (final d in snap.docs) {
@@ -194,47 +203,14 @@ class UserService {
         );
       }
 
-      // 3. Prefix on username (plain & with leading @)
-      tasks.add(
-        safeGet(
-          usersCol
-              .orderBy('username')
-              .where('username', isGreaterThanOrEqualTo: rawNoAt)
-              .where('username', isLessThan: '$rawNoAt\uf8ff')
-              .limit(25),
-        ).then((snap) {
-          if (snap == null) return;
-          for (final d in snap.docs) {
-            ingestDoc(d.id, d.data(), preferOverride: true);
-          }
-        }),
-      );
-
-      if (trLower != rawNoAt) {
-        tasks.add(
-          safeGet(
-            usersCol
-                .orderBy('username')
-                .where('username', isGreaterThanOrEqualTo: trLower)
-                .where('username', isLessThan: '$trLower\uf8ff')
-                .limit(25),
-          ).then((snap) {
-            if (snap == null) return;
-            for (final d in snap.docs) {
-              ingestDoc(d.id, d.data(), preferOverride: true);
-            }
-          }),
-        );
-      }
-
-      // 4. Prefix on username_lowercase (synced/newer docs)
+      // 3. Prefix on username_lowercase (canonical index)
       tasks.add(
         safeGet(
           usersCol
               .orderBy('username_lowercase')
               .where('username_lowercase', isGreaterThanOrEqualTo: trLower)
               .where('username_lowercase', isLessThan: '$trLower\uf8ff')
-              .limit(25),
+              .limit(12),
         ).then((snap) {
           if (snap == null) return;
           for (final d in snap.docs) {
@@ -243,10 +219,10 @@ class UserService {
         }),
       );
 
-      // 5. Keywords array-contains (matches surnames & multi-word name tokens)
+      // 4. Keywords array-contains (matches surnames & multi-word name tokens)
       tasks.add(
         safeGet(
-          usersCol.where('keywords', arrayContains: trLower).limit(25),
+          usersCol.where('keywords', arrayContains: trLower).limit(10),
         ).then((snap) {
           if (snap == null) return;
           for (final d in snap.docs) {
@@ -254,28 +230,24 @@ class UserService {
           }
         }),
       );
-
-      // 6. Broad users pool scan (handles missing name_lowercase, mixed-case usernames,
-      //    Turkish diacritic folding & substring matches reliably)
+    } else {
+      // Public guest prefix search on user_stats (bounded to 15 reads)
+      final statsCol = _firestore.collection('user_stats');
       tasks.add(
-        safeGet(usersCol.limit(180)).then((snap) {
+        safeGet(
+          statsCol
+              .orderBy('username_lowercase')
+              .where('username_lowercase', isGreaterThanOrEqualTo: trLower)
+              .where('username_lowercase', isLessThan: '$trLower\uf8ff')
+              .limit(15),
+        ).then((snap) {
           if (snap == null) return;
           for (final d in snap.docs) {
-            ingestDoc(d.id, d.data(), preferOverride: true);
+            ingestDoc(d.id, d.data(), preferOverride: false);
           }
         }),
       );
     }
-
-    // 7. Public user_stats pool (always readable even for guests / unauthenticated users)
-    tasks.add(
-      safeGet(_firestore.collection('user_stats').limit(180)).then((snap) {
-        if (snap == null) return;
-        for (final d in snap.docs) {
-          ingestDoc(d.id, d.data(), preferOverride: false);
-        }
-      }),
-    );
 
     await Future.wait(tasks);
 
@@ -288,7 +260,10 @@ class UserService {
     }
     scored.sort((a, b) => b.$2.compareTo(a.$2));
 
-    return scored.take(limit).map((e) => e.$1).toList();
+    final out = scored.take(limit).map((e) => e.$1).toList();
+    if (_searchCache.length > 30) _searchCache.clear();
+    _searchCache[cacheKey] = (at: DateTime.now(), items: out);
+    return out;
   }
 
   /// Fetch a single user's data by their UID

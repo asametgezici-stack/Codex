@@ -4192,7 +4192,7 @@ abstract class AppLocalizations {
   /// No description provided for @birKanalSecin.
   ///
   /// In en, this message translates to:
-  /// **'Select a Channel'**
+  /// **'Select a Book Club'**
   String get birKanalSecin;
 
   /// No description provided for @birKullanici.
@@ -5460,13 +5460,13 @@ abstract class AppLocalizations {
   /// No description provided for @channelCreated.
   ///
   /// In en, this message translates to:
-  /// **'Channel created successfully'**
+  /// **'Book Club created successfully'**
   String get channelCreated;
 
   /// No description provided for @channelDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Channel deleted'**
+  /// **'Book Club deleted'**
   String get channelDeleted;
 
   /// No description provided for @channelDesc.
@@ -5478,19 +5478,19 @@ abstract class AppLocalizations {
   /// No description provided for @channelDescription.
   ///
   /// In en, this message translates to:
-  /// **'Channel Description'**
+  /// **'Club Description'**
   String get channelDescription;
 
   /// No description provided for @channelId.
   ///
   /// In en, this message translates to:
-  /// **'Channel ID'**
+  /// **'Book Club ID'**
   String get channelId;
 
   /// No description provided for @channelIdCopiedToClipboard.
   ///
   /// In en, this message translates to:
-  /// **'Channel ID copied to clipboard'**
+  /// **'Book Club ID copied to clipboard'**
   String get channelIdCopiedToClipboard;
 
   /// No description provided for @channelMembers.
@@ -5502,7 +5502,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelName.
   ///
   /// In en, this message translates to:
-  /// **'Channel Name'**
+  /// **'Club Name'**
   String get channelName;
 
   /// No description provided for @channelNameHint.
@@ -5514,31 +5514,31 @@ abstract class AppLocalizations {
   /// No description provided for @channelNameOnProfile.
   ///
   /// In en, this message translates to:
-  /// **'Channel Name on Profile'**
+  /// **'Book Club Name on Profile'**
   String get channelNameOnProfile;
 
   /// No description provided for @channelOwner.
   ///
   /// In en, this message translates to:
-  /// **'CHANNEL OWNER'**
+  /// **'CLUB FOUNDER'**
   String get channelOwner;
 
   /// No description provided for @channelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Channel'**
+  /// **'Book Club'**
   String get channelTitle;
 
   /// No description provided for @channelType.
   ///
   /// In en, this message translates to:
-  /// **'Channel Type'**
+  /// **'Book Club Type'**
   String get channelType;
 
   /// No description provided for @channels.
   ///
   /// In en, this message translates to:
-  /// **'Channels'**
+  /// **'Book Clubs'**
   String get channels;
 
   /// No description provided for @chapter.
@@ -6420,7 +6420,7 @@ abstract class AppLocalizations {
   /// No description provided for @codyShareText.
   ///
   /// In en, this message translates to:
-  /// **'{teaserText}\n\nI discovered this great Cody on the Codex app! ✨\nDownload now: play.google.com/store/apps/details?id=com.codex.story.official'**
+  /// **'{teaserText}\n\nI discovered this great Cody on the Codex app! ✨\nDownload now: https://codexstories.com'**
   String codyShareText(String teaserText);
 
   /// No description provided for @codySubtitle.
@@ -7321,13 +7321,13 @@ abstract class AppLocalizations {
   /// No description provided for @createChannel.
   ///
   /// In en, this message translates to:
-  /// **'Create Channel'**
+  /// **'Create Book Club'**
   String get createChannel;
 
   /// No description provided for @createChannelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create Channel'**
+  /// **'Create Book Club'**
   String get createChannelTitle;
 
   /// No description provided for @createCody.
@@ -7405,7 +7405,7 @@ abstract class AppLocalizations {
   /// No description provided for @createTextChannel.
   ///
   /// In en, this message translates to:
-  /// **'Create Text Channel'**
+  /// **'Create Text Room'**
   String get createTextChannel;
 
   /// No description provided for @createdBoards.
@@ -7771,19 +7771,19 @@ abstract class AppLocalizations {
   /// No description provided for @deleteChannel.
   ///
   /// In en, this message translates to:
-  /// **'Delete Channel'**
+  /// **'Delete Book Club'**
   String get deleteChannel;
 
   /// No description provided for @deleteChannel1.
   ///
   /// In en, this message translates to:
-  /// **'Delete Channel?'**
+  /// **'Delete Book Club?'**
   String get deleteChannel1;
 
   /// No description provided for @deleteChannelConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete this channel? Cannot be undone.'**
+  /// **'Are you sure you want to delete this book club? This cannot be undone.'**
   String get deleteChannelConfirm;
 
   /// No description provided for @deleteChapter.
@@ -8674,13 +8674,13 @@ abstract class AppLocalizations {
   /// No description provided for @editChannel.
   ///
   /// In en, this message translates to:
-  /// **'Edit Channel'**
+  /// **'Edit Book Club'**
   String get editChannel;
 
   /// No description provided for @editChannel1.
   ///
   /// In en, this message translates to:
-  /// **'Edit Channel'**
+  /// **'Edit Book Club'**
   String get editChannel1;
 
   /// No description provided for @editChapter.
@@ -11776,7 +11776,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFaq21A.
   ///
   /// In en, this message translates to:
-  /// **'You can have one-on-one chats with other users using the in-app messaging feature. You can also join community Channels for group conversations organized around specific topics.'**
+  /// **'You can have one-on-one chats with other users using in-app messaging. You can also join Book Clubs for group conversations organized around specific stories and topics.'**
   String get helpFaq21A;
 
   /// No description provided for @helpFaq21Q.
@@ -13237,7 +13237,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinChannel.
   ///
   /// In en, this message translates to:
-  /// **'Join Channel'**
+  /// **'Join Club'**
   String get joinChannel;
 
   /// No description provided for @joinRoom.
@@ -13333,25 +13333,25 @@ abstract class AppLocalizations {
   /// No description provided for @kanalBulunamadi.
   ///
   /// In en, this message translates to:
-  /// **'Channel not found.'**
+  /// **'Book Club not found.'**
   String get kanalBulunamadi;
 
   /// No description provided for @kanalaHenuzMesajGonderilmemis.
   ///
   /// In en, this message translates to:
-  /// **'No messages have been sent to the channel yet.'**
+  /// **'No messages have been sent to this book club yet.'**
   String get kanalaHenuzMesajGonderilmemis;
 
   /// No description provided for @kanallar.
   ///
   /// In en, this message translates to:
-  /// **'Channels'**
+  /// **'Book Clubs'**
   String get kanallar;
 
   /// No description provided for @kanallardaAra.
   ///
   /// In en, this message translates to:
-  /// **'Search in channels...'**
+  /// **'Search in book clubs...'**
   String get kanallardaAra;
 
   /// No description provided for @kapagiDegistir.
@@ -13549,7 +13549,7 @@ abstract class AppLocalizations {
   /// No description provided for @kategorilerVeKanallar.
   ///
   /// In en, this message translates to:
-  /// **'Categories and Channels'**
+  /// **'Categories and Rooms'**
   String get kategorilerVeKanallar;
 
   /// No description provided for @kategorisiz.
@@ -14096,19 +14096,19 @@ abstract class AppLocalizations {
   /// No description provided for @leaveChannel.
   ///
   /// In en, this message translates to:
-  /// **'Leave Channel'**
+  /// **'Leave Book Club'**
   String get leaveChannel;
 
   /// No description provided for @leaveChannel1.
   ///
   /// In en, this message translates to:
-  /// **'Leave Channel?'**
+  /// **'Leave Book Club?'**
   String get leaveChannel1;
 
   /// No description provided for @leaveChannelConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to leave this channel?'**
+  /// **'Are you sure you want to leave this book club?'**
   String get leaveChannelConfirm;
 
   /// No description provided for @legalAndDisclaimer.
@@ -14600,7 +14600,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockedChannel.
   ///
   /// In en, this message translates to:
-  /// **'Locked Channel (Encrypted)'**
+  /// **'Locked Room (Password Protected)'**
   String get lockedChannel;
 
   /// No description provided for @lockedChapter.
@@ -16059,7 +16059,7 @@ abstract class AppLocalizations {
   /// No description provided for @noChannels.
   ///
   /// In en, this message translates to:
-  /// **'No channels yet. Create one!'**
+  /// **'No book clubs yet.'**
   String get noChannels;
 
   /// No description provided for @noChapters.
@@ -17043,7 +17043,7 @@ abstract class AppLocalizations {
   /// No description provided for @onlyAdminsCanPost.
   ///
   /// In en, this message translates to:
-  /// **'Only admins can post.'**
+  /// **'Only club admins can post in this room.'**
   String get onlyAdminsCanPost;
 
   /// No description provided for @onlyAdminsCanPostInRoom.
@@ -17793,7 +17793,7 @@ abstract class AppLocalizations {
   /// No description provided for @pleaseSelectAChannel.
   ///
   /// In en, this message translates to:
-  /// **'Please select a channel image'**
+  /// **'Please select a book club image'**
   String get pleaseSelectAChannel;
 
   /// No description provided for @podcastAudioStudioHeader.
@@ -18513,7 +18513,7 @@ abstract class AppLocalizations {
   /// No description provided for @profildekiKanalAdi.
   ///
   /// In en, this message translates to:
-  /// **'Channel Name in Profile'**
+  /// **'Book Club Name in Profile'**
   String get profildekiKanalAdi;
 
   /// No description provided for @profile.
@@ -20351,7 +20351,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchChannels.
   ///
   /// In en, this message translates to:
-  /// **'Search Channels'**
+  /// **'Search book clubs...'**
   String get searchChannels;
 
   /// No description provided for @searchChapterHint.
@@ -21044,7 +21044,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareChannel.
   ///
   /// In en, this message translates to:
-  /// **'Share Channel'**
+  /// **'Share Book Club'**
   String get shareChannel;
 
   /// No description provided for @shareImage.
@@ -21128,7 +21128,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareToChannel.
   ///
   /// In en, this message translates to:
-  /// **'Share to Channel'**
+  /// **'Share to Book Club'**
   String get shareToChannel;
 
   /// No description provided for @shareVideo.
@@ -23318,13 +23318,13 @@ abstract class AppLocalizations {
   /// No description provided for @textChannel.
   ///
   /// In en, this message translates to:
-  /// **'Text Channel'**
+  /// **'Text Room'**
   String get textChannel;
 
   /// No description provided for @textChannels.
   ///
   /// In en, this message translates to:
-  /// **'TEXT CHANNELS'**
+  /// **'TEXT ROOMS'**
   String get textChannels;
 
   /// No description provided for @theme.
@@ -24975,7 +24975,7 @@ abstract class AppLocalizations {
   /// No description provided for @uygulamaIciMesajlasmaIle.
   ///
   /// In en, this message translates to:
-  /// **'You can chat one-on-one with other users via in-app messaging. You can also participate in group chats by joining community channels. Channels are organized around specific topics.'**
+  /// **'You can chat one-on-one with other users via in-app messaging. You can also participate in group chats by joining Book Clubs organized around stories and topics.'**
   String get uygulamaIciMesajlasmaIle;
 
   /// No description provided for @uygulamayiAcanKullanicilaraOzel.
@@ -25444,7 +25444,7 @@ abstract class AppLocalizations {
   /// No description provided for @webAboutCard4Body.
   ///
   /// In en, this message translates to:
-  /// **'Keep interacting through book clubs, discussion threads, messaging channels and weekly leaderboards.'**
+  /// **'Keep interacting through book clubs, discussion threads, messaging and weekly leaderboards.'**
   String get webAboutCard4Body;
 
   /// No description provided for @webAboutCard4Title.
@@ -26770,13 +26770,13 @@ abstract class AppLocalizations {
   /// No description provided for @webChannelDefault.
   ///
   /// In en, this message translates to:
-  /// **'Channel'**
+  /// **'Book Club'**
   String get webChannelDefault;
 
   /// No description provided for @webChannelImageSelected.
   ///
   /// In en, this message translates to:
-  /// **'Channel Image Selected'**
+  /// **'Book Club Image Selected'**
   String get webChannelImageSelected;
 
   /// No description provided for @webChapterContentPlaceholder.
@@ -27058,7 +27058,7 @@ abstract class AppLocalizations {
   /// No description provided for @webCommunityChannelsFeature.
   ///
   /// In en, this message translates to:
-  /// **'Community Channels'**
+  /// **'Book Clubs'**
   String get webCommunityChannelsFeature;
 
   /// No description provided for @webCommunityUpper.
@@ -28516,7 +28516,7 @@ abstract class AppLocalizations {
   /// No description provided for @webMessagesLoginPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to chat with readers and writers and join channels.'**
+  /// **'Sign in to chat with readers and writers and join book clubs.'**
   String get webMessagesLoginPrompt;
 
   /// No description provided for @webMicPermissionDenied.
@@ -29422,7 +29422,7 @@ abstract class AppLocalizations {
   /// No description provided for @webRule1Body.
   ///
   /// In en, this message translates to:
-  /// **'Hate speech, harassment, threats and unauthorized sharing of personal information are strictly prohibited in discussions, comments and messaging channels.'**
+  /// **'Hate speech, harassment, threats and unauthorized sharing of personal information are strictly prohibited in discussions, comments and book clubs.'**
   String get webRule1Body;
 
   /// No description provided for @webRule1Title.
@@ -29542,7 +29542,7 @@ abstract class AppLocalizations {
   /// No description provided for @webSelectChatOrChannel.
   ///
   /// In en, this message translates to:
-  /// **'Select a chat or channel from the left list.'**
+  /// **'Select a chat or book club from the list.'**
   String get webSelectChatOrChannel;
 
   /// No description provided for @webSelectCover.
@@ -30472,7 +30472,7 @@ abstract class AppLocalizations {
   /// No description provided for @webUploadChannelImage.
   ///
   /// In en, this message translates to:
-  /// **'Upload Channel Image'**
+  /// **'Upload Book Club Image'**
   String get webUploadChannelImage;
 
   /// No description provided for @webUploadCoverImage.
@@ -32484,7 +32484,7 @@ abstract class AppLocalizations {
   /// No description provided for @zatenBirKanalinizVar.
   ///
   /// In en, this message translates to:
-  /// **'You already have a channel. You can only create one channel.'**
+  /// **'You already have a book club. You can only create one free club.'**
   String get zatenBirKanalinizVar;
 
   /// No description provided for @zirveOdakClimax.
@@ -32952,7 +32952,7 @@ abstract class AppLocalizations {
   /// No description provided for @webMessages.
   ///
   /// In en, this message translates to:
-  /// **'Messages & Channels'**
+  /// **'Messages & Book Clubs'**
   String get webMessages;
 
   /// No description provided for @webMoodLabel.
@@ -35266,7 +35266,7 @@ abstract class AppLocalizations {
   /// No description provided for @unnamedChannel.
   ///
   /// In en, this message translates to:
-  /// **'Unnamed Channel'**
+  /// **'Unnamed Book Club'**
   String get unnamedChannel;
 
   /// No description provided for @noDescriptionShort.
@@ -36078,6 +36078,4381 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional'**
   String get optionalFieldLabel;
+
+  /// No description provided for @ageDeclarationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your age'**
+  String get ageDeclarationTitle;
+
+  /// No description provided for @ageDeclarationIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose exactly one statement that applies to you. You must choose one to continue.'**
+  String get ageDeclarationIntro;
+
+  /// No description provided for @ageDeclaration13Plus.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I am 13 or older.'**
+  String get ageDeclaration13Plus;
+
+  /// No description provided for @ageDeclaration13Description.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the app, but stories marked 18+ will remain locked.'**
+  String get ageDeclaration13Description;
+
+  /// No description provided for @ageDeclaration18Plus.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I am 18 or older.'**
+  String get ageDeclaration18Plus;
+
+  /// No description provided for @ageDeclaration18Description.
+  ///
+  /// In en, this message translates to:
+  /// **'This unlocks stories marked 18+. Choose this only if it is true for you.'**
+  String get ageDeclaration18Description;
+
+  /// No description provided for @storyContentNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'This story may contain adult language that needs an 18+ label. Mark it as 18+ or revise the text before publishing.'**
+  String get storyContentNeedsReview;
+
+  /// No description provided for @adminModerationHideConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this reported content from readers? A chapter report hides the whole story. You can restore it later.'**
+  String get adminModerationHideConfirm;
+
+  /// No description provided for @adminModerationRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore content'**
+  String get adminModerationRestore;
+
+  /// No description provided for @minorFollowListPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow List Protected'**
+  String get minorFollowListPrivateTitle;
+
+  /// No description provided for @minorFollowListPrivateNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'For the safety of users aged 13-17, follower and following lists are private and only visible to the account owner.'**
+  String get minorFollowListPrivateNotice;
+
+  /// No description provided for @updatesAndNews.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates & News'**
+  String get updatesAndNews;
+
+  /// No description provided for @updatesAndNewsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform changelog, releases and official announcements'**
+  String get updatesAndNewsSubtitle;
+
+  /// No description provided for @updatesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get updatesFilterAll;
+
+  /// No description provided for @updatesCategoryUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updatesCategoryUpdate;
+
+  /// No description provided for @updatesCategoryFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'New Feature'**
+  String get updatesCategoryFeature;
+
+  /// No description provided for @updatesCategoryNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get updatesCategoryNews;
+
+  /// No description provided for @updatesCategoryMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get updatesCategoryMaintenance;
+
+  /// No description provided for @updatesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all caught up'**
+  String get updatesEmptyTitle;
+
+  /// No description provided for @updatesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New platform updates, features, and official announcements will appear here.'**
+  String get updatesEmptySubtitle;
+
+  /// No description provided for @updatesNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get updatesNewBadge;
+
+  /// No description provided for @updatesPinnedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PINNED'**
+  String get updatesPinnedBadge;
+
+  /// No description provided for @updatesAutoTranslatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-translated for your language'**
+  String get updatesAutoTranslatedHint;
+
+  /// No description provided for @updatesMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get updatesMarkAllRead;
+
+  /// No description provided for @updatesSendPushToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send push notification to all users'**
+  String get updatesSendPushToggleTitle;
+
+  /// No description provided for @updatesSendPushToggleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers a localized push notification in all 60 languages'**
+  String get updatesSendPushToggleSubtitle;
+
+  /// No description provided for @updatesPublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish & Translate (60 Languages)'**
+  String get updatesPublishButton;
+
+  /// No description provided for @updatesTranslatingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating to 60 languages...'**
+  String get updatesTranslatingProgress;
+
+  /// No description provided for @updatesAdminTabFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'News & Updates'**
+  String get updatesAdminTabFeed;
+
+  /// No description provided for @updatesAdminTabPopups.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop-up Banners'**
+  String get updatesAdminTabPopups;
+
+  /// No description provided for @updatesVersionTagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Version tag (optional, e.g. v3.2.11)'**
+  String get updatesVersionTagHint;
+
+  /// No description provided for @updatesPinToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get updatesPinToggle;
+
+  /// No description provided for @updatesPushSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Push sent'**
+  String get updatesPushSentLabel;
+
+  /// No description provided for @dmSafetyRestrictedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct messaging is restricted by child-safety rules or user privacy settings.'**
+  String get dmSafetyRestrictedNotice;
+
+  /// No description provided for @privacySafetyCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Safety'**
+  String get privacySafetyCenterTitle;
+
+  /// No description provided for @dmPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can send you direct messages?'**
+  String get dmPolicyTitle;
+
+  /// No description provided for @dmPolicyEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get dmPolicyEveryone;
+
+  /// No description provided for @dmPolicyFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'People I follow'**
+  String get dmPolicyFollowing;
+
+  /// No description provided for @dmPolicyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get dmPolicyNone;
+
+  /// No description provided for @hideFollowListsSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide my followers & following lists'**
+  String get hideFollowListsSettingTitle;
+
+  /// No description provided for @hideFollowListsSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can view your follow lists (always enabled for ages 13-17).'**
+  String get hideFollowListsSettingSubtitle;
+
+  /// No description provided for @mutedTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted Tags'**
+  String get mutedTagsTitle;
+
+  /// No description provided for @mutedTagsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide stories containing these tags from your discovery feeds.'**
+  String get mutedTagsSubtitle;
+
+  /// No description provided for @mutedTagsInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag (e.g. horror, spoiler)'**
+  String get mutedTagsInputHint;
+
+  /// No description provided for @adminModerationArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderation Archive'**
+  String get adminModerationArchiveTitle;
+
+  /// No description provided for @adminAutoQuarantineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AUTO-QUARANTINE'**
+  String get adminAutoQuarantineBadge;
+
+  /// No description provided for @adminHideAndArchiveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide & Archive'**
+  String get adminHideAndArchiveBtn;
+
+  /// No description provided for @adminRestoreQuarantineBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Quarantine'**
+  String get adminRestoreQuarantineBtn;
+
+  /// No description provided for @adminContentHiddenArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Content hidden and archived.'**
+  String get adminContentHiddenArchived;
+
+  /// No description provided for @adminContentRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Content restored from quarantine.'**
+  String get adminContentRestored;
+
+  /// No description provided for @adminRebuildLeaderboardsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild Leaderboards'**
+  String get adminRebuildLeaderboardsBtn;
+
+  /// No description provided for @adminLeaderboardRebuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboards refreshed cleanly.'**
+  String get adminLeaderboardRebuilt;
+
+  /// No description provided for @adminSendDirectNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct User Notification & Profile Repair'**
+  String get adminSendDirectNotifTitle;
+
+  /// No description provided for @adminRepairProfilesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair Missing Profiles'**
+  String get adminRepairProfilesBtn;
+
+  /// No description provided for @adminCleanupInvalidFeaturedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Invalid Featured IDs'**
+  String get adminCleanupInvalidFeaturedBtn;
+
+  /// No description provided for @adminFeaturedCleanupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured cleanup complete'**
+  String get adminFeaturedCleanupDone;
+
+  /// No description provided for @adminShowEditorPicksToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Editor\'s Picks section on Home'**
+  String get adminShowEditorPicksToggle;
+
+  /// No description provided for @adminImportReadingListsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from User Reading Lists'**
+  String get adminImportReadingListsTitle;
+
+  /// No description provided for @adminVersionBrandingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version, Store Links & Branding'**
+  String get adminVersionBrandingTitle;
+
+  /// No description provided for @adminEconomySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy Settings'**
+  String get adminEconomySettingsTitle;
+
+  /// No description provided for @adminSetupDefaultPackagesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup Default Packages'**
+  String get adminSetupDefaultPackagesBtn;
+
+  /// No description provided for @adminMigratePaidChaptersBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate Paid Chapters'**
+  String get adminMigratePaidChaptersBtn;
+
+  /// No description provided for @accountSuspendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Suspended'**
+  String get accountSuspendedTitle;
+
+  /// No description provided for @accountSuspendedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been suspended due to a violation of Codex community guidelines.'**
+  String get accountSuspendedSubtitle;
+
+  /// No description provided for @adminCmdCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Command Center'**
+  String get adminCmdCenterTitle;
+
+  /// No description provided for @adminCmdStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get adminCmdStories;
+
+  /// No description provided for @adminCmdCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get adminCmdCommunity;
+
+  /// No description provided for @adminCmdRegistries.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames & Tags'**
+  String get adminCmdRegistries;
+
+  /// No description provided for @adminCmdLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin Ledger'**
+  String get adminCmdLedger;
+
+  /// No description provided for @adminCmdAuditLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Logs'**
+  String get adminCmdAuditLogs;
+
+  /// No description provided for @adminUserGovernanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User Sanctions & Age Safety'**
+  String get adminUserGovernanceTitle;
+
+  /// No description provided for @adminDeletedUsersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted Users'**
+  String get adminDeletedUsersTab;
+
+  /// No description provided for @adminManageUserBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get adminManageUserBtn;
+
+  /// No description provided for @webAdminUserSuspendedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Account suspended & Auth revoked.'**
+  String get webAdminUserSuspendedMsg;
+
+  /// No description provided for @webAdminUserUnbannedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension lifted & Auth restored.'**
+  String get webAdminUserUnbannedMsg;
+
+  /// No description provided for @storePackDesc50.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your first paid chapters and support favorite authors.'**
+  String get storePackDesc50;
+
+  /// No description provided for @storePackDesc100.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ongoing serials smoothly with 5% per-coin savings.'**
+  String get storePackDesc100;
+
+  /// No description provided for @storePackDesc500.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal for full novels and writer subscriptions with 10% savings.'**
+  String get storePackDesc500;
+
+  /// No description provided for @storePackDesc1000.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value collector pack for avid readers with 15% savings.'**
+  String get storePackDesc1000;
+
+  /// No description provided for @storePremiumSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free reading, +45 monthly bonus coins & exclusive PRO perks.'**
+  String get storePremiumSubtitle;
+
+  /// No description provided for @storePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get storePerMonth;
+
+  /// No description provided for @chatV2PrimaryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get chatV2PrimaryTab;
+
+  /// No description provided for @chatV2RequestsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get chatV2RequestsTab;
+
+  /// No description provided for @chatV2UnreadFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get chatV2UnreadFilter;
+
+  /// No description provided for @chatV2ArchivedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get chatV2ArchivedFilter;
+
+  /// No description provided for @chatV2SearchChatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats or people...'**
+  String get chatV2SearchChatsHint;
+
+  /// No description provided for @chatV2SearchInChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in conversation...'**
+  String get chatV2SearchInChatHint;
+
+  /// No description provided for @chatV2Online.
+  ///
+  /// In en, this message translates to:
+  /// **'Active now'**
+  String get chatV2Online;
+
+  /// No description provided for @chatV2LastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {time}'**
+  String chatV2LastSeen(String time);
+
+  /// No description provided for @chatV2PinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin chat'**
+  String get chatV2PinChat;
+
+  /// No description provided for @chatV2UnpinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin chat'**
+  String get chatV2UnpinChat;
+
+  /// No description provided for @chatV2MuteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get chatV2MuteChat;
+
+  /// No description provided for @chatV2UnmuteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get chatV2UnmuteChat;
+
+  /// No description provided for @chatV2ArchiveChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get chatV2ArchiveChat;
+
+  /// No description provided for @chatV2UnarchiveChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get chatV2UnarchiveChat;
+
+  /// No description provided for @chatV2MarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get chatV2MarkRead;
+
+  /// No description provided for @chatV2RequestBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message Request'**
+  String get chatV2RequestBannerTitle;
+
+  /// No description provided for @chatV2RequestBannerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept to move this chat to Primary and share read receipts.'**
+  String get chatV2RequestBannerDesc;
+
+  /// No description provided for @chatV2AcceptRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get chatV2AcceptRequest;
+
+  /// No description provided for @chatV2DeclineRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get chatV2DeclineRequest;
+
+  /// No description provided for @chatV2DeleteForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get chatV2DeleteForMe;
+
+  /// No description provided for @chatV2DeleteForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone'**
+  String get chatV2DeleteForEveryone;
+
+  /// No description provided for @chatV2ShareStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Story'**
+  String get chatV2ShareStory;
+
+  /// No description provided for @chatV2ShareQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Quote'**
+  String get chatV2ShareQuote;
+
+  /// No description provided for @chatV2PickStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a story to share'**
+  String get chatV2PickStoryTitle;
+
+  /// No description provided for @chatV2QuoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a favorite line or quote...'**
+  String get chatV2QuoteHint;
+
+  /// No description provided for @chatV2CaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption...'**
+  String get chatV2CaptionHint;
+
+  /// No description provided for @chatV2RecordingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording...'**
+  String get chatV2RecordingVoice;
+
+  /// No description provided for @chatV2VoicePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required for voice messages.'**
+  String get chatV2VoicePermissionDenied;
+
+  /// No description provided for @chatV2ChatInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Info'**
+  String get chatV2ChatInfo;
+
+  /// No description provided for @chatV2SharedMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Media & Stories'**
+  String get chatV2SharedMedia;
+
+  /// No description provided for @chatV2NoSharedMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared media yet.'**
+  String get chatV2NoSharedMedia;
+
+  /// No description provided for @chatV2Copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get chatV2Copied;
+
+  /// No description provided for @chatV2NewMessagesJump.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String chatV2NewMessagesJump(int count);
+
+  /// No description provided for @chatV2MinorWallNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct messaging is unavailable due to account safety or privacy settings.'**
+  String get chatV2MinorWallNotice;
+
+  /// No description provided for @chatV2MinorUnsafeContactNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'For your safety, sharing phone numbers or external chat links is not allowed.'**
+  String get chatV2MinorUnsafeContactNotice;
+
+  /// No description provided for @chatV2LoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older messages'**
+  String get chatV2LoadOlder;
+
+  /// No description provided for @audioV2StudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Studio'**
+  String get audioV2StudioTitle;
+
+  /// No description provided for @audioV2StepRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get audioV2StepRecord;
+
+  /// No description provided for @audioV2StepMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio Mix'**
+  String get audioV2StepMaster;
+
+  /// No description provided for @audioV2StepPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get audioV2StepPublish;
+
+  /// No description provided for @audioV2ImportAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Audio'**
+  String get audioV2ImportAudio;
+
+  /// No description provided for @audioV2ImportAudioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'MP3, M4A, WAV, OGG — edit & master before publishing'**
+  String get audioV2ImportAudioHint;
+
+  /// No description provided for @audioV2PresetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Tap Studio Presets'**
+  String get audioV2PresetsTitle;
+
+  /// No description provided for @audioV2PresetOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get audioV2PresetOriginal;
+
+  /// No description provided for @audioV2PresetBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast Pro'**
+  String get audioV2PresetBroadcast;
+
+  /// No description provided for @audioV2PresetWarmBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Audiobook'**
+  String get audioV2PresetWarmBook;
+
+  /// No description provided for @audioV2PresetDeepClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Clean'**
+  String get audioV2PresetDeepClean;
+
+  /// No description provided for @audioV2PresetCinematic.
+  ///
+  /// In en, this message translates to:
+  /// **'Cinematic'**
+  String get audioV2PresetCinematic;
+
+  /// No description provided for @audioV2CompareOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get audioV2CompareOriginal;
+
+  /// No description provided for @audioV2CompareMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get audioV2CompareMastered;
+
+  /// No description provided for @audioV2NoiseLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Background Noise Clean'**
+  String get audioV2NoiseLevel;
+
+  /// No description provided for @audioV2NoiseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get audioV2NoiseOff;
+
+  /// No description provided for @audioV2NoiseLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get audioV2NoiseLight;
+
+  /// No description provided for @audioV2NoiseStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get audioV2NoiseStudio;
+
+  /// No description provided for @audioV2NoiseMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get audioV2NoiseMax;
+
+  /// No description provided for @audioV2LoudnessNorm.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Volume (-16 LUFS)'**
+  String get audioV2LoudnessNorm;
+
+  /// No description provided for @audioV2LoudnessNormDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast loudness leveling & anti-clipping limiter'**
+  String get audioV2LoudnessNormDesc;
+
+  /// No description provided for @audioV2TrimSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim Start & End'**
+  String get audioV2TrimSection;
+
+  /// No description provided for @audioV2TrimStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get audioV2TrimStart;
+
+  /// No description provided for @audioV2TrimEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get audioV2TrimEnd;
+
+  /// No description provided for @audioV2ClipWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'CLIP'**
+  String get audioV2ClipWarning;
+
+  /// No description provided for @audioV2InputLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input Level'**
+  String get audioV2InputLevel;
+
+  /// No description provided for @audioV2SelectMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get audioV2SelectMic;
+
+  /// No description provided for @audioV2MasteringApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio mastering applied'**
+  String get audioV2MasteringApplied;
+
+  /// No description provided for @audioV2ProcessingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio processing failed: {error}'**
+  String audioV2ProcessingFailed(String error);
+
+  /// No description provided for @audioV2ListenMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audioV2ListenMode;
+
+  /// No description provided for @audioV2ReadAlongMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Along'**
+  String get audioV2ReadAlongMode;
+
+  /// No description provided for @audioV2SleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Timer'**
+  String get audioV2SleepTimer;
+
+  /// No description provided for @audioV2NarratorSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrator'**
+  String get audioV2NarratorSelect;
+
+  /// No description provided for @audioV2OpenAudioStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Studio'**
+  String get audioV2OpenAudioStudio;
+
+  /// No description provided for @audioV2ResetEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get audioV2ResetEffects;
+
+  /// No description provided for @audioV2RenderPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Process & Preview'**
+  String get audioV2RenderPreview;
+
+  /// No description provided for @commentV2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentV2Title;
+
+  /// No description provided for @commentV2FilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get commentV2FilterAll;
+
+  /// No description provided for @commentV2FilterQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted'**
+  String get commentV2FilterQuoted;
+
+  /// No description provided for @commentV2ParagraphLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph {number}'**
+  String commentV2ParagraphLabel(int number);
+
+  /// No description provided for @commentV2SelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select text in the chapter to quote, or share a thought...'**
+  String get commentV2SelectHint;
+
+  /// No description provided for @commentV2WritePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment...'**
+  String get commentV2WritePlaceholder;
+
+  /// No description provided for @commentV2ReplyPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {name}...'**
+  String commentV2ReplyPlaceholder(String name);
+
+  /// No description provided for @commentV2ReplyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String commentV2ReplyingTo(String name);
+
+  /// No description provided for @commentV2SelectedPassage.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected passage'**
+  String get commentV2SelectedPassage;
+
+  /// No description provided for @commentV2ActionQuoteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get commentV2ActionQuoteComment;
+
+  /// No description provided for @commentV2ActionLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get commentV2ActionLike;
+
+  /// No description provided for @commentV2ActionReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get commentV2ActionReply;
+
+  /// No description provided for @commentV2ActionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get commentV2ActionReport;
+
+  /// No description provided for @commentV2ViewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View replies ({count})'**
+  String commentV2ViewReplies(int count);
+
+  /// No description provided for @commentV2HideReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get commentV2HideReplies;
+
+  /// No description provided for @commentV2LoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older comments'**
+  String get commentV2LoadMore;
+
+  /// No description provided for @commentV2AuthorBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get commentV2AuthorBadge;
+
+  /// No description provided for @commentV2CooldownNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment before posting again.'**
+  String get commentV2CooldownNotice;
+
+  /// No description provided for @commentV2ReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Comment'**
+  String get commentV2ReportTitle;
+
+  /// No description provided for @commentV2ReportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get commentV2ReportReasonSpam;
+
+  /// No description provided for @commentV2ReportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or hate speech'**
+  String get commentV2ReportReasonHarassment;
+
+  /// No description provided for @commentV2ReportReasonSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmarked spoiler'**
+  String get commentV2ReportReasonSpoiler;
+
+  /// No description provided for @commentV2ReportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get commentV2ReportReasonInappropriate;
+
+  /// No description provided for @commentV2ReportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Comment reported for review.'**
+  String get commentV2ReportSuccess;
+
+  /// No description provided for @clubV2TabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Club'**
+  String get clubV2TabTitle;
+
+  /// No description provided for @clubV2MyClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get clubV2MyClubs;
+
+  /// No description provided for @clubV2Discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get clubV2Discover;
+
+  /// No description provided for @clubV2CatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get clubV2CatAll;
+
+  /// No description provided for @clubV2CatGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get clubV2CatGeneral;
+
+  /// No description provided for @clubV2CatFantasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fantasy'**
+  String get clubV2CatFantasy;
+
+  /// No description provided for @clubV2CatRomance.
+  ///
+  /// In en, this message translates to:
+  /// **'Romance'**
+  String get clubV2CatRomance;
+
+  /// No description provided for @clubV2CatSciFi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sci-Fi'**
+  String get clubV2CatSciFi;
+
+  /// No description provided for @clubV2CatMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery'**
+  String get clubV2CatMystery;
+
+  /// No description provided for @clubV2CatWriters.
+  ///
+  /// In en, this message translates to:
+  /// **'Writers'**
+  String get clubV2CatWriters;
+
+  /// No description provided for @clubV2CategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Club Category'**
+  String get clubV2CategoryLabel;
+
+  /// No description provided for @clubV2EmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No book clubs found for \"{query}\".'**
+  String clubV2EmptySearch(String query);
+
+  /// No description provided for @clubV2JoinedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get clubV2JoinedBadge;
+
+  /// No description provided for @clubV2LoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more clubs'**
+  String get clubV2LoadMore;
+
+  /// No description provided for @clubV2CurrentBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently Reading'**
+  String get clubV2CurrentBook;
+
+  /// No description provided for @clubV2SetBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Club Book'**
+  String get clubV2SetBook;
+
+  /// No description provided for @clubV2ClearBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Book'**
+  String get clubV2ClearBook;
+
+  /// No description provided for @clubV2BookPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search story title...'**
+  String get clubV2BookPlaceholder;
+
+  /// No description provided for @clubV2RoomsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get clubV2RoomsTitle;
+
+  /// No description provided for @clubV2CreateRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'New Room'**
+  String get clubV2CreateRoom;
+
+  /// No description provided for @clubV2RoomGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'general'**
+  String get clubV2RoomGeneral;
+
+  /// No description provided for @clubV2FloodCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait 2 seconds between messages.'**
+  String get clubV2FloodCooldown;
+
+  /// No description provided for @clubV2MinorLinkBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'For your safety, external links and phone numbers are blocked in club chat.'**
+  String get clubV2MinorLinkBlocked;
+
+  /// No description provided for @clubV2LoadOlderMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older messages'**
+  String get clubV2LoadOlderMessages;
+
+  /// No description provided for @audioV2SilentMicError.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound was captured from the microphone (silent recording). Please check your system microphone or choose another mic in Audio Studio.'**
+  String get audioV2SilentMicError;
+
+  /// No description provided for @audioV2SilentMicWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound detected from this microphone. Try switching to another Microphone above or check your system mic settings.'**
+  String get audioV2SilentMicWarning;
+
+  /// No description provided for @interactiveV2ScenesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get interactiveV2ScenesTab;
+
+  /// No description provided for @interactiveV2MapTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow Map'**
+  String get interactiveV2MapTab;
+
+  /// No description provided for @interactiveV2PlaytestTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Playtest'**
+  String get interactiveV2PlaytestTab;
+
+  /// No description provided for @interactiveV2QuickStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Your Interactive Story'**
+  String get interactiveV2QuickStartTitle;
+
+  /// No description provided for @interactiveV2QuickStartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write scenes, add up to 4 reader choices, and link each choice to the next scene or an ending.'**
+  String get interactiveV2QuickStartSubtitle;
+
+  /// No description provided for @interactiveV2StarterTemplateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick 3-Scene Starter'**
+  String get interactiveV2StarterTemplateBtn;
+
+  /// No description provided for @interactiveV2StarterTemplateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a ready Start scene with 2 choices and 2 endings you can edit right away.'**
+  String get interactiveV2StarterTemplateDesc;
+
+  /// No description provided for @interactiveV2WriteFirstSceneBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Write First Scene'**
+  String get interactiveV2WriteFirstSceneBtn;
+
+  /// No description provided for @interactiveV2AddSceneBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'New Scene'**
+  String get interactiveV2AddSceneBtn;
+
+  /// No description provided for @interactiveV2ReadyToPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to publish'**
+  String get interactiveV2ReadyToPublish;
+
+  /// No description provided for @interactiveV2MissingLinksWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unlinked choice(s)'**
+  String interactiveV2MissingLinksWarning(int count);
+
+  /// No description provided for @interactiveV2MissingEndingWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least 1 ending scene'**
+  String get interactiveV2MissingEndingWarning;
+
+  /// No description provided for @interactiveV2SceneTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene Role'**
+  String get interactiveV2SceneTypeLabel;
+
+  /// No description provided for @interactiveV2RoleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get interactiveV2RoleStart;
+
+  /// No description provided for @interactiveV2RoleScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get interactiveV2RoleScene;
+
+  /// No description provided for @interactiveV2RoleEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending'**
+  String get interactiveV2RoleEnding;
+
+  /// No description provided for @interactiveV2EndingToneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending Type'**
+  String get interactiveV2EndingToneLabel;
+
+  /// No description provided for @interactiveV2EndingGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Ending'**
+  String get interactiveV2EndingGood;
+
+  /// No description provided for @interactiveV2EndingBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Ending'**
+  String get interactiveV2EndingBad;
+
+  /// No description provided for @interactiveV2EndingSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret Ending'**
+  String get interactiveV2EndingSecret;
+
+  /// No description provided for @interactiveV2EndingNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Ending'**
+  String get interactiveV2EndingNeutral;
+
+  /// No description provided for @interactiveV2CreateAndWriteNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & Write Next Scene'**
+  String get interactiveV2CreateAndWriteNext;
+
+  /// No description provided for @interactiveV2LinkExistingScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Existing'**
+  String get interactiveV2LinkExistingScene;
+
+  /// No description provided for @interactiveV2OpenLinkedScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Scene'**
+  String get interactiveV2OpenLinkedScene;
+
+  /// No description provided for @interactiveV2EndingsDiscovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{found}/{total} Endings Discovered'**
+  String interactiveV2EndingsDiscovered(int found, int total);
+
+  /// No description provided for @interactiveV2StepCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step}'**
+  String interactiveV2StepCounter(int step);
+
+  /// No description provided for @interactiveV2UnconnectedScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconnected Scenes'**
+  String get interactiveV2UnconnectedScenes;
+
+  /// No description provided for @interactiveV2MaxFourChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 4 choices per scene'**
+  String get interactiveV2MaxFourChoices;
+
+  /// No description provided for @settingsV2SearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings...'**
+  String get settingsV2SearchHint;
+
+  /// No description provided for @settingsV2SectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Profile'**
+  String get settingsV2SectionAccount;
+
+  /// No description provided for @settingsV2SectionLanguageContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Language & Content'**
+  String get settingsV2SectionLanguageContent;
+
+  /// No description provided for @settingsV2SectionAppearanceReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Reading'**
+  String get settingsV2SectionAppearanceReading;
+
+  /// No description provided for @settingsV2SectionPrivacyNotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy, Safety & Alerts'**
+  String get settingsV2SectionPrivacyNotif;
+
+  /// No description provided for @settingsV2SectionStorageSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage, Help & Legal'**
+  String get settingsV2SectionStorageSupport;
+
+  /// No description provided for @settingsV2AppLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Language'**
+  String get settingsV2AppLanguageTitle;
+
+  /// No description provided for @settingsV2AppLanguageAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Language (Auto)'**
+  String get settingsV2AppLanguageAuto;
+
+  /// No description provided for @settingsV2ContentLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Content Language'**
+  String get settingsV2ContentLanguageTitle;
+
+  /// No description provided for @settingsV2ContentLanguageAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Languages'**
+  String get settingsV2ContentLanguageAll;
+
+  /// No description provided for @settingsV2AdultFilterMinorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected for ages 13–17. Mature (+18) content is permanently hidden.'**
+  String get settingsV2AdultFilterMinorLocked;
+
+  /// No description provided for @settingsV2NotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Preferences'**
+  String get settingsV2NotificationsTitle;
+
+  /// No description provided for @settingsV2NotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which alerts you receive'**
+  String get settingsV2NotificationsSubtitle;
+
+  /// No description provided for @settingsV2NotifNewChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'New Chapters & Updates'**
+  String get settingsV2NotifNewChapters;
+
+  /// No description provided for @settingsV2NotifComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments & Replies'**
+  String get settingsV2NotifComments;
+
+  /// No description provided for @settingsV2NotifDirectMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Messages'**
+  String get settingsV2NotifDirectMessages;
+
+  /// No description provided for @settingsV2NotifBookClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Clubs'**
+  String get settingsV2NotifBookClubs;
+
+  /// No description provided for @settingsV2NotifFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'New Followers & Likes'**
+  String get settingsV2NotifFollowers;
+
+  /// No description provided for @settingsV2NotifAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform News & Updates'**
+  String get settingsV2NotifAnnouncements;
+
+  /// No description provided for @settingsV2NotifStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading & Writing Reminders'**
+  String get settingsV2NotifStreak;
+
+  /// No description provided for @settingsV2ReadingDefaultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Reading Font Size'**
+  String get settingsV2ReadingDefaultsTitle;
+
+  /// No description provided for @settingsV2ReadingSampleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Every story opens a new universe.'**
+  String get settingsV2ReadingSampleText;
+
+  /// No description provided for @settingsV2CacheTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage & Cache'**
+  String get settingsV2CacheTitle;
+
+  /// No description provided for @settingsV2CacheSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cached images and temporary files'**
+  String get settingsV2CacheSubtitle;
+
+  /// No description provided for @settingsV2CacheClearBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Cache'**
+  String get settingsV2CacheClearBtn;
+
+  /// No description provided for @settingsV2CacheClearedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared successfully.'**
+  String get settingsV2CacheClearedMsg;
+
+  /// No description provided for @settingsV2ExportDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download My Data (GDPR)'**
+  String get settingsV2ExportDataTitle;
+
+  /// No description provided for @settingsV2ExportDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your profile and preferences as JSON'**
+  String get settingsV2ExportDataSubtitle;
+
+  /// No description provided for @settingsV2ExportDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account data export is ready.'**
+  String get settingsV2ExportDataDone;
+
+  /// No description provided for @settingsV2SupportFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Support Request or Bug Report'**
+  String get settingsV2SupportFormTitle;
+
+  /// No description provided for @settingsV2SupportSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (e.g. Audio playback, Account)'**
+  String get settingsV2SupportSubjectHint;
+
+  /// No description provided for @settingsV2SupportMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your issue or suggestion in detail...'**
+  String get settingsV2SupportMessageHint;
+
+  /// No description provided for @settingsV2SupportSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your support ticket has been sent. We will reply shortly!'**
+  String get settingsV2SupportSentSuccess;
+
+  /// No description provided for @settingsV2FaqSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search 30 frequently asked questions...'**
+  String get settingsV2FaqSearchHint;
+
+  /// No description provided for @settingsV2CopyEmailBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Email'**
+  String get settingsV2CopyEmailBtn;
+
+  /// No description provided for @settingsV2PasswordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been updated.'**
+  String get settingsV2PasswordUpdated;
+
+  /// No description provided for @libraryV2ReaderDeskBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'READER DESK'**
+  String get libraryV2ReaderDeskBadge;
+
+  /// No description provided for @libraryV2ResumeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Reading'**
+  String get libraryV2ResumeReading;
+
+  /// No description provided for @libraryV2ResumeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Audio'**
+  String get libraryV2ResumeAudio;
+
+  /// No description provided for @libraryV2StatSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get libraryV2StatSaved;
+
+  /// No description provided for @libraryV2StatInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get libraryV2StatInProgress;
+
+  /// No description provided for @libraryV2StatCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get libraryV2StatCompleted;
+
+  /// No description provided for @libraryV2TabSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get libraryV2TabSaved;
+
+  /// No description provided for @libraryV2TabHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get libraryV2TabHistory;
+
+  /// No description provided for @libraryV2TabLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get libraryV2TabLists;
+
+  /// No description provided for @libraryV2TabCodys.
+  ///
+  /// In en, this message translates to:
+  /// **'Cody’s'**
+  String get libraryV2TabCodys;
+
+  /// No description provided for @libraryV2TabOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get libraryV2TabOffline;
+
+  /// No description provided for @libraryV2FilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get libraryV2FilterAll;
+
+  /// No description provided for @libraryV2FilterAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get libraryV2FilterAudio;
+
+  /// No description provided for @libraryV2FilterInteractive.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive'**
+  String get libraryV2FilterInteractive;
+
+  /// No description provided for @libraryV2SortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Read'**
+  String get libraryV2SortRecent;
+
+  /// No description provided for @libraryV2SortAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Added'**
+  String get libraryV2SortAdded;
+
+  /// No description provided for @libraryV2SortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title A–Z'**
+  String get libraryV2SortTitle;
+
+  /// No description provided for @libraryV2GroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get libraryV2GroupToday;
+
+  /// No description provided for @libraryV2GroupThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'THIS WEEK'**
+  String get libraryV2GroupThisWeek;
+
+  /// No description provided for @libraryV2GroupEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'EARLIER'**
+  String get libraryV2GroupEarlier;
+
+  /// No description provided for @libraryV2RemoveFromHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from History'**
+  String get libraryV2RemoveFromHistory;
+
+  /// No description provided for @libraryV2ClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Reading History'**
+  String get libraryV2ClearHistoryTitle;
+
+  /// No description provided for @libraryV2ClearHistoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears your reading history while keeping your saved library books.'**
+  String get libraryV2ClearHistoryConfirm;
+
+  /// No description provided for @libraryV2NoSearchMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching stories found in your library.'**
+  String get libraryV2NoSearchMatch;
+
+  /// No description provided for @libraryV2ResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Filters'**
+  String get libraryV2ResetFilters;
+
+  /// No description provided for @libraryV2OfflineChaptersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded Chapters'**
+  String get libraryV2OfflineChaptersTitle;
+
+  /// No description provided for @helpV2Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'HELP CENTER'**
+  String get helpV2Badge;
+
+  /// No description provided for @helpV2Headline.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help you today?'**
+  String get helpV2Headline;
+
+  /// No description provided for @helpV2SearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search guides, features, or questions...'**
+  String get helpV2SearchPlaceholder;
+
+  /// No description provided for @helpV2CatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Topics'**
+  String get helpV2CatAll;
+
+  /// No description provided for @helpV2CatReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading & Library'**
+  String get helpV2CatReading;
+
+  /// No description provided for @helpV2CatWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing & Studio'**
+  String get helpV2CatWriting;
+
+  /// No description provided for @helpV2CatAudioInteractive.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio & Interactive'**
+  String get helpV2CatAudioInteractive;
+
+  /// No description provided for @helpV2CatMonetization.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins & Payouts'**
+  String get helpV2CatMonetization;
+
+  /// No description provided for @helpV2CatAccountSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & 13–17 Safety'**
+  String get helpV2CatAccountSafety;
+
+  /// No description provided for @helpV2CatCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Clubs & Community'**
+  String get helpV2CatCommunity;
+
+  /// No description provided for @helpV2CatTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical & Moderation'**
+  String get helpV2CatTechnical;
+
+  /// No description provided for @helpV2NewFaqInteractiveQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do Interactive Branching Stories work?'**
+  String get helpV2NewFaqInteractiveQ;
+
+  /// No description provided for @helpV2NewFaqInteractiveA.
+  ///
+  /// In en, this message translates to:
+  /// **'In Studio, choose the Interactive format to build branching scenes with choices, a live Flow Map, Playtest preview, and multiple endings (Good, Dark, Secret, or Classic).'**
+  String get helpV2NewFaqInteractiveA;
+
+  /// No description provided for @helpV2NewFaqBookClubsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What are Book Clubs and how do I join?'**
+  String get helpV2NewFaqBookClubsQ;
+
+  /// No description provided for @helpV2NewFaqBookClubsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Clubs let readers vote on the Book of the Week, discuss chapters together, and follow club announcements from the Book Clubs menu.'**
+  String get helpV2NewFaqBookClubsA;
+
+  /// No description provided for @helpV2NewFaqMinorSafetyQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How does Codex protect users aged 13–17?'**
+  String get helpV2NewFaqMinorSafetyQ;
+
+  /// No description provided for @helpV2NewFaqMinorSafetyA.
+  ///
+  /// In en, this message translates to:
+  /// **'For ages 13–17, mature (+18) content is permanently locked off, followers and following lists are strictly private, and direct messages with 18+ accounts are blocked.'**
+  String get helpV2NewFaqMinorSafetyA;
+
+  /// No description provided for @helpV2NewFaqWriterSubQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do Writer Subscriptions and custom chapter pricing work?'**
+  String get helpV2NewFaqWriterSubQ;
+
+  /// No description provided for @helpV2NewFaqWriterSubA.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible authors can enable paid chapters with bulk-unlock discounts in Story Settings and apply for monthly Writer Subscriptions with custom coin pricing and early-access perks.'**
+  String get helpV2NewFaqWriterSubA;
+
+  /// No description provided for @helpV2NewFaqAudioStudioQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I record or upload audio narrations?'**
+  String get helpV2NewFaqAudioStudioQ;
+
+  /// No description provided for @helpV2NewFaqAudioStudioA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Audio Studio inside your chapter editor to record with studio noise-cleanup and live waveform feedback, or upload your own MP3/WAV/M4A narration file.'**
+  String get helpV2NewFaqAudioStudioA;
+
+  /// No description provided for @helpV2NewFaqCoAuthorQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can multiple writers co-author a story?'**
+  String get helpV2NewFaqCoAuthorQ;
+
+  /// No description provided for @helpV2NewFaqCoAuthorA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes! Invite co-authors from the Studio Co-Authors tab so invited writers can help draft chapters while you keep ownership and version history control.'**
+  String get helpV2NewFaqCoAuthorA;
+
+  /// No description provided for @liveSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support'**
+  String get liveSupportTitle;
+
+  /// No description provided for @liveSupportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect directly with the right specialist team'**
+  String get liveSupportSubtitle;
+
+  /// No description provided for @liveSupportStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Live Support'**
+  String get liveSupportStartBtn;
+
+  /// No description provided for @liveSupportActiveBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an active live support conversation'**
+  String get liveSupportActiveBanner;
+
+  /// No description provided for @liveSupportOpenChatBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Live Chat'**
+  String get liveSupportOpenChatBtn;
+
+  /// No description provided for @liveSupportSelectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Support Category'**
+  String get liveSupportSelectCategory;
+
+  /// No description provided for @liveSupportCatAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account, Login & Security'**
+  String get liveSupportCatAccount;
+
+  /// No description provided for @liveSupportCatBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins, Subscriptions & Payouts'**
+  String get liveSupportCatBilling;
+
+  /// No description provided for @liveSupportCatModeration.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports, Copyright (DMCA) & Appeals'**
+  String get liveSupportCatModeration;
+
+  /// No description provided for @liveSupportCatTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical Bug & Audio Studio'**
+  String get liveSupportCatTechnical;
+
+  /// No description provided for @liveSupportCatCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Clubs, Discussions & Badges'**
+  String get liveSupportCatCommunity;
+
+  /// No description provided for @liveSupportCatGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General Question & Suggestion'**
+  String get liveSupportCatGeneral;
+
+  /// No description provided for @liveSupportStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Specialist'**
+  String get liveSupportStatusWaiting;
+
+  /// No description provided for @liveSupportStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent Connected'**
+  String get liveSupportStatusInProgress;
+
+  /// No description provided for @liveSupportStatusWaitingUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied — Awaiting You'**
+  String get liveSupportStatusWaitingUser;
+
+  /// No description provided for @liveSupportStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get liveSupportStatusClosed;
+
+  /// No description provided for @liveSupportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get liveSupportStatusResolved;
+
+  /// No description provided for @liveSupportMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message to support...'**
+  String get liveSupportMessageHint;
+
+  /// No description provided for @liveSupportCloseTicketBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'End Chat'**
+  String get liveSupportCloseTicketBtn;
+
+  /// No description provided for @liveSupportRatePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your support experience?'**
+  String get liveSupportRatePrompt;
+
+  /// No description provided for @liveSupportMyTicketsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tickets'**
+  String get liveSupportMyTicketsTab;
+
+  /// No description provided for @liveSupportFaqTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge Base'**
+  String get liveSupportFaqTab;
+
+  /// No description provided for @liveSupportEmptyTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no support tickets yet.'**
+  String get liveSupportEmptyTickets;
+
+  /// No description provided for @adminV2ConsoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Codex Command Studio'**
+  String get adminV2ConsoleTitle;
+
+  /// No description provided for @adminV2ModOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview & Health'**
+  String get adminV2ModOverview;
+
+  /// No description provided for @adminV2ModLiveSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Desk'**
+  String get adminV2ModLiveSupport;
+
+  /// No description provided for @adminV2ModModeration.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust & Moderation'**
+  String get adminV2ModModeration;
+
+  /// No description provided for @adminV2ModFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance & Store'**
+  String get adminV2ModFinance;
+
+  /// No description provided for @adminV2ModEditorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial & Approvals'**
+  String get adminV2ModEditorial;
+
+  /// No description provided for @adminV2ModCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community & Clubs'**
+  String get adminV2ModCommunity;
+
+  /// No description provided for @adminV2ModUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & Analytics'**
+  String get adminV2ModUsers;
+
+  /// No description provided for @adminV2ModSystemRbac.
+  ///
+  /// In en, this message translates to:
+  /// **'System, Roles & Audit'**
+  String get adminV2ModSystemRbac;
+
+  /// No description provided for @adminV2RoleSuperAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Admin'**
+  String get adminV2RoleSuperAdmin;
+
+  /// No description provided for @adminV2RoleSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Specialist'**
+  String get adminV2RoleSupport;
+
+  /// No description provided for @adminV2RoleModeration.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderation Admin'**
+  String get adminV2RoleModeration;
+
+  /// No description provided for @adminV2RoleFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance & Payouts Admin'**
+  String get adminV2RoleFinance;
+
+  /// No description provided for @adminV2RoleEditorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Editorial Admin'**
+  String get adminV2RoleEditorial;
+
+  /// No description provided for @adminV2RoleCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Admin'**
+  String get adminV2RoleCommunity;
+
+  /// No description provided for @adminV2ClaimTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Ticket'**
+  String get adminV2ClaimTicket;
+
+  /// No description provided for @adminV2TransferTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Category'**
+  String get adminV2TransferTicket;
+
+  /// No description provided for @adminV2ResolveTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Resolved'**
+  String get adminV2ResolveTicket;
+
+  /// No description provided for @adminV2InspectRequester.
+  ///
+  /// In en, this message translates to:
+  /// **'Requester Diagnostics'**
+  String get adminV2InspectRequester;
+
+  /// No description provided for @adminV2ScopedPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoped Access: Only visible while you handle this active ticket. Every view is logged.'**
+  String get adminV2ScopedPrivacyNote;
+
+  /// No description provided for @adminV2WaitingQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting Queue'**
+  String get adminV2WaitingQueue;
+
+  /// No description provided for @adminV2MyActiveTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'My Active'**
+  String get adminV2MyActiveTickets;
+
+  /// No description provided for @adminV2ClosedTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved / Closed'**
+  String get adminV2ClosedTickets;
+
+  /// No description provided for @adminV2AssignRolesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Roles & Support Categories'**
+  String get adminV2AssignRolesTitle;
+
+  /// No description provided for @adminV2AssignRolesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign least-privilege roles so each admin only sees their authorized workspace.'**
+  String get adminV2AssignRolesSubtitle;
+
+  /// No description provided for @adminV2SaveRolesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Staff Roles'**
+  String get adminV2SaveRolesBtn;
+
+  /// No description provided for @adminV2RolesSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff roles updated and security tokens synced.'**
+  String get adminV2RolesSavedMsg;
+
+  /// No description provided for @adminV2NoRoleAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to access this module.'**
+  String get adminV2NoRoleAccess;
+
+  /// No description provided for @adminV2RefreshStatsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Aggregated Stats'**
+  String get adminV2RefreshStatsBtn;
+
+  /// No description provided for @adminV2ExportCsvBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get adminV2ExportCsvBtn;
+
+  /// No description provided for @ecoV2WrappedMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get ecoV2WrappedMonthly;
+
+  /// No description provided for @ecoV2WrappedAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get ecoV2WrappedAnnual;
+
+  /// No description provided for @ecoV2WrappedArchetypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader Archetype'**
+  String get ecoV2WrappedArchetypeTitle;
+
+  /// No description provided for @ecoV2WrappedArchNightOwl.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight Page-Turner'**
+  String get ecoV2WrappedArchNightOwl;
+
+  /// No description provided for @ecoV2WrappedArchMarathoner.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter Marathoner'**
+  String get ecoV2WrappedArchMarathoner;
+
+  /// No description provided for @ecoV2WrappedArchArchitect.
+  ///
+  /// In en, this message translates to:
+  /// **'World Architect'**
+  String get ecoV2WrappedArchArchitect;
+
+  /// No description provided for @ecoV2WrappedArchFlameKeeper.
+  ///
+  /// In en, this message translates to:
+  /// **'Flame Keeper'**
+  String get ecoV2WrappedArchFlameKeeper;
+
+  /// No description provided for @ecoV2WrappedArchPolymath.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre Polymath'**
+  String get ecoV2WrappedArchPolymath;
+
+  /// No description provided for @ecoV2WrappedArchExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Explorer'**
+  String get ecoV2WrappedArchExplorer;
+
+  /// No description provided for @ecoV2WrappedNovelsEq.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent to {count} full novels'**
+  String ecoV2WrappedNovelsEq(String count);
+
+  /// No description provided for @ecoV2WrappedPatronageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Creators Supported'**
+  String get ecoV2WrappedPatronageTitle;
+
+  /// No description provided for @ecoV2WrappedPatronageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You backed {authors} creators with {coins} Codex Coins'**
+  String ecoV2WrappedPatronageDesc(String authors, String coins);
+
+  /// No description provided for @ecoV2WrappedShareBonusBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Share & Claim +5 Bonus Coins'**
+  String get ecoV2WrappedShareBonusBtn;
+
+  /// No description provided for @ecoV2WrappedShareBonusClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrapped Share Bonus Claimed'**
+  String get ecoV2WrappedShareBonusClaimed;
+
+  /// No description provided for @ecoV2WrappedTopAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Author'**
+  String get ecoV2WrappedTopAuthor;
+
+  /// No description provided for @ecoV2WrappedGenreDna.
+  ///
+  /// In en, this message translates to:
+  /// **'Story DNA'**
+  String get ecoV2WrappedGenreDna;
+
+  /// No description provided for @ecoV2WrappedMinUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get ecoV2WrappedMinUnit;
+
+  /// No description provided for @ecoV2WrappedHourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get ecoV2WrappedHourUnit;
+
+  /// No description provided for @ecoV2LbWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get ecoV2LbWeekly;
+
+  /// No description provided for @ecoV2LbMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get ecoV2LbMonthly;
+
+  /// No description provided for @ecoV2LbAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get ecoV2LbAllTime;
+
+  /// No description provided for @ecoV2LbTabXp.
+  ///
+  /// In en, this message translates to:
+  /// **'XP & Level'**
+  String get ecoV2LbTabXp;
+
+  /// No description provided for @ecoV2LbTabStreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Streaks'**
+  String get ecoV2LbTabStreaks;
+
+  /// No description provided for @ecoV2LbTabPatrons.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Patrons'**
+  String get ecoV2LbTabPatrons;
+
+  /// No description provided for @ecoV2LbYourRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Rank'**
+  String get ecoV2LbYourRank;
+
+  /// No description provided for @ecoV2LbWeeklyPrizesBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Top 10 earn Bonus Coins & 7-Day Laurel Frame every Sunday'**
+  String get ecoV2LbWeeklyPrizesBanner;
+
+  /// No description provided for @ecoV2LbNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get ecoV2LbNewBadge;
+
+  /// No description provided for @ecoV2GrowthHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth & Motivation'**
+  String get ecoV2GrowthHubTitle;
+
+  /// No description provided for @ecoV2DailyQuestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Quests'**
+  String get ecoV2DailyQuestsTitle;
+
+  /// No description provided for @ecoV2DailyQuestChestBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Daily Chest (+2 Bonus Coins)'**
+  String get ecoV2DailyQuestChestBtn;
+
+  /// No description provided for @ecoV2DailyQuestRead10.
+  ///
+  /// In en, this message translates to:
+  /// **'Read for 10 minutes today'**
+  String get ecoV2DailyQuestRead10;
+
+  /// No description provided for @ecoV2DailyQuestChapter1.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish 1 chapter today'**
+  String get ecoV2DailyQuestChapter1;
+
+  /// No description provided for @ecoV2DailyQuestWriteOrComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write 150 words or post 1 comment'**
+  String get ecoV2DailyQuestWriteOrComment;
+
+  /// No description provided for @ecoV2ReadingStreakTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Streak'**
+  String get ecoV2ReadingStreakTab;
+
+  /// No description provided for @ecoV2WritingStreakTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing Streak'**
+  String get ecoV2WritingStreakTab;
+
+  /// No description provided for @ecoV2UseFreeFreezeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Free Streak Freeze ({count})'**
+  String ecoV2UseFreeFreezeBtn(String count);
+
+  /// No description provided for @ecoV2DoubleXpBoostBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'48h 2x XP Boost (15 Coins)'**
+  String get ecoV2DoubleXpBoostBtn;
+
+  /// No description provided for @ecoV2StreakTargetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Goal'**
+  String get ecoV2StreakTargetEdit;
+
+  /// No description provided for @ecoV2CreateMarathonBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Marathon Event'**
+  String get ecoV2CreateMarathonBtn;
+
+  /// No description provided for @ecoV2ClubSprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Reading Sprint'**
+  String get ecoV2ClubSprintTitle;
+
+  /// No description provided for @ecoV2ClubSprintStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Sprint'**
+  String get ecoV2ClubSprintStart;
+
+  /// No description provided for @ecoV2ClubSprintCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In (+1 Bonus Coin)'**
+  String get ecoV2ClubSprintCheckIn;
+
+  /// No description provided for @ecoV2ClubPollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Club Polls'**
+  String get ecoV2ClubPollTitle;
+
+  /// No description provided for @ecoV2ClubPollCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Poll'**
+  String get ecoV2ClubPollCreate;
+
+  /// No description provided for @ecoV2ClubBookOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Book of the Month Vote'**
+  String get ecoV2ClubBookOfMonth;
+
+  /// No description provided for @ecoV2ClubSpoilerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to reveal spoiler'**
+  String get ecoV2ClubSpoilerHint;
+
+  /// No description provided for @ecoV2ClubLockedRoomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter room password to unlock'**
+  String get ecoV2ClubLockedRoomPrompt;
+
+  /// No description provided for @ecoV2ClubWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect room password'**
+  String get ecoV2ClubWrongPassword;
+
+  /// No description provided for @ecoV2ClubTipAuthorBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip Featured Author'**
+  String get ecoV2ClubTipAuthorBtn;
+
+  /// No description provided for @ecoV2QuotePublishCodys.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish to Cody\'s'**
+  String get ecoV2QuotePublishCodys;
+
+  /// No description provided for @ecoV2QuoteSaveGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Photos'**
+  String get ecoV2QuoteSaveGallery;
+
+  /// No description provided for @ecoV2QuoteCoverBackdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Cover Backdrop'**
+  String get ecoV2QuoteCoverBackdrop;
+
+  /// No description provided for @ecoV2QuoteRatioStory.
+  ///
+  /// In en, this message translates to:
+  /// **'9:16 Story'**
+  String get ecoV2QuoteRatioStory;
+
+  /// No description provided for @ecoV2QuoteRatioFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'4:5 Feed'**
+  String get ecoV2QuoteRatioFeed;
+
+  /// No description provided for @ecoV2QuoteRatioSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'1:1 Square'**
+  String get ecoV2QuoteRatioSquare;
+
+  /// No description provided for @ecoV2CodysBoostBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost Cody'**
+  String get ecoV2CodysBoostBtn;
+
+  /// No description provided for @ecoV2CodysBoostedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'FEATURED'**
+  String get ecoV2CodysBoostedBadge;
+
+  /// No description provided for @ecoV2CodysReportBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Cody'**
+  String get ecoV2CodysReportBtn;
+
+  /// No description provided for @ecoV2CodysTipAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip Author'**
+  String get ecoV2CodysTipAuthor;
+
+  /// No description provided for @ecoV2CodysFollowingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get ecoV2CodysFollowingTab;
+
+  /// No description provided for @ecoV2CodysForYouTab.
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get ecoV2CodysForYouTab;
+
+  /// No description provided for @ecoV2StudioAudioToolsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio & Voice Notes'**
+  String get ecoV2StudioAudioToolsMenu;
+
+  /// No description provided for @ecoV2StudioReorderChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder Chapters'**
+  String get ecoV2StudioReorderChapters;
+
+  /// No description provided for @ecoV2StudioScheduleChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Publish'**
+  String get ecoV2StudioScheduleChapter;
+
+  /// No description provided for @ecoV2StudioCoAuthorSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Author Revenue Split (%)'**
+  String get ecoV2StudioCoAuthorSplit;
+
+  /// No description provided for @ecoV2WorldBonusLoreTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus Lore (PRO / Pass)'**
+  String get ecoV2WorldBonusLoreTag;
+
+  /// No description provided for @ecoV2WorldSpoilerChapterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock at Chapter #'**
+  String get ecoV2WorldSpoilerChapterLabel;
+
+  /// No description provided for @ecoV2WorldVisualRelations.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation Network'**
+  String get ecoV2WorldVisualRelations;
+
+  /// No description provided for @ecoV2WorldRemoveMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Map'**
+  String get ecoV2WorldRemoveMap;
+
+  /// No description provided for @ecoV2Analytics1ReadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'1-READ REAL ANALYTICS'**
+  String get ecoV2Analytics1ReadBadge;
+
+  /// No description provided for @ecoV2AnalyticsBackfillBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Historical Data'**
+  String get ecoV2AnalyticsBackfillBtn;
+
+  /// No description provided for @ecoV2AnalyticsCompletionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Rate'**
+  String get ecoV2AnalyticsCompletionRate;
+
+  /// No description provided for @ecoV2AnalyticsAvgReadTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Read Time'**
+  String get ecoV2AnalyticsAvgReadTime;
+
+  /// No description provided for @ecoV2AnalyticsNetRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Coin Revenue'**
+  String get ecoV2AnalyticsNetRevenue;
+
+  /// No description provided for @ecoV2AnalyticsPaywallFunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter Retention & Paywall Funnel'**
+  String get ecoV2AnalyticsPaywallFunnel;
+
+  /// No description provided for @ecoV2AnalyticsPaidVsBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid Coins (70%) vs Bonus Coins (10%)'**
+  String get ecoV2AnalyticsPaidVsBonus;
+
+  /// No description provided for @ecoV2AnalyticsAudiencePlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms & Reading Modes'**
+  String get ecoV2AnalyticsAudiencePlatforms;
+
+  /// No description provided for @ecoV2AnalyticsPeakHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Reading Hours (UTC)'**
+  String get ecoV2AnalyticsPeakHours;
+
+  /// No description provided for @ecoV2AnalyticsOpenWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Wallet'**
+  String get ecoV2AnalyticsOpenWallet;
+
+  /// No description provided for @fnNotifLiveSupportWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Request Waiting!'**
+  String get fnNotifLiveSupportWaitingTitle;
+
+  /// No description provided for @fnNotifLiveSupportWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{userName} ({category}): {subject}'**
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject);
+
+  /// No description provided for @fnNotifLiveSupportJoinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Agent Joined'**
+  String get fnNotifLiveSupportJoinedTitle;
+
+  /// No description provided for @fnNotifLiveSupportJoinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{agentName} is now assisting with your request.'**
+  String fnNotifLiveSupportJoinedBody(Object agentName);
+
+  /// No description provided for @fnNotifLiveSupportReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Reply'**
+  String get fnNotifLiveSupportReplyTitle;
+
+  /// No description provided for @fnNotifLiveSupportUserMsgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Message'**
+  String get fnNotifLiveSupportUserMsgTitle;
+
+  /// No description provided for @fnNotifLiveSupportTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred Live Support Ticket'**
+  String get fnNotifLiveSupportTransferTitle;
+
+  /// No description provided for @fnNotifCreatorVerifiedApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Writer Badge Approved!'**
+  String get fnNotifCreatorVerifiedApprovedTitle;
+
+  /// No description provided for @fnNotifCreatorSubApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Writer Subscriptions Enabled!'**
+  String get fnNotifCreatorSubApprovedTitle;
+
+  /// No description provided for @fnNotifCreatorReviewApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your application has been approved and activated.'**
+  String get fnNotifCreatorReviewApprovedBody;
+
+  /// No description provided for @fnNotifCreatorReviewRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Update'**
+  String get fnNotifCreatorReviewRejectedTitle;
+
+  /// No description provided for @fnNotifCreatorReviewRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application could not be approved at this time.{reasonSuffix}'**
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix);
+
+  /// No description provided for @fnNotifWeeklyLeaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'🏆 Weekly Leaderboard #{rank}!'**
+  String fnNotifWeeklyLeaderboardTitle(Object rank);
+
+  /// No description provided for @fnNotifWeeklyLeaderboardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! You won +{coins} Bonus Coins and a 7-day Laurel Frame.'**
+  String fnNotifWeeklyLeaderboardBody(Object coins);
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @adminV2CannedChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are reviewing your account details now.'**
+  String get adminV2CannedChecking;
+
+  /// No description provided for @adminV2CannedNeedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Could you share a screenshot or exact step to reproduce?'**
+  String get adminV2CannedNeedInfo;
+
+  /// No description provided for @adminV2CannedResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'This has been fixed on our end — please refresh and verify.'**
+  String get adminV2CannedResolved;
+
+  /// No description provided for @adminV2KpiCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOK CLUBS & DISCUSSIONS'**
+  String get adminV2KpiCommunity;
+
+  /// No description provided for @adminV2KpiPendingReports.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING REPORTS'**
+  String get adminV2KpiPendingReports;
+
+  /// No description provided for @adminV2KpiTotalUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL USERS'**
+  String get adminV2KpiTotalUsers;
+
+  /// No description provided for @adminV2KpiWaitingSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING LIVE SUPPORT'**
+  String get adminV2KpiWaitingSupport;
+
+  /// No description provided for @adultContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Access'**
+  String get adultContentLabel;
+
+  /// No description provided for @audioEqMid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid'**
+  String get audioEqMid;
+
+  /// No description provided for @audioV2CountdownToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'3-2-1 Countdown'**
+  String get audioV2CountdownToggle;
+
+  /// No description provided for @audioV2DefaultMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Microphone'**
+  String get audioV2DefaultMic;
+
+  /// No description provided for @audioV2MicNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone {n}'**
+  String audioV2MicNumber(Object n);
+
+  /// No description provided for @audioVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get audioVolume;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @codexWrappedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Literary Year in Review'**
+  String get codexWrappedTitle;
+
+  /// No description provided for @commentV2LoadMoreReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more replies'**
+  String get commentV2LoadMoreReplies;
+
+  /// No description provided for @contents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get contents;
+
+  /// No description provided for @currentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get currentBalance;
+
+  /// No description provided for @deletedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted Account'**
+  String get deletedAccount;
+
+  /// No description provided for @dismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Report dismissed & audited.'**
+  String get dismissed;
+
+  /// No description provided for @followersRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get followersRequirement;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @girisYap.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get girisYap;
+
+  /// No description provided for @helpCenterHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect directly with specialist support agents by category and track your tickets in real time.'**
+  String get helpCenterHeroSubtitle;
+
+  /// No description provided for @helpCenterHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Codex Help & Live Support Center'**
+  String get helpCenterHeroTitle;
+
+  /// No description provided for @helpCenterLiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE SUPPORT'**
+  String get helpCenterLiveBadge;
+
+  /// No description provided for @helpCenterStartLiveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Live Support'**
+  String get helpCenterStartLiveBtn;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @leaderboardKeepReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going to reach Top 25!'**
+  String get leaderboardKeepReading;
+
+  /// No description provided for @libraryV2SavedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get libraryV2SavedTab;
+
+  /// No description provided for @liveSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Support Center'**
+  String get liveSupport;
+
+  /// No description provided for @minorFollowListProtectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Mode'**
+  String get minorFollowListProtectedTitle;
+
+  /// No description provided for @myFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Recent Messages'**
+  String get myFeedback;
+
+  /// No description provided for @noReadingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading history yet'**
+  String get noReadingHistory;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// No description provided for @paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paid;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Unavailable'**
+  String get profileUnavailable;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @resolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Report resolved & audited.'**
+  String get resolved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @storyRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Published Stories'**
+  String get storyRequirement;
+
+  /// No description provided for @topUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up'**
+  String get topUp;
+
+  /// No description provided for @updatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Codex platform updates, new features, release notes, and community announcements in 60 languages.'**
+  String get updatesSubtitle;
+
+  /// No description provided for @updatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates & News'**
+  String get updatesTitle;
+
+  /// No description provided for @viewsRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Views'**
+  String get viewsRequirement;
+
+  /// No description provided for @webAddedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get webAddedLabel;
+
+  /// No description provided for @webAdminAlreadyInEditorPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Story is already in this language\'s Editor Picks.'**
+  String get webAdminAlreadyInEditorPicks;
+
+  /// No description provided for @webAdminAppVersionTab.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version & Ops'**
+  String get webAdminAppVersionTab;
+
+  /// No description provided for @webAdminApplicationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Application approved, user notified & audited.'**
+  String get webAdminApplicationApproved;
+
+  /// No description provided for @webAdminApplicationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Application rejected, user notified & audited.'**
+  String get webAdminApplicationRejected;
+
+  /// No description provided for @webAdminArchiveMissingReportId.
+  ///
+  /// In en, this message translates to:
+  /// **'This legacy archive entry has no linked reportId for server restore.'**
+  String get webAdminArchiveMissingReportId;
+
+  /// No description provided for @webAdminBanAppealTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban Appeal'**
+  String get webAdminBanAppealTag;
+
+  /// No description provided for @webAdminBanUserBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban User'**
+  String get webAdminBanUserBtn;
+
+  /// No description provided for @webAdminBanUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban / Suspend Reported User'**
+  String get webAdminBanUserTitle;
+
+  /// No description provided for @webAdminBookClubMigrationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Run server-side migrateBookClubsToChannels? Existing clubs with the same ID will be skipped safely.'**
+  String get webAdminBookClubMigrationConfirm;
+
+  /// No description provided for @webAdminBookClubMigrationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Book clubs migrated: {count}.'**
+  String webAdminBookClubMigrationDone(Object count);
+
+  /// No description provided for @webAdminBookClubMigrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate Legacy Book Clubs'**
+  String get webAdminBookClubMigrationTitle;
+
+  /// No description provided for @webAdminCannotDeleteProtectedUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked: Cannot delete your own account or any staff/admin account.'**
+  String get webAdminCannotDeleteProtectedUser;
+
+  /// No description provided for @webAdminCoinDeltaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin Delta (+/-)'**
+  String get webAdminCoinDeltaLabel;
+
+  /// No description provided for @webAdminConfirmDeleteArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this moderation archive record?'**
+  String get webAdminConfirmDeleteArchive;
+
+  /// No description provided for @webAdminConfirmDeleteReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete this report (audited server-side)?'**
+  String get webAdminConfirmDeleteReport;
+
+  /// No description provided for @webAdminCreateMarathonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Writing Marathon Event'**
+  String get webAdminCreateMarathonTitle;
+
+  /// No description provided for @webAdminDeletePackageConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to permanently remove this store package?'**
+  String get webAdminDeletePackageConfirmMsg;
+
+  /// No description provided for @webAdminDeleteRetryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Retry Queue Item'**
+  String get webAdminDeleteRetryTitle;
+
+  /// No description provided for @webAdminEditorPickAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Story added to Editor Picks.'**
+  String get webAdminEditorPickAdded;
+
+  /// No description provided for @webAdminEditorPickRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Story removed from Editor Picks.'**
+  String get webAdminEditorPickRemoved;
+
+  /// No description provided for @webAdminEditorPickReordered.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor Picks order saved.'**
+  String get webAdminEditorPickReordered;
+
+  /// No description provided for @webAdminEditorPicksPerLangTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-Language Editor Picks'**
+  String get webAdminEditorPicksPerLangTitle;
+
+  /// No description provided for @webAdminForceUpdateToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Force Update (mustUpdate)'**
+  String get webAdminForceUpdateToggle;
+
+  /// No description provided for @webAdminInspectQueueBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect Queue'**
+  String get webAdminInspectQueueBtn;
+
+  /// No description provided for @webAdminLaunchMarathonBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Marathon Event'**
+  String get webAdminLaunchMarathonBtn;
+
+  /// No description provided for @webAdminLoadReadingListsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Reading Lists'**
+  String get webAdminLoadReadingListsBtn;
+
+  /// No description provided for @webAdminMarathonCreatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing marathon event created ({id}).'**
+  String webAdminMarathonCreatedMsg(Object id);
+
+  /// No description provided for @webAdminMarathonsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Marathons'**
+  String get webAdminMarathonsTab;
+
+  /// No description provided for @webAdminMigrateClubsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate Book Clubs'**
+  String get webAdminMigrateClubsBtn;
+
+  /// No description provided for @webAdminModerationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get webAdminModerationNote;
+
+  /// No description provided for @webAdminModerationNotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional moderation note / warning reason...'**
+  String get webAdminModerationNotePlaceholder;
+
+  /// No description provided for @webAdminNoEditorPicksForLang.
+  ///
+  /// In en, this message translates to:
+  /// **'No Editor Pick story IDs configured for this language yet.'**
+  String get webAdminNoEditorPicksForLang;
+
+  /// No description provided for @webAdminNoTargetUserErr.
+  ///
+  /// In en, this message translates to:
+  /// **'No target user UID found on this report.'**
+  String get webAdminNoTargetUserErr;
+
+  /// No description provided for @webAdminPackageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin package updated.'**
+  String get webAdminPackageUpdated;
+
+  /// No description provided for @webAdminPasteStoryIdPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Story ID to add...'**
+  String get webAdminPasteStoryIdPlaceholder;
+
+  /// No description provided for @webAdminPiiMigrationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger server-side migratePrivateProfileData callable?'**
+  String get webAdminPiiMigrationConfirm;
+
+  /// No description provided for @webAdminPiiMigrationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Private PII migration completed server-side.'**
+  String get webAdminPiiMigrationDone;
+
+  /// No description provided for @webAdminPiiMigrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate Private Profile PII'**
+  String get webAdminPiiMigrationTitle;
+
+  /// No description provided for @webAdminPushRetryQueueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Retry Queue'**
+  String get webAdminPushRetryQueueLabel;
+
+  /// No description provided for @webAdminQuickFinanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve payouts, inspect store sales & economy'**
+  String get webAdminQuickFinanceDesc;
+
+  /// No description provided for @webAdminQuickLiveSupportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim and resolve incoming reader & writer support tickets'**
+  String get webAdminQuickLiveSupportDesc;
+
+  /// No description provided for @webAdminReconciliationNetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Recorded Revenue (Store Sales + Purchases) minus Paid & Pending Payouts:'**
+  String get webAdminReconciliationNetLabel;
+
+  /// No description provided for @webAdminReconciliationTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Reconciliation'**
+  String get webAdminReconciliationTab;
+
+  /// No description provided for @webAdminRejectionReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason (optional)'**
+  String get webAdminRejectionReasonPlaceholder;
+
+  /// No description provided for @webAdminRemoteVersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version & Mandatory Update Switch'**
+  String get webAdminRemoteVersionTitle;
+
+  /// No description provided for @webAdminRetryDeleteServerLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct deletion on notification_retry_queue is locked by Firestore rules (server-managed queue).'**
+  String get webAdminRetryDeleteServerLocked;
+
+  /// No description provided for @webAdminRetryDispatchedFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct queue write is server-locked; dispatched fresh push notification to user.'**
+  String get webAdminRetryDispatchedFallback;
+
+  /// No description provided for @webAdminRetryQueueServerManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry queue is server-managed (processed automatically every 30 minutes).'**
+  String get webAdminRetryQueueServerManaged;
+
+  /// No description provided for @webAdminRetryQueueTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Retry Queue (40)'**
+  String get webAdminRetryQueueTab;
+
+  /// No description provided for @webAdminRetryRequeuedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued item scheduled for retry.'**
+  String get webAdminRetryRequeuedMsg;
+
+  /// No description provided for @webAdminRunMigrationBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Migration'**
+  String get webAdminRunMigrationBtn;
+
+  /// No description provided for @webAdminSearchStoryDirectoryPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stories on server by title or ID...'**
+  String get webAdminSearchStoryDirectoryPlaceholder;
+
+  /// No description provided for @webAdminSelfActionBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot ban your own account.'**
+  String get webAdminSelfActionBlocked;
+
+  /// No description provided for @webAdminServerCallablesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server-Backed Migration Callables (Super Admin)'**
+  String get webAdminServerCallablesTitle;
+
+  /// No description provided for @webAdminSuspendDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension Duration'**
+  String get webAdminSuspendDuration;
+
+  /// No description provided for @webAdminSystemLogsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'System Logs (40)'**
+  String get webAdminSystemLogsTab;
+
+  /// No description provided for @webAdminTransferRefPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer / Receipt reference number (optional)'**
+  String get webAdminTransferRefPlaceholder;
+
+  /// No description provided for @webAdminUserBannedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'User permanently banned & report resolved.'**
+  String get webAdminUserBannedMsg;
+
+  /// No description provided for @webAdminUserWarnedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning sent to user & logged.'**
+  String get webAdminUserWarnedMsg;
+
+  /// No description provided for @webAdminVersionConfigSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'App version & mustUpdate configuration saved.'**
+  String get webAdminVersionConfigSaved;
+
+  /// No description provided for @webAdminWarnUserBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn User'**
+  String get webAdminWarnUserBtn;
+
+  /// No description provided for @webBlockedProfileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot view this profile at this time.'**
+  String get webBlockedProfileDesc;
+
+  /// No description provided for @webCoinStoreTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin Store'**
+  String get webCoinStoreTab;
+
+  /// No description provided for @webDailyViewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'30-Day Performance Trend'**
+  String get webDailyViewsTitle;
+
+  /// No description provided for @webDeletedAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This Codex account is no longer active.'**
+  String get webDeletedAccountDesc;
+
+  /// No description provided for @webExploreStoriesCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Stories'**
+  String get webExploreStoriesCta;
+
+  /// No description provided for @webLibraryLoginPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync your saved stories, reading lists, and reading progress across all devices.'**
+  String get webLibraryLoginPrompt;
+
+  /// No description provided for @webLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your library. Please try again.'**
+  String get webLoadError;
+
+  /// No description provided for @webLockedRoomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED ROOM'**
+  String get webLockedRoomBadge;
+
+  /// No description provided for @webNoChaptersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapter telemetry yet.'**
+  String get webNoChaptersYet;
+
+  /// No description provided for @webPrivateListNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This reading list is private or no longer available. Log in as the owner to view private lists.'**
+  String get webPrivateListNotice;
+
+  /// No description provided for @webResetSearchBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Search'**
+  String get webResetSearchBtn;
+
+  /// No description provided for @webRoomAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied or you are banned from this club.'**
+  String get webRoomAccessDenied;
+
+  /// No description provided for @webRoomNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This room could not be found.'**
+  String get webRoomNotFound;
+
+  /// No description provided for @webRoomUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Room unlocked!'**
+  String get webRoomUnlocked;
+
+  /// No description provided for @webRoomVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify password. Please try again.'**
+  String get webRoomVerifyFailed;
+
+  /// No description provided for @webSubBenefitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive subscriber supporter badge on comments & clubs.'**
+  String get webSubBenefitBadge;
+
+  /// No description provided for @webSubBenefitEarlyAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant access to subscriber-only & early-access chapters.'**
+  String get webSubBenefitEarlyAccess;
+
+  /// No description provided for @webSubBenefitSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Directly support the author'**
+  String get webSubBenefitSupport;
+
+  /// No description provided for @wrappedNotEnoughData.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a story to unlock your Codex Wrapped!'**
+  String get wrappedNotEnoughData;
+
+  /// No description provided for @writeYourScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or paste your chapter script here...'**
+  String get writeYourScript;
+
+  /// No description provided for @writer.
+  ///
+  /// In en, this message translates to:
+  /// **'written'**
+  String get writer;
+
+  /// No description provided for @yourRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Rank'**
+  String get yourRank;
+
+  /// No description provided for @getCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Coins'**
+  String get getCoins;
+
+  /// No description provided for @webAudioPlaybackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play audio clip.'**
+  String get webAudioPlaybackError;
+
+  /// No description provided for @webBoostCodySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote your quote higher in the discovery reel.'**
+  String get webBoostCodySubtitle;
+
+  /// No description provided for @webBoostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost'**
+  String get webBoostShort;
+
+  /// No description provided for @webCodyBoostSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Cody is now boosted for {duration}!'**
+  String webCodyBoostSuccess(Object duration);
+
+  /// No description provided for @webCodyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cody deleted.'**
+  String get webCodyDeleted;
+
+  /// No description provided for @webFanCodyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'FAN-CODY'**
+  String get webFanCodyBadge;
+
+  /// No description provided for @webFanCodyOriginalAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Story by {author}'**
+  String webFanCodyOriginalAuthor(Object author);
+
+  /// No description provided for @webLoadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more Codys.'**
+  String get webLoadMoreFailed;
+
+  /// No description provided for @webNoCodysInFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No Codys matched this filter yet.'**
+  String get webNoCodysInFilter;
+
+  /// No description provided for @webPauseAudioCody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause Audio'**
+  String get webPauseAudioCody;
+
+  /// No description provided for @webPlayAudioCody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen Audio Cody'**
+  String get webPlayAudioCody;
+
+  /// No description provided for @webTipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get webTipShort;
+
+  /// No description provided for @worldAddBonusLoreBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Bonus Lore'**
+  String get worldAddBonusLoreBtn;
+
+  /// No description provided for @worldBonusLoreContentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive behind-the-scenes notes, deleted scenes, or secret lore *'**
+  String get worldBonusLoreContentRequired;
+
+  /// No description provided for @worldBonusLoreDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus lore entry deleted.'**
+  String get worldBonusLoreDeleted;
+
+  /// No description provided for @worldBonusLoreLockedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind-the-scenes author notes, deleted scenes, and secret worldbuilding lore are exclusive to writer subscribers, Codex PRO members, and Lore Pass holders.'**
+  String get worldBonusLoreLockedDesc;
+
+  /// No description provided for @worldBonusLoreLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive Bonus Lore'**
+  String get worldBonusLoreLockedTitle;
+
+  /// No description provided for @worldBonusLorePriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore Pass Price (5–25 Coins)'**
+  String get worldBonusLorePriceLabel;
+
+  /// No description provided for @worldBonusLoreSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus lore entry saved.'**
+  String get worldBonusLoreSaved;
+
+  /// No description provided for @worldBonusLoreTierBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIBER · CODEX PRO · LORE PASS'**
+  String get worldBonusLoreTierBadge;
+
+  /// No description provided for @worldBonusLoreTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title *'**
+  String get worldBonusLoreTitleRequired;
+
+  /// No description provided for @worldChapterPlusBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch. {chapter}+'**
+  String worldChapterPlusBadge(Object chapter);
+
+  /// No description provided for @worldCharDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Character deleted.'**
+  String get worldCharDeleted;
+
+  /// No description provided for @worldEditBonusLoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Bonus Lore'**
+  String get worldEditBonusLoreTitle;
+
+  /// No description provided for @worldHideSpoilerBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Spoiler'**
+  String get worldHideSpoilerBtn;
+
+  /// No description provided for @worldLorePassCoinsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} Coins'**
+  String worldLorePassCoinsBadge(Object price);
+
+  /// No description provided for @worldLorePassUnlockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unlock Lore Pass.'**
+  String get worldLorePassUnlockFailed;
+
+  /// No description provided for @worldLorePassUnlockedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore Pass unlocked! You now have access to exclusive lore.'**
+  String get worldLorePassUnlockedMsg;
+
+  /// No description provided for @worldNewBonusLoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Bonus Lore'**
+  String get worldNewBonusLoreTitle;
+
+  /// No description provided for @worldNoBonusLoreAuthorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bonus lore yet. Publish behind-the-scenes notes for subscribers & Lore Pass holders!'**
+  String get worldNoBonusLoreAuthorEmpty;
+
+  /// No description provided for @worldNoBonusLoreReaderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The author has not published bonus lore yet.'**
+  String get worldNoBonusLoreReaderEmpty;
+
+  /// No description provided for @worldReaderProgressBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch. {chapter} progress'**
+  String worldReaderProgressBadge(Object chapter);
+
+  /// No description provided for @worldRefreshAccessBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Access'**
+  String get worldRefreshAccessBtn;
+
+  /// No description provided for @worldRevealSpoilerBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal Spoiler'**
+  String get worldRevealSpoilerBtn;
+
+  /// No description provided for @worldSignInToUnlockLore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Unlock Lore Pass'**
+  String get worldSignInToUnlockLore;
+
+  /// No description provided for @worldSpoilerChapterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave 0 or blank to show to all readers immediately.'**
+  String get worldSpoilerChapterHint;
+
+  /// No description provided for @worldSpoilerLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler Shield · Ch. {chapter}'**
+  String worldSpoilerLockedTitle(Object chapter);
+
+  /// No description provided for @worldUnlockLorePassBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Lore Pass ({price} Coins)'**
+  String worldUnlockLorePassBtn(Object price);
+
+  /// No description provided for @worldUnlockingLorePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking...'**
+  String get worldUnlockingLorePass;
+
+  /// No description provided for @foundingAuthorBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Founding Author'**
+  String get foundingAuthorBadge;
+
+  /// No description provided for @foundingAuthorBadgeNum.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding Author #{num}'**
+  String foundingAuthorBadgeNum(String num);
+
+  /// No description provided for @foundingAuthorMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding Author Application'**
+  String get foundingAuthorMenuTitle;
+
+  /// No description provided for @foundingAuthorMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'First 100 · 0% Commission'**
+  String get foundingAuthorMenuSub;
+
+  /// No description provided for @foundingAuthorHeroEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST 100 AUTHORS PROGRAM'**
+  String get foundingAuthorHeroEyebrow;
+
+  /// No description provided for @foundingAuthorHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a Verified Founding Author'**
+  String get foundingAuthorHeroTitle;
+
+  /// No description provided for @foundingAuthorHeroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Codex\'s first 100 verified authors. Keep 100% of post-store & tax net revenue with 0% Codex platform commission, enjoy an ad-free experience, and carry a permanent Founding Author seal on your profile.'**
+  String get foundingAuthorHeroDesc;
+
+  /// No description provided for @foundingAuthorSlotsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {max} slots left'**
+  String foundingAuthorSlotsLeft(String remaining, String max);
+
+  /// No description provided for @foundingAuthorSlotsFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{approved} / {max} Verified'**
+  String foundingAuthorSlotsFilled(String approved, String max);
+
+  /// No description provided for @foundingAuthorSlotsFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All 100 Founding Author Slots Are Filled'**
+  String get foundingAuthorSlotsFullTitle;
+
+  /// No description provided for @foundingAuthorSlotsFullDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your interest. All 100 Founding Author spots have been claimed.'**
+  String get foundingAuthorSlotsFullDesc;
+
+  /// No description provided for @foundingAuthorBenefitZeroFee.
+  ///
+  /// In en, this message translates to:
+  /// **'0% Codex Platform Fee'**
+  String get foundingAuthorBenefitZeroFee;
+
+  /// No description provided for @foundingAuthorBenefitZeroFeeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'After mandatory store (Apple/Google) and statutory taxes, 100% of the remaining net revenue is yours.'**
+  String get foundingAuthorBenefitZeroFeeDesc;
+
+  /// No description provided for @foundingAuthorBenefitAdFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-Free Experience'**
+  String get foundingAuthorBenefitAdFree;
+
+  /// No description provided for @foundingAuthorBenefitAdFreeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and write across mobile and web completely free of ads.'**
+  String get foundingAuthorBenefitAdFreeDesc;
+
+  /// No description provided for @foundingAuthorBenefitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Founding Seal (#1–#100)'**
+  String get foundingAuthorBenefitBadge;
+
+  /// No description provided for @foundingAuthorBenefitBadgeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand out with a numbered gold Founding Author badge on your profile and stories.'**
+  String get foundingAuthorBenefitBadgeDesc;
+
+  /// No description provided for @foundingAuthorStepToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to Become a Founding Author (First 100)'**
+  String get foundingAuthorStepToggleTitle;
+
+  /// No description provided for @foundingAuthorStepToggleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'0% platform commission after store/taxes, ad-free experience & verified Founding Author badge.'**
+  String get foundingAuthorStepToggleSub;
+
+  /// No description provided for @foundingAuthorFieldBooksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously Written Book(s) / Stories *'**
+  String get foundingAuthorFieldBooksLabel;
+
+  /// No description provided for @foundingAuthorFieldBooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'List titles of your published or ongoing books/novels...'**
+  String get foundingAuthorFieldBooksHint;
+
+  /// No description provided for @foundingAuthorFieldSocialsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Media Accounts *'**
+  String get foundingAuthorFieldSocialsLabel;
+
+  /// No description provided for @foundingAuthorFieldSocialsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram, X, TikTok, YouTube or website links (one per line or comma-separated)'**
+  String get foundingAuthorFieldSocialsHint;
+
+  /// No description provided for @foundingAuthorFieldPlatformsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms Where Your Books Are Published *'**
+  String get foundingAuthorFieldPlatformsLabel;
+
+  /// No description provided for @foundingAuthorFieldPlatformsOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other platform or publisher name (optional)'**
+  String get foundingAuthorFieldPlatformsOtherHint;
+
+  /// No description provided for @foundingAuthorFieldPrintUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed Book Sales Link (if published in print)'**
+  String get foundingAuthorFieldPrintUrlLabel;
+
+  /// No description provided for @foundingAuthorFieldPrintUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, etc.)'**
+  String get foundingAuthorFieldPrintUrlHint;
+
+  /// No description provided for @foundingAuthorFieldNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short Author Bio / Note (Optional)'**
+  String get foundingAuthorFieldNoteLabel;
+
+  /// No description provided for @foundingAuthorFieldNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the editorial team briefly about your writing journey...'**
+  String get foundingAuthorFieldNoteHint;
+
+  /// No description provided for @foundingAuthorSubmitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Founding Author Application'**
+  String get foundingAuthorSubmitBtn;
+
+  /// No description provided for @foundingAuthorReapplyBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update & Re-Submit Application'**
+  String get foundingAuthorReapplyBtn;
+
+  /// No description provided for @foundingAuthorSubmittedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Founding Author application has been received! Our editorial team will review and verify your details.'**
+  String get foundingAuthorSubmittedSuccess;
+
+  /// No description provided for @foundingAuthorStatusPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Under Review'**
+  String get foundingAuthorStatusPendingTitle;
+
+  /// No description provided for @foundingAuthorStatusPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Our editorial team is verifying your books, social links, and publishing history. You will be notified once reviewed.'**
+  String get foundingAuthorStatusPendingDesc;
+
+  /// No description provided for @foundingAuthorStatusApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You Are a Verified Founding Author!'**
+  String get foundingAuthorStatusApprovedTitle;
+
+  /// No description provided for @foundingAuthorStatusApprovedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the Founding 100 (#{num}). Your 0% Codex platform commission, ad-free access, and Founding Author badge are active.'**
+  String foundingAuthorStatusApprovedDesc(String num);
+
+  /// No description provided for @foundingAuthorStatusRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Not Approved'**
+  String get foundingAuthorStatusRejectedTitle;
+
+  /// No description provided for @foundingAuthorStatusRejectedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You can update your verification links and apply again while slots remain open.'**
+  String get foundingAuthorStatusRejectedDesc;
+
+  /// No description provided for @foundingAuthorValidationBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least one book or story title.'**
+  String get foundingAuthorValidationBooks;
+
+  /// No description provided for @foundingAuthorValidationSocials.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least one social media account.'**
+  String get foundingAuthorValidationSocials;
+
+  /// No description provided for @foundingAuthorValidationPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter at least one publishing platform.'**
+  String get foundingAuthorValidationPlatforms;
+
+  /// No description provided for @foundingAuthorValidationUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales link must start with https:// or http://'**
+  String get foundingAuthorValidationUrl;
+
+  /// No description provided for @foundingAuthorAdminTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding Authors'**
+  String get foundingAuthorAdminTabTitle;
+
+  /// No description provided for @foundingAuthorAdminEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Founding Author applications in this filter.'**
+  String get foundingAuthorAdminEmpty;
+
+  /// No description provided for @foundingAuthorAdminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Approve'**
+  String get foundingAuthorAdminApprove;
+
+  /// No description provided for @foundingAuthorAdminReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get foundingAuthorAdminReject;
+
+  /// No description provided for @foundingAuthorAdminRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Status'**
+  String get foundingAuthorAdminRevoke;
+
+  /// No description provided for @foundingAuthorAdminRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional reason shown to the applicant...'**
+  String get foundingAuthorAdminRejectHint;
+
+  /// No description provided for @foundingAuthorAdminAppliedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String foundingAuthorAdminAppliedFrom(String source);
+
+  /// No description provided for @foundingAuthorAdminConfirmApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this author as a Verified Founding Author? They will receive a permanent slot (out of 100), 0% Codex platform commission, and ad-free access.'**
+  String get foundingAuthorAdminConfirmApprove;
+
+  /// No description provided for @foundingAuthorAdminConfirmRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Founding Author status from this user and free their slot?'**
+  String get foundingAuthorAdminConfirmRevoke;
+
+  /// No description provided for @walletV3Eyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'AUTHOR TREASURY & EARNINGS'**
+  String get walletV3Eyebrow;
+
+  /// No description provided for @walletV3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Author Wallet'**
+  String get walletV3Title;
+
+  /// No description provided for @walletV3FoundingRatePill.
+  ///
+  /// In en, this message translates to:
+  /// **'FOUNDING #{num} · 0% PLATFORM FEE'**
+  String walletV3FoundingRatePill(String num);
+
+  /// No description provided for @walletV3StandardRatePill.
+  ///
+  /// In en, this message translates to:
+  /// **'STANDARD · 70% AUTHOR SHARE'**
+  String get walletV3StandardRatePill;
+
+  /// No description provided for @walletV3WithdrawableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WITHDRAWABLE NET BALANCE'**
+  String get walletV3WithdrawableLabel;
+
+  /// No description provided for @walletV3MinThresholdProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum payout target: {target}'**
+  String walletV3MinThresholdProgress(String target);
+
+  /// No description provided for @walletV3ReadyToWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to withdraw'**
+  String get walletV3ReadyToWithdraw;
+
+  /// No description provided for @walletV3WithdrawCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Payout'**
+  String get walletV3WithdrawCta;
+
+  /// No description provided for @walletV3FeeSavedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding Author Advantage: You saved {amount} in Codex platform fees!'**
+  String walletV3FeeSavedBanner(String amount);
+
+  /// No description provided for @walletV3StatLifetimeNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Net Earnings'**
+  String get walletV3StatLifetimeNet;
+
+  /// No description provided for @walletV3StatPendingEscrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payout'**
+  String get walletV3StatPendingEscrow;
+
+  /// No description provided for @walletV3StatPaidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Paid Out'**
+  String get walletV3StatPaidOut;
+
+  /// No description provided for @walletV3StatReaderCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader Coin Wallet'**
+  String get walletV3StatReaderCoins;
+
+  /// No description provided for @walletV3PaidBonusSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} Paid · {bonus} Bonus'**
+  String walletV3PaidBonusSplit(String paid, String bonus);
+
+  /// No description provided for @walletV3UnitEconomicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent Unit Economics'**
+  String get walletV3UnitEconomicsTitle;
+
+  /// No description provided for @walletV3UnitEconomicsTr.
+  ///
+  /// In en, this message translates to:
+  /// **'TR Store: 1 Coin = 3.00 ₺ → Post-store/tax net 1.75 ₺'**
+  String get walletV3UnitEconomicsTr;
+
+  /// No description provided for @walletV3UnitEconomicsUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Store: 1 Coin = \$0.25 → Post-store/tax net \$0.145'**
+  String get walletV3UnitEconomicsUsd;
+
+  /// No description provided for @walletV3UnitEconomicsFoundingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'As a Verified Founding Author, Codex charges 0% platform fee. After mandatory Apple/Google store commission and statutory taxes, 100% of net proceeds go to you.'**
+  String get walletV3UnitEconomicsFoundingNote;
+
+  /// No description provided for @walletV3UnitEconomicsStandardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After mandatory Apple/Google store commission and statutory taxes, 70% of net proceeds go to the author and 30% covers the Codex platform fee. 0% extra withdrawal fee.'**
+  String get walletV3UnitEconomicsStandardNote;
+
+  /// No description provided for @walletV3RevenueBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Revenue Breakdown'**
+  String get walletV3RevenueBreakdownTitle;
+
+  /// No description provided for @walletV3CatSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter & Story Sales'**
+  String get walletV3CatSales;
+
+  /// No description provided for @walletV3CatSubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Writer Subscriptions'**
+  String get walletV3CatSubs;
+
+  /// No description provided for @walletV3CatTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips & Patronage'**
+  String get walletV3CatTips;
+
+  /// No description provided for @walletV3CatCoAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Author Shares'**
+  String get walletV3CatCoAuthor;
+
+  /// No description provided for @walletV3CatLegacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-v3 Locked Balance'**
+  String get walletV3CatLegacy;
+
+  /// No description provided for @walletV3OriginMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader Origin Mix: TR {trAmt} · Global USD {usdAmt}'**
+  String walletV3OriginMix(String trAmt, String usdAmt);
+
+  /// No description provided for @walletV3PayoutRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout Requests'**
+  String get walletV3PayoutRequestsTitle;
+
+  /// No description provided for @walletV3LedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Ledger'**
+  String get walletV3LedgerTitle;
+
+  /// No description provided for @walletV3FilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get walletV3FilterAll;
+
+  /// No description provided for @walletV3FilterSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get walletV3FilterSales;
+
+  /// No description provided for @walletV3FilterSubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get walletV3FilterSubs;
+
+  /// No description provided for @walletV3FilterTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get walletV3FilterTips;
+
+  /// No description provided for @walletV3FilterPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get walletV3FilterPayouts;
+
+  /// No description provided for @walletV3OriginTr.
+  ///
+  /// In en, this message translates to:
+  /// **'TR Pool'**
+  String get walletV3OriginTr;
+
+  /// No description provided for @walletV3OriginUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Global USD'**
+  String get walletV3OriginUsd;
+
+  /// No description provided for @walletV3OriginBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get walletV3OriginBonus;
+
+  /// No description provided for @walletV3OriginMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get walletV3OriginMixed;
+
+  /// No description provided for @walletV3PlatformFeeZero.
+  ///
+  /// In en, this message translates to:
+  /// **'0% Codex Fee'**
+  String get walletV3PlatformFeeZero;
+
+  /// No description provided for @walletV3PlatformFeeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Codex Fee ({pct}%): -{amount}'**
+  String walletV3PlatformFeeLine(String pct, String amount);
+
+  /// No description provided for @walletV3QuickPctAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get walletV3QuickPctAll;
+
+  /// No description provided for @walletV3GlobalMethodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wise email, PayPal email, or SWIFT / IBAN details'**
+  String get walletV3GlobalMethodHint;
+
+  /// No description provided for @walletV3CancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Request'**
+  String get walletV3CancelRequest;
+
+  /// No description provided for @walletV3TransferRefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Ref: {ref}'**
+  String walletV3TransferRefLabel(String ref);
+
+  /// No description provided for @walletV3EmptyLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'No financial transactions match this filter yet.'**
+  String get walletV3EmptyLedger;
 }
 
 class _AppLocalizationsDelegate

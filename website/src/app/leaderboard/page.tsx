@@ -41,6 +41,7 @@ interface LeaderUserRow {
   isFounder: boolean;
   isPremium: boolean;
   joinIndex?: number;
+  weeklyLaurelTier?: string;
 }
 
 interface LeaderStoryRow {
@@ -60,6 +61,13 @@ interface LeaderStoryRow {
 
 type LeaderboardMetricKey =
   | "top_stories"
+  | "weekly_readers"
+  | "weekly_writers"
+  | "monthly_readers"
+  | "monthly_writers"
+  | "top_xp"
+  | "top_streaks"
+  | "top_patrons"
   | "author_reads"
   | "reader_words"
   | "author_works"
@@ -76,6 +84,13 @@ const METRICS: Array<{
   unitFallback: string;
 }> = [
   { key: "top_stories", labelKey: "leaderboardTopStories", labelFallback: "Top Stories", unitKey: "leaderboardUnitReads", unitFallback: "reads" },
+  { key: "weekly_readers", labelKey: "ecoV2LbWeekly", labelFallback: "Weekly Readers", unitKey: "leaderboardUnitWords", unitFallback: "words" },
+  { key: "weekly_writers", labelKey: "ecoV2WritingStreakTab", labelFallback: "Weekly Writers", unitKey: "leaderboardUnitWords", unitFallback: "words" },
+  { key: "monthly_readers", labelKey: "ecoV2WrappedMonthly", labelFallback: "This Month · Readers", unitKey: "leaderboardUnitWords", unitFallback: "words" },
+  { key: "monthly_writers", labelKey: "ecoV2WrappedMonthly", labelFallback: "This Month · Writers", unitKey: "leaderboardUnitWords", unitFallback: "words" },
+  { key: "top_xp", labelKey: "ecoV2LbTabXp", labelFallback: "XP & Level", unitKey: "xpLabel", unitFallback: "XP" },
+  { key: "top_streaks", labelKey: "ecoV2LbTabStreaks", labelFallback: "Top Streaks", unitKey: "days", unitFallback: "d" },
+  { key: "top_patrons", labelKey: "ecoV2LbTabPatrons", labelFallback: "Top Patrons", unitKey: "leaderboardUnitActions", unitFallback: "★" },
   { key: "author_reads", labelKey: "leaderboardTopAuthors", labelFallback: "Top Read Authors", unitKey: "leaderboardUnitReads", unitFallback: "reads" },
   { key: "reader_words", labelKey: "leaderboardTopReaders", labelFallback: "Top Readers", unitKey: "leaderboardUnitWords", unitFallback: "words" },
   { key: "author_works", labelKey: "works", labelFallback: "Published Works", unitKey: "leaderboardUnitWorks", unitFallback: "works" },
@@ -140,6 +155,7 @@ function parseUserRows(raw: unknown): LeaderUserRow[] {
         isFounder: r.isFounder === true,
         isPremium: r.isPremium === true,
         joinIndex,
+        weeklyLaurelTier: String(r.weeklyLaurelTier || ""),
       } as LeaderUserRow;
     })
     .filter((x): x is LeaderUserRow => x !== null)
@@ -315,47 +331,22 @@ export default function LeaderboardPage() {
             byAuthor.set(authorId, cur);
           }
 
+          // Zero N+1 fallback: use denormalized story author fields directly without per-author getDoc fan-out
           const resolved: LeaderUserRow[] = [];
-          await Promise.all(
-            Array.from(byAuthor.entries()).map(async ([uid, agg]) => {
-              const score = metric === "author_reads" ? agg.views : agg.works;
-              if (score <= 0) return;
-              let name = agg.name;
-              let username = "";
-              let profilePic = agg.pic;
-              let isVerified = false;
-              let isFounder = false;
-              let isPremium = false;
-              let joinIndex: number | undefined;
-              try {
-                const statSnap = await getDoc(doc(db, "user_stats", uid));
-                if (statSnap.exists()) {
-                  const u = statSnap.data() as Record<string, unknown>;
-                  if (isExcludedUser(uid, u)) return;
-                  name = resolveRealName(u) || name;
-                  username = String(u.username || "");
-                  profilePic = sanitizeCoverUrl(u.profilePic) || profilePic;
-                  isVerified = u.isVerified === true;
-                  const j = Number(u.joinIndex);
-                  joinIndex = Number.isFinite(j) && j > 0 ? j : undefined;
-                  isFounder = isPioneerMember({ isFounder: u.isFounder, joinIndex });
-                  isPremium = isActivePremiumUser(u);
-                }
-              } catch {}
-              if (!name) return;
-              resolved.push({
-                uid,
-                name,
-                username,
-                profilePic,
-                score,
-                isVerified,
-                isFounder,
-                isPremium,
-                joinIndex,
-              });
-            })
-          );
+          for (const [uid, agg] of Array.from(byAuthor.entries())) {
+            const score = metric === "author_reads" ? agg.views : agg.works;
+            if (score <= 0 || !agg.name) continue;
+            resolved.push({
+              uid,
+              name: agg.name,
+              username: "",
+              profilePic: agg.pic,
+              score,
+              isVerified: false,
+              isFounder: false,
+              isPremium: false,
+            });
+          }
           if (cancelled) return;
           resolved.sort((a, b) => b.score - a.score);
           setUserRows(resolved.slice(0, 25));
@@ -374,6 +365,13 @@ export default function LeaderboardPage() {
 
       // User-stat based live fallback (strictly excludes system/deleted/0-score rows)
       const firestoreFieldMap: Record<string, string> = {
+        weekly_readers: "stats.words",
+        weekly_writers: "stats.written_words",
+        monthly_readers: "stats.words",
+        monthly_writers: "stats.written_words",
+        top_xp: "stats.xp",
+        top_streaks: "readingStreak",
+        top_patrons: "stats.coinsSupported",
         reader_words: "stats.words",
         author_words: "stats.written_words",
         reader_chapters: "stats.chapters",
@@ -421,6 +419,7 @@ export default function LeaderboardPage() {
             isFounder: isPioneerMember({ isFounder: data.isFounder, joinIndex }),
             isPremium: isActivePremiumUser(data),
             joinIndex,
+            weeklyLaurelTier: String(data.weeklyLaurelTier || ""),
           });
           if (parsed.length >= 25) break;
         }
@@ -496,7 +495,7 @@ export default function LeaderboardPage() {
               "Due to security rules, user profiles are listed for signed-in members."
             )}
           </p>
-          <Link href="/login?next=%2Fleaderboard" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/login?next=%2Fleaderboard" className="folio-btn folio-btn-coral">
             {t("login", "Log In")}
           </Link>
         </div>
@@ -525,6 +524,7 @@ export default function LeaderboardPage() {
                       : "bg-elevated text-ink-primary border border-border-subtle";
               return (
                 <Link
+                  prefetch={false}
                   key={story.storyId}
                   href={`/story/${story.storyId}`}
                   className={`folio-bento folio-bento-interactive p-4 flex items-center gap-4 ${
@@ -591,20 +591,48 @@ export default function LeaderboardPage() {
         </div>
       ) : (
         <>
-          {/* Top 3 Podium Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(metric === "weekly_readers" || metric === "weekly_writers") && (
+            <div className="rounded-[18px] border border-coral/35 bg-[#0E1017] text-[#FAF7F2] px-5 py-3.5 flex items-center gap-3 text-xs font-semibold">
+              <span className="text-lg">🏆</span>
+              <span>
+                {t(
+                  "ecoV2LbWeeklyPrizesBanner",
+                  "Weekly Top 10 earn Bonus Coins & 7-Day Laurel Frame every Sunday"
+                )}
+              </span>
+            </div>
+          )}
+
+          {/* Top 3 Nocturnal Podium Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             {top3Users.map((row, idx) => {
-              const initial = row.name.slice(0, 1).toLocaleUpperCase("tr-TR") || "C";
+              const initial = row.name.slice(0, 1).toUpperCase() || "C";
+              const isMe = user?.uid === row.uid;
               return (
                 <Link
+                  prefetch={false}
                   key={row.uid}
                   href={`/user/${row.uid}`}
                   className={`folio-bento folio-bento-interactive p-6 flex items-center gap-4 ${
-                    idx === 0 ? "!border-coral" : ""
+                    idx === 0
+                      ? "!bg-[#0E1017] !text-[#FAF7F2] !border-coral shadow-lg md:-translate-y-2"
+                      : isMe
+                        ? "!border-coral"
+                        : ""
                   }`}
                 >
                   <div className="relative">
-                    <div className="h-16 w-16 rounded-full border-2 border-coral bg-[var(--contrast-block)] overflow-hidden flex items-center justify-center">
+                    <div
+                      className={`h-16 w-16 rounded-full border-2 bg-[var(--contrast-block)] overflow-hidden flex items-center justify-center ${
+                        row.weeklyLaurelTier === "gold" || idx === 0
+                          ? "border-amber-400 ring-2 ring-amber-400/40"
+                          : row.weeklyLaurelTier === "silver" || idx === 1
+                            ? "border-slate-300 ring-2 ring-slate-300/35"
+                            : row.weeklyLaurelTier === "bronze" || idx === 2
+                              ? "border-amber-600 ring-2 ring-amber-600/35"
+                              : "border-coral"
+                      }`}
+                    >
                       <SafeImg
                         src={row.profilePic}
                         alt={row.name}
@@ -653,18 +681,32 @@ export default function LeaderboardPage() {
           {restUsers.length > 0 && (
             <div className="folio-bento divide-y divide-border-subtle px-5">
               {restUsers.map((row, idx) => {
-                const initial = row.name.slice(0, 1).toLocaleUpperCase("tr-TR") || "C";
+                const initial = row.name.slice(0, 1).toUpperCase() || "C";
+                const isMe = user?.uid === row.uid;
                 return (
                   <Link
+                    prefetch={false}
                     key={row.uid}
                     href={`/user/${row.uid}`}
-                    className="flex items-center justify-between gap-4 py-3.5 hover:text-coral transition-colors"
+                    className={`flex items-center justify-between gap-4 py-3.5 hover:text-coral transition-colors ${
+                      isMe ? "bg-coral/8 -mx-5 px-5 rounded-[12px]" : ""
+                    }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="folio-badge !w-9 justify-center">
                         {String(idx + 4).padStart(2, "0")}
                       </span>
-                      <div className="h-10 w-10 rounded-full border border-border-subtle bg-[var(--contrast-block)] overflow-hidden flex items-center justify-center shrink-0">
+                      <div
+                        className={`h-10 w-10 rounded-full bg-[var(--contrast-block)] overflow-hidden flex items-center justify-center shrink-0 ${
+                          row.weeklyLaurelTier === "gold"
+                            ? "border-2 border-amber-400"
+                            : row.weeklyLaurelTier === "silver"
+                              ? "border-2 border-slate-300"
+                              : row.weeklyLaurelTier === "bronze"
+                                ? "border-2 border-amber-600"
+                                : "border border-border-subtle"
+                        }`}
+                      >
                         <SafeImg
                           src={row.profilePic}
                           alt={row.name}
@@ -704,6 +746,33 @@ export default function LeaderboardPage() {
               })}
             </div>
           )}
+          {/* Sticky "Your Rank" Bar */}
+          {user && (() => {
+            const myIdx = userRows.findIndex((r) => r.uid === user.uid);
+            const myRow = myIdx >= 0 ? userRows[myIdx] : null;
+            return (
+              <div className="sticky bottom-4 z-20 rounded-[18px] border border-[#F97316]/45 bg-[#0E1017]/95 text-[#FAF7F2] px-5 py-3.5 shadow-xl backdrop-blur-md flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="folio-badge !bg-[#F97316] !text-white !border-transparent folio-mono">
+                    {myRow ? `#${myIdx + 1}` : "25+"}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs folio-mono uppercase tracking-wider text-[#F97316] font-bold">
+                      {t("yourRank", "Your Rank")}
+                    </div>
+                    <div className="text-sm font-bold truncate">
+                      {myRow ? myRow.name : user.displayName || t("okur", "Reader")}
+                    </div>
+                  </div>
+                </div>
+                <div className="folio-mono text-sm font-bold text-[#F97316] shrink-0">
+                  {myRow
+                    ? `${formatCompactNumber(myRow.score)} ${unitLabel}`
+                    : t("leaderboardKeepReading", "Keep going to reach Top 25!")}
+                </div>
+              </div>
+            );
+          })()}
         </>
       )}
     </div>

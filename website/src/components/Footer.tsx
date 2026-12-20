@@ -35,22 +35,22 @@ export function Footer() {
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
-                <Link href="/explore" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/explore" className="hover:text-coral transition-colors">
                   {t("explore", "Explore")}
                 </Link>
               </li>
               <li>
-                <Link href="/codys" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/codys" className="hover:text-coral transition-colors">
                   {t("codyTitle", "Cody's")}
                 </Link>
               </li>
               <li>
-                <Link href="/leaderboard" className="hover:text-coral transition-colors">
-                  {t("leaderboard", "Liderlik")}
+                <Link prefetch={false} href="/leaderboard" className="hover:text-coral transition-colors">
+                  {t("leaderboard", "Leaderboard")}
                 </Link>
               </li>
               <li>
-                <Link href="/discussions" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/discussions" className="hover:text-coral transition-colors">
                   {t("discussionTitle", "Discussions")}
                 </Link>
               </li>
@@ -63,28 +63,28 @@ export function Footer() {
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
-                <Link href="/studio" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/studio" className="hover:text-coral transition-colors">
                   {t("webStudio", "Writer Studio")}
                 </Link>
               </li>
               <li>
-                <Link href="/clubs" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/clubs" className="hover:text-coral transition-colors">
                   {t("webBookClubs", "Book Clubs")}
                 </Link>
               </li>
               <li>
-                <Link href="/challenges" className="hover:text-coral transition-colors">
-                  {t("webChallenges", "Okuma Hedefleri")}
+                <Link prefetch={false} href="/challenges" className="hover:text-coral transition-colors">
+                  {t("webChallenges", "Reading Goals")}
                 </Link>
               </li>
               <li>
-                <Link href="/wallet" className="hover:text-coral transition-colors">
-                  {t("writerWallet", "Writer Wallet 💰")}
+                <Link prefetch={false} href="/wallet" className="hover:text-coral transition-colors">
+                  {t("writerWallet", "Writer Wallet")}
                 </Link>
               </li>
               <li>
-                <Link href="/settings" className="hover:text-coral transition-colors">
-                  {t("settings", "Ayarlar")}
+                <Link prefetch={false} href="/settings" className="hover:text-coral transition-colors">
+                  {t("settings", "Settings")}
                 </Link>
               </li>
             </ul>
@@ -96,32 +96,32 @@ export function Footer() {
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
-                <Link href="/about" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/about" className="hover:text-coral transition-colors">
                   {t("webAbout", "About")}
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/help" className="hover:text-coral transition-colors">
                   {t("helpSupport", "Help & Support")}
                 </Link>
               </li>
               <li>
-                <Link href="/rules" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/rules" className="hover:text-coral transition-colors">
                   {t("webRules", "Community Guidelines")}
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/privacy" className="hover:text-coral transition-colors">
                   {t("webPrivacy", "Privacy Policy")}
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/terms" className="hover:text-coral transition-colors">
                   {t("webTerms", "Terms of Service")}
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-coral transition-colors">
+                <Link prefetch={false} href="/contact" className="hover:text-coral transition-colors">
                   {t("webContact", "Contact & Support")}
                 </Link>
               </li>

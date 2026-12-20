@@ -26,6 +26,8 @@ class MySubscriptionsScreen extends StatefulWidget {
 class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  Future<QuerySnapshot>? _mySubsFuture;
+  Future<QuerySnapshot>? _mySubscribersFuture;
 
   @override
   void initState() {
@@ -35,6 +37,25 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
       vsync: this,
       initialIndex: widget.initialTabIndex.clamp(0, 1),
     );
+    _refreshLists();
+  }
+
+  /// One-shot `.get()` instead of 2 permanent 100-doc `.snapshots()` streams (Billing Shield).
+  void _refreshLists() {
+    _mySubsFuture = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.currentUserId)
+        .collection('activeSubscriptions')
+        .orderBy('subscribedAt', descending: true)
+        .limit(100)
+        .get();
+    _mySubscribersFuture = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.currentUserId)
+        .collection('subscribers')
+        .orderBy('subscribedAt', descending: true)
+        .limit(100)
+        .get();
   }
 
   @override
@@ -181,14 +202,13 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
     required bool isSubscriberTab,
   }) {
     final t = context.folio;
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.currentUserId)
-          .collection(collectionName)
-          .orderBy('subscribedAt', descending: true)
-          .limit(100)
-          .snapshots(),
+    return RefreshIndicator(
+      color: t.signalCoral,
+      onRefresh: () async {
+        setState(_refreshLists);
+      },
+      child: FutureBuilder<QuerySnapshot>(
+      future: isSubscriberTab ? _mySubscribersFuture : _mySubsFuture,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(
@@ -438,6 +458,7 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
           ],
         );
       },
+      ),
     );
   }
 }

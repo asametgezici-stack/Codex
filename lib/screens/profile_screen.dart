@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
+import '../services/auth_service.dart';
 import '../services/hive_cache_service.dart';
 import '../services/user_session_stream.dart';
 import '../utils/badge_helper.dart';
@@ -18,6 +20,7 @@ import '../widgets/profile/tabs/reading_lists_tab.dart';
 import '../widgets/profile/tabs/subscriptions_tab.dart';
 import '../widgets/profile/tabs/achievements_tab.dart';
 import 'codex_wrapped_screen.dart';
+import '../widgets/mobile/folio_bento.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -53,7 +56,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (mounted) setState(() {});
     });
     _loadCachedData();
-    _syncProfileStatsSilent();
   }
 
   @override
@@ -114,17 +116,17 @@ class _ProfileScreenState extends State<ProfileScreen>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              l10n.cancel.toUpperCase(),
+              folioUpper(context, l10n.cancel),
               style: FolioTypography.mono(color: t.inkSecondary, fontWeight: FontWeight.w700),
             ),
           ),
           FolioTactileButton(
-            label: l10n.yes.toUpperCase(),
+            label: folioUpper(context, l10n.yes),
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             onPressed: () async {
               Navigator.pop(ctx);
-              await FirebaseAuth.instance.signOut();
+              await AuthService.instance.signOut();
             },
           ),
         ],
@@ -132,114 +134,12 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  /// Core Firestore sync logic — shared between interactive and silent variants.
+  /// Core server-side stats sync (uses aggregation counts, avoids locked field writes & 5k-read scans)
   Future<void> _performStatsSync() async {
-    final firestore = FirebaseFirestore.instance;
-    final userRef = firestore.collection('users').doc(currentUserId);
-
-    final results = await Future.wait([
-      userRef.get(),
-      userRef.collection('followers').get(),
-      userRef.collection('following').get(),
-      firestore
-          .collection('stories')
-          .where('authorId', isEqualTo: currentUserId)
-          .where('isPublished', isEqualTo: true)
-          .get(),
-      userRef.collection('library').get(),
-      userRef.collection('reading_days').count().get(),
-    ]);
-
-    final userDoc = results[0] as DocumentSnapshot<Map<String, dynamic>>;
-    final followersSnap = results[1] as QuerySnapshot<Map<String, dynamic>>;
-    final followingSnap = results[2] as QuerySnapshot<Map<String, dynamic>>;
-    final storiesSnap = results[3] as QuerySnapshot<Map<String, dynamic>>;
-    final librarySnap = results[4] as QuerySnapshot<Map<String, dynamic>>;
-    final readingDaysCount = (results[5] as AggregateQuerySnapshot).count ?? 0;
-
-    final existingData = userDoc.data() ?? {};
-    final existingStats = existingData['stats'] is Map
-        ? Map<String, dynamic>.from(existingData['stats'] as Map)
-        : <String, dynamic>{};
-
-    final int validFollowers = followersSnap.docs.length;
-    final int validFollowing = followingSnap.docs.length;
-
-    int totalViews = 0;
-    int totalWrittenWords = 0;
-    final int workCount = storiesSnap.docs.length;
-
-    for (var doc in storiesSnap.docs) {
-      final data = doc.data();
-      final sStats = data['stats'] is Map
-          ? Map<String, dynamic>.from(data['stats'] as Map)
-          : <String, dynamic>{};
-      totalViews += (sStats['views'] as num? ?? 0).toInt();
-      final wWords = (sStats['totalWords'] as num?) ??
-          (sStats['wordCount'] as num?) ??
-          (data['wordCount'] as num?) ??
-          0;
-      totalWrittenWords += wWords.toInt();
-    }
-
-    int savedLibraryCount = 0;
-    int booksReadCount = 0;
-    int chaptersReadCount = 0;
-    for (var doc in librarySnap.docs) {
-      final data = doc.data();
-      final isSavedFlag = data['isSaved'];
-      final hasAddedAt = data['addedAt'] != null;
-      if (isSavedFlag == true || (isSavedFlag != false && hasAddedAt)) {
-        savedLibraryCount++;
-      }
-      final readChapters = data['readChapters'];
-      final readListCount = readChapters is List ? readChapters.length : 0;
-      final hasReadHistory = data['lastReadAt'] != null ||
-          data['lastChapterId'] != null ||
-          readListCount > 0 ||
-          ((data['progress'] as num?) ?? 0) > 0;
-      if (hasReadHistory) {
-        booksReadCount++;
-        chaptersReadCount += readListCount > 0 ? readListCount : 1;
-      }
-    }
-
-    final int mergedXp = BadgeHelper.resolveXp(existingData, existingStats);
-    final int existingWritten =
-        (existingStats['written_words'] as num?)?.toInt() ?? 0;
-    final int existingBooks = (existingStats['books'] as num?)?.toInt() ?? 0;
-    final int existingChapters =
-        (existingStats['chapters'] as num?)?.toInt() ?? 0;
-    final int existingDaysActive =
-        (existingStats['days_active'] as num?)?.toInt() ?? 0;
-    final int maxStreak = (existingStats['max_streak'] as num?)?.toInt() ?? 0;
-
-    final int syncedWritten =
-        totalWrittenWords > existingWritten ? totalWrittenWords : existingWritten;
-    final int syncedBooks =
-        booksReadCount > existingBooks ? booksReadCount : existingBooks;
-    final int syncedChapters =
-        chaptersReadCount > existingChapters ? chaptersReadCount : existingChapters;
-    final int syncedDaysActive = [
-      existingDaysActive,
-      readingDaysCount,
-      maxStreak,
-    ].reduce((a, b) => a > b ? a : b);
-
-    await userRef.update({
-      'xp': mergedXp,
-      'followerCount': validFollowers,
-      'stats.xp': mergedXp,
-      'stats.followers': validFollowers,
-      'stats.following': validFollowing,
-      'stats.works': workCount,
-      'stats.views': totalViews,
-      'stats.written_words': syncedWritten,
-      'stats.library_count': savedLibraryCount,
-      'stats.books': syncedBooks,
-      'stats.chapters': syncedChapters,
-      'stats.days_active': syncedDaysActive,
-    });
+    if (currentUserId.isEmpty) return;
+    await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('syncOwnProfileStats')
+        .call();
   }
 
   Future<void> _syncProfileStats() async {
@@ -263,15 +163,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (mounted) {
         setState(() => _isLoading = false);
       }
-    }
-  }
-
-  Future<void> _syncProfileStatsSilent() async {
-    if (currentUserId.isEmpty) return;
-    try {
-      await _performStatsSync();
-    } catch (_) {
-      // Silent sync — errors are non-critical
     }
   }
 
@@ -406,12 +297,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                               labelPadding: const EdgeInsets.symmetric(horizontal: 14),
                               indicatorSize: TabBarIndicatorSize.tab,
                               tabs: [
-                                Tab(text: l10n.stories.toUpperCase()),
-                                Tab(text: l10n.boards.toUpperCase()),
-                                Tab(text: l10n.discussionTitle.toUpperCase()),
-                                Tab(text: l10n.readingLists.toUpperCase()),
+                                Tab(text: folioUpper(context, l10n.stories)),
+                                Tab(text: folioUpper(context, l10n.boards)),
+                                Tab(text: folioUpper(context, l10n.discussionTitle)),
+                                Tab(text: folioUpper(context, l10n.readingLists)),
                                 Tab(text: l10n.subProfileTabUpper),
-                                Tab(text: l10n.achievements.toUpperCase()),
+                                Tab(text: folioUpper(context, l10n.achievements)),
                               ],
                             ),
                           ),

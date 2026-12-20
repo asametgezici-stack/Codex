@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,17 +8,20 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/story_world_service.dart';
 import '../../utils/image_operation_helper.dart';
 import 'character_detail_sheet.dart';
+import '../mobile/folio_bento.dart';
 
 class CharactersTab extends StatefulWidget {
   final String storyId;
   final bool isAuthor;
   final String searchQuery;
+  final int readerChapterProgress;
 
   const CharactersTab({
     super.key,
     required this.storyId,
     required this.isAuthor,
     this.searchQuery = '',
+    this.readerChapterProgress = 0,
   });
 
   @override
@@ -26,6 +30,7 @@ class CharactersTab extends StatefulWidget {
 
 class _CharactersTabState extends State<CharactersTab> {
   String _selectedStatus = 'all';
+  final Set<String> _revealedSpoilers = {};
 
   @override
   Widget build(BuildContext context) {
@@ -77,13 +82,12 @@ class _CharactersTabState extends State<CharactersTab> {
                 }).toList();
               }
 
-              if (docs.isEmpty) {
-                return _buildEmptyState(isDark, l10n);
-              }
-
               return Stack(
                 children: [
-                  LayoutBuilder(
+                  if (docs.isEmpty)
+                    _buildEmptyState(isDark, l10n)
+                  else
+                    LayoutBuilder(
                     builder: (context, constraints) {
                       final crossAxisCount = constraints.maxWidth > 1100
                           ? 5
@@ -102,11 +106,22 @@ class _CharactersTabState extends State<CharactersTab> {
                         itemBuilder: (context, index) {
                           final doc = docs[index];
                           final data = doc.data() as Map<String, dynamic>;
+                          final unlocksAt =
+                              (data['unlocksAtChapterIndex'] as num?)?.toInt() ??
+                                  0;
+                          final isSpoilerLocked = !widget.isAuthor &&
+                              unlocksAt > 0 &&
+                              unlocksAt > widget.readerChapterProgress &&
+                              !_revealedSpoilers.contains(doc.id);
                           return _PremiumPosterCharacterCard(
                             data: data,
                             isDark: isDark,
                             isAuthor: widget.isAuthor,
                             isHidden: data['isHidden'] == true,
+                            unlocksAtChapterIndex: unlocksAt,
+                            isSpoilerLocked: isSpoilerLocked,
+                            onRevealSpoiler: () => setState(
+                                () => _revealedSpoilers.add(doc.id)),
                             onTap: () => _showCharacterDetail(
                               context,
                               data,
@@ -312,6 +327,14 @@ class _CharactersTabState extends State<CharactersTab> {
     final quoteCtrl = TextEditingController(text: data?['quote'] ?? '');
     final firstAppCtrl =
         TextEditingController(text: data?['firstAppearance'] ?? '');
+    final existingUnlock =
+        (data?['unlocksAtChapterIndex'] as num?)?.toInt();
+    final unlockChCtrl = TextEditingController(
+      text: (existingUnlock != null && existingUnlock > 0)
+          ? existingUnlock.toString()
+          : '',
+    );
+    final isTr = Localizations.localeOf(context).languageCode == 'tr';
     String selectedStatus = (data?['status'] ?? 'alive').toString();
     String imageUrl = (data?['imageUrl'] ?? '').toString();
     bool isHidden = data?['isHidden'] == true;
@@ -448,6 +471,30 @@ class _CharactersTabState extends State<CharactersTab> {
                 _buildTextField(
                     firstAppCtrl, l10n.firstAppearanceHint, isDark),
                 const SizedBox(height: 12),
+                TextField(
+                  controller: unlockChCtrl,
+                  keyboardType: TextInputType.number,
+                  style: GoogleFonts.outfit(
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: isTr
+                        ? 'Spoiler Kalkanı: Açılacağı Bölüm # (Opsiyonel)'
+                        : 'Spoiler Shield: Unlocks at Chapter # (Optional)',
+                    labelStyle: GoogleFonts.outfit(
+                      color: isDark ? Colors.white38 : Colors.black38,
+                    ),
+                    filled: true,
+                    fillColor: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.03),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
 
                 // Status selector
                 Text(
@@ -541,7 +588,9 @@ class _CharactersTabState extends State<CharactersTab> {
                   child: ElevatedButton(
                     onPressed: () {
                       if (nameCtrl.text.trim().isEmpty) return;
-                      final charData = {
+                      final parsedUnlock =
+                          int.tryParse(unlockChCtrl.text.trim());
+                      final charData = <String, dynamic>{
                         'name': nameCtrl.text.trim(),
                         'role': roleCtrl.text.trim(),
                         'description': descCtrl.text.trim(),
@@ -554,6 +603,11 @@ class _CharactersTabState extends State<CharactersTab> {
                           for (final e in traits.entries) e.key: e.value.round(),
                         },
                       };
+                      if (parsedUnlock != null && parsedUnlock > 0) {
+                        charData['unlocksAtChapterIndex'] = parsedUnlock;
+                      } else if (docId != null) {
+                        charData['unlocksAtChapterIndex'] = FieldValue.delete();
+                      }
                       service.saveCharacter(
                           widget.storyId, docId, charData);
                       Navigator.pop(ctx);
@@ -586,6 +640,7 @@ class _CharactersTabState extends State<CharactersTab> {
         descCtrl.dispose();
         quoteCtrl.dispose();
         firstAppCtrl.dispose();
+        unlockChCtrl.dispose();
       });
     });
   }
@@ -652,6 +707,9 @@ class _PremiumPosterCharacterCard extends StatefulWidget {
   final bool isDark;
   final bool isAuthor;
   final bool isHidden;
+  final int unlocksAtChapterIndex;
+  final bool isSpoilerLocked;
+  final VoidCallback? onRevealSpoiler;
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -661,6 +719,9 @@ class _PremiumPosterCharacterCard extends StatefulWidget {
     required this.isDark,
     required this.isAuthor,
     required this.isHidden,
+    this.unlocksAtChapterIndex = 0,
+    this.isSpoilerLocked = false,
+    this.onRevealSpoiler,
     required this.onTap,
     required this.onEdit,
     required this.onDelete,
@@ -699,7 +760,7 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
       onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onTap,
+      onTap: widget.isSpoilerLocked ? widget.onRevealSpoiler : widget.onTap,
       child: AnimatedScale(
         scale: _isPressed ? 0.95 : 1.0,
         duration: const Duration(milliseconds: 150),
@@ -896,6 +957,84 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                       ),
                     ),
                   ),
+
+                // Author Chapter Gate Badge
+                if (widget.isAuthor && widget.unlocksAtChapterIndex > 0)
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: Text(
+                        Localizations.localeOf(context).languageCode == 'tr'
+                            ? 'Böl. ${widget.unlocksAtChapterIndex}+'
+                            : 'Ch. ${widget.unlocksAtChapterIndex}+',
+                        style: GoogleFonts.outfit(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.amber.shade300,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Reader Chapter Spoiler Shield
+                if (widget.isSpoilerLocked)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          color: Colors.black.withValues(alpha: 0.68),
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.visibility_off_rounded,
+                                color: Color(0xFFFBBF24),
+                                size: 30,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                Localizations.localeOf(context).languageCode ==
+                                        'tr'
+                                    ? 'Spoiler (Böl. ${widget.unlocksAtChapterIndex})'
+                                    : 'Spoiler (Ch. ${widget.unlocksAtChapterIndex})',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                Localizations.localeOf(context).languageCode ==
+                                        'tr'
+                                    ? 'Görmek için dokun'
+                                    : 'Tap to reveal',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 10.5,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -921,13 +1060,13 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
       final l10n = AppLocalizations.of(context)!;
     switch (status) {
       case 'dead':
-        return l10n.statusDead.toUpperCase();
+        return folioUpper(context, l10n.statusDead);
       case 'missing':
-        return l10n.statusMissing.toUpperCase();
+        return folioUpper(context, l10n.statusMissing);
       case 'unknown':
-        return l10n.statusUnknown.toUpperCase();
+        return folioUpper(context, l10n.statusUnknown);
       default:
-        return l10n.statusAlive.toUpperCase();
+        return folioUpper(context, l10n.statusAlive);
     }
   }
 }

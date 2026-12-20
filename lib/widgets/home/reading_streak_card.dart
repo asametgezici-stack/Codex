@@ -26,11 +26,25 @@ class ReadingStreakCard extends StatelessWidget {
       stream: UserSessionStream.instance.streamFor(uid),
       builder: (context, snapshot) {
         final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
-        final int streak = (data['readingStreak'] ?? data['streak'] ?? 0) as int;
-        final int todayMinutes =
-            (data['dailyReadingMinutes'] ?? data['todayMinutes'] ?? 0) as int;
-        final String? lastReadingDate = data['lastReadingDate'] as String?;
-        const int targetMinutes = 25;
+        final streaks = data['streaks'] as Map<String, dynamic>? ?? {};
+        final rStreak = streaks['reading'] as Map<String, dynamic>? ?? {};
+        final int streak =
+            ((rStreak['current'] ?? data['readingStreak'] ?? data['streak'] ?? 0) as num)
+                .toInt();
+        final String? lastReadingDate =
+            (rStreak['lastDate'] ?? data['lastReadingDate'])?.toString();
+        final now = DateTime.now();
+        final todayKey =
+            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        final int rawTodayMinutes =
+            ((rStreak['todayMinutes'] ?? data['dailyReadingMinutes'] ?? data['todayMinutes'] ?? 0) as num)
+                .toInt();
+        // Reset daily minutes visually after midnight if user hasn't read today yet
+        final int todayMinutes = lastReadingDate == todayKey ? rawTodayMinutes : 0;
+        final int targetMinutes =
+            ((rStreak['dailyTargetMinutes'] ?? data['stats']?['dailyTargetMinutes'] ?? 25) as num)
+                .toInt()
+                .clamp(5, 180);
         final double progress = (todayMinutes / targetMinutes).clamp(0.0, 1.0);
         final int percent = (progress * 100).toInt();
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_URL } from "./firebase-config";
 import { SUPPORTED_LANGUAGE_CODES, type SupportedLocale } from "./i18n/languages";
 
-const OG_LOCALE_MAP: Partial<Record<SupportedLocale, string>> = {
+const OG_LOCALE_MAP: Record<string, string> = {
   tr: "tr_TR",
   en: "en_US",
   de: "de_DE",
@@ -24,6 +24,53 @@ const OG_LOCALE_MAP: Partial<Record<SupportedLocale, string>> = {
   th: "th_TH",
   sv: "sv_SE",
   az: "az_AZ",
+  cs: "cs_CZ",
+  da: "da_DK",
+  el: "el_GR",
+  fi: "fi_FI",
+  he: "he_IL",
+  hu: "hu_HU",
+  no: "nb_NO",
+  ro: "ro_RO",
+  sk: "sk_SK",
+  bg: "bg_BG",
+  hr: "hr_HR",
+  sr: "sr_RS",
+  sl: "sl_SI",
+  lt: "lt_LT",
+  lv: "lv_LV",
+  et: "et_EE",
+  fa: "fa_IR",
+  ur: "ur_PK",
+  bn: "bn_BD",
+  ta: "ta_IN",
+  te: "te_IN",
+  mr: "mr_IN",
+  ms: "ms_MY",
+  fil: "tl_PH",
+  tl: "tl_PH",
+  sw: "sw_KE",
+  am: "am_ET",
+  ka: "ka_GE",
+  hy: "hy_AM",
+  kk: "kk_KZ",
+  uz: "uz_UZ",
+  ky: "ky_KG",
+  tk: "tk_TM",
+  mn: "mn_MN",
+  my: "my_MM",
+  km: "km_KH",
+  lo: "lo_LA",
+  ne: "ne_NP",
+  si: "si_LK",
+  ca: "ca_ES",
+  sq: "sq_AL",
+  bs: "bs_BA",
+  mk: "mk_MK",
+  is: "is_IS",
+  ga: "ga_IE",
+  cy: "cy_GB",
+  af: "af_ZA",
 };
 
 /**
@@ -44,9 +91,25 @@ export function resolveOgLocale(locale: SupportedLocale): string {
 }
 
 /**
- * Builds canonical + hreflang alternates (`?hl=<lang>`) across all 60 supported
- * languages plus `x-default`, making multi-language pages discoverable by
- * Google, Bing, Yahoo, DuckDuckGo, Applebot, and Yandex.
+ * Core target locales advertised in `<link rel="alternate" hreflang="...">`.
+ * Advertising all 60 languages multiplies crawler URL discovery by 60x; limiting
+ * hreflang to the primary international markets keeps SEO strong while protecting
+ * Cloud Run & Firestore crawl budgets.
+ */
+const INDEXED_HREFLANG_LOCALES: readonly SupportedLocale[] = [
+  "tr",
+  "en",
+  "de",
+  "fr",
+  "es",
+  "pt",
+  "ar",
+  "ru",
+];
+
+/**
+ * Builds canonical + hreflang alternates (`?hl=<lang>`) for primary target
+ * languages plus `x-default`.
  */
 export function buildHreflangAlternates(
   canonicalPath: string,
@@ -65,7 +128,7 @@ export function buildHreflangAlternates(
   const languages: Record<string, string> = {
     "x-default": canonicalUrl,
   };
-  for (const code of SUPPORTED_LANGUAGE_CODES) {
+  for (const code of INDEXED_HREFLANG_LOCALES) {
     languages[code] = `${canonicalUrl}${sep}hl=${code}`;
   }
   return {

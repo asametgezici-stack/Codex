@@ -21,6 +21,7 @@ import {
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import {
+  Award,
   BadgeCheck,
   Ban,
   BookOpen,
@@ -33,11 +34,13 @@ import {
   Flag,
   Globe,
   Heart,
+  Lock,
   MapPin,
   MessageSquare,
   Radio,
   RefreshCw,
   Share2,
+  Shield,
   Sparkles,
   Star,
   UserCheck,
@@ -51,6 +54,7 @@ import { SafeImg } from "./SafeImg";
 import { WriterSubscriberBadge } from "./WriterSubscriberBadge";
 import {
   isActivePremiumUser,
+  isFoundingAuthorUser,
   isPioneerMember,
   parseTimestampMs,
 } from "@/lib/auth-helpers";
@@ -92,11 +96,14 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
   const [liveDoc, setLiveDoc] = useState<Record<string, unknown> | null>(null);
   const [copied, setCopied] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [isBlockedByThem, setIsBlockedByThem] = useState(false);
+  const [subModalOpen, setSubModalOpen] = useState(false);
   const [followModal, setFollowModal] = useState<"followers" | "following" | null>(null);
   const [followUsers, setFollowUsers] = useState<
     Array<{ uid: string; name: string; username: string; profilePic: string }>
   >([]);
   const [followLoading, setFollowLoading] = useState(false);
+  const [followLocked, setFollowLocked] = useState(false);
   const [subLoading, setSubLoading] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subExpiryMs, setSubExpiryMs] = useState<number | null>(null);
@@ -140,26 +147,32 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
         ? getDoc(doc(db, "users", user.uid, "blocked_users", targetUid))
         : Promise.resolve(null),
       !isOwnProfile
+        ? getDoc(doc(db, "users", targetUid, "blocked_users", user.uid)).catch(() => null)
+        : Promise.resolve(null),
+      !isOwnProfile
         ? getDoc(doc(db, "users", user.uid, "activeSubscriptions", targetUid))
         : Promise.resolve(null),
       getDocs(
         query(collection(db, "channels"), where("ownerId", "==", targetUid), limit(1))
       ).catch(() => null),
     ])
-      .then(([userSnap, followSnap, blockSnap, subSnap, channelSnap]) => {
+      .then(([userSnap, followSnap, blockSnap, blockedBySnap, subSnap, channelSnap]) => {
         if (cancelled) return;
         if (userSnap.exists()) {
           const d = userSnap.data() as Record<string, unknown>;
           setLiveDoc(d);
           const statsMap = d.stats as Record<string, unknown> | undefined;
           const fc = Number(d.followerCount ?? statsMap?.followers ?? 0);
-          if (fc > 0) setFollowersCount(fc);
+          if (Number.isFinite(fc) && fc >= 0) setFollowersCount(fc);
         }
         if (followSnap && followSnap.exists()) {
           setIsFollowing(true);
         }
         if (blockSnap && blockSnap.exists()) {
           setIsBlocked(true);
+        }
+        if (blockedBySnap && blockedBySnap.exists()) {
+          setIsBlockedByThem(true);
         }
         if (subSnap && subSnap.exists()) {
           const expMs = parseTimestampMs(subSnap.data()?.expiryDate);
@@ -235,6 +248,25 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
     joinIndex,
   });
 
+  const isFoundingAuthor = activeSource
+    ? isFoundingAuthorUser(activeSource)
+    : isFoundingAuthorUser(initialProfile);
+  const rawFoundingNumber =
+    activeSource?.foundingAuthorNumber ?? initialProfile.foundingAuthorNumber;
+  const foundingAuthorNumber =
+    typeof rawFoundingNumber === "number" &&
+    Number.isFinite(rawFoundingNumber) &&
+    rawFoundingNumber > 0
+      ? rawFoundingNumber
+      : typeof rawFoundingNumber === "string" && Number.parseInt(rawFoundingNumber, 10) > 0
+        ? Number.parseInt(rawFoundingNumber, 10)
+        : undefined;
+  const foundingSealLabel = foundingAuthorNumber
+    ? t("foundingAuthorBadgeNum", "Founding Author #{num}", {
+        num: foundingAuthorNumber,
+      })
+    : t("foundingAuthorBadge", "Verified Founding Author");
+
   const liveCoverCandidate =
     activeSource ? sanitizeCoverUrl(activeSource.coverPic) : "";
   const coverPicUrl = liveCoverCandidate || initialProfile.coverPic || "";
@@ -256,28 +288,62 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
   const displayGenres: string[] = Array.isArray(activeSource?.genres)
     ? activeSource.genres.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
     : initialProfile.genres || [];
-  const socialInstagram =
-    (activeSource && typeof activeSource.instagram === "string" && activeSource.instagram.trim()) ||
-    initialProfile.instagram ||
-    "";
-  const socialTwitter =
-    (activeSource && typeof activeSource.twitter === "string" && activeSource.twitter.trim()) ||
-    initialProfile.twitter ||
-    "";
-  const socialTiktok =
-    (activeSource && typeof activeSource.tiktok === "string" && activeSource.tiktok.trim()) ||
-    initialProfile.tiktok ||
-    "";
-  const socialCustomUrl =
-    (activeSource && typeof activeSource.customUrl === "string" && activeSource.customUrl.trim()) ||
-    initialProfile.customUrl ||
-    "";
-  const socialCustomTitle =
-    (activeSource &&
-      typeof activeSource.customUrlTitle === "string" &&
-      activeSource.customUrlTitle.trim()) ||
-    initialProfile.customUrlTitle ||
-    "";
+  const isViewerAdmin = Boolean(
+    authProfile?.role === "admin" || authProfile?.isAdmin === true
+  );
+
+  const isTargetMinor = (() => {
+    const src = (liveDoc || {}) as Record<string, unknown>;
+    if (src.hideFollowLists === true || src.isMinor === true) return true;
+    if (src.ageDeclarationLevel === "13_plus") return true;
+    if (Number(src.ageDeclarationMinimum) === 13) return true;
+    const rawBd = src.birthDate;
+    if (rawBd) {
+      const ms = parseTimestampMs(rawBd);
+      if (ms !== null) {
+        const dt = new Date(ms);
+        if (!Number.isNaN(dt.getTime())) {
+          const now = new Date();
+          let age = now.getFullYear() - dt.getFullYear();
+          const m = now.getMonth() - dt.getMonth();
+          if (m < 0 || (m === 0 && now.getDate() < dt.getDate())) age--;
+          if (age < 18) return true;
+        }
+      }
+    }
+    return false;
+  })();
+
+  const isFollowListRestricted = !isOwnProfile && !isViewerAdmin && isTargetMinor;
+
+  const hideExternalLinksForMinor = !isOwnProfile && isTargetMinor;
+  const socialInstagram = hideExternalLinksForMinor
+    ? ""
+    : (activeSource && typeof activeSource.instagram === "string" && activeSource.instagram.trim()) ||
+      initialProfile.instagram ||
+      "";
+  const socialTwitter = hideExternalLinksForMinor
+    ? ""
+    : (activeSource && typeof activeSource.twitter === "string" && activeSource.twitter.trim()) ||
+      initialProfile.twitter ||
+      "";
+  const socialTiktok = hideExternalLinksForMinor
+    ? ""
+    : (activeSource && typeof activeSource.tiktok === "string" && activeSource.tiktok.trim()) ||
+      initialProfile.tiktok ||
+      "";
+  const socialCustomUrl = hideExternalLinksForMinor
+    ? ""
+    : (activeSource && typeof activeSource.customUrl === "string" && activeSource.customUrl.trim()) ||
+      initialProfile.customUrl ||
+      "";
+  const socialCustomTitle = hideExternalLinksForMinor
+    ? ""
+    : (activeSource &&
+        typeof activeSource.customUrlTitle === "string" &&
+        activeSource.customUrlTitle.trim()) ||
+      initialProfile.customUrlTitle ||
+      "";
 
   const activeStatsMap =
     activeSource?.stats && typeof activeSource.stats === "object"
@@ -471,9 +537,19 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
   };
 
   const openFollowList = async (kind: "followers" | "following") => {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(`/user/${targetUid}`)}`);
+      return;
+    }
     setFollowModal(kind);
-    setFollowLoading(true);
     setFollowUsers([]);
+    if (isFollowListRestricted) {
+      setFollowLocked(true);
+      setFollowLoading(false);
+      return;
+    }
+    setFollowLocked(false);
+    setFollowLoading(true);
     try {
       const snap = await getDocs(
         query(collection(db, "users", targetUid, kind), limit(40))
@@ -491,28 +567,25 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
         })
       );
       setFollowUsers(profiles);
+    } catch {
+      // Blocked by Firestore minor-safety security rules
+      setFollowLocked(true);
     } finally {
       setFollowLoading(false);
     }
   };
 
-  const handleSubscribeWriter = async () => {
+  const handleSubscribeWriter = () => {
     if (!user) {
       router.push(`/login?next=${encodeURIComponent(`/user/${targetUid}`)}`);
       return;
     }
+    setSubModalOpen(true);
+  };
+
+  const handleConfirmSubscribeWriter = async () => {
+    if (!user || subLoading) return;
     const subPrice = subPriceValue;
-    if (
-      !confirm(
-        t(
-          "webSubscribeWriterConfirm",
-          "Do you want to subscribe to {name} for {coins} Codex Coins per month?",
-          { name: displayName, coins: subPrice }
-        )
-      )
-    ) {
-      return;
-    }
     setSubLoading(true);
     setActionMsg("");
     try {
@@ -538,6 +611,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
         return;
       }
       setIsSubscribed(true);
+      setSubModalOpen(false);
       if (res.data.expiryDate) {
         const parsed = Date.parse(res.data.expiryDate);
         if (Number.isFinite(parsed)) setSubExpiryMs(parsed);
@@ -583,106 +657,17 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
     setSyncingStats(true);
     setActionMsg("");
     try {
-      const [storiesSnap, librarySnap, userSnap] = await Promise.all([
-        getDocs(
-          query(
-            collection(db, "stories"),
-            where("authorId", "==", targetUid),
-            where("isPublished", "==", true),
-            limit(200)
-          )
-        ),
-        getDocs(collection(db, "users", targetUid, "library")).catch(() => null),
-        getDoc(doc(db, "users", targetUid)).catch(() => null),
-      ]);
-
-      let views = 0;
-      let likes = 0;
-      let totalWrittenWords = 0;
-      storiesSnap.docs.forEach((d) => {
-        const data = d.data() as Record<string, unknown>;
-        const s = (data.stats || {}) as Record<string, unknown>;
-        views += Number(s.views || 0) || 0;
-        likes += Number(s.likes || 0) || 0;
-        totalWrittenWords +=
-          Number(s.totalWords ?? s.wordCount ?? data.wordCount ?? 0) || 0;
+      const syncFn = httpsCallable<
+        Record<string, never>,
+        { success: boolean; works?: number; reads?: number; likes?: number }
+      >(functions, "syncOwnProfileStats");
+      const res = await syncFn({});
+      const d = res.data || {};
+      setSyncedStats({
+        works: Number(d.works ?? 0),
+        views: Number(d.reads ?? 0),
+        likes: Number(d.likes ?? 0),
       });
-      const works = storiesSnap.size;
-
-      let savedLibraryCount = 0;
-      let booksReadCount = 0;
-      let chaptersReadCount = 0;
-      if (librarySnap) {
-        librarySnap.docs.forEach((d) => {
-          const data = d.data() as Record<string, unknown>;
-          const isSavedFlag = data.isSaved;
-          const hasAddedAt = data.addedAt !== undefined && data.addedAt !== null;
-          if (isSavedFlag === true || (isSavedFlag !== false && hasAddedAt)) {
-            savedLibraryCount++;
-          }
-          const readChapters = Array.isArray(data.readChapters) ? data.readChapters : [];
-          const hasRead =
-            Boolean(data.lastReadAt) ||
-            Boolean(data.lastChapterId) ||
-            readChapters.length > 0 ||
-            (Number(data.progress || 0) || 0) > 0;
-          if (hasRead) {
-            booksReadCount++;
-            chaptersReadCount += readChapters.length > 0 ? readChapters.length : 1;
-          }
-        });
-      }
-
-      const existingData = (userSnap?.data() || {}) as Record<string, unknown>;
-      const existingStats =
-        existingData.stats && typeof existingData.stats === "object"
-          ? (existingData.stats as Record<string, unknown>)
-          : {};
-      const mergedXp = Math.max(
-        Number(existingData.xp ?? 0) || 0,
-        Number(existingStats.xp ?? 0) || 0
-      );
-      const syncedWritten = Math.max(
-        Number(existingStats.written_words ?? 0) || 0,
-        totalWrittenWords
-      );
-      const syncedBooks = Math.max(
-        Number(existingStats.books ?? 0) || 0,
-        booksReadCount
-      );
-      const syncedChapters = Math.max(
-        Number(existingStats.chapters ?? 0) || 0,
-        chaptersReadCount
-      );
-
-      await Promise.all([
-        updateDoc(doc(db, "users", targetUid), {
-          xp: mergedXp,
-          "stats.xp": mergedXp,
-          "stats.works": works,
-          "stats.views": views,
-          "stats.written_words": syncedWritten,
-          ...(librarySnap
-            ? {
-                "stats.library_count": savedLibraryCount,
-                "stats.books": syncedBooks,
-                "stats.chapters": syncedChapters,
-              }
-            : {}),
-          totalViews: views,
-          totalLikes: likes,
-        }).catch(() => {}),
-        setDoc(
-          doc(db, "user_stats", targetUid),
-          {
-            "stats.works": works,
-            totalViews: views,
-            totalLikes: likes,
-          },
-          { merge: true }
-        ).catch(() => {}),
-      ]);
-      setSyncedStats({ works, views, likes });
       setActionMsg(t("webStatsSyncedSuccess", "Your stats have been synced with your works."));
     } catch {
       setActionMsg(t("webStatsSyncError", "Stats could not be refreshed."));
@@ -724,6 +709,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
   };
 
   const formattedBirthDate = (() => {
+    if (isTargetMinor && !isOwnProfile) return "";
     const raw = activeSource?.birthDate;
     if (!raw) return "";
     const ms = parseTimestampMs(raw);
@@ -750,15 +736,15 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
   const readerLevelInfo = (() => {
     const levels = [
       { level: 1, xp: 0, ring: "#9E9E9E" },
-      { level: 2, xp: 100, ring: "#8D6E63" },
-      { level: 3, xp: 500, ring: "#66BB6A" },
-      { level: 4, xp: 1500, ring: "#42A5F5" },
-      { level: 5, xp: 3000, ring: "#B0BEC5" },
-      { level: 6, xp: 6000, ring: "#FFD54F" },
-      { level: 7, xp: 12000, ring: "#80DEEA" },
-      { level: 8, xp: 25000, ring: "#B388FF" },
-      { level: 9, xp: 50000, ring: "#FF8A65" },
-      { level: 10, xp: 100000, ring: "#E040FB" },
+      { level: 2, xp: 150, ring: "#8D6E63" },
+      { level: 3, xp: 450, ring: "#66BB6A" },
+      { level: 4, xp: 1000, ring: "#42A5F5" },
+      { level: 5, xp: 2000, ring: "#B0BEC5" },
+      { level: 6, xp: 3800, ring: "#FFD54F" },
+      { level: 7, xp: 6500, ring: "#80DEEA" },
+      { level: 8, xp: 10500, ring: "#B388FF" },
+      { level: 9, xp: 16500, ring: "#FF8A65" },
+      { level: 10, xp: 25000, ring: "#E040FB" },
     ];
     let cur = levels[0];
     for (const l of levels) {
@@ -770,8 +756,34 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
 
   const avatarInitial =
     displayName.trim().length > 0
-      ? displayName.trim().slice(0, 1).toLocaleUpperCase("tr-TR")
+      ? displayName.trim().slice(0, 1).toLocaleUpperCase()
       : "C";
+
+  const isTargetDeleted = activeSource?.isDeleted === true;
+  if ((isTargetDeleted || isBlockedByThem) && !isOwnProfile && !isViewerAdmin) {
+    return (
+      <section className="folio-bento p-8 sm:p-10 text-center space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink-muted">
+          <Shield className="h-7 w-7" />
+        </div>
+        <h1 className="folio-display text-xl font-bold text-ink-primary">
+          {isTargetDeleted
+            ? t("deletedAccount", "Deleted Account")
+            : t("profileUnavailable", "Profile Unavailable")}
+        </h1>
+        <p className="mx-auto max-w-md text-sm text-ink-secondary">
+          {isTargetDeleted
+            ? t("webDeletedAccountDesc", "This Codex account is no longer active.")
+            : t("webBlockedProfileDesc", "You cannot view this profile at this time.")}
+        </p>
+        <div className="pt-2">
+          <Link prefetch={false} href="/explore" className="folio-btn folio-btn-coral !py-2 !px-5 !text-xs">
+            {t("discover", "Explore")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="folio-bento overflow-hidden">
@@ -849,11 +861,25 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
             </div>
 
             <div className="space-y-2.5 min-w-0 flex-1 pt-1">
-              {displayTitle && (
-                <div>
-                  <span className="folio-badge folio-badge-petrol">
-                    {displayTitle}
-                  </span>
+              {(displayTitle || isFoundingAuthor) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {isFoundingAuthor && (
+                    <span
+                      title={t(
+                        "foundingAuthorBenefitBadgeDesc",
+                        "Stand out with a numbered gold Founding Author badge on your profile and stories."
+                      )}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/60 bg-gradient-to-r from-[#0E1017] via-[#1C170D] to-[#0E1017] px-3 py-1 text-[11px] font-bold text-[#FCD34D] shadow-[0_6px_20px_-8px_rgba(245,158,11,0.65)]"
+                    >
+                      <Award className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+                      <span className="folio-mono tracking-wide">{foundingSealLabel}</span>
+                    </span>
+                  )}
+                  {displayTitle && (
+                    <span className="folio-badge folio-badge-petrol">
+                      {displayTitle}
+                    </span>
+                  )}
                 </div>
               )}
 
@@ -930,7 +956,8 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
                   )}
                   {writerChannel && (
                     <Link
-                      href={`/messages?tab=channels`}
+                      prefetch={false}
+                      href={`/clubs/${encodeURIComponent(writerChannel.id)}`}
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#E84A27]/35 bg-[#E84A27]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#E84A27] hover:bg-[#E84A27]/18 transition-colors"
                     >
                       <Radio className="h-3 w-3 shrink-0" />
@@ -1025,13 +1052,16 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
                       </>
                     )}
                   </button>
-                  <Link
-                    href="/messages"
-                    className="folio-btn folio-btn-outline !text-xs"
-                  >
-                    <MessageSquare className="h-4 w-4 text-coral" />
-                    <span>{t("webSendMessageAction", "Send Message")}</span>
-                  </Link>
+                  {!isFollowListRestricted && !isBlocked && (
+                    <Link
+                      prefetch={false}
+                      href={`/messages?user=${encodeURIComponent(targetUid)}`}
+                      className="folio-btn folio-btn-outline !text-xs"
+                    >
+                      <MessageSquare className="h-4 w-4 text-coral" />
+                      <span>{t("webSendMessageAction", "Send Message")}</span>
+                    </Link>
+                  )}
                   {isWriterSubscribable && (
                     <button
                       type="button"
@@ -1083,7 +1113,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
                 </>
               ) : (
                 <>
-                  <Link href="/settings" className="folio-btn folio-btn-coral !text-xs">
+                  <Link prefetch={false} href="/settings" className="folio-btn folio-btn-coral !text-xs">
                     <span>{t("editProfile", "Edit Profile")}</span>
                   </Link>
                   <button
@@ -1098,7 +1128,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
                     />
                     <span>{t("syncStats", "Refresh Stats")}</span>
                   </button>
-                  <Link href="/wrapped" className="folio-btn folio-btn-outline !text-xs">
+                  <Link prefetch={false} href="/wrapped" className="folio-btn folio-btn-outline !text-xs">
                     <Sparkles className="h-3.5 w-3.5 text-coral" />
                     <span>{t("webCodexSummaryLink", "Codex Summary")}</span>
                   </Link>
@@ -1143,6 +1173,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
             <div className="folio-mono text-[10px] font-bold text-ink-muted inline-flex items-center justify-center gap-1 mt-0.5 uppercase">
               <Users className="h-3 w-3 text-petrol" />
               {t("webFollowersStatUpper", "FOLLOWERS")}
+              {isFollowListRestricted && <Lock className="h-2.5 w-2.5 text-ink-muted" />}
             </div>
           </button>
 
@@ -1157,6 +1188,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
             <div className="folio-mono text-[10px] font-bold text-ink-muted inline-flex items-center justify-center gap-1 mt-0.5 uppercase">
               <UserCheck className="h-3 w-3 text-coral" />
               {t("webFollowingStatUpper", "FOLLOWING")}
+              {isFollowListRestricted && <Lock className="h-2.5 w-2.5 text-ink-muted" />}
             </div>
           </button>
 
@@ -1180,6 +1212,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
 
           {isOwnProfile ? (
             <Link
+              prefetch={false}
               href="/wrapped"
               className="px-4 py-3.5 text-center hover:bg-elevated transition-colors"
               title="Codex Wrapped"
@@ -1337,7 +1370,22 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
-              {followLoading ? (
+              {followLocked ? (
+                <div className="py-8 px-4 text-center space-y-3">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-petrol/15 text-petrol">
+                    <Shield className="h-6 w-6" />
+                  </div>
+                  <div className="folio-display text-sm font-bold text-ink-primary">
+                    {t("minorFollowListPrivateTitle", "Follow List Protected")}
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    {t(
+                      "minorFollowListPrivateNotice",
+                      "For the safety of users aged 13–17, follower and following lists are private and only visible to the account owner."
+                    )}
+                  </p>
+                </div>
+              ) : followLoading ? (
                 <p className="py-6 text-center text-xs text-ink-muted">
                   {t("loading", "Loading...")}
                 </p>
@@ -1348,6 +1396,7 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
               ) : (
                 followUsers.map((fu) => (
                   <Link
+                    prefetch={false}
                     key={fu.uid}
                     href={`/user/${fu.uid}`}
                     onClick={() => setFollowModal(null)}
@@ -1371,6 +1420,114 @@ export function UserProfileHeader({ initialProfile }: UserProfileHeaderProps) {
                   </Link>
                 ))
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Nocturnal Folio Writer Subscription Benefits Modal (replaces window.confirm) */}
+      {subModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="folio-bento w-full max-w-md overflow-hidden">
+            <div className="relative bg-[var(--contrast-block)] text-[var(--contrast-ink)] p-6 space-y-3 border-b border-white/10">
+              <button
+                type="button"
+                onClick={() => !subLoading && setSubModalOpen(false)}
+                className="absolute right-4 top-4 text-white/70 hover:text-white cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--signal-coral)]/40 bg-[var(--signal-coral)]/20 px-2.5 py-1 folio-mono text-[10.5px] font-bold text-[var(--signal-coral)]">
+                <Crown className="h-3.5 w-3.5" />
+                {t("webSubscriptionsTab", "Writer Subscription")}
+              </span>
+              <div className="flex items-center gap-3 pt-1">
+                <div className="h-12 w-12 rounded-full border border-white/20 bg-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                  <SafeImg
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-full w-full object-cover"
+                    fallback={<span className="folio-display font-bold">{avatarInitial}</span>}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="folio-display text-lg font-extrabold truncate">
+                    {displayName}
+                  </h3>
+                  <div className="folio-mono text-xs text-[var(--signal-coral)] font-bold">
+                    {subPriceValue} Codex Coin / 30d
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="space-y-2.5 text-sm text-ink-secondary">
+                <div className="flex items-start gap-2.5">
+                  <Sparkles className="h-4 w-4 text-coral shrink-0 mt-0.5" />
+                  <span>{t("webSubBenefitEarlyAccess", "Instant access to subscriber-only & early-access chapters.")}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Crown className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                  <span>{t("webSubBenefitBadge", "Exclusive subscriber supporter badge on comments & clubs.")}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Heart className="h-4 w-4 text-petrol shrink-0 mt-0.5" />
+                  <span>{t("webSubBenefitSupport", "Directly support the author's ongoing creative work.")}</span>
+                </div>
+              </div>
+
+              {(() => {
+                const viewerCoins =
+                  Number(authProfile?.codexCoins || 0) +
+                  Number(authProfile?.bonusCoins || 0);
+                const enough = viewerCoins >= subPriceValue;
+                return (
+                  <div className="space-y-3 pt-1">
+                    <div className="flex items-center justify-between rounded-[12px] border border-border-subtle bg-canvas px-3.5 py-2.5 text-xs">
+                      <span className="text-ink-secondary">
+                        {t("currentBalance", "Current Balance")}
+                      </span>
+                      <span
+                        className={`folio-mono font-bold ${
+                          enough ? "text-[var(--status-success)]" : "text-[var(--status-danger)]"
+                        }`}
+                      >
+                        {viewerCoins.toLocaleString(locale)} Coin
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={subLoading}
+                        onClick={() => setSubModalOpen(false)}
+                        className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+                      >
+                        {t("cancel", "Cancel")}
+                      </button>
+                      {enough ? (
+                        <button
+                          type="button"
+                          disabled={subLoading}
+                          onClick={handleConfirmSubscribeWriter}
+                          className="folio-btn folio-btn-coral !py-2 !px-5 !text-xs disabled:opacity-50"
+                        >
+                          {subLoading
+                            ? t("loading", "Loading...")
+                            : t("subscribe", "Subscribe")}
+                        </button>
+                      ) : (
+                        <Link
+                          prefetch={false}
+                          href="/wallet?tab=store"
+                          className="folio-btn folio-btn-coral !py-2 !px-5 !text-xs"
+                        >
+                          {t("webCoinStoreTab", "Coin Store")}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   Bookmark,
   Check,
   Coins,
+  Feather,
   Flame,
   Globe,
   HelpCircle,
@@ -55,7 +56,7 @@ export function Navbar() {
     user,
     profile,
     loading: authLoading,
-    isAdmin,
+    isStaff,
     needsEmailVerification,
     needsProfileCompletion,
     signOutUser,
@@ -116,14 +117,24 @@ export function Navbar() {
     (Number(profile?.bonusCoins ?? 0) || 0);
   const unreadMsgs = Math.max(0, Number(profile?.unreadMessagesCount ?? 0) || 0);
   const unreadNotifs = Math.max(0, Number(profile?.unreadCount ?? 0) || 0);
-  const streakCount = Number(profile?.stats?.readingStreak ?? 0) || 0;
+  const streaksObj = (profile as unknown as Record<string, unknown> | null)?.streaks as
+    | { reading?: { current?: number } }
+    | undefined;
+  const streakCount =
+    Number(
+      streaksObj?.reading?.current ??
+        (profile as unknown as Record<string, unknown> | null)?.readingStreak ??
+        profile?.stats?.readingStreak ??
+        profile?.stats?.streak ??
+        0
+    ) || 0;
 
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-canvas/94 backdrop-blur-md">
         <div className="flex h-[68px] w-full items-center justify-between gap-2.5 px-3.5 sm:px-6 lg:px-8">
           {/* Left: Mobile-parity Clean Brand Lockup */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <Link prefetch={false} href="/" className="flex items-center gap-2.5 shrink-0">
             <div className="h-9 w-9 overflow-hidden rounded-[10px] border border-border-subtle bg-card flex items-center justify-center">
               <SafeImg
                 src={logoUrl || "/logo.png"}
@@ -180,6 +191,7 @@ export function Navbar() {
 
             {/* Codex Coin Balance Pill (Always visible like Mobile TopBar) */}
             <Link
+              prefetch={false}
               href="/wallet?tab=store"
               title={t("coinStore", "Coin Store")}
               className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-coral/45 bg-card px-2.5 text-xs font-bold text-coral hover:bg-[var(--signal-coral)]/10 transition-colors shrink-0"
@@ -205,6 +217,7 @@ export function Navbar() {
             {user && (
               <>
                 <Link
+                  prefetch={false}
                   href="/messages"
                   title={t("messages", "Mesajlar")}
                   className="relative flex h-9 w-9 items-center justify-center rounded-[10px] border border-border-subtle bg-card text-ink-secondary hover:text-coral hover:border-coral transition-colors"
@@ -217,6 +230,7 @@ export function Navbar() {
                   )}
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/notifications"
                   title={t("notifications", "Bildirimler")}
                   className="relative flex h-9 w-9 items-center justify-center rounded-[10px] border border-border-subtle bg-card text-ink-secondary hover:text-coral hover:border-coral transition-colors"
@@ -258,8 +272,9 @@ export function Navbar() {
               </div>
             ) : user ? (
               <div className="hidden lg:flex items-center gap-1.5">
-                {isAdmin && (
+                {isStaff && (
                   <Link
+                    prefetch={false}
                     href="/admin"
                     title={t("adminPanel", "Admin")}
                     className="flex h-9 px-2.5 items-center gap-1 rounded-[10px] border border-coral bg-[var(--signal-coral)]/12 text-coral text-xs font-bold"
@@ -270,6 +285,7 @@ export function Navbar() {
                 )}
                 {(needsEmailVerification || needsProfileCompletion) && (
                   <Link
+                    prefetch={false}
                     href={needsEmailVerification ? "/verify-email" : "/complete-profile"}
                     className="folio-badge folio-badge-coral !text-[10px] hover:opacity-90"
                   >
@@ -279,6 +295,7 @@ export function Navbar() {
                   </Link>
                 )}
                 <Link
+                  prefetch={false}
                   href={`/user/${user.uid}`}
                   className="flex items-center gap-2 rounded-[10px] border border-border-subtle bg-card px-2 py-1 hover:border-coral transition-colors"
                 >
@@ -307,6 +324,7 @@ export function Navbar() {
             ) : (
               <div className="hidden lg:flex items-center gap-2">
                 <Link
+                  prefetch={false}
                   href="/settings"
                   title={t("settings", "Ayarlar")}
                   className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border-subtle bg-card text-ink-secondary hover:text-coral transition-colors"
@@ -314,12 +332,14 @@ export function Navbar() {
                   <Settings className="h-4 w-4" />
                 </Link>
                 <Link
+                  prefetch={false}
                   href={`/login?next=${encodeURIComponent(pathname || "/")}`}
                   className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs"
                 >
                   {t("login", "Login")}
                 </Link>
                 <Link
+                  prefetch={false}
                   href={`/register?next=${encodeURIComponent(pathname || "/")}`}
                   className="folio-btn folio-btn-coral !py-2 !px-3.5 !text-xs"
                 >
@@ -389,6 +409,7 @@ export function Navbar() {
             {/* Profile Card */}
             {user ? (
               <Link
+                prefetch={false}
                 href={`/user/${user.uid}`}
                 onClick={() => setDrawerOpen(false)}
                 className="folio-bento p-3.5 flex items-center gap-3 hover:border-coral transition-colors"
@@ -433,6 +454,7 @@ export function Navbar() {
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link
+                  prefetch={false}
                   href="/login"
                   onClick={() => setDrawerOpen(false)}
                   className="folio-btn folio-btn-outline !py-2.5 !text-xs text-center"
@@ -440,6 +462,7 @@ export function Navbar() {
                   {t("login", "Login")}
                 </Link>
                 <Link
+                  prefetch={false}
                   href="/register"
                   onClick={() => setDrawerOpen(false)}
                   className="folio-btn folio-btn-coral !py-2.5 !text-xs text-center"
@@ -452,6 +475,7 @@ export function Navbar() {
             {/* 2x2 Bento Quick Grid (Matches MainDrawer L48-115) */}
             <div className="grid grid-cols-2 gap-2.5">
               <Link
+                prefetch={false}
                 href="/library"
                 onClick={() => setDrawerOpen(false)}
                 className="folio-bento p-3 space-y-2 hover:border-coral transition-colors"
@@ -470,6 +494,7 @@ export function Navbar() {
               </Link>
 
               <Link
+                prefetch={false}
                 href="/library?tab=history"
                 onClick={() => setDrawerOpen(false)}
                 className="folio-bento p-3 space-y-2 hover:border-coral transition-colors"
@@ -488,6 +513,7 @@ export function Navbar() {
               </Link>
 
               <Link
+                prefetch={false}
                 href="/library?tab=codys"
                 onClick={() => setDrawerOpen(false)}
                 className="folio-bento p-3 space-y-2 hover:border-coral transition-colors"
@@ -506,6 +532,7 @@ export function Navbar() {
               </Link>
 
               <Link
+                prefetch={false}
                 href="/wallet?tab=store"
                 onClick={() => setDrawerOpen(false)}
                 className="folio-bento p-3 space-y-2 hover:border-coral transition-colors"
@@ -526,6 +553,7 @@ export function Navbar() {
 
             {/* Premium Contrast Highlight Module */}
             <Link
+              prefetch={false}
               href="/wallet?tab=store&focus=premium"
               onClick={() => setDrawerOpen(false)}
               className="rounded-[18px] bg-[var(--contrast-block)] border border-coral/40 p-3.5 text-[var(--contrast-ink)] flex items-center gap-3"
@@ -555,28 +583,62 @@ export function Navbar() {
                 { href: "/codys", label: t("codyTitle", "Cody's"), icon: Flame },
                 { href: "/quote-studio", label: t("quoteStudioTitle", "Quote Studio"), icon: Quote },
                 { href: "/leaderboard", label: t("leaderboard", "Liderlik"), icon: Trophy },
+                {
+                  href: "/founding-author",
+                  label: t("foundingAuthorMenuTitle", "Founding Author Application"),
+                  subtitle:
+                    profile?.isFoundingAuthor === true && profile?.foundingAuthorNumber
+                      ? t("foundingAuthorBadgeNum", "Founding Author #{num}", {
+                          num: profile.foundingAuthorNumber,
+                        })
+                      : t("foundingAuthorMenuSub", "First 100 · 0% Commission"),
+                  icon: Feather,
+                  isGold: true,
+                },
                 { href: "/clubs", label: t("bookClubs", "Book Clubs"), icon: Users },
                 { href: "/challenges", label: t("webChallenges", "Okuma Hedefleri"), icon: Target },
                 { href: "/wrapped", label: t("codexWrapped", "Codex Wrapped"), icon: Award },
                 { href: "/settings", label: t("settings", "Ayarlar"), icon: Settings },
                 { href: "/help", label: t("helpSupport", "Help & Support"), icon: HelpCircle },
-                ...(isAdmin
+                ...(isStaff
                   ? [{ href: "/admin", label: t("adminPanel", "Admin Paneli"), icon: Shield }]
                   : []),
               ].map((row) => {
                 const Icon = row.icon;
+                const isGold = "isGold" in row && row.isGold;
+                const subtitle = "subtitle" in row ? row.subtitle : undefined;
                 return (
                   <Link
+                    prefetch={false}
                     key={row.href}
                     href={row.href}
                     onClick={() => setDrawerOpen(false)}
-                    className="folio-bento px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs font-semibold text-ink-primary hover:border-coral transition-colors"
+                    className={`folio-bento px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs font-semibold transition-colors ${
+                      isGold
+                        ? "!border-[#F59E0B]/45 !bg-amber-500/[0.08] text-amber-800 dark:text-[#FCD34D] hover:!border-[#F59E0B]"
+                        : "text-ink-primary hover:border-coral"
+                    }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="h-4 w-4 text-coral shrink-0" />
-                      <span className="truncate">{row.label}</span>
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isGold ? "text-[#F59E0B]" : "text-coral"
+                        }`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate">{row.label}</span>
+                        {subtitle && (
+                          <span className="block folio-mono text-[10px] opacity-80 truncate">
+                            {subtitle}
+                          </span>
+                        )}
+                      </span>
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                    <ArrowRight
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        isGold ? "text-[#F59E0B]" : "text-ink-muted"
+                      }`}
+                    />
                   </Link>
                 );
               })}

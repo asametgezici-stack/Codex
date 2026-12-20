@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
 import '../../mobile/folio_buttons.dart';
 import '../../../screens/photo_detail_screen.dart';
 import '../../../screens/teaser_detail_screen.dart';
@@ -24,10 +26,43 @@ class BoardsTab extends StatefulWidget {
 class BoardsTabState extends State<BoardsTab> {
   final ImageOperationHelper _imageHelper = ImageOperationHelper();
   bool _isUploading = false;
+  late Stream<QuerySnapshot> _boardsStream;
+  late Stream<QuerySnapshot> _teasersStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _initStreams(widget.userId);
+  }
+
+  @override
+  void didUpdateWidget(covariant BoardsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId) {
+      _initStreams(widget.userId);
+    }
+  }
+
+  void _initStreams(String uid) {
+    _boardsStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('boards')
+        .orderBy('uploadedAt', descending: true)
+        .limit(40)
+        .snapshots();
+    _teasersStream = FirebaseFirestore.instance
+        .collection('story_teasers')
+        .where('authorId', isEqualTo: uid)
+        .orderBy('createdAt', descending: true)
+        .limit(40)
+        .snapshots();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final isOwner = widget.userId == widget.currentUserId;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -37,16 +72,16 @@ class BoardsTabState extends State<BoardsTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_isUploading) ...[
-            const LinearProgressIndicator(minHeight: 3),
+            LinearProgressIndicator(minHeight: 3, color: t.signalCoral),
             const SizedBox(height: 16),
           ],
           // 1. Panolar Section Header
           Text(
-            l10n.boards.toUpperCase(),
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey,
+            folioUpper(context, l10n.boards),
+            style: FolioTypography.mono(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: t.inkMuted,
               letterSpacing: 1.2,
             ),
           ),
@@ -54,18 +89,13 @@ class BoardsTabState extends State<BoardsTab> {
 
           // Photos Grid
           StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('users')
-                .doc(widget.userId)
-                .collection('boards')
-                .orderBy('uploadedAt', descending: true)
-                .snapshots(),
+            stream: _boardsStream,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
+                return Center(
                     child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: CircularProgressIndicator()));
+                        padding: const EdgeInsets.all(20),
+                        child: CircularProgressIndicator(color: t.signalCoral)));
               }
 
               if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -73,46 +103,32 @@ class BoardsTabState extends State<BoardsTab> {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 40),
-                        Icon(Icons.dashboard_outlined,
-                            size: 64,
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.12)
-                                : Colors.black.withValues(alpha: 0.12)),
-                        const SizedBox(height: 16),
-                        Text(l10n.boardEmpty,
-                            style: GoogleFonts.outfit(color: Colors.grey)),
-                        if (isOwner) ...[
-                          const SizedBox(height: 16),
-                          if (!kIsWeb)
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.dashboard_outlined,
+                              size: 48, color: t.signalCoral),
+                          const SizedBox(height: 14),
+                          Text(
+                            l10n.boardEmpty,
+                            textAlign: TextAlign.center,
+                            style: FolioTypography.body(
+                                color: t.inkSecondary, fontSize: 14),
+                          ),
+                          if (isOwner) ...[
+                            const SizedBox(height: 16),
                             FolioTactileButton(
                               label: l10n.addFirstBoardPhoto,
                               leadingIcon: Icons.add_a_photo_rounded,
                               height: 42,
                               onPressed: () => pickAndUploadImage(),
-                            )
-                          else
-                            ElevatedButton.icon(
-                              onPressed: () => pickAndUploadImage(),
-                              icon: const Icon(Icons.add_a_photo_rounded, size: 16),
-                              label: Text(
-                                l10n.addFirstBoardPhoto,
-                                style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.bold, fontSize: 12),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14)),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 10),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 );
@@ -182,56 +198,47 @@ class BoardsTabState extends State<BoardsTab> {
   Widget _buildCodysSection(
       BuildContext context, AppLocalizations l10n, bool isDark) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.codysTeasersTitle,
-          style: GoogleFonts.outfit(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey,
+          folioUpper(context, l10n.codysTeasersTitle),
+          style: FolioTypography.mono(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: t.inkMuted,
             letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('story_teasers')
-              .where('authorId', isEqualTo: widget.userId)
-              .orderBy('createdAt', descending: true)
-              .snapshots(),
+          stream: _teasersStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(
+              return SizedBox(
                 height: 120,
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: t.signalCoral,
+                  ),
+                ),
               );
             }
 
             if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                final l10n = AppLocalizations.of(context)!;
-              return Container(
-                width: double.infinity,
+              return FolioBentoCard(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.03)
-                      : Colors.black.withValues(alpha: 0.02),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? Colors.white10 : Colors.black12,
-                  ),
-                ),
                 child: Column(
                   children: [
                     Icon(Icons.video_collection_outlined,
-                        size: 32, color: Colors.grey.withValues(alpha: 0.5)),
-                    const SizedBox(height: 12),
+                        size: 32, color: t.inkMuted),
+                    const SizedBox(height: 10),
                     Text(
                       l10n.codyEmpty,
-                      style:
-                          GoogleFonts.outfit(color: Colors.grey, fontSize: 13),
+                      style: FolioTypography.body(
+                          color: t.inkSecondary, fontSize: 13),
                     ),
                   ],
                 ),
@@ -403,10 +410,10 @@ class BoardsTabState extends State<BoardsTab> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel.toUpperCase())),
+                child: Text(folioUpper(context, l10n.cancel))),
             ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.share.toUpperCase())),
+                child: Text(folioUpper(context, l10n.share))),
           ],
         ),
       );
@@ -442,11 +449,11 @@ class BoardsTabState extends State<BoardsTab> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.cancel.toUpperCase())),
+              child: Text(folioUpper(context, l10n.cancel))),
           ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: Text(l10n.delete.toUpperCase(),
+              child: Text(folioUpper(context, l10n.delete),
                   style: const TextStyle(color: Colors.white))),
         ],
       ),

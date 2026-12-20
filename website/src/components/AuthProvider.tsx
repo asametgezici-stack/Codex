@@ -23,8 +23,10 @@ import {
   collection,
   doc,
   getDoc,
-  increment,
+  getDocs,
+  limit,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
 } from "firebase/firestore";
@@ -44,6 +46,7 @@ import {
   claimUniqueUsername,
   normalizeCanonicalUsernameSlug,
 } from "@/lib/username-service";
+import { resolveStaffAccess, StaffAccess } from "@/lib/admin-rbac";
 
 export type { UserProfileDoc };
 
@@ -55,6 +58,7 @@ export interface ProfileSyncOverrides {
   bio?: string;
   markSetupDone?: boolean;
   appleDisplayName?: string;
+  ageDeclarationMinimum?: 13 | 18;
 }
 
 interface AuthContextValue {
@@ -62,7 +66,12 @@ interface AuthContextValue {
   profile: UserProfileDoc | null;
   profileLoaded: boolean;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isStaff: boolean;
+  staffAccess: StaffAccess;
   myActiveSubscriberIds: ReadonlySet<string>;
+  savedStoryIds: ReadonlySet<string>;
+  setSavedStoryLocal: (storyId: string, saved: boolean) => void;
   loading: boolean;
   needsEmailVerification: boolean;
   needsProfileCompletion: boolean;
@@ -76,12 +85,25 @@ interface AuthContextValue {
   ensureUserProfile: (u: User, overrides?: ProfileSyncOverrides) => Promise<void>;
 }
 
+const DEFAULT_STAFF_ACCESS: StaffAccess = {
+  isSuperAdmin: false,
+  isStaff: false,
+  adminRoles: [],
+  supportCategories: [],
+  effectiveSupportCategories: [],
+};
+
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   profile: null,
   profileLoaded: false,
   isAdmin: false,
+  isSuperAdmin: false,
+  isStaff: false,
+  staffAccess: DEFAULT_STAFF_ACCESS,
   myActiveSubscriberIds: new Set<string>(),
+  savedStoryIds: new Set<string>(),
+  setSavedStoryLocal: () => {},
   loading: true,
   needsEmailVerification: false,
   needsProfileCompletion: false,
@@ -182,6 +204,27 @@ export async function syncFirebaseUserProfile(
         }
       }
 
+      const computedMinorFromDob = (() => {
+        if (!overrides?.birthDate) return null;
+        const d = new Date(overrides.birthDate);
+        if (Number.isNaN(d.getTime())) return null;
+        const now = new Date();
+        let age = now.getFullYear() - d.getFullYear();
+        if (
+          now.getMonth() < d.getMonth() ||
+          (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())
+        ) {
+          age--;
+        }
+        return age < 18;
+      })();
+      const effectiveMinAge: 13 | 18 | undefined =
+        computedMinorFromDob === true
+          ? 13
+          : overrides?.ageDeclarationMinimum ??
+            (computedMinorFromDob === false ? 18 : undefined);
+      const isMinorSignup = effectiveMinAge === 13;
+
       const initialPayload: Record<string, unknown> = {
         name: resolvedName,
         name_lowercase: resolvedName.toLowerCase(),
@@ -191,7 +234,7 @@ export async function syncFirebaseUserProfile(
         username_lowercase: "",
         profilePic: resolvedPhoto,
         coverPic: "",
-        bio: overrides?.bio?.trim() || "Codex Reader",
+        bio: overrides?.bio?.trim() || "",
         location: "",
         role: "user",
         isAdmin: false,
@@ -206,6 +249,7 @@ export async function syncFirebaseUserProfile(
         stats: baseUserStats(),
         genres: ["Genel"],
         isDeleted: false,
+        hideFollowLists: isMinorSignup,
         isProfileSetupDone: overrides?.markSetupDone === true,
       };
       if (overrides?.gender) {
@@ -231,6 +275,13 @@ export async function syncFirebaseUserProfile(
       const privatePayload: Record<string, unknown> = {};
       if (user.email) privatePayload.email = user.email.trim();
       if (overrides?.birthDate) privatePayload.birthDate = overrides.birthDate;
+      if (effectiveMinAge !== undefined) {
+        privatePayload.ageDeclarationAccepted = true;
+        privatePayload.ageDeclarationVersion = 2;
+        privatePayload.ageDeclarationMinimum = effectiveMinAge;
+        privatePayload.ageDeclarationLevel =
+          effectiveMinAge === 18 ? "18_plus" : "13_plus";
+      }
       if (Object.keys(privatePayload).length > 0) {
         await setDoc(
           doc(db, "users", user.uid, "private", "account"),
@@ -259,6 +310,9 @@ export async function syncFirebaseUserProfile(
       if (overrides?.gender) {
         updates.gender = overrides.gender;
       }
+      if (overrides?.ageDeclarationMinimum === 13) {
+        updates.hideFollowLists = true;
+      }
       if (overrides?.markSetupDone) {
         updates.isProfileSetupDone = true;
       }
@@ -268,9 +322,16 @@ export async function syncFirebaseUserProfile(
       if (requestedSlug && (!hasValidUsername || overrides?.username)) {
         await claimUniqueUsername(user.uid, requestedSlug);
       }
+      // Only write private/account when explicitly provided (prevents unconditional login write storm)
       const privatePayload: Record<string, unknown> = {};
-      if (user.email) privatePayload.email = user.email.trim();
       if (overrides?.birthDate) privatePayload.birthDate = overrides.birthDate;
+      if (overrides?.ageDeclarationMinimum !== undefined) {
+        privatePayload.ageDeclarationAccepted = true;
+        privatePayload.ageDeclarationVersion = 2;
+        privatePayload.ageDeclarationMinimum = overrides.ageDeclarationMinimum;
+        privatePayload.ageDeclarationLevel =
+          overrides.ageDeclarationMinimum === 18 ? "18_plus" : "13_plus";
+      }
       if (Object.keys(privatePayload).length > 0) {
         await setDoc(
           doc(db, "users", user.uid, "private", "account"),
@@ -354,20 +415,22 @@ async function syncDeviceAndDailyStreak(uid: string, data: UserProfileDoc) {
     }
 
     if (shouldUpdateStreak) {
-      if (currentStreak > maxStreak) maxStreak = currentStreak;
-      syncUpdates.stats = {
-        last_active_date: serverTimestamp(),
-        streak: currentStreak,
-        max_streak: maxStreak,
-        days_active: increment(1),
-      };
+      const nowObj = new Date();
+      const todayKey = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, "0")}-${String(nowObj.getDate()).padStart(2, "0")}`;
+      const checkInFn = httpsCallable(functions, "recordDailySessionCheckIn");
+      await checkInFn({
+        dateKey: todayKey,
+        platform: "web",
+        language: typeof navigator !== "undefined" ? (navigator.language || "tr").slice(0, 2) : "tr",
+      }).catch(() => {});
     }
 
     if (Object.keys(syncUpdates).length > 0) {
       await setDoc(doc(db, "users", uid), syncUpdates, { merge: true }).catch(() => {});
     }
 
-    // Mirror public profile attributes to user_stats/{uid} so SSR /user/[id] stays synced
+    // Mirror public profile attributes to user_stats/{uid} ONLY when fields actually changed
+    // in this session (prevents unconditional write on every page reload / new tab).
     const joinNum = Number(data.joinIndex || 0);
     const isFounderBadge =
       data.isFounder === true || (joinNum > 0 && joinNum <= 1000);
@@ -378,24 +441,48 @@ async function syncDeviceAndDailyStreak(uid: string, data: UserProfileDoc) {
     const normalizedUsernameSlug = normalizeCanonicalUsernameSlug(
       String(data.username_lowercase || data.username || "")
     );
-    await setDoc(
-      doc(db, "user_stats", uid),
-      {
-        name: String(data.name || "Codex Author"),
-        username: normalizedUsernameSlug,
-        username_lowercase: normalizedUsernameSlug,
-        bio: String(data.bio || ""),
-        ...(publicPic ? { profilePic: publicPic } : {}),
-        isVerified: data.isVerified === true,
-        isFounder: isFounderBadge,
-        isPremium: isActivePremiumUser(data),
-        ...(data.premiumExpiryDate !== undefined
-          ? { premiumExpiryDate: data.premiumExpiryDate }
-          : {}),
-        ...(joinNum > 0 ? { joinIndex: joinNum } : {}),
-      },
-      { merge: true }
-    ).catch(() => {});
+    const mirrorPayload = {
+      name: String(data.name || "Codex Author"),
+      username: normalizedUsernameSlug,
+      username_lowercase: normalizedUsernameSlug,
+      bio: String(data.bio || ""),
+      ...(publicPic ? { profilePic: publicPic } : {}),
+      isVerified: data.isVerified === true,
+      isFounder: isFounderBadge,
+      isPremium: isActivePremiumUser(data),
+      hideFollowLists: data.hideFollowLists === true,
+      ...(data.premiumExpiryDate !== undefined
+        ? { premiumExpiryDate: data.premiumExpiryDate }
+        : {}),
+      ...(joinNum > 0 ? { joinIndex: joinNum } : {}),
+    };
+    const mirrorStorageKey = `codex_user_stats_mirror_${uid}`;
+    const mirrorFingerprint = JSON.stringify({
+      n: mirrorPayload.name,
+      u: mirrorPayload.username,
+      b: mirrorPayload.bio,
+      p: publicPic,
+      v: mirrorPayload.isVerified,
+      f: mirrorPayload.isFounder,
+      pr: mirrorPayload.isPremium,
+      j: joinNum,
+    });
+    let alreadyMirrored = false;
+    try {
+      if (typeof window !== "undefined") {
+        alreadyMirrored = window.sessionStorage.getItem(mirrorStorageKey) === mirrorFingerprint;
+      }
+    } catch {}
+    if (!alreadyMirrored) {
+      await setDoc(doc(db, "user_stats", uid), mirrorPayload, { merge: true }).catch(
+        () => {}
+      );
+      try {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem(mirrorStorageKey, mirrorFingerprint);
+        }
+      } catch {}
+    }
   } catch {
     // Non-fatal background sync
   }
@@ -405,8 +492,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfileDoc | null>(null);
   const [loadedProfileUid, setLoadedProfileUid] = useState<string | null>(null);
-  const [isAdminClaim, setIsAdminClaim] = useState(false);
+  const [tokenClaims, setTokenClaims] = useState<Record<string, unknown> | null>(null);
   const [myActiveSubscriberIds, setMyActiveSubscriberIds] = useState<ReadonlySet<string>>(
+    () => new Set<string>()
+  );
+  const [savedStoryIds, setSavedStoryIds] = useState<ReadonlySet<string>>(
     () => new Set<string>()
   );
   const [loading, setLoading] = useState(true);
@@ -461,11 +551,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         firebaseUser
           .getIdTokenResult()
           .then((token) => {
-            setIsAdminClaim(
-              token.claims?.admin === true || token.claims?.role === "admin"
-            );
+            setTokenClaims((token.claims || {}) as Record<string, unknown>);
           })
-          .catch(() => setIsAdminClaim(false));
+          .catch(() => setTokenClaims(null));
 
         unsubProfile = onSnapshot(
           doc(db, "users", firebaseUser.uid),
@@ -494,7 +582,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         );
       } else {
         syncedSessionUidRef.current = null;
-        setIsAdminClaim(false);
+        setTokenClaims(null);
         setProfile(null);
         setLoadedProfileUid(null);
       }
@@ -541,7 +629,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return () => window.clearTimeout(id);
     }
     const unsub = onSnapshot(
-      collection(db, "users", user.uid, "subscribers"),
+      query(collection(db, "users", user.uid, "subscribers"), limit(200)),
       (snap) => {
         const nowMs = Date.now();
         const active = new Set<string>();
@@ -559,6 +647,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
     return () => unsub();
   }, [user, profile?.isSubscribedAuthor]);
+
+  // Fetch the signed-in user's saved library IDs ONCE per session instead of letting
+  // every rendered StoryCard / HeroCarouselSlider fire an N+1 getDoc() call.
+  useEffect(() => {
+    if (!user?.uid) {
+      const id = window.setTimeout(() => {
+        setSavedStoryIds(new Set<string>());
+      }, 0);
+      return () => window.clearTimeout(id);
+    }
+    let cancelled = false;
+    getDocs(query(collection(db, "users", user.uid, "library"), limit(250)))
+      .then((snap) => {
+        if (cancelled) return;
+        const ids = new Set<string>();
+        snap.docs.forEach((d) => {
+          const data = d.data() as Record<string, unknown>;
+          if (data.isSaved === true || (data.isSaved !== false && Boolean(data.addedAt))) {
+            ids.add(d.id);
+          }
+        });
+        setSavedStoryIds(ids);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid]);
+
+  const setSavedStoryLocal = useCallback((storyId: string, saved: boolean) => {
+    setSavedStoryIds((prev) => {
+      const has = prev.has(storyId);
+      if (has === saved) return prev;
+      const next = new Set(prev);
+      if (saved) next.add(storyId);
+      else next.delete(storyId);
+      return next;
+    });
+  }, []);
 
   const signInWithGoogle = useCallback(async (): Promise<"signed-in" | "redirected"> => {
     auth.languageCode =
@@ -647,10 +774,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const profileLoaded = !!user && loadedProfileUid === user.uid;
   const onboarding = checkUserOnboardingState(user, profile);
 
-  const isAdmin =
-    isAdminClaim ||
-    profile?.isAdmin === true ||
-    profile?.role === "admin";
+  const staffAccess = resolveStaffAccess({
+    claims: tokenClaims,
+    profile: profile as unknown as Record<string, unknown> | null,
+  });
+  const isSuperAdmin = staffAccess.isSuperAdmin;
+  const isStaff = staffAccess.isStaff;
+  const isAdmin = isSuperAdmin;
 
   return (
     <AuthContext.Provider
@@ -659,7 +789,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         profileLoaded,
         isAdmin,
+        isSuperAdmin,
+        isStaff,
+        staffAccess,
         myActiveSubscriberIds,
+        savedStoryIds,
+        setSavedStoryLocal,
         loading,
         needsEmailVerification: onboarding.needsEmailVerification,
         needsProfileCompletion: profileLoaded && onboarding.needsProfileCompletion,

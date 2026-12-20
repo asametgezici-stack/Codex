@@ -313,21 +313,29 @@ export function QuoteStudioPanel({
     ctx.textAlign = "right";
     ctx.fillText("”", 1002, 118);
 
-    ctx.font = `italic 500 54px "${font}", Georgia, serif`;
+    // Dynamic typography scaling so 300-char quotes NEVER collide with bottom CODEX watermark!
     const bodyText = `“${displayQuote}”`;
-    const lines = wrapText(ctx, bodyText, 840);
-    const lineHeight = 85;
+    let fontPx = displayQuote.length > 220 ? 40 : displayQuote.length > 140 ? 48 : 54;
+    let lineHeight = Math.round(fontPx * 1.52);
+    ctx.font = `italic 500 ${fontPx}px "${font}", Georgia, serif`;
+    let lines = wrapText(ctx, bodyText, 840);
+    while (lines.length * lineHeight > 1060 && fontPx > 30) {
+      fontPx -= 4;
+      lineHeight = Math.round(fontPx * 1.48);
+      ctx.font = `italic 500 ${fontPx}px "${font}", Georgia, serif`;
+      lines = wrapText(ctx, bodyText, 840);
+    }
     const blockH = lines.length * lineHeight;
-    const centerY = 880;
+    const centerY = 850;
     ctx.fillStyle = tmpl.text;
     ctx.textAlign = "center";
     let y = centerY - blockH / 2 + lineHeight / 2;
     for (const line of lines) {
-      ctx.fillText(line, 540, y);
+      ctx.fillText(line, 540, y, 880);
       y += lineHeight;
     }
 
-    const ornY = centerY + blockH / 2 + 66;
+    const ornY = Math.min(1530, centerY + blockH / 2 + 56);
     ctx.strokeStyle = hexAlpha(tmpl.sub, 0.45);
     ctx.lineWidth = 4.5;
     ctx.beginPath();
@@ -349,12 +357,13 @@ export function QuoteStudioPanel({
         ? `${titleText.slice(0, 34)}…`
         : titleText,
       540,
-      ornY + 84
+      ornY + 76,
+      900
     );
 
     ctx.fillStyle = hexAlpha(tmpl.sub, 0.85);
     ctx.font = 'italic 400 36px "Outfit", system-ui, sans-serif';
-    ctx.fillText(`— ${author}`, 540, ornY + 144);
+    ctx.fillText(`— ${author}`, 540, ornY + 132, 880);
 
     ctx.font = '900 32px "Outfit", system-ui, sans-serif';
     const pillText = "C O D E X";

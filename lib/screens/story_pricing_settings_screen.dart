@@ -183,6 +183,9 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
               final String storyId = doc.id;
               final String title = data['title'] ?? l10n.untitled;
               final String? coverUrl = data['coverUrl'];
+              final bool isPaid = data['isPaid'] != false;
+              final int freeChapters =
+                  ((data['freeChapters'] as num?)?.toInt() ?? 3).clamp(0, 50);
               final int chapterPrice =
                   ((data['customChapterPrice'] as num?)?.toInt() ?? 5)
                       .clamp(_economy.minChapterPrice, _economy.maxChapterPrice);
@@ -194,6 +197,8 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                 storyId: storyId,
                 title: title,
                 coverUrl: coverUrl,
+                isPaid: isPaid,
+                freeChapters: freeChapters,
                 chapterPrice: chapterPrice,
                 discount: discount,
               );
@@ -273,6 +278,8 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
     required String storyId,
     required String title,
     required String? coverUrl,
+    required bool isPaid,
+    required int freeChapters,
     required int chapterPrice,
     required int discount,
   }) {
@@ -285,6 +292,8 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
         onTap: () => _showEditPricingSheet(
           storyId: storyId,
           title: title,
+          currentIsPaid: isPaid,
+          currentFreeChapters: freeChapters,
           currentPrice: chapterPrice,
           currentDiscount: discount,
         ),
@@ -330,22 +339,46 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
-                    children: [
-                      FolioMonoBadge(
-                        icon: Icons.offline_bolt_rounded,
-                        label: l10n.pricingCoinsPerChapterBadge(chapterPrice.toString()),
-                        backgroundColor: t.signalCoral.withValues(alpha: 0.12),
-                        textColor: t.signalCoral,
-                        borderColor: t.signalCoral.withValues(alpha: 0.28),
-                      ),
-                      FolioMonoBadge(
-                        icon: Icons.percent_rounded,
-                        label: l10n.pricingBulkDiscountBadge(discount.toString()),
-                        backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
-                        textColor: t.petrolTeal,
-                        borderColor: t.petrolTeal.withValues(alpha: 0.28),
-                      ),
-                    ],
+                    children: isPaid
+                        ? [
+                            FolioMonoBadge(
+                              icon: Icons.offline_bolt_rounded,
+                              label: l10n.pricingCoinsPerChapterBadge(
+                                  chapterPrice.toString()),
+                              backgroundColor:
+                                  t.signalCoral.withValues(alpha: 0.12),
+                              textColor: t.signalCoral,
+                              borderColor:
+                                  t.signalCoral.withValues(alpha: 0.28),
+                            ),
+                            FolioMonoBadge(
+                              icon: Icons.lock_open_rounded,
+                              label: '${l10n.freeChapters}: $freeChapters',
+                              backgroundColor: t.surfaceElevated,
+                              textColor: t.inkSecondary,
+                              borderColor: t.borderSubtle,
+                            ),
+                            FolioMonoBadge(
+                              icon: Icons.percent_rounded,
+                              label: l10n.pricingBulkDiscountBadge(
+                                  discount.toString()),
+                              backgroundColor:
+                                  t.petrolTeal.withValues(alpha: 0.12),
+                              textColor: t.petrolTeal,
+                              borderColor: t.petrolTeal.withValues(alpha: 0.28),
+                            ),
+                          ]
+                        : [
+                            FolioMonoBadge(
+                              icon: Icons.volunteer_activism_rounded,
+                              label: folioUpper(context, l10n.ucretsizEser),
+                              backgroundColor:
+                                  t.statusSuccess.withValues(alpha: 0.12),
+                              textColor: t.statusSuccess,
+                              borderColor:
+                                  t.statusSuccess.withValues(alpha: 0.3),
+                            ),
+                          ],
                   ),
                 ],
               ),
@@ -377,11 +410,15 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
   void _showEditPricingSheet({
     required String storyId,
     required String title,
+    required bool currentIsPaid,
+    required int currentFreeChapters,
     required int currentPrice,
     required int currentDiscount,
   }) {
     final int minPrice = _economy.minChapterPrice;
     final int maxPrice = _economy.maxChapterPrice;
+    bool localIsPaid = currentIsPaid;
+    int localFreeChapters = currentFreeChapters.clamp(0, 50);
     int localPrice = currentPrice.clamp(minPrice, maxPrice);
     int localDiscount = currentDiscount.clamp(0, 50);
     final bool isTR = Localizations.localeOf(context).languageCode == 'tr';
@@ -474,7 +511,56 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
+                  FolioBentoCard(
+                    backgroundColor: t.surfaceElevated,
+                    borderColor: localIsPaid
+                        ? t.signalCoral.withValues(alpha: 0.35)
+                        : t.borderSubtle,
+                    borderRadius: FolioMetrics.midRadius,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.ucretliHikayeOlarakYayinlayin,
+                                style: FolioTypography.body(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                localIsPaid
+                                    ? l10n.pricingCoinsPerChapterBadge(
+                                        localPrice.toString())
+                                    : l10n.ucretsizEser,
+                                style: FolioTypography.mono(
+                                  fontSize: 11,
+                                  color: localIsPaid
+                                      ? t.signalCoral
+                                      : t.statusSuccess,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch.adaptive(
+                          value: localIsPaid,
+                          activeThumbColor: t.signalCoral,
+                          onChanged: (val) =>
+                              setSheetState(() => localIsPaid = val),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (localIsPaid) ...[
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -488,6 +574,7 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       FolioMonoBadge(
                         label: l10n.pricingCoinLimitBadge(maxPrice, minPrice),
                         backgroundColor: t.surfaceElevated,
@@ -593,14 +680,59 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.topluAlimIndirimiTum,
-                        style: FolioTypography.body(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: t.inkPrimary,
+                      Expanded(
+                        child: Text(
+                          l10n.freeChaptersCount,
+                          style: FolioTypography.body(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: t.inkPrimary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      FolioMonoBadge(
+                        label: '$localFreeChapters',
+                        backgroundColor: t.surfaceElevated,
+                        textColor: t.inkPrimary,
+                        borderColor: t.borderSubtle,
+                        fontSize: 12,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  SliderTheme(
+                    data: SliderThemeData(
+                      activeTrackColor: t.signalCoral,
+                      inactiveTrackColor: t.borderSubtle,
+                      thumbColor: t.signalCoral,
+                      overlayColor: t.signalCoral.withValues(alpha: 0.14),
+                    ),
+                    child: Slider(
+                      min: 0,
+                      max: 50,
+                      divisions: 50,
+                      value: localFreeChapters.toDouble(),
+                      onChanged: (val) => setSheetState(
+                        () => localFreeChapters = val.round().clamp(0, 50),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.topluAlimIndirimiTum,
+                          style: FolioTypography.body(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: t.inkPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       FolioMonoBadge(
                         label: '%$localDiscount',
                         backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
@@ -640,13 +772,16 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              l10n.normalBolumUcreti,
-                              style: FolioTypography.body(
-                                fontSize: 13,
-                                color: t.inkSecondary,
+                            Expanded(
+                              child: Text(
+                                l10n.normalBolumUcreti,
+                                style: FolioTypography.body(
+                                  fontSize: 13,
+                                  color: t.inkSecondary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               l10n.pricingCoinsApprox(
                                 localPrice,
@@ -666,13 +801,16 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              l10n.topluAlimdaBolumUcreti,
-                              style: FolioTypography.body(
-                                fontSize: 13,
-                                color: t.inkSecondary,
+                            Expanded(
+                              child: Text(
+                                l10n.topluAlimdaBolumUcreti,
+                                style: FolioTypography.body(
+                                  fontSize: 13,
+                                  color: t.inkSecondary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               l10n.pricingCoinsApproxTilde(
                                 calculatedPricePerChapterWithDiscount,
@@ -742,6 +880,7 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                       ],
                     ),
                   ),
+                  ],
                   const SizedBox(height: 22),
                   FolioTactileButton(
                     label: l10n.kaydetVeUygula,
@@ -752,13 +891,15 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                     onPressed: () async {
                       final safePrice = localPrice.clamp(minPrice, maxPrice);
                       final safeDiscount = localDiscount.clamp(0, 50);
-                      Navigator.pop(ctx);
-                      _showSavingProgress();
+                      final safeFree = localFreeChapters.clamp(0, 50);
                       try {
                         await _firestore.collection('stories').doc(storyId).update({
+                          'isPaid': localIsPaid,
+                          'freeChapters': safeFree,
                           'customChapterPrice': safePrice,
                           'buyAllDiscount': safeDiscount,
                         });
+                        if (ctx.mounted) Navigator.pop(ctx);
                         if (mounted) {
                           final l10n = AppLocalizations.of(context)!;
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -784,20 +925,8 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
           );
         },
       ),
-    ).whenComplete(priceCtrl.dispose);
-  }
-
-  void _showSavingProgress() {
-    final t = context.folio;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => Center(
-        child: CircularProgressIndicator(color: t.signalCoral),
-      ),
-    );
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) Navigator.pop(context);
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 350), priceCtrl.dispose);
     });
   }
 }

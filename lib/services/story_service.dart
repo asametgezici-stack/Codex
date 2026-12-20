@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart'; // For XFile
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -16,6 +17,7 @@ import 'community_poll_service.dart';
 import '../utils/chapter_text_utils.dart';
 import '../utils/co_author_helper.dart';
 import 'notification_service.dart';
+import 'content_moderation_service.dart';
 
 class StoryService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -184,9 +186,22 @@ class StoryService {
     } else if (rawScheduled is String) {
       scheduledDate = DateTime.tryParse(rawScheduled);
     }
-    final bool isScheduled =
-        !isPublished && storyData["isScheduled"] == true && scheduledDate != null;
+    final bool isScheduled = !isPublished &&
+        storyData["isScheduled"] == true &&
+        scheduledDate != null;
 
+    if ((isPublished || isScheduled) &&
+        !ContentModerationService.isMatureStory(storyData) &&
+        ContentModerationService.containsAdultLanguage([
+          storyData['title']?.toString() ?? '',
+          storyData['summary']?.toString() ?? '',
+        ])) {
+      throw StateError('CONTENT_SCREENING_REQUIRED');
+    }
+
+    final bool isAudio = storyData["isAudioStory"] == true ||
+        storyData["storyFormat"] == "audio";
+    final bool isFanfic = storyData["isFanfic"] == true;
     final createdStoryRef = await _firestore.collection('stories').add({
       "title": storyData["title"],
       "title_lowercase": storyData["title"].toString().toLowerCase(),
@@ -194,15 +209,18 @@ class StoryService {
       "categories": storyData["categories"],
       "tags": storyData["tags"],
       "targetAudience": storyData["targetAudience"],
-      "isMature": storyData["isMature"],
+      "isMature": storyData["isMature"] == true,
       "copyright": storyData["copyright"],
       "isOriginal": storyData["isOriginal"] ?? false,
+      "isPaid": storyData["isPaid"] ?? (storyData["isOriginal"] == true),
       "freeChapters": storyData["freeChapters"] ?? 3,
       "language": storyData["language"] ?? "tr",
       "authorId": user.uid,
       "authorName": authorName,
       "authorEmail": user.email,
       "coAuthorIds": [], // Duet Mode: Initial empty list
+      "createdAt": FieldValue.serverTimestamp(),
+      "updatedAt": FieldValue.serverTimestamp(),
       "publishedDate": FieldValue.serverTimestamp(),
       "stats": {"views": 0, "likes": 0, "comments": 0, "chapters": 0},
       "coverUrl": coverUrl,
@@ -210,10 +228,17 @@ class StoryService {
       "isScheduled": isScheduled,
       if (isScheduled) "scheduledPublishAt": Timestamp.fromDate(scheduledDate),
       "isCompleted": false,
+      "isFanfic": isFanfic,
+      if (isFanfic && storyData["originalStoryId"] != null)
+        "originalStoryId": storyData["originalStoryId"],
+      if (isFanfic && storyData["originalStoryTitle"] != null)
+        "originalStoryTitle": storyData["originalStoryTitle"],
       "mainCharacters": mainChars,
       "keywords": FirestoreHelper.generateKeywords(storyData["title"]),
-      "podcast": {"isEnabled": storyData["isAudioStory"] ?? false},
-      "storyFormat": storyData["storyFormat"] ?? "text",
+      "isAudioStory": isAudio,
+      "hasAudio": isAudio,
+      "podcast": {"isEnabled": isAudio},
+      "storyFormat": storyData["storyFormat"] ?? (isAudio ? "audio" : "text"),
     });
 
     for (final rawChar in mainChars) {
@@ -221,7 +246,7 @@ class StoryService {
       if (charName.isEmpty) continue;
       await createdStoryRef.collection('characters').add({
         "name": charName,
-        "role": "Ana Karakter",
+        "role": "protagonist",
         "description": "",
         "status": "alive",
         "imageUrl": "",
@@ -252,17 +277,51 @@ class StoryService {
     final currentUser = _auth.currentUser;
     final currentUid = currentUser?.uid ?? '';
     final String content = (editorResult['content'] ?? '').toString();
+    if (editorResult['isPublishing'] == true &&
+        !ContentModerationService.isMatureStory(storyData) &&
+        ContentModerationService.containsAdultLanguage([
+          editorResult['title']?.toString() ?? '',
+          ContentModerationService.richTextToPlainText(content),
+        ])) {
+      throw StateError('CONTENT_SCREENING_REQUIRED');
+    }
     final List<String> nextParagraphs =
         CoAuthorHelper.extractParagraphTexts(content);
     final int wc = ChapterTextUtils.wordCount(content);
     final chapterRef =
         _firestore.collection('stories').doc(storyId).collection('chapters');
 
+    // Canonicalize chapter status (never leak localized "Taslak" as published on Web/Rules!)
+    final rawStatus = (editorResult['status'] ?? 'published').toString().trim();
+    final lowerStatus = rawStatus.toLowerCase();
+    final rawPublishAt = editorResult['publishAt'];
+    Timestamp? scheduledTs;
+    if (rawPublishAt is Timestamp) {
+      scheduledTs = rawPublishAt;
+    } else if (rawPublishAt is DateTime) {
+      scheduledTs = Timestamp.fromDate(rawPublishAt);
+    } else if (rawPublishAt is String && rawPublishAt.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(rawPublishAt.trim());
+      if (parsed != null) scheduledTs = Timestamp.fromDate(parsed);
+    }
+    final bool isFutureScheduled = scheduledTs != null &&
+        scheduledTs.toDate().isAfter(DateTime.now().add(const Duration(minutes: 1)));
+    final bool isDraftStatus = !isFutureScheduled &&
+        (lowerStatus == 'draft' ||
+            lowerStatus == 'taslak' ||
+            editorResult['isPublished'] == false);
+    final String canonicalStatus = isFutureScheduled
+        ? 'scheduled'
+        : (isDraftStatus ? 'draft' : 'published');
+    final bool isPublishedBool = canonicalStatus == 'published';
+
     final Map<String, dynamic> chapterData = {
       'title': editorResult['title'],
       'content': content,
       'wordCount': wc,
-      'status': editorResult['status'],
+      'status': canonicalStatus,
+      'isPublished': isPublishedBool,
+      if (isFutureScheduled) 'scheduledPublishAt': scheduledTs,
       if (currentUid.isNotEmpty) 'lastEditedBy': currentUid,
       if (editorResult.containsKey('audioUrl'))
         'audioUrl': editorResult['audioUrl'],
@@ -274,7 +333,8 @@ class StoryService {
         'narratorId': editorResult['narratorId'],
       if (editorResult.containsKey('isPremiumOnly'))
         'isPremiumOnly': editorResult['isPremiumOnly'],
-      if (editorResult.containsKey('hasPoll')) 'hasPoll': editorResult['hasPoll'],
+      if (editorResult.containsKey('hasPoll'))
+        'hasPoll': editorResult['hasPoll'],
       if (editorResult.containsKey('pollQuestion'))
         'pollQuestion': editorResult['pollQuestion'],
       if (editorResult.containsKey('pollOptions'))
@@ -338,9 +398,9 @@ class StoryService {
       }
     }
 
-    final bool isOriginalStory = storyData['isOriginal'] == true;
-    final int freeChapters =
-        (storyData['freeChapters'] as num?)?.toInt() ?? 3;
+    final bool isOriginalStory =
+        storyData['isOriginal'] == true && storyData['isPaid'] != false;
+    final int freeChapters = (storyData['freeChapters'] as num?)?.toInt() ?? 3;
 
     Future<bool> resolveIsPaidChapter(String? targetId) async {
       if (!isOriginalStory) return false;
@@ -382,8 +442,11 @@ class StoryService {
       if ((prevContent.trim().isEmpty || prevAuthors.isEmpty) &&
           (oldData?['hasPrivateContent'] == true || isPaidChapter)) {
         try {
-          final prevPriv =
-              await chapterRef.doc(chapterId).collection('private').doc('content').get();
+          final prevPriv = await chapterRef
+              .doc(chapterId)
+              .collection('private')
+              .doc('content')
+              .get();
           final pData = prevPriv.data();
           if (prevContent.trim().isEmpty && pData?['content'] != null) {
             prevContent = pData!['content'].toString();
@@ -395,9 +458,10 @@ class StoryService {
         } catch (_) {}
       }
 
-      final fallbackAuthor = (oldData?['authorId']?.toString().trim().isNotEmpty ?? false)
-          ? oldData!['authorId'].toString().trim()
-          : (storyData['authorId']?.toString().trim() ?? currentUid);
+      final fallbackAuthor =
+          (oldData?['authorId']?.toString().trim().isNotEmpty ?? false)
+              ? oldData!['authorId'].toString().trim()
+              : (storyData['authorId']?.toString().trim() ?? currentUid);
       final computedAuthors = CoAuthorHelper.computeParagraphAuthors(
         prevParagraphs: CoAuthorHelper.extractParagraphTexts(prevContent),
         prevAuthors: prevAuthors,
@@ -419,7 +483,11 @@ class StoryService {
 
       await chapterRef.doc(chapterId).update(chapterData);
       if (isPaidChapter) {
-        await chapterRef.doc(chapterId).collection('private').doc('content').set({
+        await chapterRef
+            .doc(chapterId)
+            .collection('private')
+            .doc('content')
+            .set({
           'content': content,
           'paragraphAuthors': computedAuthors,
           'lastEditedBy': currentUid,
@@ -433,7 +501,14 @@ class StoryService {
             .update({'stats.totalWords': FieldValue.increment(diff)});
       }
     } else {
-      chapterData['publishedDate'] = Timestamp.now();
+      final countSnap = await chapterRef.count().get();
+      final nextIdx = countSnap.count ?? 0;
+      chapterData['index'] = nextIdx;
+      chapterData['order'] = nextIdx;
+      chapterData['publishedDate'] =
+          isFutureScheduled ? scheduledTs : Timestamp.now();
+      chapterData['createdAt'] = Timestamp.now();
+      chapterData['views'] = 0;
       chapterData['likes'] = 0;
       chapterData['comments'] = 0;
       if (currentUid.isNotEmpty) {
@@ -513,7 +588,8 @@ class StoryService {
       source: (editorResult['versionSource'] as String?) ?? 'save',
     );
 
-    final pollQuestion = (editorResult['pollQuestion'] as String?)?.trim() ?? '';
+    final pollQuestion =
+        (editorResult['pollQuestion'] as String?)?.trim() ?? '';
     if (editorResult['hasPoll'] == true && pollQuestion.isNotEmpty) {
       await CommunityPollService.instance.createOrUpdatePoll(
         storyId: storyId,
@@ -561,10 +637,11 @@ class StoryService {
           Filter('coAuthorIds', arrayContains: authorId),
         ))
         .orderBy('publishedDate', descending: true)
+        .limit(60)
         .snapshots();
   }
 
-  /// Delete a story entirely (Firestore, Storage, and Cache)
+  /// Delete a story entirely via server-side cascading delete (handles >500 chapters & nested subcollections)
   Future<void> deleteStory(String storyId) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception("User session not found");
@@ -579,25 +656,11 @@ class StoryService {
     // Security check: Only author can delete
     if (authorId != user.uid) throw Exception("Unauthorized deletion");
 
-    // 1. Delete Chapters/Nodes (Firestore)
-    final chapters = await docRef.collection('chapters').get();
-    final batch = _firestore.batch();
-    for (var chapterDoc in chapters.docs) {
-      batch.delete(chapterDoc.reference);
-    }
+    await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('deleteStoryCascade')
+        .call({'storyId': storyId});
 
-    // 2. Delete Story Document
-    batch.delete(docRef);
-
-    // 3. Update User Stats (Aggregation)
-    batch.update(_firestore.collection('users').doc(user.uid), {
-      "stats.works": FieldValue.increment(-1),
-      "stats.chapters": FieldValue.increment(-chapters.docs.length),
-    });
-
-    await batch.commit();
-
-    // 4. Delete Cover Image if it resides in Firebase Storage
+    // Delete Cover Image if it resides in Firebase Storage
     final coverUrl = data['coverUrl'] as String?;
     if (coverUrl != null &&
         coverUrl.contains("firebasestorage.googleapis.com")) {

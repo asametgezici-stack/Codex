@@ -20,10 +20,11 @@ import '../services/firestore_helper.dart';
 import '../services/hive_cache_service.dart';
 import '../services/notification_service.dart';
 import 'package:codex_app/services/story_service.dart';
+import 'package:codex_app/services/content_moderation_service.dart';
 import '../services/image_compression_service.dart';
 import '../utils/category_helper.dart';
 
-import '../widgets/dashboard/analytics_card.dart';
+import '../widgets/dashboard/story_analytics_v2_card.dart';
 import '../widgets/dashboard/edit_story_modal.dart';
 import '../widgets/story_world/characters_tab.dart';
 import '../widgets/story_world/glossary_tab.dart';
@@ -221,14 +222,14 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
         _isUploadingCover = false;
       });
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.updated), backgroundColor: Colors.green));
       }
     } catch (e) {
       debugPrint("Cover upload error: $e");
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         setState(() => _isUploadingCover = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.error(e.toString())),
@@ -254,14 +255,14 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(l10n.cancel.toUpperCase())),
+                        child: Text(folioUpper(context, l10n.cancel))),
                     ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
                         style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 newStatus ? Colors.green : Colors.orange,
                             foregroundColor: Colors.white),
-                        child: Text(l10n.ok.toUpperCase())),
+                        child: Text(folioUpper(context, l10n.ok))),
                   ],
                 )) ??
         false;
@@ -277,7 +278,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
         widget.storyData['isCompleted'] = newStatus;
       });
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
                 newStatus ? l10n.storyCompletedSuccess : l10n.storyReactivated),
@@ -349,6 +350,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
     if (widget.storyId == null) return;
     final l10n = AppLocalizations.of(context)!;
     try {
+      if (!await _passesPrePublicationScreening()) return;
       await FirebaseFirestore.instance
           .collection('stories')
           .doc(widget.storyId)
@@ -381,7 +383,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       }
 
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.storyPublishedSuccess),
             backgroundColor: Colors.green));
@@ -399,9 +401,10 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
     if (widget.storyId == null) return;
     final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
-    final initial = (_scheduledPublishAt != null && _scheduledPublishAt!.isAfter(now))
-        ? _scheduledPublishAt!
-        : now.add(const Duration(hours: 2));
+    final initial =
+        (_scheduledPublishAt != null && _scheduledPublishAt!.isAfter(now))
+            ? _scheduledPublishAt!
+            : now.add(const Duration(hours: 2));
 
     final pickedDate = await showDatePicker(
       context: context,
@@ -435,6 +438,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       return;
     }
 
+    if (!await _passesPrePublicationScreening()) return;
+
     try {
       await FirebaseFirestore.instance
           .collection('stories')
@@ -467,6 +472,71 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
           ),
         );
       }
+    }
+  }
+
+  Future<bool> _passesPrePublicationScreening() async {
+    if (widget.storyId == null) return false;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final storyRef =
+          FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
+      final storySnapshot = await storyRef.get();
+      final story = <String, dynamic>{
+        ...widget.storyData,
+        ...?storySnapshot.data(),
+      };
+      if (ContentModerationService.isMatureStory(story)) return true;
+
+      final texts = <String>[
+        story['title']?.toString() ?? '',
+        story['summary']?.toString() ?? '',
+      ];
+      final chapters = await storyRef.collection('chapters').get();
+      for (final chapter in chapters.docs) {
+        final data = chapter.data();
+        final status = data['status']?.toString().toLowerCase() ?? '';
+        final isPublishedChapter = status == 'published' ||
+            status == 'completed' ||
+            status == l10n.published.toLowerCase() ||
+            status == l10n.completed.toLowerCase();
+        if (!isPublishedChapter) continue;
+
+        var content = data['content']?.toString() ?? '';
+        if (content.isEmpty && data['isPremiumOnly'] == true) {
+          final privateContent = await chapter.reference
+              .collection('private')
+              .doc('content')
+              .get();
+          content = privateContent.data()?['content']?.toString() ?? '';
+        }
+        texts.add(data['title']?.toString() ?? '');
+        texts.add(ContentModerationService.richTextToPlainText(content));
+      }
+
+      if (!ContentModerationService.containsAdultLanguage(texts)) return true;
+      if (!mounted) return false;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.adultContentWarning),
+          content: Text(l10n.storyContentNeedsReview),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.ok),
+            ),
+          ],
+        ),
+      );
+      return false;
+    } catch (error) {
+      debugPrint('Story pre-publication screening failed: $error');
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.error(error.toString()))),
+      );
+      return false;
     }
   }
 
@@ -515,7 +585,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: Text(l10n.cancel.toUpperCase())),
+                        child: Text(folioUpper(context, l10n.cancel))),
                     ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
                         style: ElevatedButton.styleFrom(
@@ -536,7 +606,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       }
     } catch (e) {
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
       }
@@ -597,8 +667,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                     _goToTextEditor(null, null);
                   },
                 ),
-              if (showAudio ||
-                  true) // Podcast studio standard for all now for better UX
+              if (showAudio)
                 ListTile(
                   leading:
                       const Icon(Icons.mic, color: Colors.redAccent, size: 32),
@@ -618,16 +687,59 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
   }
 
   void _goToTextEditor(Map<String, dynamic>? chapter, String? chapterId) async {
+    final chapterMap = Map<String, dynamic>.from(
+        chapter ?? const {"title": "", "content": ""});
+
+    // P0 DATA-LOSS GUARD: Paid/original chapters store body in `private/content`.
+    // Always hydrate protected body BEFORE opening StoryEditorScreen so editing
+    // never opens blank and overwrites the chapter!
+    final bool isPaidStory = widget.storyData['isOriginal'] == true &&
+        widget.storyData['isPaid'] != false;
+    final bool needsPrivateLoad = chapterId != null &&
+        widget.storyId != null &&
+        (chapterMap['content'] == null ||
+            chapterMap['content'].toString().trim().isEmpty) &&
+        (chapterMap['hasPrivateContent'] == true ||
+            chapterMap['isPaidLocked'] == true ||
+            isPaidStory);
+
+    if (needsPrivateLoad) {
+      try {
+        final privSnap = await FirebaseFirestore.instance
+            .collection('stories')
+            .doc(widget.storyId)
+            .collection('chapters')
+            .doc(chapterId)
+            .collection('private')
+            .doc('content')
+            .get();
+        if (privSnap.exists && privSnap.data()?['content'] != null) {
+          chapterMap['content'] = privSnap.data()!['content'];
+          if (privSnap.data()?['paragraphAuthors'] != null) {
+            chapterMap['paragraphAuthors'] = privSnap.data()!['paragraphAuthors'];
+          }
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$e'), backgroundColor: Colors.red),
+          );
+        }
+        return;
+      }
+    }
+
+    if (!mounted) return;
     final result = await Navigator.push(
         context,
         MaterialPageRoute(
             builder: (c) => StoryEditorScreen(
                 storyData: widget.storyData,
-                chapterData: chapter ?? {"title": "", "content": ""},
+                chapterData: chapterMap,
                 isEditing: chapterId != null,
                 storyId: widget.storyId,
                 chapterId: chapterId)));
-    
+
     // Refresh drafts regardless of what happens
     _loadDrafts();
 
@@ -653,7 +765,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                   chapterTitle: chapterTitle,
                   chapterContent: chapterContent,
                 )));
-    
+
     // Refresh drafts when returning from audio editor as well
     _loadDrafts();
 
@@ -692,7 +804,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
           'stats.chapters': FieldValue.increment(-1),
         });
       } else if (result['action'] == 'save') {
-        _saveChapter(result as Map<String, dynamic>, chapterId);
+        await _saveChapter(result as Map<String, dynamic>, chapterId);
       }
     }
   }
@@ -700,17 +812,27 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
   Future<void> _saveChapter(Map<String, dynamic> data, String? id) async {
     if (widget.storyId == null) return;
     final l10n = AppLocalizations.of(context)!;
-    await StoryService.instance.saveChapterFromEditor(
-      storyId: widget.storyId!,
-      storyData: widget.storyData,
-      editorResult: data,
-      isPublished: widget.isPublished,
-      chapterId: id,
-      fallbackStoryTitle: l10n.untitledStory,
-      fallbackChapterTitle: l10n.newChapterNotif(
-          (widget.storyData['title'] ?? l10n.untitledStory).toString()),
-      fallbackAuthorName: l10n.anAuthor,
-    );
+    try {
+      await StoryService.instance.saveChapterFromEditor(
+        storyId: widget.storyId!,
+        storyData: widget.storyData,
+        editorResult: data,
+        isPublished: widget.isPublished,
+        chapterId: id,
+        fallbackStoryTitle: l10n.untitledStory,
+        fallbackChapterTitle: l10n.newChapterNotif(
+            (widget.storyData['title'] ?? l10n.untitledStory).toString()),
+        fallbackAuthorName: l10n.anAuthor,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().contains('CONTENT_SCREENING_REQUIRED')
+          ? l10n.storyContentNeedsReview
+          : l10n.error(error.toString());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   Future<void> _deleteChapter(String id, int wc) async {
@@ -719,12 +841,11 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
-            content:
-                Text(l10n.deleteChapterConfirm),
+            content: Text(l10n.deleteChapterConfirm),
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l10n.cancel.toUpperCase())),
+                  child: Text(folioUpper(context, l10n.cancel))),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: ElevatedButton.styleFrom(
@@ -762,13 +883,13 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       });
 
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.chapterDeleted), backgroundColor: Colors.red));
       }
     } catch (e) {
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
       }
@@ -864,7 +985,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.yazarStudyosu1.toUpperCase(),
+                      folioUpper(context, l10n.yazarStudyosu1),
                       style: FolioTypography.mono(
                         fontSize: 10.5,
                         color: t.signalCoral,
@@ -951,8 +1072,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
     );
   }
 
-  Widget _buildStudioNavItem(
-      int index, IconData icon, IconData activeIcon, String label, bool isDark) {
+  Widget _buildStudioNavItem(int index, IconData icon, IconData activeIcon,
+      String label, bool isDark) {
     final t = context.folio;
     final isSelected = _tabController.index == index;
 
@@ -1116,7 +1237,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                                 top: 6,
                                 right: 6,
                                 child: FolioMonoBadge(
-                                  label: l10n.completed.toUpperCase(),
+                                  label: folioUpper(context, l10n.completed),
                                   backgroundColor: t.statusSuccess,
                                   textColor: Colors.white,
                                   borderColor: t.statusSuccess,
@@ -1219,9 +1340,10 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
           decoration: BoxDecoration(
             color: t.surfaceCard,
             border: Border(
-              top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
-              bottom:
-                  BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+              top: BorderSide(
+                  color: t.borderSubtle, width: FolioMetrics.hairline),
+              bottom: BorderSide(
+                  color: t.borderSubtle, width: FolioMetrics.hairline),
             ),
           ),
           child: TabBar(
@@ -1237,10 +1359,12 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
             labelColor: t.contrastInk,
             unselectedLabelColor: t.inkMuted,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            labelStyle:
-                FolioTypography.body(fontWeight: FontWeight.w700, fontSize: 12.5, color: t.contrastInk),
-            unselectedLabelStyle:
-                FolioTypography.body(fontWeight: FontWeight.w500, fontSize: 12.5, color: t.inkMuted),
+            labelStyle: FolioTypography.body(
+                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
+                color: t.contrastInk),
+            unselectedLabelStyle: FolioTypography.body(
+                fontWeight: FontWeight.w500, fontSize: 12.5, color: t.inkMuted),
             tabs: [
               Tab(text: l10n.overview),
               Tab(
@@ -1578,7 +1702,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               GestureDetector(
                 onTap: _showFullEditModal,
                 child: Text(
-                  l10n.edit.toUpperCase(),
+                  folioUpper(context, l10n.edit),
                   style: FolioTypography.mono(
                     fontSize: 11,
                     color: t.signalCoral,
@@ -1792,8 +1916,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                 Icons.quiz_rounded,
                 t.petrolTeal,
                 () {
-                  final rawMain =
-                      data['mainCharacters'] ?? widget.storyData['mainCharacters'];
+                  final rawMain = data['mainCharacters'] ??
+                      widget.storyData['mainCharacters'];
                   final initialChars = rawMain is List
                       ? rawMain
                           .map((e) => e.toString().trim())
@@ -2081,7 +2205,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 itemCount: _drafts.length,
                 separatorBuilder: (c, i) =>
                     Divider(height: 1, thickness: 1, color: t.borderSubtle),
@@ -2094,8 +2219,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                       height: 36,
                       decoration: BoxDecoration(
                         color: t.signalCoral.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(
-                            FolioMetrics.innerRadius + 2),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.innerRadius + 2),
                       ),
                       child: Icon(Icons.edit_rounded,
                           size: 16, color: t.signalCoral),
@@ -2128,8 +2253,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                                 style: FolioTypography.display(
                                     color: t.statusDanger, fontSize: 18)),
                             content: Text(l10n.deleteDraftConfirm,
-                                style: FolioTypography.body(
-                                    color: t.inkPrimary)),
+                                style:
+                                    FolioTypography.body(color: t.inkPrimary)),
                             actions: [
                               TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
@@ -2186,8 +2311,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               indicatorColor: t.signalCoral,
               labelColor: t.inkPrimary,
               unselectedLabelColor: t.inkMuted,
-              labelStyle: FolioTypography.mono(
-                  fontSize: 11.5, color: t.inkPrimary),
+              labelStyle:
+                  FolioTypography.mono(fontSize: 11.5, color: t.inkPrimary),
               tabs: [
                 Tab(text: l10n.charactersTab),
                 Tab(text: l10n.glossaryTab),
@@ -2219,133 +2344,95 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
     );
   }
 
-  // --- Tab 4: Analytics ---
+  // --- Tab 4: 1-Read Nocturnal Author Analytics V2 ---
   Widget _buildAnalyticsTab(
       BuildContext context, bool isDark, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(20),
-            child: SearchResultSkeleton(count: 3),
-          );
-        }
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FolioSectionHeader(
-                title: l10n.detailedAnalysis,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.analyticsSubtitle,
-                style: FolioTypography.body(fontSize: 13, color: t.inkMuted),
-              ),
-              const SizedBox(height: 20),
-              AnalyticsCard(
-                  storyId: widget.storyId!,
-                  storyStats: () {
-                    final raw =
-                        snapshot.data!.data() as Map<String, dynamic>? ?? {};
-                    final stats =
-                        Map<String, dynamic>.from(raw['stats'] as Map? ?? {});
-                    for (final k in const [
-                      'isOriginal',
-                      'isPaid',
-                      'customChapterPrice',
-                      'freeChapters',
-                      'coinsEarned',
-                      'unlockedCount'
-                    ]) {
-                      if (raw.containsKey(k)) stats[k] = raw[k];
-                    }
-                    return stats;
-                  }()),
-            ],
+    if (widget.storyId == null || widget.storyId!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FolioSectionHeader(title: l10n.detailedAnalysis),
+          const SizedBox(height: 6),
+          Text(
+            l10n.analyticsSubtitle,
+            style: FolioTypography.body(fontSize: 13, color: t.inkMuted),
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          StoryAnalyticsV2Card(
+            storyId: widget.storyId!,
+            storyData: widget.storyData,
+          ),
+        ],
+      ),
     );
   }
 
-  // --- Tab 5: Settings ---
+  // --- Tab 5: Settings (Zero redundant `.snapshots()`, Co-Author owner guard) ---
   Widget _buildSettingsTab(
       BuildContext context, bool isDark, AppLocalizations l10n) {
     final t = context.folio;
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(20),
-            child: ChapterListSkeleton(count: 4),
-          );
-        }
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final isPrimaryOwner = uid.isNotEmpty &&
+        (widget.storyData['authorId']?.toString() ?? uid) == uid;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FolioSectionHeader(
-                title: l10n.editMetadata,
-              ),
-              const SizedBox(height: 16),
-              _buildSettingsItem(l10n.editStoryDetails, Icons.edit_rounded,
-                  t.petrolTeal, _showFullEditModal),
-              if (widget.storyId != null && widget.storyId!.isNotEmpty)
-                _buildSettingsItem(l10n.quizTitle, Icons.quiz_rounded,
-                    t.signalCoral, () {
-                  final rawMain = widget.storyData['mainCharacters'];
-                  final initialChars = rawMain is List
-                      ? rawMain
-                          .map((e) => e.toString().trim())
-                          .where((s) => s.isNotEmpty)
-                          .toList()
-                      : <String>[];
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StoryQuizEditorScreen(
-                        storyId: widget.storyId!,
-                        storyTitle: (widget.storyData['title'] ?? l10n.untitled)
-                            .toString(),
-                        initialMainCharacters: initialChars,
-                      ),
-                    ),
-                  );
-                }),
-              _buildSettingsItem(
-                  _isCompleted ? l10n.markAsOngoing : l10n.markAsCompleted,
-                  Icons.check_circle_outline_rounded,
-                  t.statusSuccess,
-                  _toggleStoryCompletion),
-              const SizedBox(height: 36),
-              FolioSectionHeader(
-                title: l10n.dangerZone,
-                accentColor: t.statusDanger,
-              ),
-              const SizedBox(height: 14),
-              _buildSettingsItem(
-                  l10n.deleteStoryPermanently,
-                  Icons.delete_forever_rounded,
-                  t.statusDanger,
-                  _deleteEntireStory),
-            ],
-          ),
-        );
-      },
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FolioSectionHeader(title: l10n.editMetadata),
+          const SizedBox(height: 16),
+          if (isPrimaryOwner)
+            _buildSettingsItem(l10n.editStoryDetails, Icons.edit_rounded,
+                t.petrolTeal, _showFullEditModal),
+          if (widget.storyId != null && widget.storyId!.isNotEmpty)
+            _buildSettingsItem(
+                l10n.quizTitle, Icons.quiz_rounded, t.signalCoral, () {
+              final rawMain = widget.storyData['mainCharacters'];
+              final initialChars = rawMain is List
+                  ? rawMain
+                      .map((e) => e.toString().trim())
+                      .where((s) => s.isNotEmpty)
+                      .toList()
+                  : <String>[];
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => StoryQuizEditorScreen(
+                    storyId: widget.storyId!,
+                    storyTitle:
+                        (widget.storyData['title'] ?? l10n.untitled).toString(),
+                    initialMainCharacters: initialChars,
+                  ),
+                ),
+              );
+            }),
+          if (isPrimaryOwner)
+            _buildSettingsItem(
+                _isCompleted ? l10n.markAsOngoing : l10n.markAsCompleted,
+                Icons.check_circle_outline_rounded,
+                t.statusSuccess,
+                _toggleStoryCompletion),
+          if (isPrimaryOwner) ...[
+            const SizedBox(height: 36),
+            FolioSectionHeader(
+              title: l10n.dangerZone,
+              accentColor: t.statusDanger,
+            ),
+            const SizedBox(height: 14),
+            _buildSettingsItem(
+                l10n.deleteStoryPermanently,
+                Icons.delete_forever_rounded,
+                t.statusDanger,
+                _deleteEntireStory),
+          ],
+        ],
+      ),
     );
   }
 
@@ -2365,7 +2452,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               height: 38,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                borderRadius:
+                    BorderRadius.circular(FolioMetrics.innerRadius + 2),
               ),
               child: Icon(icon, color: color, size: 20),
             ),
@@ -2513,8 +2601,8 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                       runSpacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _buildDetailStat(
-                            Icons.format_align_left_rounded, "$wc ${l10n.words}"),
+                        _buildDetailStat(Icons.format_align_left_rounded,
+                            "$wc ${l10n.words}"),
                         _buildDetailStat(Icons.thumb_up_alt_outlined, "$likes"),
                         if (chapter['hasAudio'] == true ||
                             (chapter['audioUrl'] as String?)?.isNotEmpty ==
@@ -2530,7 +2618,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                         if (chapter['hasPoll'] == true)
                           FolioMonoBadge(
                             icon: Icons.how_to_vote_rounded,
-                            label: l10n.pollBadge.toUpperCase(),
+                            label: folioUpper(context, l10n.pollBadge),
                             backgroundColor:
                                 t.signalCoral.withValues(alpha: 0.14),
                             textColor: t.signalCoral,

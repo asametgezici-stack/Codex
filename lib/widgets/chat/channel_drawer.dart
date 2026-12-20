@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:codex_app/theme/channel_theme.dart';
 import 'package:codex_app/theme/mobile_folio_theme.dart';
 import 'package:codex_app/widgets/mobile/folio_bento.dart';
@@ -29,140 +30,277 @@ class ChannelDrawer extends StatefulWidget {
 
 class _ChannelDrawerState extends State<ChannelDrawer> {
   final ChannelService _channelService = ChannelService();
+  final Set<String> _unlockedRoomIds = <String>{};
+  final Set<String> _lockedRoomIds = <String>{};
+
+  Future<void> _leavePreviousRoomIfUnlocked(String? targetRoomId) async {
+    final prevId = widget.currentRoomId;
+    if (prevId == null || prevId == targetRoomId) return;
+    // Preserve locked-room unlock membership in Firestore when switching rooms.
+    if (_lockedRoomIds.contains(prevId)) return;
+    await _channelService.leaveRoom(widget.channelId, prevId).catchError((_) {});
+  }
 
   Future<void> _handleRoomTap(
       Map<String, dynamic> roomData, String roomId) async {
-    final type = roomData['type'] ?? 'text';
+    final type = (roomData['type'] ?? 'text').toString();
+    final bool isLocked = type == 'locked' ||
+        roomData['isLocked'] == true ||
+        roomData['isPasswordProtected'] == true;
+    final roomName = (roomData['name'] ?? 'room').toString();
 
-    // Capacity Check (if not already member - simpler check here, backend does robust check)
-    // We can't easily check 'isMember' without async call, so let backend throw if full.
-    // But if we want to show UI error before call:
-    // User might be switching (so -1 then +1), so strict client side check is tricky without knowing if user is already in.
-    // Let's rely on try/catch around joinRoom.
+    if (widget.currentRoomId == roomId) {
+      if (mounted) Navigator.pop(context);
+      return;
+    }
 
     try {
-      // Logic to leave previous room if different
-      final bool isSwitching =
-          widget.currentRoomId != null && widget.currentRoomId != roomId;
-
-      if (type == 'locked') {
-        // Check if already a member (authorized)
-        final isMember =
+      if (isLocked) {
+        final bool alreadyUnlocked = widget.isOwner ||
+            _unlockedRoomIds.contains(roomId) ||
             await _channelService.isRoomMember(widget.channelId, roomId);
         if (!mounted) return;
 
-        if (isMember) {
-          // Already authorized
-          if (isSwitching) {
-            await _channelService.leaveRoom(
-                widget.channelId, widget.currentRoomId!);
+        if (alreadyUnlocked) {
+          _unlockedRoomIds.add(roomId);
+          await _leavePreviousRoomIfUnlocked(roomId);
+          if (widget.isOwner) {
+            await _channelService
+                .joinRoom(widget.channelId, roomId)
+                .catchError((_) {});
           }
-          await _channelService.joinRoom(widget.channelId, roomId);
           if (mounted) {
-            widget.onRoomSelected(roomId, roomData['name'], type);
+            widget.onRoomSelected(roomId, roomName, 'locked');
             Navigator.pop(context);
           }
         } else {
-          _showPasswordDialog(
-              roomId, roomData['name'], roomData['password'] ?? '');
+          _showPasswordDialog(roomId, roomName);
         }
       } else {
-        // Regular or Broadcast room
-        if (isSwitching) {
-          await _channelService.leaveRoom(
-              widget.channelId, widget.currentRoomId!);
-        }
+        await _leavePreviousRoomIfUnlocked(roomId);
         await _channelService.joinRoom(widget.channelId, roomId);
         if (mounted) {
-          widget.onRoomSelected(roomId, roomData['name'], type);
-          Navigator.pop(context); // Close Drawer
+          widget.onRoomSelected(roomId, roomName, type);
+          Navigator.pop(context);
         }
       }
     } catch (e) {
       if (mounted) {
-        String errorMsg = e.toString();
+        final l10n = AppLocalizations.of(context)!;
+        String errorMsg = e.toString().replaceFirst('Exception: ', '');
         if (errorMsg.contains("Room is full")) {
-          errorMsg = AppLocalizations.of(context)!.roomFull;
+          errorMsg = l10n.roomFull;
         }
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMsg), backgroundColor: Colors.red));
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: context.folio.statusDanger,
+          ),
+        );
       }
     }
   }
 
-  void _showPasswordDialog(
-      String roomId, String roomName, String correctPassword) {
+  void _showPasswordDialog(String roomId, String roomName) {
     final passCtrl = TextEditingController();
     final t = context.folio;
-    showDialog(
+    final l10n = AppLocalizations.of(context)!;
+    bool submitting = false;
+    bool obscure = true;
+    String? inlineError;
+
+    showDialog<void>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: t.surfaceCard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
-          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
-        ),
-        title: Text(
-          AppLocalizations.of(context)!.enterRoomPassword(roomName),
-          style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
-        ),
-        content: TextField(
-          controller: passCtrl,
-          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
-          decoration: ChannelTheme.inputDecoration(
-            label: AppLocalizations.of(context)!.password,
-            icon: Icons.lock_outline_rounded,
-            context: dialogCtx,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(
-              AppLocalizations.of(context)!.cancel,
-              style: FolioTypography.body(color: t.inkSecondary),
-            ),
-          ),
-          TextButton(
-            onPressed: () async {
-              if (passCtrl.text.trim() == correctPassword) {
-                Navigator.pop(dialogCtx);
-                try {
-                  if (widget.currentRoomId != null &&
-                      widget.currentRoomId != roomId) {
-                    await _channelService.leaveRoom(
-                        widget.channelId, widget.currentRoomId!);
-                  }
-                  await _channelService.joinRoom(widget.channelId, roomId);
-                  if (mounted) {
-                    widget.onRoomSelected(roomId, roomName, 'locked');
-                    Navigator.pop(context);
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(e.toString()),
-                        backgroundColor: t.statusDanger,
-                      ),
-                    );
-                  }
+      barrierDismissible: true,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) {
+          Future<void> submitPassword() async {
+            if (submitting) return;
+            final entered = passCtrl.text.trim();
+            if (entered.isEmpty) {
+              setDialogState(() {
+                inlineError = l10n.passwordRequired;
+              });
+              return;
+            }
+            setDialogState(() {
+              submitting = true;
+              inlineError = null;
+            });
+            try {
+              final ok = await _channelService.verifyAndJoinLockedRoom(
+                channelId: widget.channelId,
+                roomId: roomId,
+                password: entered,
+              );
+              if (!ok) {
+                if (dialogCtx.mounted) {
+                  setDialogState(() {
+                    submitting = false;
+                    inlineError = l10n.ecoV2ClubWrongPassword;
+                  });
                 }
-              } else {
-                ScaffoldMessenger.of(dialogCtx).showSnackBar(
-                  SnackBar(
-                    content: Text(AppLocalizations.of(context)!.incorrectPassword),
-                    backgroundColor: t.statusDanger,
-                  ),
-                );
+                return;
               }
-            },
-            child: Text(
-              AppLocalizations.of(context)!.join,
-              style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+              _unlockedRoomIds.add(roomId);
+              await _leavePreviousRoomIfUnlocked(roomId);
+              if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+              if (mounted) {
+                widget.onRoomSelected(roomId, roomName, 'locked');
+                Navigator.pop(context);
+              }
+            } on FirebaseFunctionsException catch (e) {
+              if (dialogCtx.mounted) {
+                setDialogState(() {
+                  submitting = false;
+                  inlineError = (e.message != null && e.message!.trim().isNotEmpty)
+                      ? e.message!.trim()
+                      : l10n.unknownError;
+                });
+              }
+            } catch (_) {
+              if (dialogCtx.mounted) {
+                setDialogState(() {
+                  submitting = false;
+                  inlineError = l10n.unknownError;
+                });
+              }
+            }
+          }
+
+          return AlertDialog(
+            backgroundColor: t.surfaceCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
             ),
-          ),
-        ],
+            title: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: t.signalCoral.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: t.signalCoral.withValues(alpha: 0.35),
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: Icon(Icons.lock_rounded, color: t.signalCoral, size: 18),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.enterRoomPassword(roomName),
+                    style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.ecoV2ClubLockedRoomPrompt,
+                  style: FolioTypography.body(color: t.inkSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: obscure,
+                  autofocus: true,
+                  enabled: !submitting,
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) {
+                    if (inlineError != null) {
+                      setDialogState(() => inlineError = null);
+                    }
+                  },
+                  onSubmitted: (_) => submitPassword(),
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                  decoration: ChannelTheme.inputDecoration(
+                    label: l10n.password,
+                    icon: Icons.lock_outline_rounded,
+                    context: dialogCtx,
+                  ).copyWith(
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 18,
+                        color: t.inkMuted,
+                      ),
+                      onPressed: () => setDialogState(() => obscure = !obscure),
+                    ),
+                  ),
+                ),
+                if (inlineError != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: t.statusDanger.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: t.statusDanger.withValues(alpha: 0.35),
+                        width: FolioMetrics.hairline,
+                      ),
+                    ),
+                    child: Text(
+                      inlineError!,
+                      style: FolioTypography.body(
+                        color: t.statusDanger,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: submitting ? null : () => Navigator.pop(dialogCtx),
+                child: Text(
+                  l10n.cancel,
+                  style: FolioTypography.body(color: t.inkSecondary),
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: t.signalCoral,
+                  foregroundColor: t.contrastInk,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+                onPressed: submitting ? null : submitPassword,
+                child: submitting
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: t.contrastInk,
+                        ),
+                      )
+                    : Text(
+                        l10n.unlock,
+                        style: FolioTypography.body(
+                          color: t.contrastInk,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
       ),
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) => passCtrl.dispose());
@@ -210,7 +348,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
               try {
                 await _channelService.updateRoomDetails(
                     widget.channelId, roomId, {'name': newName});
-                if (mounted) Navigator.pop(dialogCtx);
+                if (dialogCtx.mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -272,7 +410,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
               try {
                 await _channelService.updateCategory(
                     widget.channelId, categoryId, newName);
-                if (mounted) Navigator.pop(dialogCtx);
+                if (dialogCtx.mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -330,7 +468,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
               if (name.isEmpty) return;
               try {
                 await _channelService.createCategory(widget.channelId, name);
-                if (mounted) Navigator.pop(dialogCtx);
+                if (dialogCtx.mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -453,12 +591,10 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                           membersCount: 0,
                           maxCapacity: 0,
                           onTap: () async {
-                            if (widget.currentRoomId != null) {
-                              await _channelService.leaveRoom(
-                                  widget.channelId, widget.currentRoomId!);
-                            }
+                            final nav = Navigator.of(context);
+                            await _leavePreviousRoomIfUnlocked(null);
                             widget.onRoomSelected(null, "general", 'text');
-                            Navigator.pop(context);
+                            if (mounted) nav.pop();
                           }));
 
                       if (!roomSnapshot.hasData) {
@@ -466,6 +602,16 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                       }
 
                       final rooms = roomSnapshot.data!.docs;
+                      _lockedRoomIds
+                        ..clear()
+                        ..addAll(
+                          rooms.where((r) {
+                            final rd = r.data() as Map<String, dynamic>;
+                            return rd['type'] == 'locked' ||
+                                rd['isLocked'] == true ||
+                                rd['isPasswordProtected'] == true;
+                          }).map((r) => r.id),
+                        );
                       final categories =
                           catSnapshot.hasData ? catSnapshot.data!.docs : [];
 
@@ -486,12 +632,19 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                           final roomData =
                               roomDoc.data() as Map<String, dynamic>;
                           final roomId = roomDoc.id;
-                          final roomName = roomData['name'] ?? 'room';
+                          final roomName = (roomData['name'] ?? 'room').toString();
+                          final effectiveType = (roomData['type'] == 'locked' ||
+                                  roomData['isLocked'] == true ||
+                                  roomData['isPasswordProtected'] == true)
+                              ? 'locked'
+                              : (roomData['type'] ?? 'text').toString();
                           listItems.add(_buildRoomTile(
                             name: roomName,
-                            type: roomData['type'] ?? 'text',
-                            membersCount: roomData['membersCount'] ?? 0,
-                            maxCapacity: roomData['maxCapacity'] ?? 0,
+                            type: effectiveType,
+                            isUnlocked: widget.isOwner ||
+                                _unlockedRoomIds.contains(roomId),
+                            membersCount: (roomData['membersCount'] as num?)?.toInt() ?? 0,
+                            maxCapacity: (roomData['maxCapacity'] as num?)?.toInt() ?? 0,
                             isSelected: widget.currentRoomId == roomId,
                             onTap: () => _handleRoomTap(roomData, roomId),
                             onLongPress: widget.isOwner
@@ -514,12 +667,19 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                       for (var roomDoc in uncategorizedRooms) {
                         final roomData = roomDoc.data() as Map<String, dynamic>;
                         final roomId = roomDoc.id;
-                        final roomName = roomData['name'] ?? 'room';
+                        final roomName = (roomData['name'] ?? 'room').toString();
+                        final effectiveType = (roomData['type'] == 'locked' ||
+                                roomData['isLocked'] == true ||
+                                roomData['isPasswordProtected'] == true)
+                            ? 'locked'
+                            : (roomData['type'] ?? 'text').toString();
                         listItems.add(_buildRoomTile(
                           name: roomName,
-                          type: roomData['type'] ?? 'text',
-                          membersCount: roomData['membersCount'] ?? 0,
-                          maxCapacity: roomData['maxCapacity'] ?? 0,
+                          type: effectiveType,
+                          isUnlocked: widget.isOwner ||
+                              _unlockedRoomIds.contains(roomId),
+                          membersCount: (roomData['membersCount'] as num?)?.toInt() ?? 0,
+                          maxCapacity: (roomData['maxCapacity'] as num?)?.toInt() ?? 0,
                           isSelected: widget.currentRoomId == roomId,
                           onTap: () => _handleRoomTap(roomData, roomId),
                           onLongPress: widget.isOwner
@@ -586,11 +746,12 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
     VoidCallback? onLongPress,
     required int membersCount,
     required int maxCapacity,
+    bool isUnlocked = false,
   }) {
     final t = context.folio;
     IconData icon;
     if (type == 'locked') {
-      icon = Icons.lock_rounded;
+      icon = isUnlocked ? Icons.lock_open_rounded : Icons.lock_rounded;
     } else if (type == 'broadcast') {
       icon = Icons.campaign_rounded;
     } else if (type == 'voice') {

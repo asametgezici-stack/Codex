@@ -19,7 +19,7 @@ import {
 } from "@/lib/seo";
 import { DISCUSSION_CATEGORIES } from "@/lib/types";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 export async function generateMetadata({
   searchParams,
@@ -102,6 +102,7 @@ export default async function DiscussionsPage({
               {t("webCategoriesLabel", "CATEGORIES")}
             </div>
             <Link
+              prefetch={false}
               href={buildDiscUrl({ category: "all", sort, q })}
               className={`block rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors ${
                 category === "all"
@@ -113,6 +114,7 @@ export default async function DiscussionsPage({
             </Link>
             {DISCUSSION_CATEGORIES.map((cat) => (
               <Link
+                prefetch={false}
                 key={cat}
                 href={buildDiscUrl({ category: cat, sort, q })}
                 className={`block rounded-[10px] px-3 py-2 text-sm font-semibold transition-colors ${
@@ -150,6 +152,7 @@ export default async function DiscussionsPage({
 
             <div className="flex items-center gap-2">
               <Link
+                prefetch={false}
                 href={buildDiscUrl({ category, sort: "newest", q })}
                 className={`rounded-[10px] border px-3 py-2 text-xs font-semibold ${
                   sort === "newest"
@@ -160,6 +163,7 @@ export default async function DiscussionsPage({
                 {t("webSortNewest", "Newest")}
               </Link>
               <Link
+                prefetch={false}
                 href={buildDiscUrl({ category, sort: "popular", q })}
                 className={`rounded-[10px] border px-3 py-2 text-xs font-semibold ${
                   sort === "popular"
@@ -172,8 +176,12 @@ export default async function DiscussionsPage({
             </div>
           </div>
 
-          {/* Posts List wrapped with All / Following / My Posts */}
+          {/* Posts List wrapped with All / Following / My Posts + Load More */}
           <DiscussionPersonalizedTabs
+            initialCategory={category}
+            initialSort={sort}
+            initialLastPostId={posts.length > 0 ? posts[posts.length - 1].id : undefined}
+            initialPostCount={posts.length}
             initialAllFeed={
               posts.length > 0 ? (
                 <div className="space-y-4">
@@ -184,6 +192,7 @@ export default async function DiscussionsPage({
                           <div className="flex items-center gap-3 min-w-0">
                             {post.authorId ? (
                               <Link
+                                prefetch={false}
                                 href={`/user/${post.authorId}`}
                                 className="h-10 w-10 rounded-full border border-border-subtle bg-elevated overflow-hidden shrink-0 flex items-center justify-center"
                               >
@@ -203,6 +212,7 @@ export default async function DiscussionsPage({
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {post.authorId ? (
                                   <Link
+                                    prefetch={false}
                                     href={`/user/${post.authorId}`}
                                     className="text-sm font-bold text-ink-primary hover:text-coral truncate"
                                   >
@@ -229,6 +239,7 @@ export default async function DiscussionsPage({
                           </div>
 
                           <Link
+                            prefetch={false}
                             href={buildDiscUrl({ category: post.category, sort, q })}
                             className="folio-badge folio-badge-petrol shrink-0"
                           >
@@ -236,7 +247,7 @@ export default async function DiscussionsPage({
                           </Link>
                         </div>
 
-                        <Link href={`/discussion/${post.id}`} className="block space-y-2 group">
+                        <Link prefetch={false} href={`/discussion/${post.id}`} className="block space-y-2 group">
                           {post.title && (
                             <h2 className="folio-display text-lg sm:text-xl font-bold text-ink-primary group-hover:text-coral transition-colors">
                               {post.title}
@@ -249,6 +260,7 @@ export default async function DiscussionsPage({
 
                         {post.imageUrl && (
                           <Link
+                            prefetch={false}
                             href={`/discussion/${post.id}`}
                             className="block max-h-80 overflow-hidden rounded-[14px] border border-border-subtle"
                           >
@@ -274,6 +286,7 @@ export default async function DiscussionsPage({
 
                         {post.isQuote && post.originalPostId && (
                           <Link
+                            prefetch={false}
                             href={`/discussion/${post.originalPostId}`}
                             className="block rounded-[14px] border border-border-subtle bg-canvas p-3.5 space-y-1.5 hover:border-coral transition-colors"
                           >
@@ -300,6 +313,7 @@ export default async function DiscussionsPage({
 
                         {post.storyId && post.storyTitle && (
                           <Link
+                            prefetch={false}
                             href={`/story/${post.storyId}`}
                             className="flex items-center gap-3 rounded-[14px] border border-border-subtle bg-canvas p-3 hover:border-coral transition-colors"
                           >

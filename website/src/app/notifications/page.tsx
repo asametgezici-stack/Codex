@@ -51,6 +51,25 @@ interface NotifItem {
 }
 
 function resolveNotificationHref(n: NotifItem): string {
+  if (n.type === "live_support_request") {
+    return n.relatedId ? `/admin?tab=support&ticket=${encodeURIComponent(n.relatedId)}` : "/admin?tab=support";
+  }
+  if (n.type === "live_support_reply") {
+    return n.relatedId ? `/help?tab=tickets&ticket=${encodeURIComponent(n.relatedId)}` : "/help?tab=tickets";
+  }
+  if (
+    ["platform_announcement", "announcement", "news", "update", "broadcast"].includes(
+      n.type
+    )
+  ) {
+    return "/updates";
+  }
+  if (n.type === "security_login") {
+    return "/settings";
+  }
+  if (["book_club", "club_message", "club_invite"].includes(n.type)) {
+    return "/clubs";
+  }
   if (n.type === "subscription_expiring" || n.type === "subscription_expired") {
     return "/wallet?tab=store&focus=premium";
   }
@@ -61,14 +80,28 @@ function resolveNotificationHref(n: NotifItem): string {
     const targetWriter = n.relatedId || n.senderId;
     return targetWriter ? `/user/${targetWriter}` : "/wallet";
   }
-  if (n.type === "follow" && n.senderId) return `/user/${n.senderId}`;
-  if (n.type === "chat") return "/messages";
+  if ((n.type === "follow" || n.type === "new_follower") && n.senderId) {
+    return `/user/${n.senderId}`;
+  }
+  if (["chat", "message", "direct_message"].includes(n.type)) return "/messages";
   if (n.storyId && n.chapterId) return `/read/${n.storyId}/${n.chapterId}`;
   if (n.storyId) return `/story/${n.storyId}`;
   if (n.postId) return `/discussion/${n.postId}`;
   if (
     n.relatedId &&
-    ["post", "social_interaction", "social_reply", "quote", "discussion_comment", "discussion_reply"].includes(n.type)
+    [
+      "post",
+      "discussion",
+      "discussion_like",
+      "discussion_comment",
+      "discussion_reply",
+      "discussion_repost",
+      "reply",
+      "repost",
+      "social_interaction",
+      "social_reply",
+      "quote",
+    ].includes(n.type)
   ) {
     return `/discussion/${n.relatedId}`;
   }
@@ -229,7 +262,7 @@ export default function NotificationsPage() {
               "Sign in to your account to view your notifications and support replies."
             )}
           </p>
-          <Link href="/login?next=%2Fnotifications" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/login?next=%2Fnotifications" className="folio-btn folio-btn-coral">
             {t("login", "Login")}
           </Link>
         </div>
@@ -370,6 +403,7 @@ export default function NotificationsPage() {
                           : MessageCircle;
                 return (
                   <Link
+                    prefetch={false}
                     key={n.id}
                     href={href}
                     onClick={() => {

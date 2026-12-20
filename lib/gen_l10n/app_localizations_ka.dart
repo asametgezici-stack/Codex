@@ -2301,7 +2301,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'სიუჟეტის დეტალურ გვერდზე';
 
   @override
-  String get birKanalSecin => 'აირჩიეთ არხი';
+  String get birKanalSecin => 'აირჩიეთ წიგნის კლუბი';
 
   @override
   String get birKullanici => 'მომხმარებელი';
@@ -3011,46 +3011,46 @@ class AppLocalizationsKa extends AppLocalizations {
   String get changeProfilePhoto => 'პროფილის ფოტოს შეცვლა';
 
   @override
-  String get channelCreated => 'არხი წარმატებით შეიქმნა';
+  String get channelCreated => 'წიგნის კლუბი წარმატებით შეიქმნა';
 
   @override
-  String get channelDeleted => 'არხი წაიშალა';
+  String get channelDeleted => 'წიგნის კლუბი წაიშალა';
 
   @override
   String get channelDesc => 'აღწერა';
 
   @override
-  String get channelDescription => 'არხის აღწერა';
+  String get channelDescription => 'კლუბის აღწერა';
 
   @override
-  String get channelId => 'არხის ID';
+  String get channelId => 'წიგნის კლუბის ID';
 
   @override
-  String get channelIdCopiedToClipboard => 'არხის ID კოპირებულია ბუფერში';
+  String get channelIdCopiedToClipboard => 'წიგნის კლუბის ID დაკოპირდა';
 
   @override
   String get channelMembers => 'წევრები';
 
   @override
-  String get channelName => 'არხის სახელი';
+  String get channelName => 'კლუბის სახელი';
 
   @override
   String get channelNameHint => 'მაგ: წიგნის კლუბი';
 
   @override
-  String get channelNameOnProfile => 'არხის სახელი პროფილზე';
+  String get channelNameOnProfile => 'წიგნის კლუბის სახელი პროფილზე';
 
   @override
-  String get channelOwner => 'არხის მფლობელი';
+  String get channelOwner => 'კლუბის დამფუძნებელი';
 
   @override
-  String get channelTitle => 'Channel Channel არხი';
+  String get channelTitle => 'წიგნის კლუბი';
 
   @override
-  String get channelType => 'არხის ტიპი';
+  String get channelType => 'წიგნის კლუბის ტიპი';
 
   @override
-  String get channels => 'არხები';
+  String get channels => 'წიგნის კლუბები';
 
   @override
   String get chapter => 'თავი';
@@ -3553,7 +3553,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nმე აღმოვაჩინე ეს შესანიშნავი Cody Codex-ის აპლიკაციაში! ✨\nჩამოტვირთეთ ახლა: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nმე აღმოვაჩინე ეს შესანიშნავი Cody Codex-ის აპლიკაციაში! ✨\nჩამოტვირთეთ ახლა: https://codexstories.com';
   }
 
   @override
@@ -4070,10 +4070,10 @@ class AppLocalizationsKa extends AppLocalizations {
   String get createButton => 'შექმნა';
 
   @override
-  String get createChannel => 'არხის შექმნა';
+  String get createChannel => 'წიგნის კლუბის შექმნა';
 
   @override
-  String get createChannelTitle => 'არხის შექმნა';
+  String get createChannelTitle => 'წიგნის კლუბის შექმნა';
 
   @override
   String get createCody => 'შექმენით Cody';
@@ -4112,7 +4112,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get createTestData => 'ტესტის მონაცემების შექმნა (50 მომხმარებელი)';
 
   @override
-  String get createTextChannel => 'შექმენით ტექსტური არხი';
+  String get createTextChannel => 'ტექსტური ოთახის შექმნა';
 
   @override
   String get createdBoards => 'შეიქმნა დაფები';
@@ -4324,14 +4324,14 @@ class AppLocalizationsKa extends AppLocalizations {
       'ყველა შეტყობინება წაიშლება. დარწმუნებული ხარ?';
 
   @override
-  String get deleteChannel => 'არხის წაშლა';
+  String get deleteChannel => 'წიგნის კლუბის წაშლა';
 
   @override
-  String get deleteChannel1 => 'წაშალოთ არხი?';
+  String get deleteChannel1 => 'წავშალოთ წიგნის კლუბი?';
 
   @override
   String get deleteChannelConfirm =>
-      'დარწმუნებული ხართ, რომ გსურთ ამ არხის წაშლა? გაუქმება შეუძლებელია.';
+      'დარწმუნებული ხართ, რომ გსურთ ამ წიგნის კლუბის წაშლა? ამ მოქმედების გაუქმება შეუძლებელია.';
 
   @override
   String get deleteChapter => 'წაშალე თავი';
@@ -4854,10 +4854,10 @@ class AppLocalizationsKa extends AppLocalizations {
   String get editAudioChapter => 'რედაქტირება თავი';
 
   @override
-  String get editChannel => 'არხის რედაქტირება';
+  String get editChannel => 'წიგნის კლუბის რედაქტირება';
 
   @override
-  String get editChannel1 => 'არხის რედაქტირება';
+  String get editChannel1 => 'წიგნის კლუბის რედაქტირება';
 
   @override
   String get editChapter => 'რედაქტირება თავი';
@@ -6581,7 +6581,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'თქვენ შეგიძლიათ ჩაერთოთ ერთ-ერთზე საუბარი სხვა მომხმარებლებთან პროგრამის შიგნით შეტყობინებების ფუნქციის გამოყენებით. ასევე შეგიძლიათ შეუერთდეთ საზოგადოების არხებს ჯგუფური საუბრებისათვის, რომლებიც ორგანიზებულია კონკრეტული თემების გარშემო.';
+      'აპლიკაციის შეტყობინებებით შეგიძლიათ სხვა მომხმარებლებთან პირადი მიმოწერა. ასევე შეგიძლიათ შეუერთდეთ წიგნის კლუბებს კონკრეტული ისტორიებისა და თემების გარშემო ჯგუფური საუბრებისთვის.';
 
   @override
   String get helpFaq21Q => 'როგორ მუშაობს ჩატი/მესიჯერი?';
@@ -7405,7 +7405,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get join => 'შეუერთდი';
 
   @override
-  String get joinChannel => 'შეუერთდი არხს';
+  String get joinChannel => 'კლუბში გაწევრიანება';
 
   @override
   String get joinRoom => 'შეუერთდი ოთახს';
@@ -7456,17 +7456,17 @@ class AppLocalizationsKa extends AppLocalizations {
   String get kalpCarpintisi => 'გულის პალპიტაციები';
 
   @override
-  String get kanalBulunamadi => 'არხი ვერ მოიძებნა.';
+  String get kanalBulunamadi => 'წიგნის კლუბი ვერ მოიძებნა.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'არხზე შეტყობინება ჯერ არ გაგზავნილა.';
+      'ამ წიგნის კლუბში შეტყობინებები ჯერ არ გაგზავნილა.';
 
   @override
-  String get kanallar => 'არხები';
+  String get kanallar => 'წიგნის კლუბები';
 
   @override
-  String get kanallardaAra => 'არხებში ძიება...';
+  String get kanallardaAra => 'ძებნა წიგნის კლუბებში...';
 
   @override
   String get kapagiDegistir => 'შეცვალეთ საფარი';
@@ -7572,7 +7572,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get kategoriZorunlu => 'კატეგორია *';
 
   @override
-  String get kategorilerVeKanallar => 'კატეგორიები და არხები';
+  String get kategorilerVeKanallar => 'კატეგორიები და ოთახები';
 
   @override
   String get kategorisiz => 'კატეგორიის გარეშე';
@@ -7887,14 +7887,14 @@ class AppLocalizationsKa extends AppLocalizations {
       'ყველაზე რეიტინგული მწერლები, ტრენდული ნაწარმოებები და ყველაზე აქტიური მკითხველები Codex-ზე';
 
   @override
-  String get leaveChannel => 'დატოვე არხი';
+  String get leaveChannel => 'წიგნის კლუბის დატოვება';
 
   @override
-  String get leaveChannel1 => 'დატოვე არხი?';
+  String get leaveChannel1 => 'დატოვოთ წიგნის კლუბი?';
 
   @override
   String get leaveChannelConfirm =>
-      'დარწმუნებული ხართ, რომ გსურთ ამ არხის დატოვება?';
+      'დარწმუნებული ხართ, რომ გსურთ ამ წიგნის კლუბის დატოვება?';
 
   @override
   String get legalAndDisclaimer => 'Legal and disclaimer';
@@ -8170,7 +8170,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get locked => 'ჩაკეტილი';
 
   @override
-  String get lockedChannel => 'ჩაკეტილი არხი (დაშიფრული)';
+  String get lockedChannel => 'დაკეტილი ოთახი (პაროლით დაცული)';
 
   @override
   String get lockedChapter => 'ჩაკეტილი თავი';
@@ -8983,7 +8983,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get noBookmarks => 'სანიშნეები ჯერ არ არის.';
 
   @override
-  String get noChannels => 'არხები ჯერ არ არის. შექმენი ერთი!';
+  String get noChannels => 'წიგნის კლუბები ჯერ არ არის.';
 
   @override
   String get noChapters => 'ჯერ არ არის თავები.';
@@ -9531,7 +9531,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get onlyAdminsCanPost =>
-      'მხოლოდ ადმინისტრატორებს შეუძლიათ გამოქვეყნება.';
+      'ამ ოთახში გამოქვეყნება მხოლოდ კლუბის ადმინისტრატორებს შეუძლიათ.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9954,7 +9954,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get pleaseRecordAudio => 'გთხოვთ ჩაწეროთ აუდიო';
 
   @override
-  String get pleaseSelectAChannel => 'გთხოვთ, აირჩიოთ არხის სურათი';
+  String get pleaseSelectAChannel => 'გთხოვთ აირჩიოთ წიგნის კლუბის სურათი';
 
   @override
   String get podcastAudioStudioHeader => 'აუდიო სტუდია // rec';
@@ -10362,7 +10362,7 @@ class AppLocalizationsKa extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'არხის სახელი პროფილში';
+  String get profildekiKanalAdi => 'წიგნის კლუბის სახელი პროფილში';
 
   @override
   String get profile => 'პროფილი';
@@ -11380,7 +11380,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get searchByUsername => 'მომხმარებლის სახელით ძიება...';
 
   @override
-  String get searchChannels => 'არხების ძიება';
+  String get searchChannels => 'წიგნის კლუბების ძებნა...';
 
   @override
   String get searchChapterHint => 'მოძებნეთ თავი სახელის ან ნომრის...';
@@ -11767,7 +11767,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get shareAtTime => 'გააზიარე დრო';
 
   @override
-  String get shareChannel => 'გააზიარე არხი';
+  String get shareChannel => 'წიგნის კლუბის გაზიარება';
 
   @override
   String get shareImage => 'სურათის გაზიარება';
@@ -11817,7 +11817,7 @@ class AppLocalizationsKa extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'გააზიარე არხზე';
+  String get shareToChannel => 'წიგნის კლუბში გაზიარება';
 
   @override
   String get shareVideo => 'გააზიარეთ ვიდეო';
@@ -13042,10 +13042,10 @@ class AppLocalizationsKa extends AppLocalizations {
   String get termsOfUseTitle => 'გამოყენების პირობები';
 
   @override
-  String get textChannel => 'ტექსტური არხი';
+  String get textChannel => 'ტექსტური ოთახი';
 
   @override
-  String get textChannels => 'ტექსტური არხები';
+  String get textChannels => 'ტექსტური ოთახები';
 
   @override
   String get theme => 'თემა';
@@ -13980,7 +13980,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'შეგიძლიათ სხვა მომხმარებლებთან ერთი-ერთზე ისაუბროთ აპს-შიდა შეტყობინებების საშუალებით. თქვენ ასევე შეგიძლიათ მონაწილეობა მიიღოთ ჯგუფურ ჩეთებში საზოგადოების არხებთან შეერთებით. არხები ორგანიზებულია კონკრეტული თემების ირგვლივ.';
+      'აპლიკაციის შეტყობინებებით შეგიძლიათ სხვა მომხმარებლებთან პირადად ისაუბროთ. ასევე შეგიძლიათ მონაწილეობა მიიღოთ ჯგუფურ ჩატებში ისტორიებისა და თემების მიხედვით შექმნილ წიგნის კლუბებში გაწევრიანებით.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14245,7 +14245,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'გააგრძელეთ ურთიერთობა წიგნის კლუბების, დისკუსია თემების, შეტყობინებების არხების და ყოველკვირეული ლიდერბორდების საშუალებით.';
+      'განაგრძეთ ურთიერთობა წიგნის კლუბების, სადისკუსიო თემების, შეტყობინებებისა და ყოველკვირეული რეიტინგების მეშვეობით.';
 
   @override
   String get webAboutCard4Title => 'ლაივ თემა';
@@ -14984,10 +14984,10 @@ class AppLocalizationsKa extends AppLocalizations {
       'უსაფრთხო განახლება თქვენი ანგარიშის პაროლი';
 
   @override
-  String get webChannelDefault => 'Channel Channel არხი';
+  String get webChannelDefault => 'წიგნის კლუბი';
 
   @override
-  String get webChannelImageSelected => 'შერჩეული გამოსახულება Channel';
+  String get webChannelImageSelected => 'წიგნის კლუბის სურათი არჩეულია';
 
   @override
   String get webChapterContentPlaceholder => 'დაწერე თავი აქ...';
@@ -15147,7 +15147,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get webCommentsUpper => 'კომენტარები';
 
   @override
-  String get webCommunityChannelsFeature => 'საზოგადოებრივი არხები';
+  String get webCommunityChannelsFeature => 'წიგნის კლუბები';
 
   @override
   String get webCommunityUpper => 'საზოგადოება';
@@ -15978,7 +15978,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'ჩაიწერეთ ჩატის ჩასატარებლად მკითხველებთან და მწერლებთან და შეუერთდით არხებს.';
+      'შედით ანგარიშში მკითხველებთან და მწერლებთან სასაუბროდ და წიგნის კლუბებში გასაწევრიანებლად.';
 
   @override
   String get webMicPermissionDenied => 'მიკროფონის ნებართვა უარყოფილია.';
@@ -16508,7 +16508,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'სიძულვილის ენის, შევიწროების, მუქარის და პირადი ინფორმაციის უნებართვო გაზიარების გამოყენება მკაცრად აკრძალულია დისკუსიებში, კომენტარებში და შეტყობინებების არხებში.';
+      'სიძულვილის ენა, შევიწროება, მუქარა და პირადი ინფორმაციის უნებართვო გაზიარება მკაცრად აკრძალულია დისკუსიებში, კომენტარებსა და წიგნის კლუბებში.';
 
   @override
   String get webRule1Title => '1. პატიოსანი კომუნიკაცია და უსაფრთხოება';
@@ -16573,8 +16573,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get webSelectChapter => 'აირჩიეთ თავი';
 
   @override
-  String get webSelectChatOrChannel =>
-      'აირჩიეთ ჩატის ან არხის არჩევანი მარცხენა სიაში.';
+  String get webSelectChatOrChannel => 'აირჩიეთ ჩატი ან წიგნის კლუბი სიიდან.';
 
   @override
   String get webSelectCover => 'აირჩიეთ საფარი';
@@ -17100,7 +17099,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get webUploadAudioBtn => 'ატვირთეთ აუდიო';
 
   @override
-  String get webUploadChannelImage => 'ატვირთეთ არხის გამოსახულება';
+  String get webUploadChannelImage => 'წიგნის კლუბის სურათის ატვირთვა';
 
   @override
   String get webUploadCoverImage => 'ატვირთეთ გარეგნული გამოსახულება';
@@ -17459,7 +17458,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get webWritingCalendar => 'წერის კალენდარი';
 
   @override
-  String get webWritingStreak => 'წერის სტრეიკი';
+  String get webWritingStreak => 'წერის სერია';
 
   @override
   String get webWritingStyleFieldLabel => 'წერის სტილი';
@@ -17688,7 +17687,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get wrappedWriterSoul => 'მწერლის სული';
 
   @override
-  String get wrappedWriterSoulDesc => 'დაწერილი სიტყვები';
+  String get wrappedWriterSoulDesc => 'დაწერილი სიტყვა';
 
   @override
   String wrappedYourYear(int year) {
@@ -18228,7 +18227,7 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'თქვენ უკვე გაქვთ არხი. თქვენ შეგიძლიათ შექმნათ მხოლოდ ერთი არხი.';
+      'უკვე გაქვთ წიგნის კლუბი. შეგიძლიათ შექმნათ მხოლოდ ერთი უფასო კლუბი.';
 
   @override
   String get zirveOdakClimax => 'სამიტის ფოკუსი (CLIMAX)';
@@ -18484,7 +18483,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get webManageInApp => 'მენეჯერი გეგმა';
 
   @override
-  String get webMessages => 'შეტყობინებები და არხები';
+  String get webMessages => 'შეტყობინებები და წიგნის კლუბები';
 
   @override
   String get webMoodLabel => 'კითხვის განწყობა';
@@ -19836,7 +19835,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get noDescriptionProvided => 'აღწერა არ არის მითითებული.';
 
   @override
-  String get unnamedChannel => 'უსახელო არხი';
+  String get unnamedChannel => 'უსახელო წიგნის კლუბი';
 
   @override
   String get noDescriptionShort => 'აღწერა არ არის';
@@ -20298,4 +20297,2475 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'არასავალდებულო';
+
+  @override
+  String get ageDeclarationTitle => 'დაადასტურეთ თქვენი ასაკი';
+
+  @override
+  String get ageDeclarationIntro =>
+      'აირჩიეთ მხოლოდ ერთი განცხადება, რომელიც თქვენ გეხებათ. გასაგრძელებლად ერთის არჩევა აუცილებელია.';
+
+  @override
+  String get ageDeclaration13Plus => 'ვადასტურებ, რომ ვარ 13 წლის ან უფროსი.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'აპლიკაციით სარგებლობას შეძლებთ, თუმცა 18+ ნიშნით მონიშნული ისტორიები დაბლოკილი დარჩება.';
+
+  @override
+  String get ageDeclaration18Plus => 'ვადასტურებ, რომ ვარ 18 წლის ან უფროსი.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'ეს გახსნის 18+ ნიშნით მონიშნულ ისტორიებს. აირჩიეთ მხოლოდ მაშინ, თუ ეს სიმართლეა.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'ეს მოთხრობა შეიძლება შეიცავდეს ზრდასრულებისთვის განკუთვნილ ენას და საჭიროებდეს 18+ იარლიყს. გამოქვეყნებამდე მონიშნეთ 18+ ან შეცვალეთ ტექსტი.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'დაემალოს მკითხველებს ეს შეტყობინებული შინაარსი? თავის შესახებ შეტყობინება მთელ მოთხრობას მალავს. მოგვიანებით აღდგენას შეძლებთ.';
+
+  @override
+  String get adminModerationRestore => 'შინაარსის აღდგენა';
+
+  @override
+  String get minorFollowListPrivateTitle => 'დაიცავით სია დაცულია';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13-17 წლის მომხმარებლების უსაფრთხოებისთვის, მიმდევრებისა და შემდეგი სიები პირადია და მხოლოდ ანგარიშის მფლობელისთვის ჩანს.';
+
+  @override
+  String get updatesAndNews => 'განახლებები და სიახლეები';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'პლატფორმის ცვლილებების ჟურნალი, რელიზები და ოფიციალური განცხადებები';
+
+  @override
+  String get updatesFilterAll => 'ყველა';
+
+  @override
+  String get updatesCategoryUpdate => 'განახლება';
+
+  @override
+  String get updatesCategoryFeature => 'ახალი ფუნქცია';
+
+  @override
+  String get updatesCategoryNews => 'სიახლეები';
+
+  @override
+  String get updatesCategoryMaintenance => 'შენიშვნა';
+
+  @override
+  String get updatesEmptyTitle => 'ყველა დაჭერილი ხართ';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'აქ გამოჩნდება პლატფორმის ახალი განახლებები, ფუნქციები და ოფიციალური განცხადებები.';
+
+  @override
+  String get updatesNewBadge => 'ახალი';
+
+  @override
+  String get updatesPinnedBadge => 'ჩამაგრებულია';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'ავტომატურად თარგმნილია თქვენი ენისთვის';
+
+  @override
+  String get updatesMarkAllRead => 'მონიშნეთ ყველა წაკითხული';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'გაუგზავნეთ push შეტყობინება ყველა მომხმარებელს';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'აწვდის ლოკალიზებულ პრეს შეტყობინებას 60-ვე ენაზე';
+
+  @override
+  String get updatesPublishButton => 'გამოქვეყნება და თარგმნა (60 ენა)';
+
+  @override
+  String get updatesTranslatingProgress => 'თარგმნა 60 ენაზე...';
+
+  @override
+  String get updatesAdminTabFeed => 'სიახლეები და განახლებები';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up ბანერები';
+
+  @override
+  String get updatesVersionTagHint =>
+      'ვერსიის თეგი (არასავალდებულო, მაგ. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'მიამაგრეთ ზევით';
+
+  @override
+  String get updatesPushSentLabel => 'ბიძგი გაიგზავნა';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'პირდაპირი შეტყობინებები შეზღუდულია ბავშვის უსაფრთხოების წესებით ან მომხმარებლის კონფიდენციალურობის პარამეტრებით.';
+
+  @override
+  String get privacySafetyCenterTitle => 'კონფიდენციალურობა და უსაფრთხოება';
+
+  @override
+  String get dmPolicyTitle =>
+      'ვის შეუძლია გამოგიგზავნოთ პირდაპირი შეტყობინებები?';
+
+  @override
+  String get dmPolicyEveryone => 'ყველას';
+
+  @override
+  String get dmPolicyFollowing => 'ხალხი, რომელსაც მივყვები';
+
+  @override
+  String get dmPolicyNone => 'არავინ';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'დამალე ჩემი მიმდევრები და შემდეგი სიები';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'მხოლოდ თქვენ შეგიძლიათ ნახოთ თქვენი მიმდევრების სიები (ყოველთვის ჩართულია 13-17 წლის ასაკში).';
+
+  @override
+  String get mutedTagsTitle => 'დადუმებული ტეგები';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'ამ ტეგების შემცველი ისტორიების დამალვა თქვენი აღმოჩენების არხებიდან.';
+
+  @override
+  String get mutedTagsInputHint => 'ტეგის დამატება (მაგ. საშინელება, სპოილერი)';
+
+  @override
+  String get adminModerationArchiveTitle => 'მოდერაციის არქივი';
+
+  @override
+  String get adminAutoQuarantineBadge => 'ავტოკარანტინი';
+
+  @override
+  String get adminHideAndArchiveBtn => 'დამალვა და დაარქივება';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'აღდგენა კარანტინიდან';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'კონტენტი დამალულია და დაარქივებულია.';
+
+  @override
+  String get adminContentRestored => 'კონტენტი აღდგენილია კარანტინიდან.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'აღადგინეთ ლიდერბორდები';
+
+  @override
+  String get adminLeaderboardRebuilt => 'ლიდერბორდები სუფთად განახლდა.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'მომხმარებლის პირდაპირი შეტყობინება და პროფილის შეკეთება';
+
+  @override
+  String get adminRepairProfilesBtn => 'დაკარგული პროფილების შეკეთება';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'არასწორი გამორჩეული ID-ების გასუფთავება';
+
+  @override
+  String get adminFeaturedCleanupDone => 'გამორჩეული გასუფთავება დასრულებულია';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'რედაქტორის არჩევის განყოფილების ჩვენება მთავარ გვერდზე';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'იმპორტი მომხმარებლის წაკითხვის სიებიდან';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'აპლიკაციის ვერსია, მაღაზიის ბმულები და ბრენდინგი';
+
+  @override
+  String get adminEconomySettingsTitle => 'ეკონომიკის პარამეტრები';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'ნაგულისხმევი პაკეტების დაყენება';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'გადახდილი თავების მიგრაცია';
+
+  @override
+  String get accountSuspendedTitle => 'ანგარიში შეჩერებულია';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'თქვენი ანგარიში შეჩერებულია Codex-ის საზოგადოების წესდების დარღვევის გამო.';
+
+  @override
+  String get adminCmdCenterTitle => 'სარდლობის ცენტრი';
+
+  @override
+  String get adminCmdStories => 'მოთხრობები';
+
+  @override
+  String get adminCmdCommunity => 'საზოგადოება';
+
+  @override
+  String get adminCmdRegistries => 'მომხმარებლის სახელები და ტეგები';
+
+  @override
+  String get adminCmdLedger => 'მონეტის ლეჯერი';
+
+  @override
+  String get adminCmdAuditLogs => 'აუდიტის ჟურნალები';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'მომხმარებლის სანქციები და ასაკობრივი უსაფრთხოება';
+
+  @override
+  String get adminDeletedUsersTab => 'წაშლილი მომხმარებლები';
+
+  @override
+  String get adminManageUserBtn => 'მართვა';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'ანგარიში შეჩერებულია და ავტორიზაცია გაუქმებულია.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'შეჩერება მოხსნილია და ავტორიზაცია აღდგენილია.';
+
+  @override
+  String get storePackDesc50 =>
+      'განბლოკეთ თქვენი პირველი ფასიანი თავები და მხარი დაუჭირეთ საყვარელ ავტორებს.';
+
+  @override
+  String get storePackDesc100 =>
+      'წაიკითხეთ მიმდინარე სერიები შეუფერხებლად 5% თითო მონეტის დაზოგვით.';
+
+  @override
+  String get storePackDesc500 =>
+      'იდეალურია სრული რომანებისთვის და მწერლების გამოწერებისთვის 10% დაზოგვით.';
+
+  @override
+  String get storePackDesc1000 =>
+      'საუკეთესო ღირებულების საკოლექციო პაკეტი მგზნებარე მკითხველებისთვის 15% დაზოგვით.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'კითხვა რეკლამის გარეშე, +45 თვიური ბონუს მონეტა და ექსკლუზიური PRO ბონუსები.';
+
+  @override
+  String get storePerMonth => '/ თვე';
+
+  @override
+  String get chatV2PrimaryTab => 'მთავარი';
+
+  @override
+  String get chatV2RequestsTab => 'მოთხოვნები';
+
+  @override
+  String get chatV2UnreadFilter => 'წაუკითხავი';
+
+  @override
+  String get chatV2ArchivedFilter => 'დაარქივებული';
+
+  @override
+  String get chatV2SearchChatsHint => 'ჩატების ან ადამიანების ძიება...';
+
+  @override
+  String get chatV2SearchInChatHint => 'მიმოწერაში ძიება...';
+
+  @override
+  String get chatV2Online => 'ახლა აქტიურია';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'ბოლოს ნანახი: $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'ჩატის მიმაგრება';
+
+  @override
+  String get chatV2UnpinChat => 'ჩატის მოხსნა';
+
+  @override
+  String get chatV2MuteChat => 'დადუმება';
+
+  @override
+  String get chatV2UnmuteChat => 'ხმის ჩართვა';
+
+  @override
+  String get chatV2ArchiveChat => 'დაარქივება';
+
+  @override
+  String get chatV2UnarchiveChat => 'არქივიდან ამოღება';
+
+  @override
+  String get chatV2MarkRead => 'წაკითხულად მონიშვნა';
+
+  @override
+  String get chatV2RequestBannerTitle => 'შეტყობინების მოთხოვნა';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'დაეთანხმეთ, რომ ეს ჩატი მთავარში გადაიტანოთ და წაკითხვის სტატუსი გააზიაროთ.';
+
+  @override
+  String get chatV2AcceptRequest => 'მიღება';
+
+  @override
+  String get chatV2DeclineRequest => 'უარყოფა';
+
+  @override
+  String get chatV2DeleteForMe => 'წაშლა ჩემთვის';
+
+  @override
+  String get chatV2DeleteForEveryone => 'წაშლა ყველასთვის';
+
+  @override
+  String get chatV2ShareStory => 'ისტორიის გაზიარება';
+
+  @override
+  String get chatV2ShareQuote => 'ციტატის გაზიარება';
+
+  @override
+  String get chatV2PickStoryTitle => 'აირჩიეთ ისტორია გასაზიარებლად';
+
+  @override
+  String get chatV2QuoteHint => 'დაწერეთ საყვარელი ფრაზა ან ციტატა...';
+
+  @override
+  String get chatV2CaptionHint => 'დაამატეთ წარწერა...';
+
+  @override
+  String get chatV2RecordingVoice => 'იწერება...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'ხმოვანი შეტყობინებებისთვის საჭიროა მიკროფონის ნებართვა.';
+
+  @override
+  String get chatV2ChatInfo => 'ჩატის ინფორმაცია';
+
+  @override
+  String get chatV2SharedMedia => 'გაზიარებული მედია და ისტორიები';
+
+  @override
+  String get chatV2NoSharedMedia => 'გაზიარებული მედია ჯერ არ არის.';
+
+  @override
+  String get chatV2Copied => 'დაკოპირდა ბუფერში';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count ახალი';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'პირადი შეტყობინებები მიუწვდომელია ანგარიშის უსაფრთხოების ან კონფიდენციალურობის პარამეტრების გამო.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'თქვენი უსაფრთხოებისთვის ტელეფონის ნომრების ან გარე ჩატის ბმულების გაზიარება აკრძალულია.';
+
+  @override
+  String get chatV2LoadOlder => 'ძველი შეტყობინებების ჩატვირთვა';
+
+  @override
+  String get audioV2StudioTitle => 'აუდიო სტუდია';
+
+  @override
+  String get audioV2StepRecord => 'ჩაწერა';
+
+  @override
+  String get audioV2StepMaster => 'სტუდიური მიქსი';
+
+  @override
+  String get audioV2StepPublish => 'გამოქვეყნება';
+
+  @override
+  String get audioV2ImportAudio => 'აუდიოს იმპორტი';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — დაარედაქტირეთ და დაამასტერეთ გამოქვეყნებამდე';
+
+  @override
+  String get audioV2PresetsTitle => 'ერთი შეხებით სტუდიური პრესეტები';
+
+  @override
+  String get audioV2PresetOriginal => 'ორიგინალი';
+
+  @override
+  String get audioV2PresetBroadcast => 'მაუწყებლობა Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'თბილი აუდიოწიგნი';
+
+  @override
+  String get audioV2PresetDeepClean => 'ღრმა გაწმენდა';
+
+  @override
+  String get audioV2PresetCinematic => 'კინემატოგრაფიული';
+
+  @override
+  String get audioV2CompareOriginal => 'ორიგინალი';
+
+  @override
+  String get audioV2CompareMastered => 'დამასტერებული';
+
+  @override
+  String get audioV2NoiseLevel => 'ფონური ხმაურის გაწმენდა';
+
+  @override
+  String get audioV2NoiseOff => 'გამორთული';
+
+  @override
+  String get audioV2NoiseLight => 'მსუბუქი';
+
+  @override
+  String get audioV2NoiseStudio => 'სტუდია';
+
+  @override
+  String get audioV2NoiseMax => 'მაქსიმალური';
+
+  @override
+  String get audioV2LoudnessNorm => 'ავტო ხმა (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'სამაუწყებლო ხმამაღლობის გასწორება და გადატვირთვის დამცავი';
+
+  @override
+  String get audioV2TrimSection => 'დასაწყისისა და დასასრულის მოჭრა';
+
+  @override
+  String get audioV2TrimStart => 'დასაწყისი';
+
+  @override
+  String get audioV2TrimEnd => 'დასასრული';
+
+  @override
+  String get audioV2ClipWarning => 'კლიპი';
+
+  @override
+  String get audioV2InputLevel => 'შემავალი დონე';
+
+  @override
+  String get audioV2SelectMic => 'მიკროფონი';
+
+  @override
+  String get audioV2MasteringApplied => 'სტუდიური მასტერინგი გამოყენებულია';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'აუდიოს დამუშავება ვერ მოხერხდა: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'აუდიო';
+
+  @override
+  String get audioV2ReadAlongMode => 'ერთად კითხვა';
+
+  @override
+  String get audioV2SleepTimer => 'ძილის ტაიმერი';
+
+  @override
+  String get audioV2NarratorSelect => 'მთხრობელი';
+
+  @override
+  String get audioV2OpenAudioStudio => 'აუდიო სტუდია';
+
+  @override
+  String get audioV2ResetEffects => 'გადატვირთვა';
+
+  @override
+  String get audioV2RenderPreview => 'დამუშავება და გადახედვა';
+
+  @override
+  String get commentV2Title => 'კომენტარები';
+
+  @override
+  String get commentV2FilterAll => 'ყველა';
+
+  @override
+  String get commentV2FilterQuoted => 'ციტირებული';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'აბზაცი $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'მონიშნეთ ტექსტი თავში ციტირებისთვის ან გააზიარეთ აზრი...';
+
+  @override
+  String get commentV2WritePlaceholder => 'დაწერეთ კომენტარი...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'უპასუხეთ $name-ს...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'პასუხი $name-ს';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'მონიშნული მონაკვეთი';
+
+  @override
+  String get commentV2ActionQuoteComment => 'კომენტარი';
+
+  @override
+  String get commentV2ActionLike => 'მოწონება';
+
+  @override
+  String get commentV2ActionReply => 'პასუხი';
+
+  @override
+  String get commentV2ActionReport => 'გასაჩივრება';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'პასუხების ნახვა ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'პასუხების დამალვა';
+
+  @override
+  String get commentV2LoadMore => 'ძველი კომენტარების ჩატვირთვა';
+
+  @override
+  String get commentV2AuthorBadge => 'ავტორი';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'გთხოვთ, დაელოდოთ ცოტა ხანს ხელახლა გამოქვეყნებამდე.';
+
+  @override
+  String get commentV2ReportTitle => 'კომენტარის გასაჩივრება';
+
+  @override
+  String get commentV2ReportReasonSpam => 'სპამი ან რეკლამა';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'შევიწროება ან სიძულვილის ენა';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'მოუნიშნავი სპოილერი';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'შეუფერებელი შინაარსი';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'გმადლობთ. კომენტარი გასაჩივრდა განსახილველად.';
+
+  @override
+  String get clubV2TabTitle => 'წიგნის კლუბი';
+
+  @override
+  String get clubV2MyClubs => 'გაწევრიანებული';
+
+  @override
+  String get clubV2Discover => 'აღმოაჩინე';
+
+  @override
+  String get clubV2CatAll => 'ყველა';
+
+  @override
+  String get clubV2CatGeneral => 'ზოგადი';
+
+  @override
+  String get clubV2CatFantasy => 'ფანტაზია';
+
+  @override
+  String get clubV2CatRomance => 'რომანტიკა';
+
+  @override
+  String get clubV2CatSciFi => 'სამეცნიერო ფანტასტიკა';
+
+  @override
+  String get clubV2CatMystery => 'საიდუმლო';
+
+  @override
+  String get clubV2CatWriters => 'მწერლები';
+
+  @override
+  String get clubV2CategoryLabel => 'კლუბის კატეგორია';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '\"$query\"-ისთვის წიგნის კლუბები ვერ მოიძებნა.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'გაწევრიანებული';
+
+  @override
+  String get clubV2LoadMore => 'მეტი კლუბის ჩატვირთვა';
+
+  @override
+  String get clubV2CurrentBook => 'ამჟამად იკითხება';
+
+  @override
+  String get clubV2SetBook => 'კლუბის წიგნის მიმაგრება';
+
+  @override
+  String get clubV2ClearBook => 'წიგნის წაშლა';
+
+  @override
+  String get clubV2BookPlaceholder => 'მოთხრობის სათაურის ძებნა...';
+
+  @override
+  String get clubV2RoomsTitle => 'ოთახები';
+
+  @override
+  String get clubV2CreateRoom => 'ახალი ოთახი';
+
+  @override
+  String get clubV2RoomGeneral => 'ზოგადი';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'გთხოვთ, დაელოდოთ 2 წამს შეტყობინებებს შორის.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'თქვენი უსაფრთხოებისთვის კლუბის ჩატში გარე ბმულები და ტელეფონის ნომრები დაბლოკილია.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'ძველი შეტყობინებების ჩატვირთვა';
+
+  @override
+  String get audioV2SilentMicError =>
+      'მიკროფონიდან ხმა არ ჩაიწერა (ჩუმი ჩანაწერი). გთხოვთ, შეამოწმოთ სისტემის მიკროფონი ან აირჩიოთ სხვა მიკროფონი აუდიო სტუდიაში.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'ამ მიკროფონიდან ხმა არ ფიქსირდება. სცადეთ ზემოთ სხვა მიკროფონზე გადართვა ან შეამოწმეთ სისტემის მიკროფონის პარამეტრები.';
+
+  @override
+  String get interactiveV2ScenesTab => 'სცენები';
+
+  @override
+  String get interactiveV2MapTab => 'ნაკადის რუკა';
+
+  @override
+  String get interactiveV2PlaytestTab => 'ტესტ-თამაში';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'შექმენი შენი ინტერაქტიული ისტორია';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'დაწერე სცენები, დაამატე მკითხველის 4-მდე არჩევანი და დააკავშირე თითოეული არჩევანი მომდევნო სცენასთან ან დასასრულთან.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'სწრაფი 3-სცენიანი სტარტერი';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'ქმნის მზა საწყის სცენას 2 არჩევანითა და 2 დასასრულით, რომელთა რედაქტირებაც მაშინვე შეგიძლია.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'დაწერე პირველი სცენა';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'ახალი სცენა';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'მზადაა გამოსაქვეყნებლად';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count დაუკავშირებელი არჩევანი';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'დაამატე მინიმუმ 1 დასასრულის სცენა';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'სცენის როლი';
+
+  @override
+  String get interactiveV2RoleStart => 'დასაწყისი';
+
+  @override
+  String get interactiveV2RoleScene => 'სცენა';
+
+  @override
+  String get interactiveV2RoleEnding => 'დასასრული';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'დასასრულის ტიპი';
+
+  @override
+  String get interactiveV2EndingGood => 'კეთილი დასასრული';
+
+  @override
+  String get interactiveV2EndingBad => 'ბნელი დასასრული';
+
+  @override
+  String get interactiveV2EndingSecret => 'საიდუმლო დასასრული';
+
+  @override
+  String get interactiveV2EndingNeutral => 'კლასიკური დასასრული';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'შექმენი და დაწერე მომდევნო სცენა';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'არსებულის დაკავშირება';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'სცენის გახსნა';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'აღმოჩენილია $found/$total დასასრული';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'ნაბიჯი $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'დაუკავშირებელი სცენები';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'მაქსიმუმ 4 არჩევანი თითო სცენაზე';
+
+  @override
+  String get settingsV2SearchHint => 'პარამეტრების ძიება...';
+
+  @override
+  String get settingsV2SectionAccount => 'ანგარიში და პროფილი';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'ენა და კონტენტი';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'გარეგნობა და კითხვა';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'კონფიდენციალურობა, უსაფრთხოება და შეტყობინებები';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'მეხსიერება, დახმარება და სამართლებრივი';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'აპლიკაციის ენა';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'მოწყობილობის ენა (ავტომატური)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'ისტორიების კონტენტის ენა';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'ყველა ენა';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'დაცულია 13–17 წლის ასაკისთვის. ზრდასრულთა (+18) კონტენტი სამუდამოდ დამალულია.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'შეტყობინებების პარამეტრები';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'აირჩიეთ, რომელ შეტყობინებებს მიიღებთ';
+
+  @override
+  String get settingsV2NotifNewChapters => 'ახალი თავები და განახლებები';
+
+  @override
+  String get settingsV2NotifComments => 'კომენტარები და პასუხები';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'პირადი შეტყობინებები';
+
+  @override
+  String get settingsV2NotifBookClubs => 'წიგნის კლუბები';
+
+  @override
+  String get settingsV2NotifFollowers => 'ახალი გამომწერები და მოწონებები';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'პლატფორმის სიახლეები და განახლებები';
+
+  @override
+  String get settingsV2NotifStreak => 'კითხვისა და წერის შეხსენებები';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'კითხვის შრიფტის ნაგულისხმევი ზომა';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'ყოველი ისტორია ახალ სამყაროს ხსნის.';
+
+  @override
+  String get settingsV2CacheTitle => 'მეხსიერება და ქეში';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'ქეშირებული სურათებისა და დროებითი ფაილების გასუფთავება';
+
+  @override
+  String get settingsV2CacheClearBtn => 'ქეშის გასუფთავება';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'ქეში წარმატებით გასუფთავდა.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'ჩემი მონაცემების ჩამოტვირთვა (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'თქვენი პროფილისა და პარამეტრების ექსპორტი JSON ფორმატში';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'თქვენი ანგარიშის მონაცემთა ექსპორტი მზადაა.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'მხარდაჭერის მოთხოვნის ან ხარვეზის შეტყობინების გაგზავნა';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'თემა (მაგ. აუდიოს დაკვრა, ანგარიში)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'დეტალურად აღწერეთ თქვენი პრობლემა ან შემოთავაზება...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'თქვენი მხარდაჭერის მოთხოვნა გაიგზავნა. მალე გიპასუხებთ!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'ძიება 30 ხშირად დასმულ კითხვაში...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'ელფოსტის კოპირება';
+
+  @override
+  String get settingsV2PasswordUpdated => 'თქვენი პაროლი განახლდა.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'მკითხველის მაგიდა';
+
+  @override
+  String get libraryV2ResumeReading => 'კითხვის გაგრძელება';
+
+  @override
+  String get libraryV2ResumeAudio => 'მოსმენის გაგრძელება';
+
+  @override
+  String get libraryV2StatSaved => 'შენახული';
+
+  @override
+  String get libraryV2StatInProgress => 'პროცესში';
+
+  @override
+  String get libraryV2StatCompleted => 'დასრულებული';
+
+  @override
+  String get libraryV2TabSaved => 'შენახული';
+
+  @override
+  String get libraryV2TabHistory => 'ისტორია';
+
+  @override
+  String get libraryV2TabLists => 'სიები';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'ოფლაინ';
+
+  @override
+  String get libraryV2FilterAll => 'ყველა';
+
+  @override
+  String get libraryV2FilterAudio => 'აუდიო';
+
+  @override
+  String get libraryV2FilterInteractive => 'ინტერაქტიული';
+
+  @override
+  String get libraryV2SortRecent => 'ბოლოს წაკითხული';
+
+  @override
+  String get libraryV2SortAdded => 'ბოლოს დამატებული';
+
+  @override
+  String get libraryV2SortTitle => 'სათაური ა–ჰ';
+
+  @override
+  String get libraryV2GroupToday => 'დღეს';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ამ კვირაში';
+
+  @override
+  String get libraryV2GroupEarlier => 'უფრო ადრე';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'ისტორიიდან ამოშლა';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'კითხვის ისტორიის გასუფთავება';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'ეს წაშლის თქვენი კითხვის ისტორიას, თუმცა ბიბლიოთეკაში შენახულ წიგნებს შეინარჩუნებს.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'თქვენს ბიბლიოთეკაში შესაბამისი ისტორიები ვერ მოიძებნა.';
+
+  @override
+  String get libraryV2ResetFilters => 'ფილტრების განულება';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'ჩამოტვირთული თავები';
+
+  @override
+  String get helpV2Badge => 'დახმარების ცენტრი';
+
+  @override
+  String get helpV2Headline => 'როგორ შეგვიძლია დაგეხმაროთ დღეს?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'მოძებნეთ გზამკვლევები, ფუნქციები ან კითხვები...';
+
+  @override
+  String get helpV2CatAll => 'ყველა თემა';
+
+  @override
+  String get helpV2CatReading => 'კითხვა და ბიბლიოთეკა';
+
+  @override
+  String get helpV2CatWriting => 'წერა და სტუდია';
+
+  @override
+  String get helpV2CatAudioInteractive => 'აუდიო და ინტერაქტიული';
+
+  @override
+  String get helpV2CatMonetization => 'მონეტები და გადახდები';
+
+  @override
+  String get helpV2CatAccountSafety => 'ანგარიში და 13–17 უსაფრთხოება';
+
+  @override
+  String get helpV2CatCommunity => 'კლუბები და საზოგადოება';
+
+  @override
+  String get helpV2CatTechnical => 'ტექნიკური და მოდერაცია';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'როგორ მუშაობს ინტერაქტიული განშტოებული ისტორიები?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'სტუდიაში აირჩიეთ ინტერაქტიული ფორმატი, რათა შექმნათ განშტოებული სცენები არჩევანით, ცოცხალი ნაკადის რუკით, სატესტო გადახედვითა და მრავალი დასასრულით (კარგი, ბნელი, საიდუმლო ან კლასიკური).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'რა არის წიგნის კლუბები და როგორ შევუერთდე?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'წიგნის კლუბები მკითხველებს საშუალებას აძლევს ხმა მისცენ კვირის წიგნს, ერთად განიხილონ თავები და თვალყური ადევნონ კლუბის განცხადებებს წიგნის კლუბების მენიუდან.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'როგორ იცავს Codex 13–17 წლის მომხმარებლებს?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 წლის ასაკისთვის ზრდასრულთა (+18) კონტენტი მუდმივად დაბლოკილია, გამომწერებისა და გამოწერების სიები მკაცრად კონფიდენციალურია, ხოლო 18+ ანგარიშებთან პირადი შეტყობინებები დაბლოკილია.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'როგორ მუშაობს მწერლის გამოწერები და თავების ინდივიდუალური ფასები?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'შესაბამის ავტორებს შეუძლიათ ისტორიის პარამეტრებში ჩართონ ფასიანი თავები ჯგუფური გახსნის ფასდაკლებით და მოითხოვონ ყოველთვიური მწერლის გამოწერა მონეტების ინდივიდუალური ფასითა და ადრეული წვდომის უპირატესობებით.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'როგორ ჩავწერო ან ავტვირთო აუდიო თხრობა?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'გახსენით აუდიო სტუდია თავის რედაქტორში ხმაურის გაწმენდითა და ცოცხალი ხმის ტალღით ჩასაწერად, ან ატვირთეთ თქვენი MP3/WAV/M4A ფაილი.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'შეუძლია თუ არა რამდენიმე მწერალს ერთი ისტორიის თანაავტორობა?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'დიახ! მოიწვიეთ თანაავტორები სტუდიის თანაავტორების ჩანართიდან, რათა მოწვეულმა მწერლებმა თავების მონახაზები შექმნან, ხოლო თქვენ შეინარჩუნოთ მფლობელობა და ვერსიების ისტორიის კონტროლი.';
+
+  @override
+  String get liveSupportTitle => 'პირდაპირი მხარდაჭერა';
+
+  @override
+  String get liveSupportSubtitle =>
+      'დაუკავშირდით პირდაპირ შესაბამის სპეციალისტთა გუნდს';
+
+  @override
+  String get liveSupportStartBtn => 'პირდაპირი მხარდაჭერის დაწყება';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'გაქვთ აქტიური პირდაპირი მხარდაჭერის საუბარი';
+
+  @override
+  String get liveSupportOpenChatBtn => 'პირდაპირი ჩატის გახსნა';
+
+  @override
+  String get liveSupportSelectCategory => 'აირჩიეთ მხარდაჭერის კატეგორია';
+
+  @override
+  String get liveSupportCatAccount => 'ანგარიში, შესვლა და უსაფრთხოება';
+
+  @override
+  String get liveSupportCatBilling => 'მონეტები, გამოწერები და გადახდები';
+
+  @override
+  String get liveSupportCatModeration =>
+      'საჩივრები, საავტორო უფლებები (DMCA) და აპელაციები';
+
+  @override
+  String get liveSupportCatTechnical => 'ტექნიკური ხარვეზი და აუდიო სტუდია';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'წიგნის კლუბები, დისკუსიები და სამკერდე ნიშნები';
+
+  @override
+  String get liveSupportCatGeneral => 'ზოგადი კითხვა და შეთავაზება';
+
+  @override
+  String get liveSupportStatusWaiting => 'სპეციალისტის მოლოდინში';
+
+  @override
+  String get liveSupportStatusInProgress => 'აგენტი დაუკავშირდა';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'პასუხი გაცემულია — გელოდებით';
+
+  @override
+  String get liveSupportStatusClosed => 'დახურულია';
+
+  @override
+  String get liveSupportStatusResolved => 'მოგვარებულია';
+
+  @override
+  String get liveSupportMessageHint =>
+      'მიწერეთ თქვენი შეტყობინება მხარდაჭერას...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'ჩატის დასრულება';
+
+  @override
+  String get liveSupportRatePrompt =>
+      'როგორ შეაფასებდით მხარდაჭერის გამოცდილებას?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'ჩემი განაცხადები';
+
+  @override
+  String get liveSupportFaqTab => 'ცოდნის ბაზა';
+
+  @override
+  String get liveSupportEmptyTickets => 'ჯერ არ გაქვთ მხარდაჭერის განაცხადები.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex მართვის სტუდია';
+
+  @override
+  String get adminV2ModOverview => 'მიმოხილვა და მდგომარეობა';
+
+  @override
+  String get adminV2ModLiveSupport => 'პირდაპირი მხარდაჭერის პანელი';
+
+  @override
+  String get adminV2ModModeration => 'ნდობა და მოდერაცია';
+
+  @override
+  String get adminV2ModFinance => 'ფინანსები და მაღაზია';
+
+  @override
+  String get adminV2ModEditorial => 'რედაქცია და დამტკიცებები';
+
+  @override
+  String get adminV2ModCommunity => 'საზოგადოება და კლუბები';
+
+  @override
+  String get adminV2ModUsers => 'მომხმარებლები და ანალიტიკა';
+
+  @override
+  String get adminV2ModSystemRbac => 'სისტემა, როლები და აუდიტი';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'სუპერ ადმინისტრატორი';
+
+  @override
+  String get adminV2RoleSupport => 'მხარდაჭერის სპეციალისტი';
+
+  @override
+  String get adminV2RoleModeration => 'მოდერაციის ადმინისტრატორი';
+
+  @override
+  String get adminV2RoleFinance => 'ფინანსებისა და გადახდების ადმინისტრატორი';
+
+  @override
+  String get adminV2RoleEditorial => 'სარედაქციო ადმინისტრატორი';
+
+  @override
+  String get adminV2RoleCommunity => 'საზოგადოების ადმინისტრატორი';
+
+  @override
+  String get adminV2ClaimTicket => 'განაცხადის აღება';
+
+  @override
+  String get adminV2TransferTicket => 'კატეგორიის გადაცემა';
+
+  @override
+  String get adminV2ResolveTicket => 'მოგვარებულად მონიშვნა';
+
+  @override
+  String get adminV2InspectRequester => 'მომთხოვნის დიაგნოსტიკა';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'შეზღუდული წვდომა: ხილულია მხოლოდ ამ აქტიური განაცხადის დამუშავებისას. ყოველი ნახვა იწერება ჟურნალში.';
+
+  @override
+  String get adminV2WaitingQueue => 'მოლოდინის რიგი';
+
+  @override
+  String get adminV2MyActiveTickets => 'ჩემი აქტიური';
+
+  @override
+  String get adminV2ClosedTickets => 'მოგვარებული / დახურული';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'თანამშრომელთა როლები და მხარდაჭერის კატეგორიები';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'მიანიჭეთ მინიმალური პრივილეგიების როლები, რათა თითოეულმა ადმინისტრატორმა მხოლოდ მისთვის უფლებამოსილი სამუშაო სივრცე ნახოს.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'როლების შენახვა';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'თანამშრომელთა როლები განახლდა და უსაფრთხოების ტოკენები სინქრონიზდა.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'თქვენ არ გაქვთ ამ მოდულზე წვდომის ნებართვა.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'შეჯამებული სტატისტიკის განახლება';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV ექსპორტი';
+
+  @override
+  String get ecoV2WrappedMonthly => 'ყოველთვიური';
+
+  @override
+  String get ecoV2WrappedAnnual => 'წლიური';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'მკითხველის არქეტიპი';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'შუაღამის მფურცლავი';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'თავების მარათონელი';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'სამყაროს არქიტექტორი';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'ალის მცველი';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'ჟანრების მცოდნე';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'ამბების მკვლევარი';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count სრული რომანის ეკვივალენტი';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'მხარდაჭერილი ავტორები';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'მხარი დაუჭირეთ $authors ავტორს $coins Codex Coin-ით';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'გააზიარე და მიიღე +5 ბონუს მონეტა';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Wrapped-ის გაზიარების ბონუსი მიღებულია';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'საყვარელი ავტორი';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'ამბის დნმ';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'წთ';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'სთ';
+
+  @override
+  String get ecoV2LbWeekly => 'ამ კვირაში';
+
+  @override
+  String get ecoV2LbMonthly => 'ამ თვეში';
+
+  @override
+  String get ecoV2LbAllTime => 'ყველა დროის';
+
+  @override
+  String get ecoV2LbTabXp => 'XP და დონე';
+
+  @override
+  String get ecoV2LbTabStreaks => 'საუკეთესო სერიები';
+
+  @override
+  String get ecoV2LbTabPatrons => 'ტოპ მხარდამჭერები';
+
+  @override
+  String get ecoV2LbYourRank => 'შენი ადგილი';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'ყოველ კვირას კვირის ტოპ 10 იღებს ბონუს მონეტებს და 7-დღიან დაფნის ჩარჩოს';
+
+  @override
+  String get ecoV2LbNewBadge => 'ახალი';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'ზრდა და მოტივაცია';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'ყოველდღიური დავალებები';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'აიღე დღის სკივრი (+2 ბონუს მონეტა)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'იკითხე დღეს 10 წუთი';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'დაასრულე დღეს 1 თავი';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'დაწერე 150 სიტყვა ან დატოვე 1 კომენტარი';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'კითხვის სერია';
+
+  @override
+  String get ecoV2WritingStreakTab => 'წერის სერია';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'გამოიყენე უფასო სერიის გაყინვა ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48სთ 2x XP გაძლიერება (15 მონეტა)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'დღიური მიზანი';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'შექმენი მარათონის ღონისძიება';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'პირდაპირი კითხვის სპრინტი';
+
+  @override
+  String get ecoV2ClubSprintStart => 'სპრინტის დაწყება';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'დაფიქსირება (+1 ბონუს მონეტა)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'კლუბის გამოკითხვები';
+
+  @override
+  String get ecoV2ClubPollCreate => 'გამოკითხვის შექმნა';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'თვის წიგნის კენჭისყრა';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'შეეხე სპოილერის სანახავად';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'გასახსნელად შეიყვანეთ ოთახის პაროლი';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'ოთახის პაროლი არასწორია';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'რჩეული ავტორის დაჯილდოება';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'გამოქვეყნება Cody\'s-ში';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'ფოტოებში შენახვა';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'წიგნის ყდის ფონი';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 სთორი';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 არხი';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 კვადრატი';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody-ს დაწინაურება';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'რჩეული';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody-ს გასაჩივრება';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'ავტორის დაჯილდოება';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'გამოწერილები';
+
+  @override
+  String get ecoV2CodysForYouTab => 'შენთვის';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'აუდიო და ხმოვანი შენიშვნები';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'თავების დალაგება';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'გამოქვეყნების დაგეგმვა';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'თანაავტორის შემოსავლის წილი (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'ბონუს ისტორია (PRO / საშვი)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'იხსნება თავზე #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'ურთიერთობების ქსელი';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'რუკის წაშლა';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1-წაკითხვის რეალური ანალიტიკა';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'ძველი მონაცემების სინქრონიზაცია';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'დასრულების მაჩვენებელი';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'საშ. კითხვის დრო';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'წმინდა მონეტების შემოსავალი';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'თავების შენარჩუნება და ფეივოლის ძაბრი';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'ფასიანი მონეტები (70%) და ბონუსი (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'პლატფორმები და კითხვის რეჟიმები';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'პიკური კითხვის საათები (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'საფულის გახსნა';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'ცოცხალი მხარდაჭერის მოთხოვნა იცდის!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'ცოცხალი მხარდაჭერის აგენტი შემოუერთდა';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName ახლა გეხმარებათ თქვენს მოთხოვნაზე.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'ცოცხალი მხარდაჭერის პასუხი';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle =>
+      'ცოცხალი მხარდაჭერის შეტყობინება';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'გადამისამართებული მხარდაჭერის მოთხოვნა';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'დადასტურებული მწერლის ნიშანი დამტკიცდა!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'მწერლის გამოწერები გააქტიურდა!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'გილოცავთ! თქვენი განაცხადი დამტკიცდა და გააქტიურდა.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'განაცხადის განახლება';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'თქვენი განაცხადი ამ ეტაპზე ვერ დამტკიცდა.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 კვირის რეიტინგი #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'გილოცავთ! თქვენ მოიგეთ +$coins ბონუს მონეტა და 7-დღიანი დაფნის ჩარჩო.';
+  }
+
+  @override
+  String get active => 'აქტიური';
+
+  @override
+  String get adminV2CannedChecking =>
+      'ამჟამად ვამოწმებთ თქვენი ანგარიშის დეტალებს.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'შეგიძლიათ გაგვიზიაროთ ეკრანის ანაბეჭდი ან პრობლემის გამეორების ზუსტი ნაბიჯები?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'ჩვენი მხრიდან პრობლემა გამოსწორდა — გთხოვთ განაახლოთ გვერდი და შეამოწმოთ.';
+
+  @override
+  String get adminV2KpiCommunity => 'წიგნის კლუბები და დისკუსიები';
+
+  @override
+  String get adminV2KpiPendingReports => 'მომლოდინე საჩივრები';
+
+  @override
+  String get adminV2KpiTotalUsers => 'სულ მომხმარებლები';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'მომლოდინე ცოცხალი მხარდაჭერა';
+
+  @override
+  String get adultContentLabel => 'სრული წვდომა';
+
+  @override
+  String get audioEqMid => 'საშუალო';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 უკუთვლა';
+
+  @override
+  String get audioV2DefaultMic => 'ნაგულისხმევი მიკროფონი';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'მიკროფონი $n';
+  }
+
+  @override
+  String get audioVolume => 'ხმის დონე';
+
+  @override
+  String get block => 'დაბლოკვა';
+
+  @override
+  String get codexWrappedTitle => 'თქვენი ლიტერატურული წლის შეჯამება';
+
+  @override
+  String get commentV2LoadMoreReplies => 'მეტი პასუხის ჩატვირთვა';
+
+  @override
+  String get contents => 'სარჩევი';
+
+  @override
+  String get currentBalance => 'მიმდინარე ბალანსი';
+
+  @override
+  String get deletedAccount => 'წაშლილი ანგარიში';
+
+  @override
+  String get dismissed => 'საჩივარი უარყოფილია და აუდიტშია აღრიცხული.';
+
+  @override
+  String get followersRequirement => 'მიმდევრები';
+
+  @override
+  String get free => 'უფასო';
+
+  @override
+  String get girisYap => 'შესვლა';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'დაუკავშირდით უშუალოდ კატეგორიის მიხედვით სპეციალიზებულ მხარდაჭერის აგენტებს და თვალი ადევნეთ მოთხოვნებს რეალურ დროში.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Codex-ის დახმარებისა და ცოცხალი მხარდაჭერის ცენტრი';
+
+  @override
+  String get helpCenterLiveBadge => 'ცოცხალი მხარდაჭერა';
+
+  @override
+  String get helpCenterStartLiveBtn => 'ცოცხალი მხარდაჭერის დაწყება';
+
+  @override
+  String get hidePassword => 'პაროლის დამალვა';
+
+  @override
+  String get leaderboardKeepReading =>
+      'განაგრძეთ კითხვა ტოპ 25-ში მოსახვედრად!';
+
+  @override
+  String get libraryV2SavedTab => 'შენახული';
+
+  @override
+  String get liveSupport => 'ცოცხალი მხარდაჭერის ცენტრი';
+
+  @override
+  String get minorFollowListProtectedTitle => 'უსაფრთხო რეჟიმი';
+
+  @override
+  String get myFeedback => 'თქვენი ბოლო შეტყობინებები';
+
+  @override
+  String get noReadingHistory => 'კითხვის ისტორია ჯერ არ არის';
+
+  @override
+  String get optional => 'არასავალდებულო';
+
+  @override
+  String get paid => 'ფასიანი';
+
+  @override
+  String get pending => 'მომლოდინე';
+
+  @override
+  String get profileUnavailable => 'პროფილი მიუწვდომელია';
+
+  @override
+  String get refresh => 'განახლება';
+
+  @override
+  String get resolved => 'საჩივარი გადაწყვეტილია და აუდიტშია აღრიცხული.';
+
+  @override
+  String get retry => 'თავიდან ცდა';
+
+  @override
+  String get showPassword => 'პაროლის ჩვენება';
+
+  @override
+  String get storyRequirement => 'გამოქვეყნებული ისტორიები';
+
+  @override
+  String get topUp => 'ბალანსის შევსება';
+
+  @override
+  String get updatesSubtitle =>
+      'Codex-ის პლატფორმის ოფიციალური განახლებები, ახალი ფუნქციები, გამოშვების ჩანაწერები და საზოგადოების განცხადებები 60 ენაზე.';
+
+  @override
+  String get updatesTitle => 'განახლებები და სიახლეები';
+
+  @override
+  String get viewsRequirement => 'სულ ნახვები';
+
+  @override
+  String get webAddedLabel => 'დამატებულია';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'ისტორია უკვე შეტანილია ამ ენის რედაქტორის არჩევანში.';
+
+  @override
+  String get webAdminAppVersionTab => 'აპის ვერსია და ოპერაციები';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'განაცხადი დამტკიცდა, მომხმარებელს ეცნობა და აუდიტში აღირიცხა.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'განაცხადი უარყოფილია, მომხმარებელს ეცნობა და აუდიტში აღირიცხა.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'ამ ძველ საარქივო ჩანაწერს არ აქვს დაკავშირებული reportId სერვერიდან აღდგენისთვის.';
+
+  @override
+  String get webAdminBanAppealTag => 'ბანის გასაჩივრება';
+
+  @override
+  String get webAdminBanUserBtn => 'მომხმარებლის დაბლოკვა';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'გასაჩივრებული მომხმარებლის დაბლოკვა / შეჩერება';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'გავუშვათ სერვერული migrateBookClubsToChannels? იგივე ID-ის მქონე არსებული კლუბები უსაფრთხოდ გამოტოვებული იქნება.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'მიგრირებული წიგნის კლუბები: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'ძველი წიგნის კლუბების მიგრაცია';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'დაბლოკილია: შეუძლებელია საკუთარი ან პერსონალის/ადმინისტრატორის ანგარიშის წაშლა.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'მონეტების ცვლილება (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'წავშალოთ მოდერაციის არქივის ეს ჩანაწერი?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'სამუდამოდ წავშალოთ ეს საჩივარი (სერვერის აუდიტით)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'წერის მარათონის შექმნა';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'დარწმუნებული ხართ, რომ გსურთ მაღაზიის ამ პაკეტის სამუდამოდ წაშლა?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'გამეორების რიგის ჩანაწერის წაშლა';
+
+  @override
+  String get webAdminEditorPickAdded => 'ისტორია დაემატა რედაქტორის არჩევანში.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'ისტორია წაიშალა რედაქტორის არჩევანიდან.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'რედაქტორის არჩევანის თანმიმდევრობა შენახულია.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'რედაქტორის არჩევანი ენების მიხედვით';
+
+  @override
+  String get webAdminForceUpdateToggle => 'სავალდებულო განახლება (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'რიგის შემოწმება';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'მარათონის შექმნა';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'საკითხავი სიების ჩატვირთვა';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'წერის მარათონის ღონისძიება შეიქმნა ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'მარათონები';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'წიგნის კლუბების მიგრაცია';
+
+  @override
+  String get webAdminModerationNote => 'შენიშვნა';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'არასავალდებულო მოდერაციის შენიშვნა / გაფრთხილების მიზეზი...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'ამ ენისთვის რედაქტორის არჩევანის ისტორიის ID-ები ჯერ არ არის დაყენებული.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'ამ საჩივარში სამიზნე მომხმარებლის UID ვერ მოიძებნა.';
+
+  @override
+  String get webAdminPackageUpdated => 'მონეტების პაკეტი განახლდა.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'ჩასვით დასამატებელი ისტორიის ID...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'გავუშვათ სერვერული callable ფუნქცია migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'პირადი PII მონაცემების მიგრაცია სერვერზე დასრულდა.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'პირადი პროფილის PII მონაცემების მიგრაცია';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push გამეორების რიგი';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'გადახდების დამტკიცება, მაღაზიის გაყიდვებისა და ეკონომიკის შემოწმება';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'მკითხველებისა და მწერლების შემოსული მხარდაჭერის მოთხოვნების აღება და გადაჭრა';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'მთლიანი აღრიცხული შემოსავალი (მაღაზიის გაყიდვები + შენაძენები) მინუს გადახდილი და მომლოდინე გატანები:';
+
+  @override
+  String get webAdminReconciliationTab => 'ფინანსური შეჯერება';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'უარყოფის მიზეზი (არასავალდებულო)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'აპის ვერსია და სავალდებულო განახლების გადამრთველი';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'notification_retry_queue-დან პირდაპირი წაშლა დაბლოკილია Firestore-ის წესებით (სერვერის მიერ მართული რიგი).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'რიგში პირდაპირი ჩაწერა სერვერზე დაბლოკილია; მომხმარებელს გაეგზავნა ახალი push შეტყობინება.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'გამეორების რიგი იმართება სერვერის მიერ (ავტომატურად მუშავდება ყოველ 30 წუთში).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push გამეორების რიგი (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'რიგის ელემენტი ხელახალ მცდელობაზე დაიგეგმა.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'მიგრაციის გაშვება';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'მოძებნეთ ისტორიები სერვერზე სათაურით ან ID-ით...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'საკუთარი ანგარიშის დაბლოკვა შეუძლებელია.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'სერვერული მიგრაციის ფუნქციები (სუპერ ადმინი)';
+
+  @override
+  String get webAdminSuspendDuration => 'შეჩერების ხანგრძლივობა';
+
+  @override
+  String get webAdminSystemLogsTab => 'სისტემის ჟურნალები (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'გადარიცხვის / ქვითრის საცნობარო ნომერი (არასავალდებულო)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'მომხმარებელი სამუდამოდ დაიბლოკა და საჩივარი გადაწყდა.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'მომხმარებელს გაეგზავნა გაფრთხილება და აღირიცხა.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'აპის ვერსიისა და mustUpdate-ის კონფიგურაცია შენახულია.';
+
+  @override
+  String get webAdminWarnUserBtn => 'მომხმარებლის გაფრთხილება';
+
+  @override
+  String get webBlockedProfileDesc => 'ამჟამად ამ პროფილის ნახვა არ შეგიძლიათ.';
+
+  @override
+  String get webCoinStoreTab => 'მონეტების მაღაზია';
+
+  @override
+  String get webDailyViewsTitle => '30-დღიანი შედეგების ტენდენცია';
+
+  @override
+  String get webDeletedAccountDesc => 'ეს Codex ანგარიში აღარ არის აქტიური.';
+
+  @override
+  String get webExploreStoriesCta => 'ისტორიების აღმოჩენა';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'შედით ანგარიშში, რათა ყველა მოწყობილობაზე სინქრონიზდეს თქვენი შენახული ისტორიები, საკითხავი სიები და კითხვის პროგრესი.';
+
+  @override
+  String get webLoadError =>
+      'თქვენი ბიბლიოთეკის ჩატვირთვა ვერ მოხერხდა. გთხოვთ სცადოთ ხელახლა.';
+
+  @override
+  String get webLockedRoomBadge => 'დაკეტილი ოთახი';
+
+  @override
+  String get webNoChaptersYet => 'თავების სტატისტიკა ჯერ არ არის.';
+
+  @override
+  String get webPrivateListNotice =>
+      'ეს საკითხავი სია პირადია ან აღარ არის ხელმისაწვდომი. პირადი სიების სანახავად შედით მფლობელის ანგარიშით.';
+
+  @override
+  String get webResetSearchBtn => 'ძებნის გასუფთავება';
+
+  @override
+  String get webRoomAccessDenied =>
+      'წვდომა აკრძალულია ან ამ კლუბში დაბლოკილი ხართ.';
+
+  @override
+  String get webRoomNotFound => 'ეს ოთახი ვერ მოიძებნა.';
+
+  @override
+  String get webRoomUnlocked => 'ოთახი განიბლოკა!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'პაროლის შემოწმება ვერ მოხერხდა. გთხოვთ სცადოთ ხელახლა.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'ექსკლუზიური გამომწერი მხარდამჭერის ნიშანი კომენტარებსა და კლუბებში.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'მყისიერი წვდომა მხოლოდ გამომწერებისთვის და ადრეული წვდომის თავებზე.';
+
+  @override
+  String get webSubBenefitSupport => 'უშუალოდ დაუჭირეთ მხარი ავტორს';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'წაიკითხეთ ისტორია თქვენი Codex Wrapped-ის გასახსნელად!';
+
+  @override
+  String get writeYourScript => 'დაწერეთ ან ჩასვით თქვენი თავის ტექსტი აქ...';
+
+  @override
+  String get writer => 'დაწერილი';
+
+  @override
+  String get yourRank => 'თქვენი რეიტინგი';
+
+  @override
+  String get getCoins => 'მონეტების მიღება';
+
+  @override
+  String get webAudioPlaybackError => 'აუდიო კლიპის დაკვრა ვერ მოხერხდა.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'აწიეთ თქვენი ციტატა უფრო მაღლა აღმოჩენის ლენტში.';
+
+  @override
+  String get webBoostShort => 'გაძლიერება';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'თქვენი Cody ახლა გაძლიერებულია $duration-ით!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody წაიშალა.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'ისტორიის ავტორი: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'მეტი Cody-ს ჩატვირთვა ვერ მოხერხდა.';
+
+  @override
+  String get webNoCodysInFilter => 'ამ ფილტრს ჯერ არცერთი Cody არ შეესაბამება.';
+
+  @override
+  String get webPauseAudioCody => 'აუდიოს დაპაუზება';
+
+  @override
+  String get webPlayAudioCody => 'აუდიო Cody-ს მოსმენა';
+
+  @override
+  String get webTipShort => 'ჩუქება';
+
+  @override
+  String get worldAddBonusLoreBtn => 'ბონუს ლორის დამატება';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'ექსკლუზიური კულისებსმიღმა ჩანაწერები, ამოჭრილი სცენები ან საიდუმლო ლორი *';
+
+  @override
+  String get worldBonusLoreDeleted => 'ბონუს ლორის ჩანაწერი წაიშალა.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'ავტორის კულისებსმიღმა ჩანაწერები, ამოჭრილი სცენები და სამყაროს საიდუმლო ლორი ხელმისაწვდომია მხოლოდ მწერლის გამომწერებისთვის, Codex PRO წევრებისთვის და Lore Pass-ის მფლობელებისთვის.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'ექსკლუზიური ბონუს ლორი';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass-ის ფასი (5–25 მონეტა)';
+
+  @override
+  String get worldBonusLoreSaved => 'ბონუს ლორის ჩანაწერი შენახულია.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'გამომწერი · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'სათაური *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'თავი $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'პერსონაჟი წაიშალა.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'ბონუს ლორის რედაქტირება';
+
+  @override
+  String get worldHideSpoilerBtn => 'სპოილერის დამალვა';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price მონეტა';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass-ის გახსნა ვერ მოხერხდა.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass გახსნილია! ახლა გაქვთ წვდომა ექსკლუზიურ ლორზე.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'ახალი ბონუს ლორი';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'ბონუს ლორი ჯერ არ არის. გამოაქვეყნეთ კულისებსმიღმა ჩანაწერები გამომწერებისა და Lore Pass-ის მფლობელებისთვის!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'ავტორს ჯერ არ გამოუქვეყნებია ბონუს ლორი.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'თავი $chapter პროგრესი';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'წვდომის განახლება';
+
+  @override
+  String get worldRevealSpoilerBtn => 'სპოილერის ჩვენება';
+
+  @override
+  String get worldSignInToUnlockLore => 'შედით Lore Pass-ის გასახსნელად';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'დატოვეთ 0 ან ცარიელი, რომ ყველა მკითხველს მაშინვე გამოუჩნდეს.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'სპოილერის ფარი · თავი $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass-ის გახსნა ($price მონეტა)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'იხსნება...';
+
+  @override
+  String get foundingAuthorBadge => 'დამოწმებული დამფუძნებელი ავტორი';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'დამფუძნებელი ავტორი #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'დამფუძნებელი ავტორის განაცხადი';
+
+  @override
+  String get foundingAuthorMenuSub => 'პირველი 100 · 0% საკომისიო';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'პირველი 100 ავტორის პროგრამა';
+
+  @override
+  String get foundingAuthorHeroTitle => 'გახდი დამოწმებული დამფუძნებელი ავტორი';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'შეუერთდით Codex-ის პირველ 100 დამოწმებულ ავტორს. შეინახეთ მაღაზიის და საგადასახადო წმინდა შემოსავლის 100% 0% Codex პლატფორმის საკომისიოებით, ისიამოვნეთ ურეკლამო გამოცდილებით და დაიტანეთ დამფუძნებელი ავტორის მუდმივი ბეჭედი თქვენს პროფილზე.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return 'დარჩა $remaining $max-დან';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max დამოწმებულია';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      '100-ვე დამფუძნებელი ავტორის სლოტი შევსებულია';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'გმადლობთ დაინტერესებისთვის. 100-ვე დამფუძნებელი ავტორის ადგილი მოითხოვა.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex პლატფორმის საკომისიო';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'სავალდებულო მაღაზიის (Apple/Google) და კანონიერი გადასახადების შემდეგ, დარჩენილი წმინდა შემოსავლის 100% თქვენია.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'გამოცდილება რეკლამის გარეშე';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'წაიკითხეთ და დაწერეთ მობილურსა და ინტერნეტში სრულიად რეკლამების გარეშე.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'დამოწმებული დამფუძნებელი ბეჭედი (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'გამოირჩევით დანომრილი ოქროს დამფუძნებელი ავტორის სამკერდე ნიშნით თქვენს პროფილზე და ისტორიებზე.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'მიმართეთ, რომ გახდეთ დამფუძნებელი ავტორი (პირველი 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% პლატფორმის საკომისიო მაღაზიის/გადასახადების შემდეგ, ურეკლამო გამოცდილება და დადასტურებული დამფუძნებელი ავტორის სამკერდე ნიშანი.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'ადრე დაწერილი წიგნ(ები) / მოთხრობები *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'ჩამოთვალეთ თქვენი გამოქვეყნებული ან მიმდინარე წიგნების/რომანების სათაურები...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'სოციალური მედიის ანგარიშები *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube ან ვებსაიტის ბმულები (თითო სტრიქონზე ან მძიმით გამოყოფილი)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'პლატფორმები, სადაც თქვენი წიგნები ქვეყნდება *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'სხვა პლატფორმა ან გამომცემლის სახელი (არასავალდებულო)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'ნაბეჭდი წიგნის გაყიდვის ბმული (თუ გამოქვეყნებულია ბეჭდვით)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble და ა.შ.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'მოკლე ავტორის ბიო / შენიშვნა (სურვილისამებრ)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'მოკლედ მოუყევით სარედაქციო ჯგუფს თქვენი წერითი მოგზაურობის შესახებ...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'წარადგინეთ დამფუძნებელი ავტორის განაცხადი';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'განაახლეთ და ხელახლა გაგზავნეთ განაცხადი';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'თქვენი დამფუძნებელი ავტორის განაცხადი მიღებულია! ჩვენი სარედაქციო ჯგუფი განიხილავს და გადაამოწმებს თქვენს დეტალებს.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle =>
+      'განაცხადი განხილვის პროცესშია';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'ჩვენი სარედაქციო გუნდი ამოწმებს თქვენს წიგნებს, სოციალურ ბმულებს და გამოქვეყნების ისტორიას. განხილვის შემდეგ შეგატყობინებთ.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'თქვენ ხართ დადასტურებული დამფუძნებელი ავტორი!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'კეთილი იყოს თქვენი მობრძანება Founding 100-ში (#$num). თქვენი 0% Codex პლატფორმის საკომისიო, რეკლამის გარეშე წვდომა და დამფუძნებელი ავტორის ბეჯი აქტიურია.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle =>
+      'განაცხადი არ არის დამტკიცებული';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'შეგიძლიათ განაახლოთ თქვენი დამადასტურებელი ბმულები და განაახლოთ განაცხადი, სანამ სლოტები ღიაა.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'გთხოვთ, შეიყვანოთ მინიმუმ ერთი წიგნი ან მოთხრობის სათაური.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'გთხოვთ, შეიყვანოთ მინიმუმ ერთი სოციალური მედიის ანგარიში.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'გთხოვთ, აირჩიოთ ან შეიყვანოთ მინიმუმ ერთი საგამომცემლო პლატფორმა.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'გაყიდვების ბმული უნდა დაიწყოს https:// ან http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'დამფუძნებელი ავტორები';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'ამ ფილტრში დამფუძნებელი ავტორის აპლიკაციები არ არის.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'გადამოწმება და დამტკიცება';
+
+  @override
+  String get foundingAuthorAdminReject => 'უარყოფა';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'სტატუსის გაუქმება';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'არჩევითი მიზეზი ნაჩვენებია განმცხადებლისთვის...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'წყარო: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'დამტკიცდეს ეს ავტორი, როგორც დადასტურებული დამფუძნებელი ავტორი? ისინი მიიღებენ მუდმივ სლოტს (100-დან), 0% Codex პლატფორმის საკომისიოს და ურეკლამო წვდომას.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'გააუქმოს დამფუძნებელი ავტორის სტატუსი ამ მომხმარებლისგან და გაათავისუფლოს მისი სლოტი?';
+
+  @override
+  String get walletV3Eyebrow => 'ავტორი ხაზინა და შემოსავალი';
+
+  @override
+  String get walletV3Title => 'ავტორის საფულე';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'დაარსების #$num · 0% პლატფორმის საფასური';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'სტანდარტი · 70% ავტორის წილი';
+
+  @override
+  String get walletV3WithdrawableLabel => 'გასატანი წმინდა ბალანსი';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'მინიმალური გადახდის სამიზნე: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'მზადაა გასაყვანად';
+
+  @override
+  String get walletV3WithdrawCta => 'მოითხოვეთ გადახდა';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'დამფუძნებელი ავტორის უპირატესობა: თქვენ დაზოგეთ $amount Codex პლატფორმის საფასურში!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'სიცოცხლის წმინდა მოგება';
+
+  @override
+  String get walletV3StatPendingEscrow => 'მომლოდინე გადახდა';
+
+  @override
+  String get walletV3StatPaidOut => 'სულ გადახდილი';
+
+  @override
+  String get walletV3StatReaderCoins => 'მკითხველის მონეტის საფულე';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid ფასიანი · $bonus ბონუსი';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'გამჭვირვალე ერთეულის ეკონომიკა';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR მაღაზია: 1 მონეტა = 3,00 ₺ → მაღაზიის შემდგომი/საგადასახადო ბადე 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'გლობალური მაღაზია: 1 მონეტა = \$0,25 → მაღაზიის შემდგომი/საგადასახადო 0,145\$';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'როგორც დამოწმებული დამფუძნებელი ავტორი, Codex იხდის 0% პლატფორმის საფასურს. Apple/Google მაღაზიის სავალდებულო საკომისიოს და კანონით დადგენილი გადასახადების შემდეგ, წმინდა შემოსავლის 100% გადადის თქვენზე.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Apple/Google მაღაზიის სავალდებულო საკომისიოს და კანონით დადგენილი გადასახადების შემდეგ, წმინდა შემოსავლის 70% გადადის ავტორს და 30% ფარავს Codex პლატფორმის საფასურს. 0% დამატებითი გატანის საკომისიო.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'სიცოცხლის განმავლობაში შემოსავლის გაყოფა';
+
+  @override
+  String get walletV3CatSales => 'თავი და ამბავი გაყიდვები';
+
+  @override
+  String get walletV3CatSubs => 'მწერლების ხელმოწერები';
+
+  @override
+  String get walletV3CatTips => 'რჩევები და პატრონაჟი';
+
+  @override
+  String get walletV3CatCoAuthor => 'თანაავტორის აქციები';
+
+  @override
+  String get walletV3CatLegacy => 'წინა v3 ჩაკეტილი ბალანსი';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · გლობალური USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'გადახდის მოთხოვნები';
+
+  @override
+  String get walletV3LedgerTitle => 'გარიგების წიგნი';
+
+  @override
+  String get walletV3FilterAll => 'ყველა';
+
+  @override
+  String get walletV3FilterSales => 'გაყიდვები';
+
+  @override
+  String get walletV3FilterSubs => 'გამოწერები';
+
+  @override
+  String get walletV3FilterTips => 'რჩევები';
+
+  @override
+  String get walletV3FilterPayouts => 'გადახდები';
+
+  @override
+  String get walletV3OriginTr => 'TR აუზი';
+
+  @override
+  String get walletV3OriginUsd => 'გლობალური დოლარი';
+
+  @override
+  String get walletV3OriginBonus => 'ბონუსი';
+
+  @override
+  String get walletV3OriginMixed => 'შერეული';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex საკომისიო';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex საკომისიო ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'მაქს';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise ელფოსტა, PayPal ელფოსტა ან SWIFT / IBAN დეტალები';
+
+  @override
+  String get walletV3CancelRequest => 'მოთხოვნის გაუქმება';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'გადაცემის ნომერი: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'ამ ფილტრს ჯერ არცერთი ფინანსური ტრანზაქცია არ ემთხვევა.';
 }

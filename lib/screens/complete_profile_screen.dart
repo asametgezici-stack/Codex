@@ -9,6 +9,7 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../services/auth_service.dart';
 import '../services/firestore_helper.dart';
+import '../services/founding_author_service.dart';
 import '../services/username_service.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../utils/codex_links.dart';
@@ -34,6 +35,18 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   final _locationController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  // Optional Founding Author (First 100) application controllers
+  final _faBooksController = TextEditingController();
+  final _faSocialsController = TextEditingController();
+  final _faOtherPlatformController = TextEditingController();
+  final _faPrintUrlController = TextEditingController();
+  final Set<String> _faSelectedPlatforms = {};
+  bool _faOtherPlatformSelected = false;
+  bool _foundingQuotaOpen = false;
+  int _foundingRemaining = 0;
+  int _foundingMax = 100;
+  bool _applyFoundingAuthor = false;
 
   bool _isHydrating = true;
   bool _isSaving = false;
@@ -64,6 +77,35 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     _usernameController.addListener(_onUsernameChanged);
     _passwordController.addListener(_onPasswordChanged);
     _hydrateProfile();
+    _loadFoundingAuthorQuota();
+  }
+
+  Future<void> _loadFoundingAuthorQuota() async {
+    try {
+      final quota = await FoundingAuthorService.instance.fetchQuotaFast();
+      if (!mounted) return;
+      setState(() {
+        _foundingMax = quota.maxSlots;
+        _foundingRemaining = quota.remainingSlots;
+        _foundingQuotaOpen = quota.isOpen && quota.remainingSlots > 0;
+      });
+    } catch (_) {
+      // Fail-safe: never block onboarding if quota fetch fails.
+    }
+  }
+
+  List<String> _collectFoundingPlatforms() {
+    final out = <String>[..._faSelectedPlatforms];
+    final custom = _faOtherPlatformController.text
+        .split(RegExp(r'[\r\n,]+'))
+        .map((s) => s.trim())
+        .where((s) => s.length >= 2);
+    for (final c in custom) {
+      if (!out.any((e) => e.toLowerCase() == c.toLowerCase())) {
+        out.add(c);
+      }
+    }
+    return out;
   }
 
   @override
@@ -77,6 +119,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     _locationController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _faBooksController.dispose();
+    _faSocialsController.dispose();
+    _faOtherPlatformController.dispose();
+    _faPrintUrlController.dispose();
     super.dispose();
   }
 
@@ -395,6 +441,34 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       }
     }
 
+    // Validate Founding Author application inputs BEFORE saving if toggled ON
+    final bool shouldApplyFounding =
+        _foundingQuotaOpen && _foundingRemaining > 0 && _applyFoundingAuthor;
+    final String faBooks = _faBooksController.text.trim();
+    final List<String> faSocials =
+        FoundingAuthorService.parseSocialLinks(_faSocialsController.text);
+    final List<String> faPlatforms = _collectFoundingPlatforms();
+    final String faPrintUrl = _faPrintUrlController.text.trim();
+    if (shouldApplyFounding) {
+      if (faBooks.length < 3) {
+        _showSnack(l10n.foundingAuthorValidationBooks);
+        return;
+      }
+      if (faSocials.isEmpty) {
+        _showSnack(l10n.foundingAuthorValidationSocials);
+        return;
+      }
+      if (faPlatforms.isEmpty) {
+        _showSnack(l10n.foundingAuthorValidationPlatforms);
+        return;
+      }
+      if (faPrintUrl.isNotEmpty &&
+          !FoundingAuthorService.isValidHttpUrl(faPrintUrl)) {
+        _showSnack(l10n.foundingAuthorValidationUrl);
+        return;
+      }
+    }
+
     setState(() => _isSaving = true);
     try {
       // 1. Optional password linking (only if user opted in and has a valid email)
@@ -461,6 +535,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       }
 
       // 5. Update user profile doc & mark setup complete
+      final bool? isMinorAccount =
+          bd != null ? _calculateAge(bd) < 18 : null;
       await userRef.set({
         'name': cleanName,
         'name_lowercase': cleanName.toLowerCase(),
@@ -469,6 +545,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         'location': locTrimmed.isEmpty ? FieldValue.delete() : locTrimmed,
         'city': city.isEmpty ? FieldValue.delete() : city,
         'country': country.isEmpty ? FieldValue.delete() : country,
+        if (isMinorAccount != null) 'hideFollowLists': isMinorAccount,
         if (_photoUrl != null && _photoUrl!.isNotEmpty) 'profilePic': _photoUrl,
         'isProfileSetupDone': true,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -496,6 +573,30 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             .httpsCallable('allocateJoinIndex')
             .call();
       } catch (_) {}
+
+      // Best-effort Founding Author onboarding application (never blocks login)
+      if (shouldApplyFounding) {
+        try {
+          final res = await FoundingAuthorService.instance.submitApplication(
+            previousBooks: faBooks,
+            socialLinks: faSocials,
+            publishedPlatforms: faPlatforms,
+            printBookSalesUrl: faPrintUrl,
+            appliedFrom: 'onboarding',
+          );
+          if (mounted) {
+            if (res.success) {
+              _showSnack(l10n.foundingAuthorSubmittedSuccess, isError: false);
+            } else if (res.error == 'SLOTS_FULL') {
+              _showSnack(l10n.foundingAuthorSlotsFullTitle);
+            }
+          }
+        } catch (e) {
+          if (mounted) {
+            _showSnack(l10n.error(e.toString()));
+          }
+        }
+      }
 
       if (mounted) {
         if (widget.onComplete != null) {
@@ -618,50 +719,61 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: t.signalCoral.withValues(alpha: 0.20),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                  color: t.signalCoral.withValues(alpha: 0.45),
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: t.signalCoral.withValues(alpha: 0.20),
+                                  borderRadius: BorderRadius.circular(99),
+                                  border: Border.all(
+                                    color: t.signalCoral.withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.auto_awesome_rounded,
+                                        size: 12, color: Color(0xFFFF8C66)),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        l10n.step2ProgressBadge,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: FolioTypography.mono(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFFFF8C66),
+                                          letterSpacing: 1.0,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.auto_awesome_rounded,
-                                      size: 12, color: Color(0xFFFF8C66)),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    l10n.step2ProgressBadge,
-                                    style: FolioTypography.mono(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFFFF8C66),
-                                      letterSpacing: 1.0,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
-                            TextButton.icon(
-                              onPressed: _isSaving ? null : _switchAccount,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white70,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                              ),
-                              icon: const Icon(Icons.logout_rounded, size: 15),
-                              label: Text(
-                                l10n.step2SwitchAccountBtn,
-                                style: FolioTypography.body(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white70,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: TextButton.icon(
+                                onPressed: _isSaving ? null : _switchAccount,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white70,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                ),
+                                icon: const Icon(Icons.logout_rounded, size: 15),
+                                label: Text(
+                                  l10n.step2SwitchAccountBtn,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FolioTypography.body(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white70,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1290,6 +1402,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             ),
                           ],
 
+                          // Optional Founding Author (First 100) Collapsible Card
+                          if (_foundingQuotaOpen && _foundingRemaining > 0) ...[
+                            const SizedBox(height: 14),
+                            _buildFoundingAuthorOnboardingCard(l10n, t),
+                          ],
+
                           const SizedBox(height: 20),
 
                           FolioTactileButton(
@@ -1353,6 +1471,301 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFoundingAuthorOnboardingCard(
+    AppLocalizations l10n,
+    FolioTokens t,
+  ) {
+    const Color goldAccent = Color(0xFFF59E0B);
+    const Color codexOrange = Color(0xFFF97316);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: _applyFoundingAuthor
+            ? goldAccent.withValues(alpha: 0.08)
+            : t.surfaceElevated.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        border: Border.all(
+          color: _applyFoundingAuthor
+              ? goldAccent.withValues(alpha: 0.65)
+              : goldAccent.withValues(alpha: 0.35),
+          width: _applyFoundingAuthor ? 1.3 : FolioMetrics.hairline,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () =>
+                setState(() => _applyFoundingAuthor = !_applyFoundingAuthor),
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0E1017),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: goldAccent.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.workspace_premium_rounded,
+                      size: 19,
+                      color: goldAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FolioMonoBadge(
+                          label: l10n.foundingAuthorSlotsLeft(
+                            '$_foundingRemaining',
+                            '$_foundingMax',
+                          ),
+                          backgroundColor: const Color(0xFF0E1017),
+                          textColor: const Color(0xFFFDE68A),
+                          borderColor: goldAccent.withValues(alpha: 0.55),
+                          fontSize: 9.5,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2.5,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.foundingAuthorStepToggleTitle,
+                          style: FolioTypography.body(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.foundingAuthorStepToggleSub,
+                          style: FolioTypography.body(
+                            fontSize: 11.5,
+                            color: t.inkSecondary,
+                            height: 1.38,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: _applyFoundingAuthor,
+                    activeTrackColor: codexOrange.withValues(alpha: 0.5),
+                    activeThumbColor: codexOrange,
+                    onChanged: (v) =>
+                        setState(() => _applyFoundingAuthor = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedCrossFade(
+            firstChild: const SizedBox.shrink(),
+            secondChild: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Divider(color: t.borderSubtle, height: 14),
+                  Text(
+                    l10n.foundingAuthorFieldBooksLabel,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    controller: _faBooksController,
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: 2000,
+                    buildCounter: (_,
+                            {required currentLength,
+                            required isFocused,
+                            maxLength}) =>
+                        null,
+                    style: FolioTypography.body(color: t.inkPrimary),
+                    decoration: _inputDecoration(
+                      t: t,
+                      hint: l10n.foundingAuthorFieldBooksHint,
+                      icon: Icons.menu_book_rounded,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.foundingAuthorFieldSocialsLabel,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    controller: _faSocialsController,
+                    minLines: 2,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    buildCounter: (_,
+                            {required currentLength,
+                            required isFocused,
+                            maxLength}) =>
+                        null,
+                    style: FolioTypography.body(color: t.inkPrimary),
+                    decoration: _inputDecoration(
+                      t: t,
+                      hint: l10n.foundingAuthorFieldSocialsHint,
+                      icon: Icons.alternate_email_rounded,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.foundingAuthorFieldPlatformsLabel,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      ...FoundingAuthorService.publishingPlatformChoices
+                          .map((p) {
+                        final selected = _faSelectedPlatforms.contains(p);
+                        return FilterChip(
+                          selected: selected,
+                          showCheckmark: false,
+                          visualDensity: VisualDensity.compact,
+                          label: Text(
+                            p,
+                            style: FolioTypography.body(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: selected ? Colors.white : t.inkPrimary,
+                            ),
+                          ),
+                          selectedColor: codexOrange,
+                          backgroundColor: t.surfaceCard,
+                          side: BorderSide(
+                            color: selected ? codexOrange : t.borderSubtle,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          onSelected: (val) => setState(() {
+                            if (val) {
+                              _faSelectedPlatforms.add(p);
+                            } else {
+                              _faSelectedPlatforms.remove(p);
+                            }
+                          }),
+                        );
+                      }),
+                      FilterChip(
+                        selected: _faOtherPlatformSelected,
+                        showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
+                        label: Text(
+                          l10n.other,
+                          style: FolioTypography.body(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: _faOtherPlatformSelected
+                                ? Colors.white
+                                : t.inkPrimary,
+                          ),
+                        ),
+                        selectedColor: codexOrange,
+                        backgroundColor: t.surfaceCard,
+                        side: BorderSide(
+                          color: _faOtherPlatformSelected
+                              ? codexOrange
+                              : t.borderSubtle,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        onSelected: (val) =>
+                            setState(() => _faOtherPlatformSelected = val),
+                      ),
+                    ],
+                  ),
+                  if (_faOtherPlatformSelected ||
+                      _faOtherPlatformController.text.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _faOtherPlatformController,
+                      maxLength: 160,
+                      buildCounter: (_,
+                              {required currentLength,
+                              required isFocused,
+                              maxLength}) =>
+                          null,
+                      style: FolioTypography.body(color: t.inkPrimary),
+                      decoration: _inputDecoration(
+                        t: t,
+                        hint: l10n.foundingAuthorFieldPlatformsOtherHint,
+                        icon: Icons.public_rounded,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.foundingAuthorFieldPrintUrlLabel,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    controller: _faPrintUrlController,
+                    keyboardType: TextInputType.url,
+                    maxLength: 500,
+                    buildCounter: (_,
+                            {required currentLength,
+                            required isFocused,
+                            maxLength}) =>
+                        null,
+                    style: FolioTypography.body(color: t.inkPrimary),
+                    decoration: _inputDecoration(
+                      t: t,
+                      hint: l10n.foundingAuthorFieldPrintUrlHint,
+                      icon: Icons.shopping_bag_outlined,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            crossFadeState: _applyFoundingAuthor
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 220),
+          ),
+        ],
       ),
     );
   }

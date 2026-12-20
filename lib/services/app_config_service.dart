@@ -7,7 +7,10 @@ class AppConfig {
 
   static String? logoUrl;
   static String latestVersion = '0.0.0';
+  static String latestBuildNumber = '';
   static String? updateUrl;
+  static String? androidUpdateUrl;
+  static String? iosUpdateUrl;
   static bool mustUpdate = false;
   static bool isAppleAuthEnabled = false;
   static bool adsEnabled = true;
@@ -45,9 +48,14 @@ class AppConfig {
     }
     logoUrl = data['logoUrl'];
     if (data['latestVersion'] != null) {
-      latestVersion = data['latestVersion'];
+      latestVersion = data['latestVersion'].toString().trim();
     }
-    updateUrl = data['updateUrl'];
+    if (data['latestBuildNumber'] != null) {
+      latestBuildNumber = data['latestBuildNumber'].toString().trim();
+    }
+    updateUrl = data['updateUrl']?.toString().trim();
+    androidUpdateUrl = data['androidUpdateUrl']?.toString().trim();
+    iosUpdateUrl = data['iosUpdateUrl']?.toString().trim();
     if (data['mustUpdate'] != null) {
       mustUpdate = data['mustUpdate'] ?? false;
     }

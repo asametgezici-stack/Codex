@@ -10,6 +10,8 @@ interface Props {
   coAuthorIds?: string[];
   initialWorldMapUrl?: string;
   mainCharacters?: string[];
+  initialReaderChapterProgress?: number;
+  onMapUrlChanged?: (url: string) => void;
 }
 
 export function StoryWorldEditor({
@@ -19,6 +21,8 @@ export function StoryWorldEditor({
   coAuthorIds = [],
   initialWorldMapUrl = "",
   mainCharacters = [],
+  initialReaderChapterProgress,
+  onMapUrlChanged,
 }: Props) {
   return (
     <StoryWorldWorkspace
@@ -28,6 +32,8 @@ export function StoryWorldEditor({
       coAuthorIds={coAuthorIds}
       initialWorldMapUrl={initialWorldMapUrl}
       mainCharacters={mainCharacters}
+      initialReaderChapterProgress={initialReaderChapterProgress}
+      onMapUrlChanged={onMapUrlChanged}
       mode="editor"
     />
   );

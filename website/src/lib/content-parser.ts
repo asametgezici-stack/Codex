@@ -13,11 +13,7 @@ export function extractCleanChapterText(raw: unknown): string {
   if (!str) return "";
 
   const looksLikeEditorJson =
-    str.startsWith("{") ||
-    str.startsWith("[") ||
-    str.includes('"document"') ||
-    str.includes('"delta"') ||
-    str.includes('"insert"');
+    str.startsWith("{") || str.startsWith("[");
 
   if (looksLikeEditorJson) {
     const parseAttempts = [

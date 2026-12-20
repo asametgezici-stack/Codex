@@ -30,6 +30,7 @@ class StoryDetailHeader extends StatefulWidget {
   final List<String>? coAuthorIds;
   final Map<String, String>? coAuthorColors;
   final VoidCallback onAddToList;
+  final VoidCallback? onReport;
   final VoidCallback onAuthorTap;
   final VoidCallback? onGift;
   final VoidCallback? onShareToChannel;
@@ -57,6 +58,7 @@ class StoryDetailHeader extends StatefulWidget {
     this.coAuthorIds,
     this.coAuthorColors,
     required this.onAddToList,
+    this.onReport,
     required this.onAuthorTap,
     this.onGift,
     this.onShareToChannel,
@@ -71,26 +73,48 @@ class StoryDetailHeader extends StatefulWidget {
 }
 
 class _StoryDetailHeaderState extends State<StoryDetailHeader> {
-  late Future<DocumentSnapshot> _authorFuture;
+  late Future<DocumentSnapshot?> _authorFuture;
+  Stream<DocumentSnapshot>? _followStream;
   bool _isFollowLoading = false;
+
+  Future<DocumentSnapshot?> _fetchAuthorDoc() async {
+    if (widget.authorId.isEmpty || FirebaseAuth.instance.currentUser == null) {
+      return null;
+    }
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.authorId)
+        .get();
+  }
+
+  Stream<DocumentSnapshot>? _buildFollowStream() {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    if (currentUserId == null ||
+        widget.authorId.isEmpty ||
+        currentUserId == widget.authorId) {
+      return null;
+    }
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(currentUserId)
+        .collection('following')
+        .doc(widget.authorId)
+        .snapshots();
+  }
 
   @override
   void initState() {
     super.initState();
-    _authorFuture = FirebaseFirestore.instance
-        .collection('users')
-        .doc(widget.authorId)
-        .get();
+    _authorFuture = _fetchAuthorDoc();
+    _followStream = _buildFollowStream();
   }
 
   @override
   void didUpdateWidget(StoryDetailHeader oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.authorId != widget.authorId) {
-      _authorFuture = FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.authorId)
-          .get();
+      _authorFuture = _fetchAuthorDoc();
+      _followStream = _buildFollowStream();
     }
   }
 
@@ -113,8 +137,10 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
           transaction.delete(followerRef);
           transaction.update(
               currentUserRef, {'stats.following': FieldValue.increment(-1)});
-          transaction
-              .update(targetUserRef, {'followerCount': FieldValue.increment(-1)});
+          transaction.update(targetUserRef, {
+            'followerCount': FieldValue.increment(-1),
+            'stats.followers': FieldValue.increment(-1),
+          });
         } else {
           transaction
               .set(followRef, {'createdAt': FieldValue.serverTimestamp()});
@@ -122,8 +148,10 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
               .set(followerRef, {'createdAt': FieldValue.serverTimestamp()});
           transaction.update(
               currentUserRef, {'stats.following': FieldValue.increment(1)});
-          transaction
-              .update(targetUserRef, {'followerCount': FieldValue.increment(1)});
+          transaction.update(targetUserRef, {
+            'followerCount': FieldValue.increment(1),
+            'stats.followers': FieldValue.increment(1),
+          });
         }
       });
     } catch (e) {
@@ -162,6 +190,18 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
         ),
       ),
       actions: [
+        if (widget.onReport != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: FolioIconButton(
+              icon: Icons.flag_outlined,
+              tooltip: l10n.reportPost,
+              onPressed: widget.onReport!,
+              size: 38,
+              backgroundColor: t.surfaceCard,
+              iconColor: t.statusDanger,
+            ),
+          ),
         if (widget.onGift != null)
           Padding(
             padding: const EdgeInsets.only(right: 4),
@@ -432,7 +472,7 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          FutureBuilder<DocumentSnapshot>(
+                          FutureBuilder<DocumentSnapshot?>(
                             future: _authorFuture,
                             builder: (context, snap) {
                               final userData =
@@ -511,12 +551,7 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                               widget.authorId.isNotEmpty) ...[
                             const SizedBox(width: 8),
                             StreamBuilder<DocumentSnapshot>(
-                              stream: FirebaseFirestore.instance
-                                  .collection('users')
-                                  .doc(currentUserId)
-                                  .collection('following')
-                                  .doc(widget.authorId)
-                                  .snapshots(),
+                              stream: _followStream,
                               builder: (context, followSnap) {
                                 final bool isFollowing =
                                     followSnap.hasData && followSnap.data!.exists;
@@ -569,8 +604,8 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                                         const SizedBox(width: 4),
                                         Text(
                                           isFollowing
-                                              ? l10n.followingStatus.toUpperCase()
-                                              : l10n.followAction.toUpperCase(),
+                                              ? folioUpper(context, l10n.followingStatus)
+                                              : folioUpper(context, l10n.followAction),
                                           style: FolioTypography.mono(
                                             fontSize: 9.5,
                                             color: isFollowing

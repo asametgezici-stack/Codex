@@ -18,6 +18,7 @@ class AudioPlayerState {
   final String? authorName;
   final String? storyId;
   final String? chapterId;
+  final int? chapterIndex;
   final String? authorId;
   final String? chapterContent;
   final bool isPlaying;
@@ -36,6 +37,7 @@ class AudioPlayerState {
     this.authorName,
     this.storyId,
     this.chapterId,
+    this.chapterIndex,
     this.authorId,
     this.chapterContent,
     this.isPlaying = false,
@@ -55,6 +57,7 @@ class AudioPlayerState {
     String? authorName,
     String? storyId,
     String? chapterId,
+    int? chapterIndex,
     String? authorId,
     String? chapterContent,
     bool? isPlaying,
@@ -73,6 +76,7 @@ class AudioPlayerState {
       authorName: authorName ?? this.authorName,
       storyId: storyId ?? this.storyId,
       chapterId: chapterId ?? this.chapterId,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
       authorId: authorId ?? this.authorId,
       chapterContent: chapterContent ?? this.chapterContent,
       isPlaying: isPlaying ?? this.isPlaying,
@@ -190,6 +194,7 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
     required Narration narration,
     required String storyId,
     required String chapterId,
+    int? chapterIndex,
     required String authorId,
     required String chapterContent,
     required String storyTitle,
@@ -213,6 +218,7 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
         currentNarration: narration,
         storyId: storyId,
         chapterId: chapterId,
+        chapterIndex: chapterIndex ?? state.chapterIndex,
         authorId: authorId,
         chapterContent: chapterContent,
         storyTitle: storyTitle,
@@ -359,12 +365,17 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
       await docRef.set({
         'storyId': state.storyId,
         'lastChapterId': state.chapterId,
+        if (state.chapterIndex != null) 'lastChapterIndex': state.chapterIndex,
         'lastChapterTitle': state.chapterTitle,
+        'readChapters': FieldValue.arrayUnion([state.chapterId]),
+        'hasAudio': true,
         'lastAudioPositionMs': isCompleted ? 0 : currentPos.inMilliseconds,
         'lastReadAt': FieldValue.serverTimestamp(),
         'isAudioLast': !isCompleted,
         'title': state.storyTitle,
         'coverUrl': state.coverUrl,
+        if (state.authorName != null && state.authorName!.isNotEmpty)
+          'authorName': state.authorName,
       }, SetOptions(merge: true));
 
       _lastSavedPosition = currentPos;

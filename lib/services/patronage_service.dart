@@ -81,7 +81,7 @@ class PatronageService {
     if (user == null) return false;
 
     try {
-      final response = await FirebaseFunctions.instance
+      final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('becomePatron')
           .call({
         'storyId': storyId,

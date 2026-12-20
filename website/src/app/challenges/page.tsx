@@ -89,9 +89,11 @@ export default function ChallengesPage() {
     authorsDiscovered: 0,
   });
   const [writingDays, setWritingDays] = useState<WritingDayDoc[]>([]);
+  const [readingDays, setReadingDays] = useState<Array<{ date: string; minutes: number }>>([]);
   const [events, setEvents] = useState<MarathonEvent[]>([]);
   const [leaders, setLeaders] = useState<Array<{ uid: string; name: string; words: number }>>([]);
   const [statusMsg, setStatusMsg] = useState("");
+  const [busyFrame, setBusyFrame] = useState<string | null>(null);
   const currentYear = new Date().getFullYear();
 
   const reloadAll = useCallback(
@@ -170,7 +172,7 @@ export default function ChallengesPage() {
           getDocs(
             query(collection(db, "users", uid, "challenges"), where("year", "==", currentYear))
           ),
-          getDocs(collection(db, "users", uid, "library")),
+          getDocs(query(collection(db, "users", uid, "library"), limit(100))),
           getDoc(doc(db, "users", uid)),
         ]);
 
@@ -227,10 +229,10 @@ export default function ChallengesPage() {
           }
         }
 
-        // Resolve authorId & category for up to 40 read stories lacking cached fields
-        if (missingMetaStoryIds.length > 0) {
+        // Resolve authorId & category for at most 12 stories ONLY if denormalized stats/fields are missing
+        if (missingMetaStoryIds.length > 0 && genreSet.size === 0) {
           await Promise.all(
-            missingMetaStoryIds.slice(0, 40).map(async (sid) => {
+            missingMetaStoryIds.slice(0, 12).map(async (sid) => {
               try {
                 const sSnap = await getDoc(doc(db, "stories", sid));
                 if (!sSnap.exists()) return;
@@ -261,9 +263,9 @@ export default function ChallengesPage() {
         });
       } catch {}
 
-      // 4. Writing streak heatmap days
+      // 4. Writing streak heatmap days (112 days = 16 weeks rendered; saves 253 reads/visit!)
       const heatmapStart = new Date();
-      heatmapStart.setDate(heatmapStart.getDate() - 365);
+      heatmapStart.setDate(heatmapStart.getDate() - 118);
       const heatmapStartKey = `${heatmapStart.getFullYear()}-${String(heatmapStart.getMonth() + 1).padStart(2, "0")}-${String(heatmapStart.getDate()).padStart(2, "0")}`;
       getDocs(
         query(
@@ -278,6 +280,25 @@ export default function ChallengesPage() {
               date: String(d.data().date || d.id),
               words: Number(d.data().words || 0),
               rescued: d.data().rescued === true,
+            }))
+          )
+        )
+        .catch(() => {});
+
+      // 5. Real reading_days 16-week heatmap (bounded query, billing-safe!)
+      getDocs(
+        query(
+          collection(db, "users", uid, "reading_days"),
+          where("date", ">=", heatmapStartKey),
+          orderBy("date"),
+          limit(120)
+        )
+      )
+        .then((snap) =>
+          setReadingDays(
+            snap.docs.map((d) => ({
+              date: String(d.data().date || d.id),
+              minutes: Number(d.data().minutes || d.data().chapters || 1),
             }))
           )
         )
@@ -337,8 +358,61 @@ export default function ChallengesPage() {
       payload.startDate = new Date().toISOString();
     }
     await setDoc(doc(db, "users", user.uid, "challenges", id), payload, { merge: true });
+    // Optimistic local state update (eliminates 400+ Firestore reads on every +/- click!)
+    setChallenges((prev) => {
+      const idx = prev.findIndex((c) => c.type === typeKey);
+      const nextItem = {
+        id,
+        type: typeKey,
+        target,
+        current: cur,
+        year: currentYear,
+        isCompleted: cur >= target,
+      };
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = { ...copy[idx], ...nextItem };
+        return copy;
+      }
+      return [...prev, nextItem];
+    });
     setStatusMsg(t("webGoalUpdated", "Goal updated."));
-    await reloadAll(user.uid);
+  };
+
+  const claimDailyQuestChest = async () => {
+    if (!user) return;
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    try {
+      const fn = httpsCallable(functions, "claimGrowthReward");
+      const res = (await fn({ kind: "daily_quest_chest", periodKey: todayKey, dateKey: todayKey })) as {
+        data?: { alreadyClaimed?: boolean; bonusCoinsAwarded?: number };
+      };
+      if (res.data?.alreadyClaimed) {
+        setStatusMsg(t("ecoV2WrappedShareBonusClaimed", "Already claimed today!"));
+      } else {
+        setStatusMsg(`+${res.data?.bonusCoinsAwarded || 2} Bonus Coins + 50 XP!`);
+      }
+    } catch (err: unknown) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const buyDoubleXpBoost = async () => {
+    if (!user) return;
+    try {
+      const fn = httpsCallable(functions, "purchaseGrowthItem");
+      const res = (await fn({ itemType: "double_xp_48h" })) as {
+        data?: { success?: boolean; error?: string };
+      };
+      if (res.data?.success) {
+        setStatusMsg("48h 2x XP Boost activated!");
+      } else {
+        setStatusMsg(t("webStreakRescueMinCoins", "Insufficient Codex Coins (15 Coins required)."));
+      }
+    } catch (err: unknown) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const rescueStreak = async () => {
@@ -433,7 +507,7 @@ export default function ChallengesPage() {
           <p className="text-sm text-ink-secondary">
             {t("webChallengesLoginDesc", "Log in to manage your personal reading goals and writing streak.")}
           </p>
-          <Link href="/login?next=%2Fchallenges" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/login?next=%2Fchallenges" className="folio-btn folio-btn-coral">
             {t("login", "Log In")}
           </Link>
         </div>
@@ -518,22 +592,30 @@ export default function ChallengesPage() {
         </div>
       ) : tab === "streak" ? (
         (() => {
-          const currentStreak = Number(stats.streak || 0);
-          const maxStreak = Number(stats.max_streak || 0);
+          const rawProfile = (profile || {}) as Record<string, unknown>;
+          const streaksObj = (rawProfile.streaks as Record<string, Record<string, unknown>> | undefined) || {};
+          const wStreakObj = streaksObj.writing || {};
+          const currentStreak = Number(wStreakObj.current ?? stats.streak ?? 0);
+          const maxStreak = Math.max(currentStreak, Number(wStreakObj.max ?? stats.max_streak ?? 0));
           const totalWords = Number(stats.written_words || 0);
           const dailyGoal = Number(stats.daily_goal || 200);
           const hasStreak = currentStreak > 0;
           const now = new Date();
           const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
           const lastWriteDate = String(
-            (profile?.stats as Record<string, unknown> | undefined)?.last_write_date || ""
+            wStreakObj.lastDate ||
+              (profile?.stats as Record<string, unknown> | undefined)?.last_write_date ||
+              ""
           );
           const isActiveToday = lastWriteDate === todayKey;
           const wordsByDay = new Map(writingDays.map((d) => [d.date, d.words]));
 
+          // Snap heatmap start cleanly to Monday so weekday labels align 100%!
           const weeks = 16;
-          const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          startDate.setDate(startDate.getDate() - (weeks * 7 - 1));
+          const mondayOffset = (now.getDay() + 6) % 7;
+          const currentMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
+          const startDate = new Date(currentMonday);
+          startDate.setDate(startDate.getDate() - (weeks - 1) * 7);
           const dayLabels = [
             t("webDayMonShort", "Mo"),
             "",
@@ -677,8 +759,153 @@ export default function ChallengesPage() {
                 </div>
               </div>
 
-              {/* Rescue Card */}
-              {!isActiveToday && (
+              {/* Daily Quests & 2x XP Booster Card */}
+              <div className="rounded-[20px] border border-coral/35 bg-[#0E1017] text-[#FAF7F2] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="folio-mono text-xs font-bold uppercase text-coral">
+                    {t("ecoV2DailyQuestsTitle", "Daily Quests")}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={claimDailyQuestChest}
+                      className="rounded-[10px] bg-coral px-3 py-1.5 text-xs font-bold text-white cursor-pointer hover:opacity-90"
+                    >
+                      {t("ecoV2DailyQuestChestBtn", "Claim Daily Chest (+2 Bonus Coins)")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={buyDoubleXpBoost}
+                      className="rounded-[10px] border border-white/15 bg-white/8 px-3 py-1.5 text-xs font-bold text-[#FAF7F2] cursor-pointer hover:border-coral"
+                    >
+                      {t("ecoV2DoubleXpBoostBtn", "48h 2x XP Boost (15 Coins)")}
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#B2B7C4]">
+                  <div className="rounded-[10px] bg-white/5 px-3 py-2">📖 {t("ecoV2DailyQuestRead10", "Read for 10 minutes today")}</div>
+                  <div className="rounded-[10px] bg-white/5 px-3 py-2">✨ {t("ecoV2DailyQuestChapter1", "Finish 1 chapter today")}</div>
+                  <div className="rounded-[10px] bg-white/5 px-3 py-2">✍️ {t("ecoV2DailyQuestWriteOrComment", "Write 150 words or post 1 comment")}</div>
+                </div>
+              </div>
+
+              {/* Real Reading Activity Heatmap + Collectible Profile Frames */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="folio-bento p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="folio-display text-sm font-bold">
+                      {t("ecoV2ReadingStreakTab", "Reading Activity")}
+                    </h3>
+                    <span className="folio-badge folio-mono text-[10px]">
+                      {readingDays.length} d
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Array.from({ length: 56 }).map((_, idx) => {
+                      const d = new Date();
+                      d.setDate(d.getDate() - (55 - idx));
+                      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                      const entry = readingDays.find((r) => r.date === k);
+                      const mins = entry?.minutes || 0;
+                      return (
+                        <div
+                          key={k}
+                          title={`${k}: ${mins} min`}
+                          className={`h-3.5 w-3.5 rounded-[3px] border border-border-subtle/50 ${
+                            mins <= 0
+                              ? "bg-elevated"
+                              : mins < 10
+                                ? "bg-[#F97316]/35"
+                                : mins < 25
+                                  ? "bg-[#F97316]/70"
+                                  : "bg-[#F97316]"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="folio-bento p-5 space-y-3">
+                  <h3 className="folio-display text-sm font-bold">
+                    ✨ Codex Frames
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: "amber_ember", label: "Amber Ember", hex: "#F97316", price: 20 },
+                      { id: "gold_laurel", label: "Gold Laurel", hex: "#D4AF37", price: 20 },
+                      { id: "petrol_ink", label: "Petrol Ink", hex: "#3FA7B8", price: 20 },
+                      { id: "ivory_quill", label: "Ivory Quill", hex: "#FAF7F2", price: 20 },
+                    ].map((frame) => {
+                      const pRec = (profile || {}) as unknown as Record<string, unknown>;
+                      const owned = Array.isArray(pRec.ownedFrames)
+                        ? (pRec.ownedFrames as string[]).includes(frame.id)
+                        : false;
+                      const equipped = pRec.activeProfileFrame === frame.id;
+                      return (
+                        <button
+                          key={frame.id}
+                          type="button"
+                          disabled={busyFrame === frame.id || !user}
+                          onClick={async () => {
+                            if (!user) return;
+                            setBusyFrame(frame.id);
+                            try {
+                              if (owned) {
+                                await setDoc(
+                                  doc(db, "users", user.uid),
+                                  { activeProfileFrame: frame.id },
+                                  { merge: true }
+                                );
+                                setStatusMsg(`✓ ${frame.label}`);
+                              } else {
+                                const fn = httpsCallable(functions, "purchaseGrowthItem");
+                                const res = (await fn({
+                                  itemType: "profile_frame",
+                                  frameId: frame.id,
+                                })) as { data?: { success?: boolean } };
+                                if (res.data?.success) {
+                                  await setDoc(
+                                    doc(db, "users", user.uid),
+                                    { activeProfileFrame: frame.id },
+                                    { merge: true }
+                                  );
+                                  setStatusMsg(`✓ ${frame.label}`);
+                                } else {
+                                  setStatusMsg(t("insufficientCoins", "Insufficient Coins"));
+                                }
+                              }
+                            } catch {
+                              setStatusMsg(t("webRequestSendFailed", "Action failed"));
+                            } finally {
+                              setBusyFrame(null);
+                            }
+                          }}
+                          className={`rounded-[12px] border p-2.5 text-left flex items-center gap-2.5 cursor-pointer transition-colors ${
+                            equipped
+                              ? "border-coral bg-[var(--signal-coral)]/12"
+                              : "border-border-subtle bg-elevated/60 hover:border-coral/50"
+                          }`}
+                        >
+                          <span
+                            className="h-6 w-6 rounded-full shrink-0 border-2"
+                            style={{ borderColor: frame.hex }}
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold truncate">{frame.label}</div>
+                            <div className="folio-mono text-[10px] text-ink-muted">
+                              {equipped ? "✓" : owned ? t("apply", "Apply") : `${frame.price} C`}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Rescue Card (ONLY shown when user actually has an active streak > 0!) */}
+              {!isActiveToday && currentStreak > 0 && (
                 <div className="folio-bento !border-coral/35 !bg-coral/10 p-5 flex flex-wrap items-center gap-4">
                   <span className="text-[28px]">⚡</span>
                   <div className="flex-1 min-w-[200px]">
@@ -764,7 +991,7 @@ export default function ChallengesPage() {
                             : t("webJoinMarathon", "Join Marathon")}
                         </button>
                       ) : (
-                        <Link href="/login?next=%2Fchallenges" className="folio-btn folio-btn-coral">
+                        <Link prefetch={false} href="/login?next=%2Fchallenges" className="folio-btn folio-btn-coral">
                           {t("login", "Log in to Join")}
                         </Link>
                       )}
@@ -788,6 +1015,7 @@ export default function ChallengesPage() {
                     const isMe = user?.uid === l.uid;
                     return (
                       <Link
+                        prefetch={false}
                         key={l.uid}
                         href={`/user/${l.uid}`}
                         className={`flex items-center gap-3 rounded-[12px] border px-3 py-2.5 transition-colors ${

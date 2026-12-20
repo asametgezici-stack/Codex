@@ -2,16 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:intl/intl.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../services/notification_service.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../../widgets/mobile/folio_bento.dart';
 import '../../screens/public_profile_screen.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../screens/reading_screen.dart';
 import '../../screens/discussion_detail_screen.dart';
 import '../../screens/coin_store_screen.dart';
+import '../../screens/announcements_screen.dart';
+import '../../screens/wallet_screen.dart';
+import '../../screens/help_support_screen.dart';
+import '../../screens/live_support_chat_screen.dart';
+import '../../screens/book_club_screen.dart';
 
 class NotificationTile extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -46,7 +53,7 @@ class NotificationTile extends StatelessWidget {
         ? (data['senderName'] ?? l10n.codexTeam)
         : (data['senderName'] ?? l10n.anonymousLabel);
     final Timestamp? timestamp = data['timestamp'] as Timestamp?;
-    final String timeStr = _formatTimestamp(timestamp, l10n);
+    final String timeStr = _formatTimestamp(context, timestamp, l10n);
 
     return Dismissible(
       key: Key(docId),
@@ -331,27 +338,13 @@ class NotificationTile extends StatelessWidget {
   }
 
   String? _getRelatedUserId() {
-    // For gifts/follows, the sender is the related user we want to visit?
-    // No, relatedId usually points to Story or Post.
-    // But we have 'senderName' and maybe we can find senderId?
-    // NotificationService does not explicitly store senderId in a consistent field named 'senderId'.
-    // But 'follow' type uses targetUserId (me) and relatedId (follower).
-    // 'gift' uses relatedId (storyId).
-    // However, we need the SENDER ID to go to their profile.
-    // If 'follow', relatedId is the follower ID.
-    // If 'gift', relatedId is StoryId. We might not have SenderId!
-    // WAIT. NotificationService.sendInAppNotification:
-    // 'relatedId': relatedId.
-    // For Follow: toggleFollow calls sendInAppNotification...
-    // We need to check call sites.
-    // PublicProfileScreen: relatedId: currentUser.uid (The follower). Correct.
-    // StoryDetailScreen (Gift): relatedId: widget.storyId.
-    // So for Gift, we CANNOT go to Sender Profile easily unless we stored SenderId.
-    // But NotificationService data map can carry it.
-    // Current implementation of 'gift' notification likely doesn't have senderId in relatedId.
-    // Use 'senderName' to search? No.
-    // If we can't navigate to sender profile for Gift, we fallback to Story?
-    return data['relatedId'];
+    final senderId = (data['senderId'] ?? '').toString().trim();
+    if (senderId.isNotEmpty) return senderId;
+    if (data['type'] == 'follow') {
+      final rel = (data['relatedId'] ?? '').toString().trim();
+      if (rel.isNotEmpty) return rel;
+    }
+    return null;
   }
 
   String _getNotificationDescription(
@@ -509,64 +502,93 @@ class NotificationTile extends StatelessWidget {
     }
   }
 
-  String _formatTimestamp(Timestamp? timestamp, AppLocalizations l10n) {
+  String _formatTimestamp(
+      BuildContext context, Timestamp? timestamp, AppLocalizations l10n) {
     if (timestamp == null) return "";
     final date = timestamp.toDate();
     final now = DateTime.now();
     final diff = now.difference(date);
+    final locale = Localizations.localeOf(context).languageCode;
 
-    if (diff.inDays > 7) {
-      return DateFormat('dd MMM').format(date);
-    } else if (diff.inDays >= 1) {
-      return "${diff.inDays}d";
-    } else if (diff.inHours >= 1) {
-      return "${diff.inHours}h";
-    } else if (diff.inMinutes >= 1) {
-      return "${diff.inMinutes}m";
+    if (diff.inSeconds < 60) {
+      return l10n.timeJustNow;
+    } else if (diff.inDays > 7) {
+      return DateFormat.MMMd(locale).format(date);
     } else {
-      return l10n.timeJustNow; // "Just now" or "Now"
+      return timeago.format(date, locale: locale);
     }
   }
 
   void _handleTap(BuildContext context, String type) async {
-    await NotificationService.markAsRead(docId);
+    if (!docId.startsWith('cached_')) {
+      await NotificationService.markAsRead(docId);
+    }
     if (!context.mounted) return;
 
-    final String? relatedId = data['relatedId'];
+    final String? relatedId = data['relatedId']?.toString();
+    final String? storyId = (data['storyId'] ?? '').toString().trim().isNotEmpty
+        ? data['storyId'].toString().trim()
+        : null;
+    final String? postId = (data['postId'] ?? '').toString().trim().isNotEmpty
+        ? data['postId'].toString().trim()
+        : null;
+    final String? teaserId = (data['teaserId'] ??
+            (data['extra'] is Map ? (data['extra'] as Map)['teaserId'] : null))
+        ?.toString()
+        .trim();
 
     switch (type) {
       case 'follow':
-        _navigateToProfile(context, relatedId);
+        _navigateToProfile(context, _getRelatedUserId() ?? relatedId);
         break;
       case 'gift':
+      case 'gift_chapter':
       case 'new_story':
-        _navigateToStoryDetail(context, relatedId);
+      case 'story_like':
+      case 'library_add':
+        _navigateToStoryDetail(context, storyId ?? relatedId);
         break;
       case 'like':
       case 'heart':
-      case 'story_like':
-        // If post interaction (discussion)
-        if (relatedId != null && (data['chapterId'] == null)) {
+        if (teaserId != null && teaserId.isNotEmpty) {
+          if (storyId != null && storyId.isNotEmpty) {
+            _navigateToStoryDetail(context, storyId);
+          } else {
+            _showSystemMessageDialog(context);
+          }
+        } else if (data['chapterId'] != null) {
+          _navigateToReadingScreen(context, data);
+        } else if (postId != null) {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => DiscussionDetailScreen(postId: postId)));
+        } else if (storyId != null) {
+          _navigateToStoryDetail(context, storyId);
+        } else if (relatedId != null) {
           Navigator.push(
               context,
               MaterialPageRoute(
                   builder: (_) => DiscussionDetailScreen(postId: relatedId)));
-        } else if (data['chapterId'] != null) {
-          _navigateToReadingScreen(context, data);
-        } else {
-          _navigateToStoryDetail(context, relatedId);
         }
         break;
       case 'comment':
       case 'social_reply':
       case 'like_comment':
-        if (relatedId != null) {
+        if (data['chapterId'] != null) {
+          _navigateToReadingScreen(context, data, openComments: true);
+        } else if (teaserId != null && teaserId.isNotEmpty) {
+          if (storyId != null && storyId.isNotEmpty) {
+            _navigateToStoryDetail(context, storyId);
+          } else {
+            _showSystemMessageDialog(context);
+          }
+        } else if (postId != null || relatedId != null) {
           Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (_) => DiscussionDetailScreen(postId: relatedId)));
-        } else if (data['chapterId'] != null) {
-          _navigateToReadingScreen(context, data, openComments: true);
+                  builder: (_) =>
+                      DiscussionDetailScreen(postId: postId ?? relatedId!)));
         }
         break;
       case 'inline_comment':
@@ -575,27 +597,84 @@ class NotificationTile extends StatelessWidget {
         if (data['chapterId'] != null) {
           _navigateToReadingScreen(context, data);
         } else {
-          _navigateToStoryDetail(context, relatedId);
+          _navigateToStoryDetail(context, storyId ?? relatedId);
         }
         break;
       case 'repost':
       case 'social_interaction':
       case 'mention':
-        if (relatedId != null) {
+        if (postId != null || relatedId != null) {
           Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (_) => DiscussionDetailScreen(postId: relatedId)));
+                  builder: (_) =>
+                      DiscussionDetailScreen(postId: postId ?? relatedId!)));
         }
+        break;
+      case 'platform_announcement':
+      case 'announcement':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AnnouncementsScreen(
+              initialAnnouncementId: relatedId,
+            ),
+          ),
+        );
+        break;
+      case 'live_support_new':
+      case 'live_support_reply':
+      case 'live_support_resolved':
+      case 'live_support_request':
+      case 'feedback_reply':
+        final ticketId = (data['ticketId'] ?? relatedId ?? '').toString().trim();
+        if (type != 'feedback_reply' && ticketId.isNotEmpty) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => LiveSupportChatScreen(
+                ticketId: ticketId,
+                isStaffMode: type == 'live_support_new',
+              ),
+            ),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
+          );
+        }
+        break;
+      case 'book_club':
+      case 'club_message':
+      case 'club_invite':
+      case 'club_poll':
+      case 'club_sprint':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const BookClubScreen()),
+        );
+        break;
+      case 'tip':
+      case 'patron':
+      case 'withdrawal_paid':
+      case 'withdrawal_rejected':
+      case 'admin_adjustment':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const WalletScreen()),
+        );
         break;
       case 'co_author_invite':
         _showCoAuthorInviteDialog(context);
         break;
       case 'co_author_response':
-        if (relatedId != null) _navigateToStoryDetail(context, relatedId);
+        if (storyId != null || relatedId != null) {
+          _navigateToStoryDetail(context, storyId ?? relatedId);
+        }
         break;
       case 'smart_discovery':
-        final targetStoryId = (data['storyId'] ?? relatedId ?? '').toString().trim();
+        final targetStoryId = (storyId ?? relatedId ?? '').trim();
         if (targetStoryId.isNotEmpty) {
           _navigateToStoryDetail(context, targetStoryId);
         } else {
@@ -625,10 +704,22 @@ class NotificationTile extends StatelessWidget {
         break;
       case 'system':
       case 'admin':
+      case 'update':
+      case 'security_login':
+      case 'growth_reward':
         _showSystemMessageDialog(context);
         break;
       default:
-        if (relatedId != null) _navigateToStoryDetail(context, relatedId);
+        if (storyId != null) {
+          _navigateToStoryDetail(context, storyId);
+        } else if (postId != null) {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => DiscussionDetailScreen(postId: postId)));
+        } else {
+          _showSystemMessageDialog(context);
+        }
     }
   }
 
@@ -714,7 +805,7 @@ class NotificationTile extends StatelessWidget {
             Future<void> respond(bool accept) async {
               setDlgState(() => busy = true);
               try {
-                await FirebaseFunctions.instance
+                await FirebaseFunctions.instanceFor(region: 'us-central1')
                     .httpsCallable('respondToCoAuthorInvite')
                     .call({'inviteId': inviteId, 'accept': accept});
                 if (!ctx.mounted) return;
@@ -852,7 +943,7 @@ class NotificationTile extends StatelessWidget {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.close.toUpperCase()))
+              child: Text(folioUpper(context, l10n.close)))
         ],
       ),
     );

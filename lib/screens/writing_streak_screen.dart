@@ -81,7 +81,7 @@ class _WritingStreakScreenState extends State<WritingStreakScreen> {
                   _buildStatsGrid(l10n),
                   const SizedBox(height: 16),
                   _buildHeatmapCalendar(l10n),
-                  if (!_streak.isActiveToday) ...[
+                  if (!_streak.isActiveToday && _streak.currentStreak > 0) ...[
                     const SizedBox(height: 16),
                     _buildRescueCard(l10n),
                   ],
@@ -155,7 +155,9 @@ class _WritingStreakScreenState extends State<WritingStreakScreen> {
     final t = context.folio;
     final now = DateTime.now();
     const weeks = 16;
-    final startDate = now.subtract(const Duration(days: weeks * 7 - 1));
+    // Snap grid start cleanly to Monday so weekday labels (Mo/We/Fr/Su) align 100%!
+    final currentMonday = now.subtract(Duration(days: now.weekday - 1));
+    final startDate = currentMonday.subtract(const Duration(days: (weeks - 1) * 7));
 
     return FolioBentoCard(
       padding: const EdgeInsets.all(16),

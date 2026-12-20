@@ -108,10 +108,91 @@ class NotificationService {
       debugPrint('FCM izin isteme hatası: $e');
     }
 
-    // Always attempt to persist FCM token on mobile/web once permissions are checked.
-    // On Android, FCM token is issued regardless of dialog timing and will immediately
-    // receive pushes as soon as notifications are allowed.
-    await saveTokenToDatabase(force: true);
+    // Persist FCM token on mobile/web (respects 12-hour deduplication guard).
+    await saveTokenToDatabase(force: false);
+  }
+
+  /// Parses a local notification payload string (`codex://...` or JSON map)
+  /// into a normalized routing data map.
+  static Map<String, dynamic>? parseNotificationPayload(String? payload) {
+    if (payload == null || payload.trim().isEmpty) return null;
+    final trimmed = payload.trim();
+
+    if (trimmed.startsWith('codex://story/')) {
+      final storyId = trimmed.replaceFirst('codex://story/', '').trim();
+      if (storyId.isNotEmpty) {
+        return {
+          'type': 'smart_discovery',
+          'storyId': storyId,
+          'relatedId': storyId,
+        };
+      }
+      return null;
+    }
+    if (trimmed.startsWith('codex://announcements')) {
+      final id = trimmed
+          .replaceFirst('codex://announcements', '')
+          .replaceFirst('/', '')
+          .trim();
+      return {
+        'type': 'platform_announcement',
+        if (id.isNotEmpty) 'announcementId': id,
+        'route': 'announcements',
+      };
+    }
+    if (trimmed.startsWith('codex://discussion/')) {
+      final postId = trimmed.replaceFirst('codex://discussion/', '').trim();
+      if (postId.isNotEmpty) {
+        return {
+          'type': 'discussion',
+          'discussionId': postId,
+          'relatedId': postId,
+        };
+      }
+      return null;
+    }
+    if (trimmed.startsWith('codex://user/')) {
+      final uid = trimmed.replaceFirst('codex://user/', '').trim();
+      if (uid.isNotEmpty) {
+        return {
+          'type': 'follow',
+          'userId': uid,
+          'senderId': uid,
+          'relatedId': uid,
+        };
+      }
+      return null;
+    }
+    if (trimmed.startsWith('codex://')) {
+      return {'type': 'system', 'route': trimmed};
+    }
+
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (e) {
+      debugPrint('Bildirim payload ayrıştırma hatası: $e');
+    }
+    return null;
+  }
+
+  /// Returns the notification payload if the app was cold-launched by tapping
+  /// a local notification (foreground banner / retention reminder).
+  static Future<Map<String, dynamic>?>
+      getInitialLocalNotificationPayload() async {
+    if (kIsWeb) return null;
+    try {
+      await _ensureLocalPluginInitialized();
+      final details =
+          await _localNotifications.getNotificationAppLaunchDetails();
+      if (details != null && details.didNotificationLaunchApp) {
+        return parseNotificationPayload(details.notificationResponse?.payload);
+      }
+    } catch (e) {
+      debugPrint('Initial local notification check error: $e');
+    }
+    return null;
   }
 
   static Future<void> _ensureLocalPluginInitialized() async {
@@ -175,34 +256,9 @@ class NotificationService {
       initSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         resetBadgeCount();
-        final payload = response.payload;
-        if (payload == null || payload.isEmpty) return;
-
-        if (payload.startsWith('codex://story/')) {
-          final storyId = payload.replaceFirst('codex://story/', '').trim();
-          if (storyId.isNotEmpty) {
-            onNotificationTap?.call({
-              'type': 'smart_discovery',
-              'storyId': storyId,
-              'relatedId': storyId,
-            });
-          }
-          return;
-        }
-        if (payload.startsWith('codex://')) {
-          onNotificationTap?.call({'type': 'system', 'route': payload});
-          return;
-        }
-
-        try {
-          final decoded = jsonDecode(payload);
-          if (decoded is Map<String, dynamic>) {
-            onNotificationTap?.call(decoded);
-          } else if (decoded is Map) {
-            onNotificationTap?.call(Map<String, dynamic>.from(decoded));
-          }
-        } catch (e) {
-          debugPrint('Bildirim payload ayrıştırma hatası: $e');
+        final parsed = parseNotificationPayload(response.payload);
+        if (parsed != null && parsed.isNotEmpty) {
+          onNotificationTap?.call(parsed);
         }
       },
     );
@@ -279,6 +335,9 @@ class NotificationService {
     }
   }
 
+  static String? _lastSyncedLangUid;
+  static String? _lastSyncedLangCode;
+
   /// Syncs the user's selected app language to Firestore & FCM topic so smart push
   /// notifications always arrive in their chosen language.
   static Future<void> syncUserLanguage(String langCode) async {
@@ -287,6 +346,7 @@ class NotificationService {
     await _syncTopicsForLanguage(clean);
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
+    if (_lastSyncedLangUid == uid && _lastSyncedLangCode == clean) return;
     try {
       await FirebaseFirestore.instance.collection('users').doc(uid).set(
         {
@@ -296,12 +356,25 @@ class NotificationService {
         },
         SetOptions(merge: true),
       );
+      _lastSyncedLangUid = uid;
+      _lastSyncedLangCode = clean;
     } catch (e) {
       debugPrint('Language sync error: $e');
     }
   }
 
-  static Future<void> _persistFcmToken(String userId, String token) async {
+  static Future<void> _persistFcmToken(
+    String userId,
+    String token, {
+    bool force = false,
+  }) async {
+    if (!force &&
+        _lastSavedUid == userId &&
+        _lastSavedToken == token &&
+        _lastSavedAt != null &&
+        DateTime.now().difference(_lastSavedAt!) < const Duration(hours: 12)) {
+      return;
+    }
     final langCode = await _resolvePreferredLanguageCode();
     await FirebaseFirestore.instance.collection('users').doc(userId).set(
       {
@@ -318,6 +391,8 @@ class NotificationService {
     _lastSavedUid = userId;
     _lastSavedToken = token;
     _lastSavedAt = DateTime.now();
+    _lastSyncedLangUid = userId;
+    _lastSyncedLangCode = langCode;
     unawaited(_syncTopicsForLanguage(langCode));
   }
 
@@ -369,14 +444,15 @@ class NotificationService {
       );
       if (token != null && token.isNotEmpty) {
         final recentlySaved = _lastSavedAt != null &&
-            DateTime.now().difference(_lastSavedAt!).inMinutes < 15;
+            DateTime.now().difference(_lastSavedAt!) <
+                const Duration(hours: 12);
         if (!force &&
             recentlySaved &&
             _lastSavedUid == userId &&
             _lastSavedToken == token) {
           return;
         }
-        await _persistFcmToken(userId, token);
+        await _persistFcmToken(userId, token, force: force);
       }
     } catch (e) {
       debugPrint("Token hatası (deneme ${retryAttempt + 1}): $e");
@@ -423,6 +499,8 @@ class NotificationService {
       _lastSavedUid = null;
       _lastSavedToken = null;
       _lastSavedAt = null;
+      _lastSyncedLangUid = null;
+      _lastSyncedLangCode = null;
     }
   }
 
@@ -636,18 +714,25 @@ class NotificationService {
   static Future<void> markAllAsRead() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
-    final batch = FirebaseFirestore.instance.batch();
-    final snapshot = await FirebaseFirestore.instance
+    final colRef = FirebaseFirestore.instance
         .collection('users')
         .doc(uid)
-        .collection('notifications')
-        .where('isRead', isEqualTo: false)
-        .get();
+        .collection('notifications');
 
-    for (var doc in snapshot.docs) {
-      batch.update(doc.reference, {'isRead': true});
+    // Process in safe chunks of 400 (avoids Firestore 500-op WriteBatch crash)
+    for (int page = 0; page < 5; page++) {
+      final snapshot = await colRef
+          .where('isRead', isEqualTo: false)
+          .limit(400)
+          .get();
+      if (snapshot.docs.isEmpty) break;
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in snapshot.docs) {
+        batch.update(doc.reference, {'isRead': true});
+      }
+      await batch.commit();
+      if (snapshot.docs.length < 400) break;
     }
-    await batch.commit();
 
     await FirebaseFirestore.instance.collection('users').doc(uid).update({
       'unreadCount': 0,
@@ -662,20 +747,20 @@ class NotificationService {
         .doc(uid)
         .collection('notifications');
 
-    final snapshot = await collectionRef.get();
-    final batch = FirebaseFirestore.instance.batch();
-    for (var doc in snapshot.docs) {
-      if (doc.exists) {
+    for (int page = 0; page < 10; page++) {
+      final snapshot = await collectionRef.limit(400).get();
+      if (snapshot.docs.isEmpty) break;
+      final batch = FirebaseFirestore.instance.batch();
+      for (final doc in snapshot.docs) {
         batch.delete(doc.reference);
       }
-    }
-    
-    try {
-      if (snapshot.docs.isNotEmpty) {
+      try {
         await batch.commit();
+      } catch (e) {
+        debugPrint("Batch notification delete error: $e");
+        break;
       }
-    } catch (e) {
-      debugPrint("Toplu bildirim silme hatası (bazıları zaten silinmiş olabilir): \$e");
+      if (snapshot.docs.length < 400) break;
     }
 
     await FirebaseFirestore.instance.collection('users').doc(uid).update({
@@ -892,7 +977,7 @@ class NotificationService {
     }
   }
 
-  /// @mention tespiti ve bildirimi
+  /// @mention detection and target-locale-aware notification
   static Future<void> handleMentions({
     required String content,
     required String type, // 'post', 'comment', 'story_comment'
@@ -900,6 +985,8 @@ class NotificationService {
     required String senderName,
     String? senderImg,
     String? relatedId,
+    String? notificationTitle,
+    String? notificationBody,
   }) async {
     final RegExp mentionRegExp = RegExp(r"@([a-zA-Z0-9_]+)");
     final Iterable<RegExpMatch> matches = mentionRegExp.allMatches(content);
@@ -911,7 +998,10 @@ class NotificationService {
 
     if (mentionedUsernames.isEmpty) return;
 
-    for (final username in mentionedUsernames) {
+    final snippet =
+        content.length > 50 ? '${content.substring(0, 50)}...' : content;
+
+    for (final username in mentionedUsernames.take(5)) {
       try {
         final userSnap = await FirebaseFirestore.instance
             .collection('users')
@@ -920,19 +1010,28 @@ class NotificationService {
             .get();
 
         if (userSnap.docs.isNotEmpty) {
-          final targetUserId = userSnap.docs.first.id;
+          final targetDoc = userSnap.docs.first;
+          final targetUserId = targetDoc.id;
           if (targetUserId == senderId) continue;
+
+          final targetLang =
+              (targetDoc.data()['language'] ?? 'en').toString().toLowerCase();
+          final resolvedTitle = notificationTitle ??
+              (targetLang == 'tr' ? 'Senden bahsedildi' : 'You were mentioned');
+          final resolvedBody = notificationBody ??
+              (targetLang == 'tr'
+                  ? '$senderName senden bahsetti: $snippet'
+                  : '$senderName mentioned you: $snippet');
 
           await sendInAppNotification(
             targetUserId: targetUserId,
-            title: "You were mentioned",
-            body:
-                "$senderName mentioned you: ${content.length > 50 ? '${content.substring(0, 50)}...' : content}",
+            title: resolvedTitle,
+            body: resolvedBody,
             type: "mention",
             senderName: senderName,
             senderImg: senderImg,
             relatedId: relatedId,
-            data: {'mentionContext': type},
+            data: {'mentionContext': type, 'snippet': snippet},
           );
         }
       } catch (e) {

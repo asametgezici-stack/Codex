@@ -2300,7 +2300,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Lori oju-iwe alaye ti itan kan';
 
   @override
-  String get birKanalSecin => 'Yan ikanni kan';
+  String get birKanalSecin => 'Yan Ẹgbẹ́ Ìwé kan';
 
   @override
   String get birKullanici => 'olumulo';
@@ -3004,47 +3004,47 @@ class AppLocalizationsYo extends AppLocalizations {
   String get changeProfilePhoto => 'Yi Fọto Profaili pada';
 
   @override
-  String get channelCreated => 'Ikanni ti a ṣẹda ni aṣeyọri';
+  String get channelCreated => 'A ti dá Ẹgbẹ́ Ìwé sílẹ̀ ní àṣeyọrí';
 
   @override
-  String get channelDeleted => 'Ikanni ti paarẹ';
+  String get channelDeleted => 'A ti pa Ẹgbẹ́ Ìwé rẹ́';
 
   @override
   String get channelDesc => 'Apejuwe';
 
   @override
-  String get channelDescription => 'ikanni Apejuwe';
+  String get channelDescription => 'Àpèjúwe Ẹgbẹ́';
 
   @override
-  String get channelId => 'ID ikanni';
+  String get channelId => 'ID Ẹgbẹ́ Ìwé';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Ti daakọ ID ikanni si agekuru agekuru';
+      'A ti daakọ ID Ẹgbẹ́ Ìwé sí àkọsílẹ̀ ìgbàdíẹ̀';
 
   @override
   String get channelMembers => 'Awọn ọmọ ẹgbẹ';
 
   @override
-  String get channelName => 'Orukọ ikanni';
+  String get channelName => 'Orúkọ Ẹgbẹ́';
 
   @override
   String get channelNameHint => 'Ex: book club';
 
   @override
-  String get channelNameOnProfile => 'Orukọ ikanni lori Profaili';
+  String get channelNameOnProfile => 'Orúkọ Ẹgbẹ́ Ìwé lórí Àkọsílẹ̀';
 
   @override
-  String get channelOwner => 'ONÍLẸ̀ ÌKANNI';
+  String get channelOwner => 'OLÙDÁSILẸ̀ ẸGBẸ́';
 
   @override
-  String get channelTitle => 'Awọn ikanni Channel';
+  String get channelTitle => 'Ẹgbẹ́ Ìwé';
 
   @override
-  String get channelType => 'Iru ikanni';
+  String get channelType => 'Irú Ẹgbẹ́ Ìwé';
 
   @override
-  String get channels => 'Awọn ikanni';
+  String get channels => 'Àwọn Ẹgbẹ́ Ìwé';
 
   @override
   String get chapter => 'Abala';
@@ -3544,7 +3544,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nMo ṣe awari Cody nla yii lori ohun elo Codex! ✨\nṢe igbasilẹ ni bayi: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nMo ṣe awari Cody nla yii lori ohun elo Codex! ✨\nṢe igbasilẹ ni bayi: https://codexstories.com';
   }
 
   @override
@@ -4062,10 +4062,10 @@ class AppLocalizationsYo extends AppLocalizations {
   String get createButton => 'Ṣẹda';
 
   @override
-  String get createChannel => 'Ṣẹda ikanni';
+  String get createChannel => 'Ṣẹ̀dá Ẹgbẹ́ Ìwé';
 
   @override
-  String get createChannelTitle => 'Ṣẹda ikanni';
+  String get createChannelTitle => 'Ṣẹ̀dá Ẹgbẹ́ Ìwé';
 
   @override
   String get createCody => 'Ṣẹda Cody';
@@ -4104,7 +4104,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get createTestData => 'Ṣẹda DATA idanwo (Awọn olumulo 50)';
 
   @override
-  String get createTextChannel => 'Ṣẹda Text ikanni';
+  String get createTextChannel => 'Dá Yàrá Ọ̀rọ̀ Sílẹ̀';
 
   @override
   String get createdBoards => 'Awọn igbimọ ti a ṣẹda';
@@ -4186,7 +4186,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String dailyReadingStreak(int count) {
-    return '${count}day reading streak';
+    return 'Ọjọ́ $count ìtẹ̀síwájú kíkà';
   }
 
   @override
@@ -4317,14 +4317,14 @@ class AppLocalizationsYo extends AppLocalizations {
       'Gbogbo awọn iwifunni yoo paarẹ. Ṣe o da ọ loju?';
 
   @override
-  String get deleteChannel => 'Pa ikanni rẹ';
+  String get deleteChannel => 'Pa Ẹgbẹ́ Ìwé Rẹ́';
 
   @override
-  String get deleteChannel1 => 'Pa ikanni rẹ bi?';
+  String get deleteChannel1 => 'Pa Ẹgbẹ́ Ìwé rẹ́?';
 
   @override
   String get deleteChannelConfirm =>
-      'Ṣe o da ọ loju pe o fẹ pa ikanni yii rẹ bi? Ko le ṣe atunṣe.';
+      'Ṣé ó dá ọ lójú pé o fẹ́ pa ẹgbẹ́ ìwé yìí rẹ́? A kò lè dá a padà.';
 
   @override
   String get deleteChapter => 'Pa Abala';
@@ -4845,10 +4845,10 @@ class AppLocalizationsYo extends AppLocalizations {
   String get editAudioChapter => 'Ṣatunkọ Chapter';
 
   @override
-  String get editChannel => 'Ṣatunkọ ikanni';
+  String get editChannel => 'Ṣàtúnṣe Ẹgbẹ́ Ìwé';
 
   @override
-  String get editChannel1 => 'Ṣatunkọ ikanni';
+  String get editChannel1 => 'Ṣàtúnṣe Ẹgbẹ́ Ìwé';
 
   @override
   String get editChapter => 'Ṣatunkọ Chapter';
@@ -6564,7 +6564,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'O le ni awọn iwiregbe ọkan-si-ọkan pẹlu awọn olumulo miiran nipa lilo ẹya ifiranṣẹ ninu ohun elo. o tun le darapọ mọ Awọn ikanni agbegbe fun awọn ibaraẹnisọrọ ẹgbẹ ti a ṣeto ni ayika awọn koko-ọrọ kan pato.';
+      'O lè bá àwọn olùmúlò mìíràn sọ̀rọ̀ ní ìkọ̀kọ̀ nípa lílo ìfìránṣẹ́ inú àpù. O tún lè darapọ̀ mọ́ Àwọn Ẹgbẹ́ Ìwé fún ìfọ̀rọ̀wérọ̀ ẹgbẹ́ lórí àwọn ìtàn àti àkòrí pàtó.';
 
   @override
   String get helpFaq21Q =>
@@ -7385,7 +7385,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get join => 'Darapọ mọ';
 
   @override
-  String get joinChannel => 'Darapọ mọ ikanni';
+  String get joinChannel => 'Darapọ̀ mọ́ Ẹgbẹ́';
 
   @override
   String get joinRoom => 'Darapọ mọ Yara';
@@ -7436,17 +7436,17 @@ class AppLocalizationsYo extends AppLocalizations {
   String get kalpCarpintisi => 'Ìrora ọkàn';
 
   @override
-  String get kanalBulunamadi => 'A ko ri ikanni.';
+  String get kanalBulunamadi => 'A kò rí Ẹgbẹ́ Ìwé náà.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Ko si awọn ifiranṣẹ ti a fi ranṣẹ si ikanni naa sibẹsibẹ.';
+      'A kò tíì fi ìfìránṣẹ́ kankan ránṣẹ́ sí ẹgbẹ́ ìwé yìí.';
 
   @override
-  String get kanallar => 'Awọn ikanni';
+  String get kanallar => 'Àwọn Ẹgbẹ́ Ìwé';
 
   @override
-  String get kanallardaAra => 'Wa ninu awọn ikanni...';
+  String get kanallardaAra => 'Ṣàwárí nínú àwọn ẹgbẹ́ ìwé...';
 
   @override
   String get kapagiDegistir => 'Rọpo Ideri';
@@ -7551,7 +7551,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get kategoriZorunlu => 'Ẹ̀KA*';
 
   @override
-  String get kategorilerVeKanallar => 'Awọn ẹka ati awọn ikanni';
+  String get kategorilerVeKanallar => 'Àwọn Ìsọ̀rí àti Àwọn Yàrá';
 
   @override
   String get kategorisiz => 'Láìsí Ẹ̀ka';
@@ -7863,14 +7863,14 @@ class AppLocalizationsYo extends AppLocalizations {
       'Awọn onkọwe ipo giga, awọn iṣẹ aṣa, ati awọn oluka ti nṣiṣe lọwọ julọ lori Codex';
 
   @override
-  String get leaveChannel => 'Fi ikanni silẹ';
+  String get leaveChannel => 'Kúrò ní Ẹgbẹ́ Ìwé';
 
   @override
-  String get leaveChannel1 => 'Fi ikanni silẹ bi?';
+  String get leaveChannel1 => 'Kúrò ní Ẹgbẹ́ Ìwé?';
 
   @override
   String get leaveChannelConfirm =>
-      'Ṣe o da ọ loju pe o fẹ lọ kuro ni ikanni yii?';
+      'Ṣé ó dá ọ lójú pé o fẹ́ kúrò ní ẹgbẹ́ ìwé yìí?';
 
   @override
   String get legalAndDisclaimer => 'Legal and disclaimer';
@@ -8143,7 +8143,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get locked => 'Titiipa';
 
   @override
-  String get lockedChannel => 'Ikanni Titiipa (ti paroko)';
+  String get lockedChannel => 'Yàrá Tí A Ti Tì (Pẹ̀lú Ọ̀rọ̀-ìgbaniwọlé)';
 
   @override
   String get lockedChapter => 'Titiipa Abala';
@@ -8951,7 +8951,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get noBookmarks => 'Ko si awọn bukumaaki sibẹsibẹ.';
 
   @override
-  String get noChannels => 'Ko si awọn ikanni sibẹsibẹ. Ṣẹda ọkan!';
+  String get noChannels => 'Kò sí ẹgbẹ́ ìwé kankan síbẹ̀.';
 
   @override
   String get noChapters => 'Ko si awọn ipin sibẹsibẹ.';
@@ -9492,7 +9492,8 @@ class AppLocalizationsYo extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Awọn admins nikan le firanṣẹ.';
+  String get onlyAdminsCanPost =>
+      'Àwọn alákòóso ẹgbẹ́ nìkan ni ó lè fi ohun ránṣẹ́ nínú yàrá yìí.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9915,7 +9916,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get pleaseRecordAudio => 'Jọwọ ṣe igbasilẹ ohun';
 
   @override
-  String get pleaseSelectAChannel => 'Jọwọ yan aworan ikanni kan';
+  String get pleaseSelectAChannel => 'Jọ̀wọ́ yan àwòrán ẹgbẹ́ ìwé';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10321,7 +10322,7 @@ class AppLocalizationsYo extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Orukọ ikanni ni Profaili';
+  String get profildekiKanalAdi => 'Orúkọ Ẹgbẹ́ Ìwé nínú Àkọsílẹ̀';
 
   @override
   String get profile => 'Profaili';
@@ -11339,7 +11340,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get searchByUsername => 'Ṣewadii nipasẹ orukọ olumulo...';
 
   @override
-  String get searchChannels => 'Wa awọn ikanni';
+  String get searchChannels => 'Ṣàwárí àwọn ẹgbẹ́ ìwé...';
 
   @override
   String get searchChapterHint => 'Ṣawari orukọ tabi nọmba ori ori...';
@@ -11726,7 +11727,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get shareAtTime => 'Pin ni Akoko';
 
   @override
-  String get shareChannel => 'Pin ikanni';
+  String get shareChannel => 'Pín Ẹgbẹ́ Ìwé';
 
   @override
   String get shareImage => 'Pin Aworan';
@@ -11777,7 +11778,7 @@ class AppLocalizationsYo extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Pin si ikanni';
+  String get shareToChannel => 'Pín sí Ẹgbẹ́ Ìwé';
 
   @override
   String get shareVideo => 'Pin Fidio';
@@ -12996,10 +12997,10 @@ class AppLocalizationsYo extends AppLocalizations {
   String get termsOfUseTitle => 'Awọn ofin lilo';
 
   @override
-  String get textChannel => 'Ọrọ ikanni';
+  String get textChannel => 'Yàrá Ọ̀rọ̀';
 
   @override
-  String get textChannels => 'Awọn ikanni Ọrọ';
+  String get textChannels => 'ÀWỌN YÀRÁ Ọ̀RỌ̀';
 
   @override
   String get theme => 'Akori';
@@ -13932,7 +13933,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'O le iwiregbe ọkan-lori-ọkan pẹlu awọn olumulo miiran nipasẹ fifiranṣẹ in-app. O tun le kopa ninu awọn ibaraẹnisọrọ ẹgbẹ nipa didapọ mọ awọn ikanni agbegbe. Awọn ikanni ti ṣeto ni ayika awọn koko-ọrọ kan pato.';
+      'O lè bá àwọn olùmúlò mìíràn sọ̀rọ̀ ẹnìkọ̀ọ̀kan nípasẹ̀ ìfìránṣẹ́ inú àpù. O tún lè kópa nínú ìfọ̀rọ̀wérọ̀ ẹgbẹ́ nípa dídarapọ̀ mọ́ Àwọn Ẹgbẹ́ Ìwé tí a ṣètò fún àwọn ìtàn àti àkòrí.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14198,7 +14199,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Máa bá a nìṣó láti máa bá ara rẹ̀ sọ̀rọ̀ nípa àwọn àkànṣe ìwé, àwọn ìjíròrò, àwọn ọ̀nà ìsọfúnni àti àwọn àkọsílẹ̀ ìsọfúnni tó máa ń wáyé lọ́sọ̀ọ̀sẹ̀.';
+      'Máa bá ìbáṣepọ̀ lọ nípasẹ̀ àwọn ẹgbẹ́ ìwé, ìjíròrò, ìfìránṣẹ́ àti àtòjọ aṣíwájú ọ̀sọ̀ọ̀sẹ̀.';
 
   @override
   String get webAboutCard4Title => 'Agbegbe Agbaye Agbaye';
@@ -14930,10 +14931,10 @@ class AppLocalizationsYo extends AppLocalizations {
       'Ṣiṣe imudojuiwọn ọrọigbaniwọle akọọlẹ rẹ ni aabo';
 
   @override
-  String get webChannelDefault => 'Awọn ikanni Channel';
+  String get webChannelDefault => 'Ẹgbẹ́ Ìwé';
 
   @override
-  String get webChannelImageSelected => 'Àwòrán tí wọ́n yàn fún ọ̀nà';
+  String get webChannelImageSelected => 'A ti yan Àwòrán Ẹgbẹ́ Ìwé';
 
   @override
   String get webChapterContentPlaceholder => 'Kọ ẹsẹ orí rẹ nibi...';
@@ -15094,7 +15095,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get webCommentsUpper => 'Awọn asọye';
 
   @override
-  String get webCommunityChannelsFeature => 'Awọn ikanni agbegbe';
+  String get webCommunityChannelsFeature => 'Àwọn Ẹgbẹ́ Ìwé';
 
   @override
   String get webCommunityUpper => 'ÀWÙJỌ';
@@ -15923,7 +15924,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Ṣiṣii lati ṣe iwiregbe pẹlu awọn onkawe ati awọn onkọwe ati darapọ mọ awọn ikanni.';
+      'Wọlé láti bá àwọn òǹkàwé àti òǹkọ̀wé sọ̀rọ̀ kí o sì darapọ̀ mọ́ àwọn ẹgbẹ́ ìwé.';
 
   @override
   String get webMicPermissionDenied => 'A kọ ẹtọ lati gba alagbeka.';
@@ -16456,7 +16457,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'A ti sọ̀rọ̀ ìkórìíra, ìyọ́nu, ìbẹ̀rù àti fífi ìsọfúnni ara ẹni ṣòfin fúnni láìṣe lábẹ́ àṣẹ nínú ìjíròrò, àlàyé àti àwọn ọ̀nà ìsọfúnni.';
+      'Ọ̀rọ̀ ìkórìíra, ìfipáṣe, ìhalẹ̀mọ́ni àti pípín ìsọfúnni ara ẹni láìgba àṣẹ jẹ́ èèwọ̀ pátápátá nínú ìjíròrò, àwọn àríwísí àti àwọn ẹgbẹ́ ìwé.';
 
   @override
   String get webRule1Title => '1. ìjùmọ̀sọ̀rọ̀ àti ààbò tó bọ̀wọ̀ fúnni';
@@ -16523,7 +16524,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Yan iwiregbe tabi ikanni lati akojọ osi.';
+      'Yan ìfọ̀rọ̀wérọ̀ tàbí ẹgbẹ́ ìwé láti inú àtòjọ.';
 
   @override
   String get webSelectCover => 'Yan ideri kan';
@@ -17048,7 +17049,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get webUploadAudioBtn => 'Ṣe igbasilẹ ohun ti o gbọ';
 
   @override
-  String get webUploadChannelImage => 'Ṣe igbasilẹ aworan ikanni kan';
+  String get webUploadChannelImage => 'Gbé Àwòrán Ẹgbẹ́ Ìwé Sókè';
 
   @override
   String get webUploadCoverImage => 'Ṣe igbasilẹ aworan ideri';
@@ -17407,10 +17408,10 @@ class AppLocalizationsYo extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Awọn onkọwe apamọwọ & owo Ile itaja';
 
   @override
-  String get webWritingCalendar => 'Kalẹnda kikọ';
+  String get webWritingCalendar => 'Kàlẹ́ńdà Ìkọ̀wé';
 
   @override
-  String get webWritingStreak => 'Àkọsílẹ̀ ìsọfúnni';
+  String get webWritingStreak => 'Ìtẹ̀síwájú Ìkọ̀wé';
 
   @override
   String get webWritingStyleFieldLabel => 'Ọ̀nà tí wọ́n fi ń kọ ìwé';
@@ -17639,7 +17640,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get wrappedWriterSoul => 'Ọkàn onkqwe';
 
   @override
-  String get wrappedWriterSoulDesc => 'awọn ọrọ ti a kọ';
+  String get wrappedWriterSoulDesc => 'àwọn ọ̀rọ̀ tí a kọ';
 
   @override
   String wrappedYourYear(int year) {
@@ -18175,7 +18176,7 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'O ti ni ikanni tẹlẹ. O le ṣẹda ikanni kan nikan.';
+      'O ti ní ẹgbẹ́ ìwé tẹ́lẹ̀. Ẹgbẹ́ ọ̀fẹ́ kan ṣoṣo ni o lè dá sílẹ̀.';
 
   @override
   String get zirveOdakClimax => 'Idojukọ SUMMIT (CLIMAX)';
@@ -18428,7 +18429,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get webManageInApp => 'Ṣakoso eto iṣakoso';
 
   @override
-  String get webMessages => 'Awọn ifiranṣẹ & awọn ikanni';
+  String get webMessages => 'Àwọn Ìfìránṣẹ́ àti Àwọn Ẹgbẹ́ Ìwé';
 
   @override
   String get webMoodLabel => 'Àníyàn kíkà ni mo máa ń ní.';
@@ -19784,7 +19785,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get noDescriptionProvided => 'Kò sí àpèjúwe tí a pèsè.';
 
   @override
-  String get unnamedChannel => 'Kánnà tí kò ní orúkọ';
+  String get unnamedChannel => 'Ẹgbẹ́ Ìwé Àìlórúkọ';
 
   @override
   String get noDescriptionShort => 'Kò sí àpèjúwe';
@@ -20244,4 +20245,2444 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Aṣayan';
+
+  @override
+  String get ageDeclarationTitle => 'Jẹ́rìí ọjọ́ orí rẹ';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Yan ìkéde kan ṣoṣo tó kan ọ. O gbọdọ yan ọkan kí o tó tẹ̀síwájú.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Mo jẹ́rìí pé mo pé ọmọ ọdún 13 tàbí jù bẹ́ẹ̀ lọ.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'O lè lo ìṣàfilọ́lẹ̀ náà, ṣùgbọ́n àwọn ìtàn tí a samisi 18+ yóò ṣì wà ní títìpa.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Mo jẹ́rìí pé mo pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Èyí yóò ṣí àwọn ìtàn tí a samisi 18+. Yan èyí kìkì bí ó bá jẹ́ òtítọ́ fún ọ.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Ìtàn yìí lè ní ọ̀rọ̀ àgbàlagbà tó nílò àmì 18+. Fi àmì 18+ sí i tàbí tún ọ̀rọ̀ náà ṣe kí o tó tẹ̀ jáde.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Ṣé kí a fi akoonu tí a ròyìn yìí pamọ́ fún àwọn òǹkàwé? Ìròyìn orí kan máa fi gbogbo ìtàn pamọ́. O lè mú un padà wá lẹ́yìn náà.';
+
+  @override
+  String get adminModerationRestore => 'Mú akoonu padà';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Tẹle Akojọ Idaabobo';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Fun aabo awọn olumulo ti ọjọ ori 13-17, ọmọlẹyin ati awọn atokọ atẹle jẹ ikọkọ ati pe o han nikan si oniwun akọọlẹ naa.';
+
+  @override
+  String get updatesAndNews => 'Awọn imudojuiwọn & Awọn iroyin';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platform changelog, awọn idasilẹ ati awọn ikede osise';
+
+  @override
+  String get updatesFilterAll => 'Gbogbo';
+
+  @override
+  String get updatesCategoryUpdate => 'Imudojuiwọn';
+
+  @override
+  String get updatesCategoryFeature => 'New Ẹya';
+
+  @override
+  String get updatesCategoryNews => 'Iroyin';
+
+  @override
+  String get updatesCategoryMaintenance => 'Akiyesi';
+
+  @override
+  String get updatesEmptyTitle => 'Gbogbo yin ni won mu';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Awọn imudojuiwọn Syeed tuntun, awọn ẹya, ati awọn ikede osise yoo han nibi.';
+
+  @override
+  String get updatesNewBadge => 'TITUN';
+
+  @override
+  String get updatesPinnedBadge => 'PINNED';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Tumọ ni aladaaṣe fun ede rẹ';
+
+  @override
+  String get updatesMarkAllRead => 'Samisi gbogbo kika';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Fi ifitonileti titari ranṣẹ si gbogbo awọn olumulo';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Pese ifitonileti titari agbegbe ni gbogbo awọn ede 60';
+
+  @override
+  String get updatesPublishButton => 'Ṣe atẹjade & Tumọ (Awọn ede 60)';
+
+  @override
+  String get updatesTranslatingProgress => 'Ti n tumọ si awọn ede 60...';
+
+  @override
+  String get updatesAdminTabFeed => 'Iroyin & Awọn imudojuiwọn';
+
+  @override
+  String get updatesAdminTabPopups => 'Awọn asia agbejade';
+
+  @override
+  String get updatesVersionTagHint => 'Aami ẹya (aṣayan, fun apẹẹrẹ v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Pin si oke';
+
+  @override
+  String get updatesPushSentLabel => 'Titari ranṣẹ';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Fifiranṣẹ taara jẹ ihamọ nipasẹ awọn ofin aabo ọmọ tabi awọn eto aṣiri olumulo.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Asiri & Aabo';
+
+  @override
+  String get dmPolicyTitle => 'Tani o le fi awọn ifiranṣẹ taara ranṣẹ si ọ?';
+
+  @override
+  String get dmPolicyEveryone => 'Gbogbo eniyan';
+
+  @override
+  String get dmPolicyFollowing => 'Eniyan ti mo tẹle';
+
+  @override
+  String get dmPolicyNone => 'Ko si eniti o';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Tọju awọn ọmọlẹyin mi & awọn atokọ atẹle';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Iwọ nikan ni o le wo awọn atokọ atẹle rẹ (nṣiṣẹ nigbagbogbo fun awọn ọjọ-ori 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Awọn afi ti o dakẹ';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Tọju awọn itan ti o ni awọn afi wọnyi ninu awọn kikọ sii wiwa rẹ.';
+
+  @override
+  String get mutedTagsInputHint => 'Ṣafikun aami (fun apẹẹrẹ ẹru, apanirun)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Ibi ipamọ Iwọntunwọnsi';
+
+  @override
+  String get adminAutoQuarantineBadge => 'Auto-quarantine';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Tọju & Ifipamọ';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Mu pada lati Quarantine';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Akoonu ti o farapamọ ati ti a fi pamọ.';
+
+  @override
+  String get adminContentRestored => 'Akoonu mu pada lati ipinya.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Tun Leaderboards';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Leaderboards tù mọ.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Ifitonileti Olumulo Taara & Atunṣe Profaili';
+
+  @override
+  String get adminRepairProfilesBtn => 'Tunṣe Awọn profaili ti o padanu';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn => 'Mọ Awọn ID Iṣafihan Aiṣedeede';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Isọdi ti a ṣe ifihan ti pari';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Ṣe afihan apakan Awọn yiyan Olootu lori Ile';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Gbe wọle lati Awọn akojọ kika olumulo';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Ẹya App, Awọn ọna asopọ itaja & Iforukọsilẹ';
+
+  @override
+  String get adminEconomySettingsTitle => 'Eto Aje';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Ṣeto Awọn idii Aiyipada';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrate San Chapters';
+
+  @override
+  String get accountSuspendedTitle => 'Ti Daduro Account';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Iwe akọọlẹ rẹ ti daduro nitori ilodi si awọn ilana agbegbe Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Ile-iṣẹ pipaṣẹ';
+
+  @override
+  String get adminCmdStories => 'Awọn itan';
+
+  @override
+  String get adminCmdCommunity => 'Agbegbe';
+
+  @override
+  String get adminCmdRegistries => 'Awọn orukọ olumulo & Tags';
+
+  @override
+  String get adminCmdLedger => 'Owo Ledger';
+
+  @override
+  String get adminCmdAuditLogs => 'Awọn iṣiro ayẹwo';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Awọn ijẹniniya olumulo & Aabo Ọjọ-ori';
+
+  @override
+  String get adminDeletedUsersTab => 'Awọn olumulo ti paarẹ';
+
+  @override
+  String get adminManageUserBtn => 'Ṣakoso awọn';
+
+  @override
+  String get webAdminUserSuspendedMsg => 'Akọọlẹ ti daduro & Ifiweranṣẹ.';
+
+  @override
+  String get webAdminUserUnbannedMsg => 'Idaduro ti gbe & Auth pada sipo.';
+
+  @override
+  String get storePackDesc50 =>
+      'Ṣii awọn ipin akọkọ ti o sanwo ati atilẹyin awọn onkọwe ayanfẹ.';
+
+  @override
+  String get storePackDesc100 =>
+      'Ka awọn jara ti nlọ lọwọ laisiyonu pẹlu awọn ifowopamọ 5% fun-coin.';
+
+  @override
+  String get storePackDesc500 =>
+      'Apẹrẹ fun awọn aramada ni kikun ati awọn ṣiṣe alabapin onkọwe pẹlu awọn ifowopamọ 10%.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Ididi olugba iye ti o dara julọ fun awọn oluka itara pẹlu awọn ifowopamọ 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Kika ti ko ni ipolowo, +45 awọn owó ajeseku oṣooṣu & awọn anfani PRO iyasoto.';
+
+  @override
+  String get storePerMonth => '/ osù';
+
+  @override
+  String get chatV2PrimaryTab => 'Àkọ́kọ́';
+
+  @override
+  String get chatV2RequestsTab => 'Àwọn ìbéèrè';
+
+  @override
+  String get chatV2UnreadFilter => 'Àìkà';
+
+  @override
+  String get chatV2ArchivedFilter => 'Ti a fi pamọ́';
+
+  @override
+  String get chatV2SearchChatsHint => 'Wa ìfọ̀rọ̀wérọ̀ tàbí àwọn ènìyàn...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Wa nínú ìjíròrò...';
+
+  @override
+  String get chatV2Online => 'Wà lórí ayélujára báyìí';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Rí kẹ́yìn ní $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Lẹ ìfọ̀rọ̀wérọ̀ mọ́ òkè';
+
+  @override
+  String get chatV2UnpinChat => 'Yọ ìfọ̀rọ̀wérọ̀ kúrò lókè';
+
+  @override
+  String get chatV2MuteChat => 'Pa ohùn rẹ̀';
+
+  @override
+  String get chatV2UnmuteChat => 'Tan ohùn rẹ̀';
+
+  @override
+  String get chatV2ArchiveChat => 'Fi pamọ́';
+
+  @override
+  String get chatV2UnarchiveChat => 'Mú kúrò nínú àpamọ́';
+
+  @override
+  String get chatV2MarkRead => 'Sàmì sí i pé a ti kà á';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Ìbéèrè Ìfiranṣẹ́';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Gbà á láti gbé ìfọ̀rọ̀wérọ̀ yìí sí Àkọ́kọ́ kí o sì pín ìjẹ́rìí ìkàwé.';
+
+  @override
+  String get chatV2AcceptRequest => 'Gbà';
+
+  @override
+  String get chatV2DeclineRequest => 'Kọ̀';
+
+  @override
+  String get chatV2DeleteForMe => 'Pa rẹ́ fún mi nìkan';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Pa rẹ́ fún gbogbo ènìyàn';
+
+  @override
+  String get chatV2ShareStory => 'Pín Ìtàn';
+
+  @override
+  String get chatV2ShareQuote => 'Pín Àyọkà';
+
+  @override
+  String get chatV2PickStoryTitle => 'Yan ìtàn láti pín';
+
+  @override
+  String get chatV2QuoteHint => 'Kọ ìlà tàbí àyọkà tí o fẹ́ràn...';
+
+  @override
+  String get chatV2CaptionHint => 'Fi àkọlé kún un...';
+
+  @override
+  String get chatV2RecordingVoice => 'Ń gba ohùn sílẹ̀...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'A nílò àṣẹ gbohùngbohùn fún àwọn ìfiranṣẹ́ ohùn.';
+
+  @override
+  String get chatV2ChatInfo => 'Àlàyé Ìfọ̀rọ̀wérọ̀';
+
+  @override
+  String get chatV2SharedMedia => 'Àwọn Fídíò, Àwòrán àti Ìtàn Tí A Pín';
+
+  @override
+  String get chatV2NoSharedMedia => 'Kò sí ohun èlò tí a pín síbẹ̀.';
+
+  @override
+  String get chatV2Copied => 'Ti daakọ sí àkójọpọ̀';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count tuntun';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Ìfiranṣẹ́ tààrà kò sí nítorí ètò ààbò tàbí àṣírí àkọọ́lẹ̀.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Fún ààbò rẹ, a kò gba pípín nọ́mbà fóònù tàbí ìjápọ̀ ìfọ̀rọ̀wérọ̀ ìta láàyè.';
+
+  @override
+  String get chatV2LoadOlder => 'Gba àwọn ìfiranṣẹ́ àtijọ́ wọlé';
+
+  @override
+  String get audioV2StudioTitle => 'Ilé-iṣẹ́ Ohùn';
+
+  @override
+  String get audioV2StepRecord => 'Gba ohùn';
+
+  @override
+  String get audioV2StepMaster => 'Àdàpọ̀ Ilé-iṣẹ́';
+
+  @override
+  String get audioV2StepPublish => 'Tẹ̀ jáde';
+
+  @override
+  String get audioV2ImportAudio => 'Kó Ohùn Wọlé';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — ṣàtúnṣe kí o sì mú un dára kí o tó tẹ̀ ẹ́ jáde';
+
+  @override
+  String get audioV2PresetsTitle => 'Àwọn Ìtò Ilé-iṣẹ́ Ìtẹ̀kanṣoṣo';
+
+  @override
+  String get audioV2PresetOriginal => 'Àtìbẹ̀rẹ̀';
+
+  @override
+  String get audioV2PresetBroadcast => 'Ìgbóhùnsáfẹ́fẹ́ Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Ìwé-ohùn Tútù';
+
+  @override
+  String get audioV2PresetDeepClean => 'Ìfọ̀mọ́ Jinlẹ̀';
+
+  @override
+  String get audioV2PresetCinematic => 'Bíi Sinimá';
+
+  @override
+  String get audioV2CompareOriginal => 'Àtìbẹ̀rẹ̀';
+
+  @override
+  String get audioV2CompareMastered => 'Tí a Mú Dára';
+
+  @override
+  String get audioV2NoiseLevel => 'Ìfọ̀mọ́ Ariwo Ẹ̀yìn';
+
+  @override
+  String get audioV2NoiseOff => 'Pa';
+
+  @override
+  String get audioV2NoiseLight => 'Fúyẹ́';
+
+  @override
+  String get audioV2NoiseStudio => 'Ilé-iṣẹ́';
+
+  @override
+  String get audioV2NoiseMax => 'Gíga Jù';
+
+  @override
+  String get audioV2LoudnessNorm => 'Ìwọ̀n Ohùn Àdánidá (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Ìdọ́gba ìró ìgbóhùnsáfẹ́fẹ́ àti ìdíwọ́ ìbàjẹ́ ohùn';
+
+  @override
+  String get audioV2TrimSection => 'Gé Ìbẹ̀rẹ̀ & Ìparí';
+
+  @override
+  String get audioV2TrimStart => 'Ìbẹ̀rẹ̀';
+
+  @override
+  String get audioV2TrimEnd => 'Ìparí';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Ìpele Ìwọlé';
+
+  @override
+  String get audioV2SelectMic => 'Gbohùngbohùn';
+
+  @override
+  String get audioV2MasteringApplied => 'A ti lo àtúnṣe gíga ti ilé-iṣẹ́';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Ìṣiṣẹ́ ohùn kùnà: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Ohùn';
+
+  @override
+  String get audioV2ReadAlongMode => 'Kà Tẹ̀lé';
+
+  @override
+  String get audioV2SleepTimer => 'Aago Ìsùn';
+
+  @override
+  String get audioV2NarratorSelect => 'Olùkàwé';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Ilé-iṣẹ́ Ohùn';
+
+  @override
+  String get audioV2ResetEffects => 'Tún un tò';
+
+  @override
+  String get audioV2RenderPreview => 'Ṣiṣẹ́ & Gbọ́ Àyẹ̀wò';
+
+  @override
+  String get commentV2Title => 'Àwọn àsọyé';
+
+  @override
+  String get commentV2FilterAll => 'Gbogbo rẹ̀';
+
+  @override
+  String get commentV2FilterQuoted => 'Àwọn tí a fàyọ';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Ìpínrọ̀ $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Yan ọ̀rọ̀ nínú orí láti fàyọ, tàbí pín èrò rẹ...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Kọ àsọyé kan...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Dáhùn sí $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Ń dáhùn sí $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Apá tí a yàn';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Àsọyé';
+
+  @override
+  String get commentV2ActionLike => 'Fẹ́ràn';
+
+  @override
+  String get commentV2ActionReply => 'Dáhùn';
+
+  @override
+  String get commentV2ActionReport => 'Fi sùn';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Wo àwọn ìdáhùn ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Fi àwọn ìdáhùn pamọ́';
+
+  @override
+  String get commentV2LoadMore => 'Gbé àwọn àsọyé àtijọ́ wá';
+
+  @override
+  String get commentV2AuthorBadge => 'Òǹkọ̀wé';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Jọ̀wọ́ dúró díẹ̀ kí o tó fi ránṣẹ́ síi.';
+
+  @override
+  String get commentV2ReportTitle => 'Fi àsọyé sùn';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Àkọsílẹ̀ àìnídìí tàbí ìpolówó';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Ìdààmú tàbí ọ̀rọ̀ ìkórìíra';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Ìfihàn ìtàn láìsí àmì';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Àkóónú tí kò bójúmu';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'O ṣeun. A ti fi àsọyé náà sùn fún àyẹ̀wò.';
+
+  @override
+  String get clubV2TabTitle => 'Ẹgbẹ́ Ìwé';
+
+  @override
+  String get clubV2MyClubs => 'Tí Mo Darapọ̀';
+
+  @override
+  String get clubV2Discover => 'Ṣàwárí';
+
+  @override
+  String get clubV2CatAll => 'Gbogbo';
+
+  @override
+  String get clubV2CatGeneral => 'Gbogbogbòò';
+
+  @override
+  String get clubV2CatFantasy => 'Ìròkúrò';
+
+  @override
+  String get clubV2CatRomance => 'Ìfẹ́';
+
+  @override
+  String get clubV2CatSciFi => 'Ìtàn Ìmọ̀ Sáyẹ́ǹsì';
+
+  @override
+  String get clubV2CatMystery => 'Ohun Ìjìnlẹ̀';
+
+  @override
+  String get clubV2CatWriters => 'Àwọn Òǹkọ̀wé';
+
+  @override
+  String get clubV2CategoryLabel => 'Ìsọ̀rí Ẹgbẹ́';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Kò sí ẹgbẹ́ ìwé kankan tí a rí fún \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Ti Darapọ̀';
+
+  @override
+  String get clubV2LoadMore => 'Gba àwọn ẹgbẹ́ sí i';
+
+  @override
+  String get clubV2CurrentBook => 'Ìwé Tí À Ń Kà Lọ́wọ́';
+
+  @override
+  String get clubV2SetBook => 'Lẹ Ìwé Ẹgbẹ́ Mọ́lẹ̀';
+
+  @override
+  String get clubV2ClearBook => 'Yọ Ìwé Kúrò';
+
+  @override
+  String get clubV2BookPlaceholder => 'Ṣàwárí àkọlé ìtàn...';
+
+  @override
+  String get clubV2RoomsTitle => 'Àwọn Yàrá';
+
+  @override
+  String get clubV2CreateRoom => 'Yàrá Tuntun';
+
+  @override
+  String get clubV2RoomGeneral => 'gbogbogbòò';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Jọ̀wọ́ dúró fún ìṣẹ́jú-àáyá 2 láàárín àwọn ìfiranṣẹ́.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Fún ààbò rẹ, a ti dí àwọn ìjápọ̀ òde àti nọ́mbà fóònù lọ́nà nínú ìfọ̀rọ̀wérọ̀ ẹgbẹ́.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Gba àwọn ìfiranṣẹ́ àtijọ́';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Ko sí ohùn kankan tí a gba láti inú gbohùngbohùn (ìgbàsílẹ̀ ìdákẹ́jẹ́ẹ́). Jọ̀wọ́ ṣàyẹ̀wò gbohùngbohùn ètò rẹ tàbí yan gbohùngbohùn mìíràn ní Ilé-iṣẹ́ Ohùn.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'A kò rí ohùn kankan láti inú gbohùngbohùn yìí. Gbìyànjú láti yí padà sí Gbohùngbohùn mìíràn lókè tàbí ṣàyẹ̀wò àwọn ìtò gbohùngbohùn ètò rẹ.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Àwọn Ìṣẹ̀lẹ̀';
+
+  @override
+  String get interactiveV2MapTab => 'Àwòrán Ìṣàn';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Ìdánwò Eré';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Kọ Ìtàn Alájọṣepọ̀ Rẹ';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Kọ àwọn ìṣẹ̀lẹ̀, fi àṣàyàn olùkà tó tó 4 kún un, kí o sì so àṣàyàn kọ̀ọ̀kan pọ̀ mọ́ ìṣẹ̀lẹ̀ tó tẹ̀lé e tàbí ìparí.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn =>
+      'Ìbẹ̀rẹ̀ Kíákíá Aláwọn-Ìṣẹ̀lẹ̀-3';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Ń ṣẹ̀dá ìṣẹ̀lẹ̀ Ìbẹ̀rẹ̀ tó ti ṣetán pẹ̀lú àṣàyàn 2 àti ìparí 2 tí o lè ṣàtúnṣe lẹ́sẹ̀kẹsẹ̀.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Kọ Ìṣẹ̀lẹ̀ Àkọ́kọ́';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Ìṣẹ̀lẹ̀ Tuntun';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Ti ṣetán fún títẹ̀jáde';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return 'àṣàyàn $count tí kò ní ìsopọ̀';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Fi ó kéré jù ìṣẹ̀lẹ̀ ìparí 1 kún un';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Ipa Ìṣẹ̀lẹ̀';
+
+  @override
+  String get interactiveV2RoleStart => 'Ìbẹ̀rẹ̀';
+
+  @override
+  String get interactiveV2RoleScene => 'Ìṣẹ̀lẹ̀';
+
+  @override
+  String get interactiveV2RoleEnding => 'Ìparí';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Irú Ìparí';
+
+  @override
+  String get interactiveV2EndingGood => 'Ìparí Rere';
+
+  @override
+  String get interactiveV2EndingBad => 'Ìparí Òkùnkùn';
+
+  @override
+  String get interactiveV2EndingSecret => 'Ìparí Àṣírí';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Ìparí Àtijọ́';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Ṣẹ̀dá & Kọ Ìṣẹ̀lẹ̀ Tó Tẹ̀lé E';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'So Tí Ó Wà Tẹ́lẹ̀ Pọ̀';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Ṣí Ìṣẹ̀lẹ̀';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Àwọn Ìparí $found/$total Ti Hàn';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Ìgbésẹ̀ $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Àwọn Ìṣẹ̀lẹ̀ Tí Kò Sopọ̀';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Tó àṣàyàn 4 fún ìṣẹ̀lẹ̀ kọ̀ọ̀kan';
+
+  @override
+  String get settingsV2SearchHint => 'Wa awọn eto...';
+
+  @override
+  String get settingsV2SectionAccount => 'Àkọọlẹ ati Profaili';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Ede ati Akoonu';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Ìrísí ati Kíkà';
+
+  @override
+  String get settingsV2SectionPrivacyNotif => 'Àṣírí, Ààbò ati Àwọn Ìtànijí';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Ìpamọ́, Ìrànlọ́wọ́ ati Òfin';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Ede Ohun elo';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Ede Ẹ̀rọ (Aládàáṣe)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Ede Akoonu Ìtàn';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Gbogbo Awọn Ede';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Aabo wa fun ọjọ-ori 13–17. Akoonu agbalagba (+18) ti wa ni fifi pamọ́ patapata.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Àwọn Ààyò Ìfitónilétí';
+
+  @override
+  String get settingsV2NotificationsSubtitle => 'Yan irú ìtànijí tí o fẹ́ gbà';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Àwọn Orí Tuntun ati Àtúnṣe';
+
+  @override
+  String get settingsV2NotifComments => 'Àwọn Àríwísí ati Ìdáhùn';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Àwọn Ìfiranṣẹ́ Tààrà';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Àwọn Ẹgbẹ́ Ìwé';
+
+  @override
+  String get settingsV2NotifFollowers =>
+      'Àwọn Ọmọlẹ́yìn Tuntun ati Àwọn Ìfẹ́ràn';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Ìròyìn ati Àwọn Àtúnṣe Pẹpẹ';
+
+  @override
+  String get settingsV2NotifStreak => 'Àwọn Olùránnilétí Kíkà ati Kíkọ';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Ìwọ̀n Fọ́ọ̀ntì Kíkà Àìyípadà';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Gbogbo ìtàn ni ó ń ṣí àgbáyé tuntun sílẹ̀.';
+
+  @override
+  String get settingsV2CacheTitle => 'Ìpamọ́ ati Cache';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Nu àwọn àwòrán tí a tọ́jú sí cache ati àwọn faili ìgbà díẹ̀';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Nu Cache';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'A ti nu cache ní àṣeyọrí.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Gba Data Mi Silẹ (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Gbé profaili ati àwọn ààyò rẹ jáde gẹ́gẹ́ bí JSON';
+
+  @override
+  String get settingsV2ExportDataDone => 'Ìgbéjáde data àkọọlẹ rẹ ti ṣetán.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Firanṣẹ́ Ìbéèrè Ìrànlọ́wọ́ tàbí Ìròyìn Àṣìṣe';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Kókó ọ̀rọ̀ (fún àpẹẹrẹ Ìṣeré ohùn, Àkọọlẹ)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Ṣàlàyé ìṣòro rẹ tàbí àbá rẹ ní kíkún...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'A ti firanṣẹ́ tikẹẹti ìrànlọ́wọ́ rẹ. A ó dáhùn láìpẹ́!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Wa ninu awọn ibeere 30 ti a n beere nigbagbogbo...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Daakọ Imeeli';
+
+  @override
+  String get settingsV2PasswordUpdated => 'A ti ṣe àtúnṣe ọ̀rọ̀ aṣínà rẹ.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'TÁBÌLÌ OLÙKÀWÉ';
+
+  @override
+  String get libraryV2ResumeReading => 'Tẹ̀síwájú Kíkà';
+
+  @override
+  String get libraryV2ResumeAudio => 'Tẹ̀síwájú Ohùn';
+
+  @override
+  String get libraryV2StatSaved => 'Tí a Fipamọ́';
+
+  @override
+  String get libraryV2StatInProgress => 'Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get libraryV2StatCompleted => 'Tí a Parí';
+
+  @override
+  String get libraryV2TabSaved => 'Tí a Fipamọ́';
+
+  @override
+  String get libraryV2TabHistory => 'Ìtàn';
+
+  @override
+  String get libraryV2TabLists => 'Àtòjọ';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Àìsí Íńtánẹ́ẹ̀tì';
+
+  @override
+  String get libraryV2FilterAll => 'Gbogbo rẹ̀';
+
+  @override
+  String get libraryV2FilterAudio => 'Ohùn';
+
+  @override
+  String get libraryV2FilterInteractive => 'Ìbánisọ̀rọ̀';
+
+  @override
+  String get libraryV2SortRecent => 'Tí a Kà Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get libraryV2SortAdded => 'Tí a Fikún Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get libraryV2SortTitle => 'Àkọlé A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'ÒNÍ';
+
+  @override
+  String get libraryV2GroupThisWeek => 'Ọ̀SẸ̀ YÌÍ';
+
+  @override
+  String get libraryV2GroupEarlier => 'TẸ́LẸ̀';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Yọ kúrò nínú Ìtàn';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Nu Ìtàn Kíkà';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Èyí yóò nu ìtàn kíkà rẹ nígbà tí yóò pa àwọn ìwé tí a fipamọ́ sí ibi-ìkówèé rẹ mọ́.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Kò sí ìtàn tí ó báramu nínú ibi-ìkówèé rẹ.';
+
+  @override
+  String get libraryV2ResetFilters => 'Tún Àlẹ̀mọ́ Ṣètò';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Àwọn Orí Tí a Gba Sílẹ̀';
+
+  @override
+  String get helpV2Badge => 'IBI ÌRÀNWỌ́';
+
+  @override
+  String get helpV2Headline => 'Báwo ni a ṣe lè ràn ọ́ lọ́wọ́ lónìí?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Ṣàwárí ìtọ́sọ́nà, àwọn ẹ̀yà, tàbí ìbéèrè...';
+
+  @override
+  String get helpV2CatAll => 'Gbogbo Kókó';
+
+  @override
+  String get helpV2CatReading => 'Kíkà & Ibi-ìkówèé';
+
+  @override
+  String get helpV2CatWriting => 'Kíkọ & Sítúdíò';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Ohùn & Ìbánisọ̀rọ̀';
+
+  @override
+  String get helpV2CatMonetization => 'Owó Ẹyọ & Sísan';
+
+  @override
+  String get helpV2CatAccountSafety => 'Àkáǹtì & Ààbò 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Àwọn Ẹgbẹ́ & Àwùjọ';
+
+  @override
+  String get helpV2CatTechnical => 'Ìmọ̀-ẹ̀rọ & Ìṣàkóso';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Báwo ni Àwọn Ìtàn Ìbánisọ̀rọ̀ Oní-ẹ̀ka ṣe ń ṣiṣẹ́?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Nínú Sítúdíò, yan ọ̀nà Ìbánisọ̀rọ̀ láti kọ́ àwọn ìṣẹ̀lẹ̀ oní-ẹ̀ka pẹ̀lú àwọn àṣàyàn, Máàpù Ìṣàn láàyè, àyẹ̀wò ìdánwò, àti ọ̀pọ̀ ìparí (Rere, Òkùnkùn, Ìkọ̀kọ̀, tàbí Àtijọ́).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Kí ni Àwọn Ẹgbẹ́ Ìwé àti báwo ni mo ṣe lè darapọ̀?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Àwọn Ẹgbẹ́ Ìwé jẹ́ kí àwọn òǹkàwé dìbò fún Ìwé Ọ̀sẹ̀, jíròrò àwọn orí papọ̀, kí wọ́n sì tẹ̀lé àwọn ìkéde ẹgbẹ́ láti inú àtòjọ Àwọn Ẹgbẹ́ Ìwé.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Báwo ni Codex ṣe ń dáàbò bo àwọn olùlò ọmọ ọdún 13–17?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Fún ọjọ́-orí 13–17, àkóónú àgbàlagbà (+18) ti pa títí láé, àtòjọ àwọn ọmọlẹ́yìn àti àwọn tí a ń tẹ̀lé jẹ́ ìkọ̀kọ̀ pátápátá, a sì dí ìfọ̀rọ̀wérọ̀ tààrà pẹ̀lú àwọn àkáǹtì 18+.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Báwo ni Ìforúkọsílẹ̀ Òǹkọ̀wé àti ìdíyele orí àdáni ṣe ń ṣiṣẹ́?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Àwọn òǹkọ̀wé tí ó yẹ lè ṣí àwọn orí olówó pẹ̀lú ẹ̀dinwó ṣíṣí lọ́pọ̀lọpọ̀ nínú Ètò Ìtàn kí wọ́n sì béèrè fún Ìforúkọsílẹ̀ Òǹkọ̀wé oṣooṣù pẹ̀lú ìdíyele owó ẹyọ àdáni àti àǹfààní wíwọlé ní kùtùkùtù.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Báwo ni mo ṣe lè gba ohùn sílẹ̀ tàbí gbé ìtàn ohùn sókè?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Ṣí Sítúdíò Ohùn nínú olóòtú orí rẹ láti gba ohùn sílẹ̀ pẹ̀lú ìfọ̀mọ́ ariwo àti àmì ìgbì ohùn láàyè, tàbí gbé fáìlì ohùn MP3/WAV/M4A tìrẹ sókè.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Ṣé ọ̀pọ̀ òǹkọ̀wé lè fọwọ́sowọ́pọ̀ kọ ìtàn kan?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Bẹ́ẹ̀ ni! Pe àwọn olùkọ̀wé-alábàáṣepọ̀ láti taàbù Àwọn Olùkọ̀wé-Alábàáṣepọ̀ ní Sítúdíò kí àwọn òǹkọ̀wé tí a pè lè ṣèrànwọ́ láti kọ àkọsílẹ̀ àwọn orí nígbà tí ìwọ ń pa ìní àti ìṣàkóso ìtàn ẹ̀dà mọ́.';
+
+  @override
+  String get liveSupportTitle => 'Ìrànwọ́ Láàyè';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Sopọ̀ tààrà pẹ̀lú ẹgbẹ́ amọ̀jọ̀gbọ́n tí ó tọ́';
+
+  @override
+  String get liveSupportStartBtn => 'Bẹ̀rẹ̀ Ìrànwọ́ Láàyè';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'O ní ìfọ̀rọ̀wérọ̀ ìrànwọ́ láàyè tí ó ń lọ lọ́wọ́';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Ṣí Ìfọ̀rọ̀wérọ̀ Láàyè';
+
+  @override
+  String get liveSupportSelectCategory => 'Yan Ẹ̀ka Ìrànwọ́';
+
+  @override
+  String get liveSupportCatAccount => 'Àkáǹtì, Wíwọlé & Ààbò';
+
+  @override
+  String get liveSupportCatBilling => 'Owó Ẹyọ, Ìforúkọsílẹ̀ & Sísan';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Àwọn Ìròyìn, Ẹ̀tọ́ Àdàkọ (DMCA) & Ìpẹ̀jọ́';
+
+  @override
+  String get liveSupportCatTechnical => 'Àṣìṣe Ìmọ̀-ẹ̀rọ & Sítúdíò Ohùn';
+
+  @override
+  String get liveSupportCatCommunity => 'Àwọn Ẹgbẹ́ Ìwé, Ìjíròrò & Àmì';
+
+  @override
+  String get liveSupportCatGeneral => 'Ìbéèrè Gbogbogbò & Ìmọ̀ràn';
+
+  @override
+  String get liveSupportStatusWaiting => 'Ń dúró de Amọ̀jọ̀gbọ́n';
+
+  @override
+  String get liveSupportStatusInProgress => 'Aṣojú Ti Sopọ̀';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Ti Dáhùn — Ń Dúró Dè Ọ́';
+
+  @override
+  String get liveSupportStatusClosed => 'Ti Pàdé';
+
+  @override
+  String get liveSupportStatusResolved => 'Ti Yanjú';
+
+  @override
+  String get liveSupportMessageHint => 'Kọ ìránṣẹ́ rẹ sí ìrànwọ́...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Parí Ìfọ̀rọ̀wérọ̀';
+
+  @override
+  String get liveSupportRatePrompt => 'Báwo ni ìrírí ìrànwọ́ rẹ ṣe rí?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Àwọn Tíkẹ́ẹ̀tì Mi';
+
+  @override
+  String get liveSupportFaqTab => 'Ibi Ìmọ̀';
+
+  @override
+  String get liveSupportEmptyTickets => 'O kò tíì ní tíkẹ́ẹ̀tì ìrànwọ́ kankan.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Sítúdíò Àṣẹ Codex';
+
+  @override
+  String get adminV2ModOverview => 'Àkópọ̀ & Ìlera';
+
+  @override
+  String get adminV2ModLiveSupport => 'Tábìlì Ìrànwọ́ Láàyè';
+
+  @override
+  String get adminV2ModModeration => 'Ìgbẹ́kẹ̀lé & Ìṣàkóso';
+
+  @override
+  String get adminV2ModFinance => 'Ìnáwó & Ilé-ìtajà';
+
+  @override
+  String get adminV2ModEditorial => 'Olóòtú & Ìfọwọ́sí';
+
+  @override
+  String get adminV2ModCommunity => 'Àwùjọ & Àwọn Ẹgbẹ́';
+
+  @override
+  String get adminV2ModUsers => 'Àwọn Olùlò & Ìtúpalẹ̀';
+
+  @override
+  String get adminV2ModSystemRbac => 'Ètò, Ipa & Àyẹ̀wò';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Alákòóso Àgbà';
+
+  @override
+  String get adminV2RoleSupport => 'Amọ̀jọ̀gbọ́n Ìrànwọ́';
+
+  @override
+  String get adminV2RoleModeration => 'Alákòóso Ìṣàkóso';
+
+  @override
+  String get adminV2RoleFinance => 'Alákòóso Ìnáwó & Sísan';
+
+  @override
+  String get adminV2RoleEditorial => 'Alákòóso Olóòtú';
+
+  @override
+  String get adminV2RoleCommunity => 'Alákòóso Àwùjọ';
+
+  @override
+  String get adminV2ClaimTicket => 'Gba Tíkẹ́ẹ̀tì';
+
+  @override
+  String get adminV2TransferTicket => 'Gbe Ẹ̀ka Kọjá';
+
+  @override
+  String get adminV2ResolveTicket => 'Sàmì sí Bi Ti Yanjú';
+
+  @override
+  String get adminV2InspectRequester => 'Àyẹ̀wò Olùbéèrè';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Wíwọlé Aláàlà: Ó hàn nìkan nígbà tí o bá ń ṣàkóso tíkẹ́ẹ̀tì aláàyè yìí. Gbogbo wíwò ni a ń kọ sílẹ̀.';
+
+  @override
+  String get adminV2WaitingQueue => 'Ìlà Ìdúró';
+
+  @override
+  String get adminV2MyActiveTickets => 'Àwọn Aláàyè Mi';
+
+  @override
+  String get adminV2ClosedTickets => 'Ti Yanjú / Ti Pàdé';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Ipa Òṣìṣẹ́ & Àwọn Ẹ̀ka Ìrànwọ́';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Pin àwọn ipa àǹfààní kékeré kí alákòóso kọ̀ọ̀kan lè rí ibi-iṣẹ́ tí a fún un ní àṣẹ nìkan.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Fipamọ́ Ipa Òṣìṣẹ́';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'A ti ṣe àtúnṣe ipa òṣìṣẹ́, a sì ti mú àwọn àmì ààbò bára mu.';
+
+  @override
+  String get adminV2NoRoleAccess => 'O kò ní àṣẹ láti wọ inú apá yìí.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Sọ Àkópọ̀ Àwọn Ìṣirò Dọ̀tun';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Gbe CSV Jáde';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Oṣooṣù';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Ọdọọdún';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Irúfẹ́ Olùkà';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Alátúnpàdà Ojú-ewé Ọ̀gànjọ́';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Asáré-ìdárayá Orí';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Olùyàwòrán Ayé';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Olùtọ́jú Iná';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Ọ̀mọ̀ràn Oríṣi Ìtàn';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Olùṣàwárí Ìtàn';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Ó dọ́gba pẹ̀lú ìwé ìtàn kíkún $count';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Àwọn Olùdásílẹ̀ Tí A Tìlẹ́yìn';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'O ti ṣètìlẹ́yìn fún àwọn olùdásílẹ̀ $authors pẹ̀lú $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Pín kí o sì Gba +5 Àfikún Owó';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'A Ti Gba Àfikún Pínpín Wrapped';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Òǹkọ̀wé Àyànfẹ́';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA Ìtàn';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'ìṣẹ́jú';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'wákàtí';
+
+  @override
+  String get ecoV2LbWeekly => 'Ọ̀sẹ̀ Yìí';
+
+  @override
+  String get ecoV2LbMonthly => 'Oṣù Yìí';
+
+  @override
+  String get ecoV2LbAllTime => 'Gbogbo Ìgbà';
+
+  @override
+  String get ecoV2LbTabXp => 'XP àti Ipò';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Ìtẹ̀síwájú Tó Ga Jùlọ';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Àwọn Olùrànlọ́wọ́ Pàtàkì';
+
+  @override
+  String get ecoV2LbYourRank => 'Ipò Rẹ';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Àwọn 10 tó dára jùlọ lọ́sọ̀ọ̀sẹ̀ máa ń gba Àfikún Owó àti Fírẹ́ẹ̀mù Ọjọ́-7 ní gbogbo Ọjọ́ Àìkú';
+
+  @override
+  String get ecoV2LbNewBadge => 'TUNTUN';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Ìdàgbàsókè àti Ìṣírí';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Iṣẹ́ Ojoojúmọ́';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Gba Àpótí Ojoojúmọ́ (+2 Àfikún Owó)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Kà fún ìṣẹ́jú 10 lónìí';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Parí abala 1 lónìí';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Kọ ọ̀rọ̀ 150 tàbí fi àsọyé 1 sílẹ̀';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Ìtẹ̀síwájú Kíkà';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Ìtẹ̀síwájú Kíkọ';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Lo Ìdádúró Ọ̀fẹ́ ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Ìgbéga 2x XP fún wákàtí 48 (Owó 15)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Àfojúsùn Ojoojúmọ́';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Ṣẹ̀dá Ìṣẹ̀lẹ̀ Marathon';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Ìdíje Kíkà Lẹ́sẹ̀kẹsẹ̀';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Bẹ̀rẹ̀ Sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Forúkọsílẹ̀ (+1 Àfikún Owó)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Ìbò Ẹgbẹ́';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Ṣẹ̀dá Ìbò';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Ìbò Ìwé Oṣù';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Tẹ̀ láti rí ohun tó fara sin';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Tẹ ọ̀rọ̀ aṣínà yàrá láti ṣí i';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Ọ̀rọ̀ aṣínà yàrá kò tọ́';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Fún Òǹkọ̀wé Pàtàkì ní Ẹ̀bùn';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Tẹ̀ jáde sí Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Fipamọ́ sí Àwòrán';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Àbẹ́lẹ̀ Ìbòrí Ìwé';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Ìtàn';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Àtẹ̀jáde';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Onígunmẹ́rin';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Gbé Cody Laruge';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'PÀTÀKÌ';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Fi Cody Sùn';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Fún Òǹkọ̀wé ní Ẹ̀bùn';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Àwọn Tí Ò Ń Tẹ̀lé';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Fún Ọ';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Ohùn àti Àkọsílẹ̀ Ohùn';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Tún Àwọn Abala Tò';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Ṣètò Àkókò Títẹ̀jáde';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Ìpín Owó Òǹkọ̀wé Kejì (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Àfikún Ìtàn Ayé (PRO / Pass)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Yóò ṣí ní Abala #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Nẹ́tíwọ̀ọ̀kì Ìbáṣepọ̀';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Yọ Máàpù Kúrò';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ÌṢIRÒ GIDI LÁTINÚ KÍKÀ 1';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Mu Àwọn Dátà Àtijọ́ Dọ́gba';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Ìwọ̀n Ìparí';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Àkókò Kíkà Àárín';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Èrè Owó Gidi';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => 'Ìdádúró Abala àti Ọ̀nà Ìsanwó';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Owó Tí A San (70%) pẹ̀lú Àfikún (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Àwọn Pẹpẹ àti Ọ̀nà Kíkà';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Àwọn Wákàtí Kíkà Tó Pọ̀ Jùlọ (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Ṣí Àpò Owó';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Ìbéèrè Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́ Ń Dúró!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Aṣojú Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́ Ti Darapọ̀';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName ń ràn ọ́ lọ́wọ́ pẹ̀lú ìbéèrè rẹ báyìí.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Ìdáhùn Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle =>
+      'Ìfìránṣẹ́ Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'A Ti Gbé Tíkẹ́ẹ̀tì Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́ Sílẹ̀';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'A Ti Fọwọ́ Sí Àmì Òǹkọ̀wé Tí A Fìdí Rẹ̀ Múlẹ̀!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'A Ti Mú Ìforúkọsílẹ̀ Òǹkọ̀wé Ṣiṣẹ́!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Oriire! A ti fọwọ́ sí ìbéèrè rẹ a sì ti mú un ṣiṣẹ́.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Ìmúdójúìwọ̀n Ìbéèrè';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'A kò lè fọwọ́ sí ìbéèrè rẹ ní àsìkò yìí.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Àtòjọ Aṣíwájú Ọ̀sẹ̀ #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Oriire! O gba +$coins Ẹyọ owó Ẹ̀bùn àti Fírẹ́ẹ̀mù Láúrẹ́lì ọjọ́ 7.';
+  }
+
+  @override
+  String get active => 'Ń ṣiṣẹ́';
+
+  @override
+  String get adminV2CannedChecking =>
+      'A ń ṣe àyẹ̀wò àlàyé àkọọ́lẹ̀ rẹ lọ́wọ́lọ́wọ́.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Ṣé o lè pín àwòrán ojú-ìbòjú tàbí àwọn ìgbésẹ̀ pàtó láti ṣàfihàn ìṣòro náà?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'A ti yanjú èyí ní apá tiwa — jọ̀wọ́ tún ojú-ìwé náà ṣe kí o sì rí i dájú.';
+
+  @override
+  String get adminV2KpiCommunity => 'ÀWỌN ẸGBẸ́ ÌWÉ ÀTI ÌJÍRÒRÒ';
+
+  @override
+  String get adminV2KpiPendingReports => 'ÀWỌN ÌRÒYÌN TÍ Ń DÚRÓ';
+
+  @override
+  String get adminV2KpiTotalUsers => 'ÀPAPỌ̀ ÀWỌN OLÙMÚLÒ';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ÌRÀNLỌ́WỌ́ LỌ́WỌ́LỌ́WỌ́ TÍ Ń DÚRÓ';
+
+  @override
+  String get adultContentLabel => 'Ìwọlé Kíkún';
+
+  @override
+  String get audioEqMid => 'Àárín';
+
+  @override
+  String get audioV2CountdownToggle => 'Ìkàpadà 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Gbohùngbohùn Àìyípadà';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Gbohùngbohùn $n';
+  }
+
+  @override
+  String get audioVolume => 'Ìwọ̀n Ohùn';
+
+  @override
+  String get block => 'Dínà';
+
+  @override
+  String get codexWrappedTitle => 'Àyẹ̀wò Ọdún Lítíréṣọ̀ Rẹ';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Gbé àwọn ìdáhùn síi wá';
+
+  @override
+  String get contents => 'Àkóónú';
+
+  @override
+  String get currentBalance => 'Ìyókù Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get deletedAccount => 'Àkọọ́lẹ̀ Tí A Ti Parẹ́';
+
+  @override
+  String get dismissed => 'A ti kọ ìròyìn sílẹ̀ a sì ti ṣàyẹ̀wò rẹ̀.';
+
+  @override
+  String get followersRequirement => 'Àwọn Olùtẹ̀lé';
+
+  @override
+  String get free => 'Ọ̀fẹ́';
+
+  @override
+  String get girisYap => 'Wọlé';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Darapọ̀ tààrà pẹ̀lú àwọn aṣojú ìrànlọ́wọ́ akọ́ṣẹ́mọṣẹ́ nípa ìsọ̀rí kí o sì tọpa àwọn tíkẹ́ẹ̀tì rẹ ní àkókò gidi.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Ibùdó Ìrànlọ́wọ́ àti Ìtìlẹ́yìn Lọ́wọ́lọ́wọ́ Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'ÌRÀNLỌ́WỌ́ LỌ́WỌ́LỌ́WỌ́';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Bẹ̀rẹ̀ Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get hidePassword => 'Fi ọ̀rọ̀-ìgbaniwọlé pamọ́';
+
+  @override
+  String get leaderboardKeepReading => 'Tẹ̀síwájú láti dé Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Tí a fipamọ́';
+
+  @override
+  String get liveSupport => 'Ibùdó Ìrànlọ́wọ́ Lọ́wọ́lọ́wọ́';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Ìpo Ààbò';
+
+  @override
+  String get myFeedback => 'Àwọn Ìfìránṣẹ́ Rẹ Lọ́ọ́lọ́ọ́';
+
+  @override
+  String get noReadingHistory => 'Kò sí ìtàn ìkàwé síbẹ̀';
+
+  @override
+  String get optional => 'Àṣàyàn';
+
+  @override
+  String get paid => 'Sísanwó';
+
+  @override
+  String get pending => 'Ń dúró';
+
+  @override
+  String get profileUnavailable => 'Àkọsílẹ̀ Kò Sí';
+
+  @override
+  String get refresh => 'Tún ṣe';
+
+  @override
+  String get resolved => 'A ti yanjú ìròyìn a sì ti ṣàyẹ̀wò rẹ̀.';
+
+  @override
+  String get retry => 'Tún gbìyànjú';
+
+  @override
+  String get showPassword => 'Fi ọ̀rọ̀-ìgbaniwọlé hàn';
+
+  @override
+  String get storyRequirement => 'Àwọn Ìtàn Tí A Tẹ̀jáde';
+
+  @override
+  String get topUp => 'Fi Owó Kún';
+
+  @override
+  String get updatesSubtitle =>
+      'Àwọn ìmúdójúìwọ̀n ìṣẹ̀dá Codex, àwọn ẹ̀yà tuntun, àkọsílẹ̀ ìtúsílẹ̀ àti ìkéde àwùjọ ní èdè 60.';
+
+  @override
+  String get updatesTitle => 'Àwọn Ìmúdójúìwọ̀n àti Ìròyìn';
+
+  @override
+  String get viewsRequirement => 'Àpapọ̀ Ìwòran';
+
+  @override
+  String get webAddedLabel => 'Tí a fi kún';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Ìtàn náà ti wà nínú Àṣàyàn Olóòtú fún èdè yìí tẹ́lẹ̀.';
+
+  @override
+  String get webAdminAppVersionTab => 'Ẹ̀dà Àpù àti Ìṣiṣẹ́';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'A ti fọwọ́ sí ìbéèrè, a ti fi tó olùmúlò létí a sì ti ṣàyẹ̀wò.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'A ti kọ ìbéèrè, a ti fi tó olùmúlò létí a sì ti ṣàyẹ̀wò.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Àkọsílẹ̀ àtijọ́ yìí kò ní reportId tí a so pọ̀ fún ìmúpadàbọ̀sípò lórí sáfà.';
+
+  @override
+  String get webAdminBanAppealTag => 'Ẹ̀bẹ̀ Ìfòfindè';
+
+  @override
+  String get webAdminBanUserBtn => 'Fòfindè Olùmúlò';
+
+  @override
+  String get webAdminBanUserTitle => 'Fòfindè / Dá Olùmúlò Tí A Ròyìn Dúró';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Ṣé kí a ṣiṣẹ́ migrateBookClubsToChannels lórí sáfà? Àwọn ẹgbẹ́ tí ó ti wà pẹ̀lú ID kan náà yóò jẹ́ fífò lọ láìséwu.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Àwọn ẹgbẹ́ ìwé tí a gbé lọ: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Gbé Àwọn Ẹgbẹ́ Ìwé Àtijọ́ Lọ';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'A dínà rẹ̀: O kò lè pa àkọọ́lẹ̀ tìrẹ tàbí àkọọ́lẹ̀ òṣìṣẹ́/alákòóso rẹ́.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Ìyípadà Ẹyọ owó (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Pa àkọsílẹ̀ ìpamọ́ ìṣàkóso yìí rẹ́?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Pa ìròyìn yìí rẹ́ títí láé (a ṣe àyẹ̀wò lórí sáfà)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Dá Ìṣẹ̀lẹ̀ Márátọ̀nù Ìkọ̀wé Sílẹ̀';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Ṣé ó dá ọ lójú pé o fẹ́ yọ àpò ìtajà yìí kúrò títí láé?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Pa Ohun Ìlà Àtúngbìyànjú Rẹ́';
+
+  @override
+  String get webAdminEditorPickAdded => 'A ti fi ìtàn kún Àṣàyàn Olóòtú.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'A ti yọ ìtàn kúrò nínú Àṣàyàn Olóòtú.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'A ti fi ìtòlẹ́sẹẹsẹ Àṣàyàn Olóòtú pamọ́.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Àṣàyàn Olóòtú fún Èdè Kọ̀ọ̀kan';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Ìmúdójúìwọ̀n Dandan (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Ṣàyẹ̀wò Ìlà';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Dá Ìṣẹ̀lẹ̀ Márátọ̀nù Sílẹ̀';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Gbé Àwọn Àtòjọ Ìkàwé Wá';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'A ti dá ìṣẹ̀lẹ̀ márátọ̀nù ìkọ̀wé sílẹ̀ ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Àwọn Márátọ̀nù';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Gbé Àwọn Ẹgbẹ́ Ìwé Lọ';
+
+  @override
+  String get webAdminModerationNote => 'Àkíyèsí';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Àkíyèsí ìṣàkóso àṣàyàn / ìdí ìkìlọ̀...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Kò sí àwọn ID ìtàn Àṣàyàn Olóòtú tí a ṣètò fún èdè yìí síbẹ̀.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Kò sí UID olùmúlò tí a rí nínú ìròyìn yìí.';
+
+  @override
+  String get webAdminPackageUpdated => 'A ti ṣe ìmúdójúìwọ̀n àpò ẹyọ owó.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Lẹ̀ ID Ìtàn mọ́ láti fi kún...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Ṣé kí a bẹ̀rẹ̀ iṣẹ́ sáfà migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Gbígbé ìsọfúnni ìkọ̀kọ̀ (PII) lọ ti parí lórí sáfà.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Gbé PII Àkọsílẹ̀ Ìkọ̀kọ̀ Lọ';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Ìlà Àtúngbìyànjú Ìfitónilétí Push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Fọwọ́ sí sísanwó, ṣàyẹ̀wò títà ilé-ìtajà àti ètò ọrọ̀ ajé';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Gba kí o sì yanjú àwọn tíkẹ́ẹ̀tì ìrànlọ́wọ́ àwọn òǹkàwé àti òǹkọ̀wé';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Àpapọ̀ Owó Wíwọlé Tí A Kọsílẹ̀ (Títà Ilé-ìtajà + Rírà) yọ Àwọn Ìsanwó Tí A San àti Tí Ń Dúró kúrò:';
+
+  @override
+  String get webAdminReconciliationTab => 'Ìṣàtúnṣe Ìṣúná';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => 'Ìdí ìkọ̀sílẹ̀ (àṣàyàn)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Ẹ̀dà Àpù àti Bọ́tìnì Ìmúdójúìwọ̀n Dandan';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Píparẹ́ tààrà lórí notification_retry_queue ti dí nípa òfin Firestore (ìlà tí sáfà ń ṣàkóso).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Kíkọ tààrà sí ìlà ti dí lórí sáfà; a ti fi ìfitónilétí push tuntun ránṣẹ́ sí olùmúlò.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Sáfà ni ó ń ṣàkóso ìlà àtúngbìyànjú (a máa ń ṣiṣẹ́ rẹ̀ láìfọwọ́yí ní gbogbo ìṣẹ́jú 30).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Ìlà Àtúngbìyànjú Push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'A ti ṣètò ohun ìlà náà fún àtúngbìyànjú.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Ṣiṣẹ́ Ìgbélọ';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Ṣàwárí àwọn ìtàn lórí sáfà nípa àkọlé tàbí ID...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'O kò lè fòfindè àkọọ́lẹ̀ tìrẹ.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Àwọn Iṣẹ́ Ìgbélọ Lórí Sáfà (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Àkókò Ìdádúró';
+
+  @override
+  String get webAdminSystemLogsTab => 'Àwọn Àkọsílẹ̀ Ètò (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Nọ́ńbà ìtọ́kasí ìgbowó / ìwé-ẹ̀rí (àṣàyàn)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'A ti fòfindè olùmúlò títí láé a sì ti yanjú ìròyìn.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'A ti fi ìkìlọ̀ ránṣẹ́ sí olùmúlò a sì ti kọ ọ́ sílẹ̀.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'A ti fi ètò ẹ̀dà àpù àti mustUpdate pamọ́.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Kìlọ̀ fún Olùmúlò';
+
+  @override
+  String get webBlockedProfileDesc => 'O kò lè wo àkọsílẹ̀ yìí ní àsìkò yìí.';
+
+  @override
+  String get webCoinStoreTab => 'Ilé-ìtajà Ẹyọ owó';
+
+  @override
+  String get webDailyViewsTitle => 'Ìlọsíwájú Iṣẹ́ Ọjọ́ 30';
+
+  @override
+  String get webDeletedAccountDesc => 'Àkọọ́lẹ̀ Codex yìí kò ṣiṣẹ́ mọ́.';
+
+  @override
+  String get webExploreStoriesCta => 'Ṣàwárí Àwọn Ìtàn';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Wọlé láti mú àwọn ìtàn rẹ tí a fipamọ́, àwọn àtòjọ ìkàwé àti ìlọsíwájú ìkàwé bára mu lórí gbogbo ẹ̀rọ.';
+
+  @override
+  String get webLoadError => 'Kò lè gbé ibi-ìkówèé rẹ wá. Jọ̀wọ́ tún gbìyànjú.';
+
+  @override
+  String get webLockedRoomBadge => 'YÀRÁ TÍ A TI TÌ';
+
+  @override
+  String get webNoChaptersYet => 'Kò sí àkọsílẹ̀ abala síbẹ̀.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Àtòjọ ìkàwé yìí jẹ́ ti ìkọ̀kọ̀ tàbí kò sí mọ́. Wọlé gẹ́gẹ́ bí oní rẹ̀ láti wo àwọn àtòjọ ìkọ̀kọ̀.';
+
+  @override
+  String get webResetSearchBtn => 'Tún Ìwárí Ṣètò';
+
+  @override
+  String get webRoomAccessDenied =>
+      'A kọ ìwọlé tàbí a ti fòfindè rẹ nínú ẹgbẹ́ yìí.';
+
+  @override
+  String get webRoomNotFound => 'A kò rí yàrá yìí.';
+
+  @override
+  String get webRoomUnlocked => 'A ti ṣí yàrá náà!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Kò lè fìdí ọ̀rọ̀-ìgbaniwọlé múlẹ̀. Jọ̀wọ́ tún gbìyànjú.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Àmì olùtìlẹ́yìn alábàápín àkànṣe lórí àwọn àríwísí àti ẹgbẹ́.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Ìwọlé lẹ́sẹ̀kẹsẹ̀ sí àwọn abala alábàápín nìkan àti ìwọlé kùtùkùtù.';
+
+  @override
+  String get webSubBenefitSupport => 'Ṣe àtìlẹ́yìn tààrà fún òǹkọ̀wé';
+
+  @override
+  String get wrappedNotEnoughData => 'Ka ìtàn kan láti ṣí Codex Wrapped rẹ!';
+
+  @override
+  String get writeYourScript => 'Kọ tàbí lẹ̀ ìwé abala rẹ síbí...';
+
+  @override
+  String get writer => 'tí a kọ';
+
+  @override
+  String get yourRank => 'Ipò Rẹ';
+
+  @override
+  String get getCoins => 'Gba Ẹyọ owó';
+
+  @override
+  String get webAudioPlaybackError => 'Kò lè ṣiṣẹ́ ohùn náà.';
+
+  @override
+  String get webBoostCodySubtitle => 'Gbé àsọyé rẹ ga sókè nínú ìtòjọ ìwárí.';
+
+  @override
+  String get webBoostShort => 'Gbé sókè';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'A ti gbé Cody rẹ sókè fún $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'A ti pa Cody rẹ́.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Ìtàn láti ọwọ́ $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Kò lè gbé àwọn Cody síi wá.';
+
+  @override
+  String get webNoCodysInFilter => 'Kò sí Cody tí ó bá àlẹ̀mọ́ yìí mu síbẹ̀.';
+
+  @override
+  String get webPauseAudioCody => 'Dá Ohùn Dúró';
+
+  @override
+  String get webPlayAudioCody => 'Gbọ́ Audio Cody';
+
+  @override
+  String get webTipShort => 'Ẹ̀bùn';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Fi Ìtàn Àfikún Kún';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Àwọn àkọsílẹ̀ ẹ̀yìn-ìtàgé àkànṣe, àwọn ìṣẹ̀lẹ̀ tí a parẹ́, tàbí ìtàn ìkọ̀kọ̀ *';
+
+  @override
+  String get worldBonusLoreDeleted => 'A ti pa àkọsílẹ̀ ìtàn àfikún rẹ́.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Àwọn àkọsílẹ̀ ẹ̀yìn-ìtàgé ti òǹkọ̀wé, àwọn ìṣẹ̀lẹ̀ tí a parẹ́ àti ìtàn ìkọ̀kọ̀ ayé jẹ́ àkànṣe fún àwọn alábàápín òǹkọ̀wé, àwọn ọmọ ẹgbẹ́ Codex PRO àti àwọn olùní Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Ìtàn Àfikún Àkànṣe';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Iye Lore Pass (Ẹyọ owó 5–25)';
+
+  @override
+  String get worldBonusLoreSaved => 'A ti fi àkọsílẹ̀ ìtàn àfikún pamọ́.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ALÁBÀÁPÍN · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Àkọlé *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Ab. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'A ti pa ẹ̀dá ìtàn rẹ́.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Ṣàtúnṣe Ìtàn Àfikún';
+
+  @override
+  String get worldHideSpoilerBtn => 'Fi Ìṣípayá Pamọ́';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price Ẹyọ owó';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Kò lè ṣí Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'A ti ṣí Lore Pass! O ti ní ìwọlé sí ìtàn àfikún àkànṣe báyìí.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Ìtàn Àfikún Tuntun';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Kò sí ìtàn àfikún síbẹ̀. Tẹ àwọn àkọsílẹ̀ ẹ̀yìn-ìtàgé jáde fún àwọn alábàápín àti àwọn olùní Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Òǹkọ̀wé kò tíì tẹ ìtàn àfikún kankan jáde.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Ìlọsíwájú: Ab. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Tún Ìwọlé Ṣe';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Fi Ìṣípayá Hàn';
+
+  @override
+  String get worldSignInToUnlockLore => 'Wọlé láti Ṣí Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Fi 0 sílẹ̀ tàbí òfo láti fi hàn sí gbogbo òǹkàwé lẹ́sẹ̀kẹsẹ̀.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Ààbò Ìṣípayá · Ab. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Ṣí Lore Pass ($price Ẹyọ owó)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ń ṣí...';
+
+  @override
+  String get foundingAuthorBadge => 'Onkọwe Ipilẹṣẹ ti o daju';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Oludasile onkowe #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Ohun elo Onkọwe Ipilẹṣẹ';
+
+  @override
+  String get foundingAuthorMenuSub => 'Akọkọ 100 · 0% Commission';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'ETO 100 AWON onkọwe akọkọ';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Di Onkọwe Ipilẹṣẹ ti a ti rii daju';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Darapọ mọ awọn onkọwe 100 akọkọ ti Codex. Tọju 100% ti ile-itaja lẹhin-itaja & owo nẹtiwọọki owo-ori pẹlu 0% Igbimọ Syeed Codex, gbadun iriri ipolowo ọfẹ, ati gbe edidi Olupilẹṣẹ lailai lori profaili rẹ.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining ti awọn iho $max osi';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Wadi';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle => 'gbogbo Iho onkọwe 100 ti kun';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'O ṣeun fun anfani rẹ. Gbogbo awọn aaye Onkọwe Oludasile 100 ti ni ẹtọ.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex Platform ọya';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Lẹhin ile itaja dandan (Apple/Google) ati awọn owo-ori ti ofin, 100% ti owo-wiwọle apapọ ti o ku jẹ tirẹ.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Iriri Ọfẹ Ipolowo';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Ka ati kọ kọja alagbeka ati wẹẹbu laisi ipolowo.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Igbẹhin Ipilẹṣẹ ti Imudaniloju (#1-#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Duro pẹlu nọmba ti goolu Olupilẹṣẹ baaji lori profaili rẹ ati awọn itan.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Waye lati Di Onkọwe Olupilẹṣẹ (100 akọkọ)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Igbimo Syeed 0% lẹhin ibi-itaja/awọn owo-ori, iriri ti ko ni ipolowo & baaji Oludasile ti o jẹrisi.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Awọn iwe ti a kọ tẹlẹ / Awọn itan *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Ṣe atokọ awọn akọle ti awọn iwe atẹjade tabi ti nlọ lọwọ…';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Awọn akọọlẹ Media Awujọ *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube tabi awọn ọna asopọ oju opo wẹẹbu (ọkan fun laini tabi ipinya-koma)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Awọn iru ẹrọ Nibiti a ti gbejade Awọn iwe Rẹ *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Syeed miiran tabi orukọ akede (aṣayan)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Ọna asopọ Titaja Iwe Titẹjade (ti o ba tẹjade ni titẹ)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, ati bẹbẹ lọ)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Onkọwe kukuru Bio / Akọsilẹ (Aṣayan)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Sọ fun ẹgbẹ olootu ni ṣoki nipa irin-ajo kikọ rẹ…';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Fi ohun elo onkọwe silẹ';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Imudojuiwọn & Tun-Fi Ohun elo silẹ';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Ohun elo Onkọwe Ipilẹṣẹ rẹ ti gba! Ẹgbẹ olootu wa yoo ṣe atunyẹwo ati rii daju awọn alaye rẹ.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Ohun elo Labẹ Atunwo';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Ẹgbẹ olootu wa n jẹrisi awọn iwe rẹ, awọn ọna asopọ awujọ, ati itan-akọọlẹ titẹjade. Iwọ yoo gba iwifunni ni kete ti atunyẹwo.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Iwọ jẹ Onkọwe Ipilẹṣẹ ti a rii daju!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Kaabo si Ipilẹṣẹ 100 (#$num). Igbimọ iru ẹrọ Syeed 0% Codex rẹ, iraye si ọfẹ, ati baaji Onkọwe Oludasile ṣiṣẹ.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Ohun elo Ko fọwọsi';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'O le ṣe imudojuiwọn awọn ọna asopọ ijerisi rẹ ki o lo lẹẹkansi lakoko ti awọn iho wa ni sisi.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Jọwọ tẹ o kere ju iwe kan tabi akọle itan.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Jọwọ tẹ o kere ju akọọlẹ media awujọ kan wọle.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Jọwọ yan tabi tẹ o kere ju iru ẹrọ atẹjade kan.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Ọna asopọ tita gbọdọ bẹrẹ pẹlu https:// tabi http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Awọn onkọwe olupilẹṣẹ';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Ko si awọn ohun elo onkọwe olupilẹṣẹ ni àlẹmọ yii.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Jẹrisi & fọwọsi';
+
+  @override
+  String get foundingAuthorAdminReject => 'Kọ';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Fagilee Ipo';
+
+  @override
+  String get foundingAuthorAdminRejectHint => 'Idi iyan ti o han si olubẹwẹ...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Orisun: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Fọwọsi onkọwe yii gẹgẹbi Oludasile Oludasile? Wọn yoo gba iho ayeraye (lati inu 100), 0% Igbimọ Syeed Codex, ati iraye si ọfẹ.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Fagilee ipo Author lati yi olumulo ati free wọn Iho ?';
+
+  @override
+  String get walletV3Eyebrow => 'AUTHOR Išura & oya';
+
+  @override
+  String get walletV3Title => 'Apamọwọ onkowe';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'IPILE #$num · 0% ọya Syeed';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'Standard · 70% ONkọwe pin';
+
+  @override
+  String get walletV3WithdrawableLabel => 'Iwontunws.funfun NETDRAWABLE';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Ifojusi isanwo ti o kere julọ: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Ṣetan lati yọkuro';
+
+  @override
+  String get walletV3WithdrawCta => 'Beere Payout';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Anfani Olupilẹṣẹ: O fipamọ $amount ni awọn idiyele iru ẹrọ Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Igbesi aye Net dukia';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Payout ni isunmọtosi ni';
+
+  @override
+  String get walletV3StatPaidOut => 'Lapapọ San Jade';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Owo apamọwọ';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid San · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Sihin Unit Economics';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Ile-itaja TR: 1 Owo = 3.00 ₺ → Ile-itaja ifiweranṣẹ / apapọ owo-ori 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Ile-itaja Agbaye: 1 Eyo = \$ 0.25 → Ile-itaja lẹhin-itaja / apapọ owo-ori \$ 0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Gẹgẹbi Onkọwe Ipilẹṣẹ ti Imudaniloju, Codex ṣe idiyele 0% ọya Syeed. Lẹhin igbimọ ile itaja Apple/Google ti o jẹ dandan ati awọn owo-ori ti ofin, 100% ti awọn ere apapọ lọ si ọdọ rẹ.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Lẹhin igbimọ ile-itaja Apple/Google ti o jẹ dandan ati awọn owo-ori ti ofin, 70% ti awọn owo nẹtiwọọki lọ si ọdọ onkọwe ati 30% ni wiwa idiyele Syeed Codex. 0% afikun yiyọ kuro ọya.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Igbesi aye wiwọle didenukole';
+
+  @override
+  String get walletV3CatSales => 'Chapter & Itan Sales';
+
+  @override
+  String get walletV3CatSubs => 'Awọn alabapin onkqwe';
+
+  @override
+  String get walletV3CatTips => 'Italolobo & Patronage';
+
+  @override
+  String get walletV3CatCoAuthor => 'Àjọ-Akọwe mọlẹbi';
+
+  @override
+  String get walletV3CatLegacy => 'Pre-v3 Titiipa Iwontunws.funfun';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Onkawe Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Payout ibeere';
+
+  @override
+  String get walletV3LedgerTitle => 'Idunadura Ledger';
+
+  @override
+  String get walletV3FilterAll => 'Gbogbo';
+
+  @override
+  String get walletV3FilterSales => 'Titaja';
+
+  @override
+  String get walletV3FilterSubs => 'Awọn iforukọsilẹ';
+
+  @override
+  String get walletV3FilterTips => 'Italolobo';
+
+  @override
+  String get walletV3FilterPayouts => 'Awọn sisanwo';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'USD agbaye';
+
+  @override
+  String get walletV3OriginBonus => 'Ajeseku';
+
+  @override
+  String get walletV3OriginMixed => 'Adalu';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Ọya Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Ọya Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'O pọju';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Imeeli Wise, imeeli PayPal, tabi awọn alaye SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Fagilee Ibere';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Gbigbe Ref: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Ko si awọn iṣowo owo ti o baamu àlẹmọ yii sibẹsibẹ.';
 }

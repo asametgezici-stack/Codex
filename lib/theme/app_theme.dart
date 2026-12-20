@@ -36,37 +36,37 @@ class CodexTokens extends ThemeExtension<CodexTokens> {
     required this.statusDanger,
   });
 
-  /// Dark Mode ("Midnight Paper" — OLED-friendly deep ink palette)
+  /// Dark Mode ("Midnight Charcoal" — official Codex nocturnal literary palette)
   static const CodexTokens dark = CodexTokens(
     bgCanvas: Color(0xFF0E1017),
     surfaceCard: Color(0xFF161923),
-    surfaceElevated: Color(0xFF1F2433),
-    borderSubtle: Color(0x14FFFFFF),
-    textPrimary: Color(0xFFF4F5F8),
-    textSecondary: Color(0xFFA3AAB8),
-    textMuted: Color(0xFF6B7280),
-    accentPrimary: Color(0xFFFF7A1A),
-    accentText: Color(0xFFFF9142),
-    accentSecondary: Color(0xFF6366F1),
+    surfaceElevated: Color(0xFF202433),
+    borderSubtle: Color(0x1EFFFFFF),
+    textPrimary: Color(0xFFFAF7F2),
+    textSecondary: Color(0xFFB2B7C4),
+    textMuted: Color(0xFF72788A),
+    accentPrimary: Color(0xFFF97316),
+    accentText: Color(0xFFFB923C),
+    accentSecondary: Color(0xFFEA580C),
     statusSuccess: Color(0xFF22C55E),
-    statusWarning: Color(0xFFEAB308),
+    statusWarning: Color(0xFFF59E0B),
     statusDanger: Color(0xFFEF4444),
   );
 
-  /// Light Mode ("Warm Editorial" — paper-inspired warm daylight palette)
+  /// Light Mode ("Warm Ivory Parchment" — official Codex daylight literary palette)
   static const CodexTokens light = CodexTokens(
-    bgCanvas: Color(0xFFFAF8F5),
+    bgCanvas: Color(0xFFFAF7F2),
     surfaceCard: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFF2EFE9),
-    borderSubtle: Color(0x141E1915),
-    textPrimary: Color(0xFF171614),
-    textSecondary: Color(0xFF57534E),
-    textMuted: Color(0xFF8C857B),
-    accentPrimary: Color(0xFFFF7A1A),
-    accentText: Color(0xFFD95800),
-    accentSecondary: Color(0xFF6366F1),
+    surfaceElevated: Color(0xFFF2ECE2),
+    borderSubtle: Color(0x1F0E1017),
+    textPrimary: Color(0xFF0E1017),
+    textSecondary: Color(0xFF4B4E59),
+    textMuted: Color(0xFF7E818C),
+    accentPrimary: Color(0xFFF97316),
+    accentText: Color(0xFFEA580C),
+    accentSecondary: Color(0xFFEA580C),
     statusSuccess: Color(0xFF16A34A),
-    statusWarning: Color(0xFFEAB308),
+    statusWarning: Color(0xFFD97706),
     statusDanger: Color(0xFFEF4444),
   );
 

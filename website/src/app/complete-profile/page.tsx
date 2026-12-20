@@ -12,6 +12,7 @@ import {
   AlertCircle,
   ArrowRight,
   AtSign,
+  Award,
   Calendar,
   Camera,
   Check,
@@ -46,6 +47,14 @@ import {
   normalizeCanonicalUsernameSlug,
   validateUsernameFormat,
 } from "@/lib/username-service";
+import {
+  callGetFoundingAuthorStatus,
+  callSubmitFoundingAuthorApplication,
+  FOUNDING_AUTHOR_PLATFORMS,
+  FoundingAuthorStatusResponse,
+  isValidHttpUrl,
+  parseSocialLinksInput,
+} from "@/lib/founding-author";
 
 export default function CompleteProfilePage() {
   const router = useRouter();
@@ -71,6 +80,17 @@ export default function CompleteProfilePage() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [ageTier, setAgeTier] = useState<13 | 18 | null>(null);
+
+  // Optional Founding Author (First 100) application during onboarding
+  const [foundingQuota, setFoundingQuota] = useState<FoundingAuthorStatusResponse | null>(null);
+  const [applyFoundingAuthor, setApplyFoundingAuthor] = useState(false);
+  const [faBooks, setFaBooks] = useState("");
+  const [faSocials, setFaSocials] = useState("");
+  const [faPlatforms, setFaPlatforms] = useState<string[]>([]);
+  const [faOtherPlatform, setFaOtherPlatform] = useState("");
+  const [faPrintUrl, setFaPrintUrl] = useState("");
+  const [faNote, setFaNote] = useState("");
 
   // Live username availability
   const [usernameStatus, setUsernameStatus] = useState<
@@ -92,6 +112,22 @@ export default function CompleteProfilePage() {
       router.replace("/login");
     }
   }, [authLoading, user, router]);
+
+  // Non-blocking background quota check for Founding Author (First 100) onboarding option
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    callGetFoundingAuthorStatus()
+      .then((res) => {
+        if (active) setFoundingQuota(res);
+      })
+      .catch(() => {
+        // Non-fatal: onboarding continues cleanly even if quota lookup fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   // Hydrate existing profile fields once before revealing editable form
   useEffect(() => {
@@ -281,11 +317,16 @@ export default function CompleteProfilePage() {
       return;
     }
 
-    if (!birthDate) {
-      setErrorMsg(t("authBirthDateRequired", "Please select your birth date."));
+    if (ageTier === null && !birthDate) {
+      setErrorMsg(
+        t(
+          "ageDeclarationIntro",
+          "Please select your age group (13–17 Safe Mode or 18+)."
+        )
+      );
       return;
     }
-    if (!isAgeAtLeast13(birthDate)) {
+    if (birthDate && !isAgeAtLeast13(birthDate)) {
       setErrorMsg(
         t(
           "ageRestrictionError",
@@ -310,6 +351,62 @@ export default function CompleteProfilePage() {
         setErrorMsg(t("passwordsDoNotMatch", "Passwords do not match."));
         return;
       }
+    }
+
+    // Optional Founding Author (First 100) validation if toggled ON
+    let faPayload: {
+      previousBooks: string;
+      socialLinks: string[];
+      publishedPlatforms: string[];
+      printBookSalesUrl: string;
+      authorNote: string;
+    } | null = null;
+    if (applyFoundingAuthor && foundingQuota?.isOpen && foundingQuota.remainingSlots > 0) {
+      const cleanBooks = faBooks.trim();
+      if (cleanBooks.length < 3) {
+        setErrorMsg(
+          t("foundingAuthorValidationBooks", "Please enter at least one book or story title.")
+        );
+        return;
+      }
+      const parsedSocials = parseSocialLinksInput(faSocials);
+      if (parsedSocials.length === 0) {
+        setErrorMsg(
+          t("foundingAuthorValidationSocials", "Please enter at least one social media account.")
+        );
+        return;
+      }
+      const extraPlats = faOtherPlatform
+        .split(/[\r\n,]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 2);
+      const mergedPlatforms = Array.from(new Set([...faPlatforms, ...extraPlats])).slice(0, 12);
+      if (mergedPlatforms.length === 0) {
+        setErrorMsg(
+          t(
+            "foundingAuthorValidationPlatforms",
+            "Please select or enter at least one publishing platform."
+          )
+        );
+        return;
+      }
+      const cleanPrint = faPrintUrl.trim();
+      if (cleanPrint && !isValidHttpUrl(cleanPrint)) {
+        setErrorMsg(
+          t(
+            "foundingAuthorValidationUrl",
+            "Sales link must start with https:// or http://"
+          )
+        );
+        return;
+      }
+      faPayload = {
+        previousBooks: cleanBooks,
+        socialLinks: parsedSocials,
+        publishedPlatforms: mergedPlatforms,
+        printBookSalesUrl: cleanPrint,
+        authorNote: faNote.trim(),
+      };
     }
 
     setSaving(true);
@@ -354,12 +451,23 @@ export default function CompleteProfilePage() {
         return;
       }
 
-      // 3. Persist private/account (`birthDate`, `email`) BEFORE marking setup done
+      const computedAge = birthDate ? calculateAgeFromBirthDate(birthDate) : null;
+      const effectiveAgeMin: 13 | 18 =
+        computedAge !== null && computedAge < 18
+          ? 13
+          : ageTier ?? (computedAge !== null && computedAge >= 18 ? 18 : 13);
+      const isMinorAccount = effectiveAgeMin === 13;
+
+      // 3. Persist private/account (`ageDeclaration*`, optional `birthDate`, `email`) BEFORE marking setup done
       await setDoc(
         doc(db, "users", user.uid, "private", "account"),
         {
-          birthDate,
+          ...(birthDate ? { birthDate } : {}),
           ...(user.email ? { email: user.email.trim() } : {}),
+          ageDeclarationAccepted: true,
+          ageDeclarationVersion: 2,
+          ageDeclarationMinimum: effectiveAgeMin,
+          ageDeclarationLevel: effectiveAgeMin === 18 ? "18_plus" : "13_plus",
           updatedAt: serverTimestamp(),
         },
         { merge: true }
@@ -392,11 +500,12 @@ export default function CompleteProfilePage() {
           name: cleanName,
           name_lowercase: cleanName.toLowerCase(),
           keywords: generateKeywords(cleanName),
-          gender,
+          ...(gender && gender !== "Belirtmek İstemiyorum" ? { gender } : {}),
           location: locTrimmed,
           ...(city ? { city } : {}),
           ...(country ? { country } : {}),
           ...(photoUrl ? { profilePic: photoUrl } : {}),
+          hideFollowLists: isMinorAccount,
           isProfileSetupDone: true,
           updatedAt: serverTimestamp(),
         },
@@ -408,14 +517,26 @@ export default function CompleteProfilePage() {
         doc(db, "user_stats", user.uid),
         {
           name: cleanName,
+          name_lowercase: cleanName.toLowerCase(),
           username: claimRes.slug,
           username_lowercase: claimRes.slug,
           location: locTrimmed,
+          hideFollowLists: isMinorAccount,
           ...(photoUrl ? { profilePic: photoUrl } : {}),
           updatedAt: serverTimestamp(),
         },
         { merge: true }
       ).catch(() => {});
+
+      // 7. Submit optional Founding Author (First 100) application immediately after saving profile
+      if (faPayload) {
+        await callSubmitFoundingAuthorApplication({
+          ...faPayload,
+          appliedFrom: "onboarding",
+        }).catch(() => {
+          // Non-fatal if slots filled concurrently; profile completion succeeds
+        });
+      }
 
       router.replace("/");
     } catch (err: unknown) {
@@ -675,11 +796,48 @@ export default function CompleteProfilePage() {
             </div>
           )}
 
-          {/* Birth Date */}
+          {/* Age Eligibility Declaration (13-17 Safe Mode vs 18+) */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-ink-secondary">
+              {t("ageDeclarationTitle", "Age Eligibility")} *
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setAgeTier(13)}
+                className={`rounded-[12px] border px-3 py-2.5 text-left transition-all cursor-pointer ${
+                  ageTier === 13
+                    ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                    : "border-border-subtle bg-elevated text-ink-secondary hover:text-ink-primary"
+                }`}
+              >
+                <div className="text-xs font-extrabold">13–17</div>
+                <div className="text-[10.5px] opacity-80 leading-snug mt-0.5">
+                  {t("minorFollowListProtectedTitle", "Safe Mode")}
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAgeTier(18)}
+                className={`rounded-[12px] border px-3 py-2.5 text-left transition-all cursor-pointer ${
+                  ageTier === 18
+                    ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                    : "border-border-subtle bg-elevated text-ink-secondary hover:text-ink-primary"
+                }`}
+              >
+                <div className="text-xs font-extrabold">18+</div>
+                <div className="text-[10.5px] opacity-80 leading-snug mt-0.5">
+                  {t("adultContentLabel", "Full Access")}
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Birth Date (Optional — Apple 5.1.1(v) compliant) */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-ink-secondary">
-                {t("birthDateLabel", "Birth Date")} *
+                {t("birthDateLabel", "Birth Date")} ({t("optional", "Optional")})
               </label>
               {calculatedAge !== null && (
                 <span
@@ -701,16 +859,15 @@ export default function CompleteProfilePage() {
                 min="1900-01-01"
                 max={maxBirthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                required
                 className="w-full rounded-[12px] border border-border-subtle bg-elevated pl-10 pr-3.5 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Gender Selector Pills */}
+          {/* Gender Selector Pills (Optional) */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-ink-secondary">
-              {t("gender", "Gender")} *
+              {t("gender", "Gender")} ({t("optional", "Optional")})
             </label>
             <div className="grid grid-cols-3 gap-2">
               {genderOptions.map((opt) => {
@@ -868,6 +1025,172 @@ export default function CompleteProfilePage() {
               )}
             </div>
           )}
+
+          {/* Optional Founding Author (First 100) Application Toggle Card */}
+          {foundingQuota &&
+            foundingQuota.isOpen &&
+            foundingQuota.remainingSlots > 0 &&
+            !foundingQuota.isFoundingAuthor &&
+            foundingQuota.foundingAuthorStatus !== "pending" && (
+              <div className="rounded-[18px] border border-[#F59E0B]/45 bg-gradient-to-br from-[#0E1017]/[0.03] via-amber-500/[0.06] to-[#F97316]/[0.05] dark:from-[#1B160C] dark:to-[#131520] overflow-hidden">
+                <label className="flex items-start gap-3 px-4 py-3.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={applyFoundingAuthor}
+                    onChange={(e) => setApplyFoundingAuthor(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-[#F59E0B] cursor-pointer shrink-0"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-ink-primary">
+                        <Award className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                        <span>
+                          {t(
+                            "foundingAuthorStepToggleTitle",
+                            "Apply to Become a Founding Author (First 100)"
+                          )}
+                        </span>
+                      </span>
+                      <span className="folio-mono text-[10px] font-bold rounded-full border border-[#F59E0B]/45 bg-[#0E1017] text-[#FCD34D] px-2 py-0.5">
+                        {t("foundingAuthorSlotsLeft", "{remaining} of {max} slots left", {
+                          remaining: foundingQuota.remainingSlots,
+                          max: foundingQuota.maxSlots,
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-secondary leading-snug">
+                      {t(
+                        "foundingAuthorStepToggleSub",
+                        "0% platform commission after store/taxes, ad-free experience & verified Founding Author badge."
+                      )}
+                    </p>
+                  </div>
+                </label>
+
+                {applyFoundingAuthor && (
+                  <div className="px-4 pb-4 pt-2 space-y-3.5 border-t border-[#F59E0B]/25">
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-ink-secondary">
+                        {t(
+                          "foundingAuthorFieldBooksLabel",
+                          "Previously Written Book(s) / Stories *"
+                        )}
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={2000}
+                        value={faBooks}
+                        onChange={(e) => setFaBooks(e.target.value)}
+                        placeholder={t(
+                          "foundingAuthorFieldBooksHint",
+                          "List titles of your published or ongoing books/novels..."
+                        )}
+                        className="w-full rounded-[12px] border border-border-subtle bg-card px-3 py-2 text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:border-[#F59E0B] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-ink-secondary">
+                        {t("foundingAuthorFieldSocialsLabel", "Social Media Accounts *")}
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={1500}
+                        value={faSocials}
+                        onChange={(e) => setFaSocials(e.target.value)}
+                        placeholder={t(
+                          "foundingAuthorFieldSocialsHint",
+                          "Instagram, X, TikTok, YouTube or website links (one per line or comma-separated)"
+                        )}
+                        className="w-full rounded-[12px] border border-border-subtle bg-card px-3 py-2 text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:border-[#F59E0B] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-ink-secondary">
+                        {t(
+                          "foundingAuthorFieldPlatformsLabel",
+                          "Platforms Where Your Books Are Published *"
+                        )}
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {FOUNDING_AUTHOR_PLATFORMS.map((plat) => {
+                          const active = faPlatforms.includes(plat);
+                          return (
+                            <button
+                              key={plat}
+                              type="button"
+                              onClick={() =>
+                                setFaPlatforms((prev) =>
+                                  prev.includes(plat)
+                                    ? prev.filter((p) => p !== plat)
+                                    : [...prev, plat]
+                                )
+                              }
+                              className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                                active
+                                  ? "border-[#F59E0B] bg-[#0E1017] text-[#FCD34D]"
+                                  : "border-border-subtle bg-card text-ink-secondary hover:border-[#F59E0B]/50"
+                              }`}
+                            >
+                              {plat}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <input
+                        type="text"
+                        maxLength={200}
+                        value={faOtherPlatform}
+                        onChange={(e) => setFaOtherPlatform(e.target.value)}
+                        placeholder={t(
+                          "foundingAuthorFieldPlatformsOtherHint",
+                          "Other platform or publisher name (optional)"
+                        )}
+                        className="w-full rounded-[12px] border border-border-subtle bg-card px-3 py-2 text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:border-[#F59E0B] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-ink-secondary">
+                        {t(
+                          "foundingAuthorFieldPrintUrlLabel",
+                          "Printed Book Sales Link (if published in print)"
+                        )}
+                      </label>
+                      <input
+                        type="url"
+                        maxLength={500}
+                        value={faPrintUrl}
+                        onChange={(e) => setFaPrintUrl(e.target.value)}
+                        placeholder={t(
+                          "foundingAuthorFieldPrintUrlHint",
+                          "https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, etc.)"
+                        )}
+                        className="w-full rounded-[12px] border border-border-subtle bg-card px-3 py-2 text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:border-[#F59E0B] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-ink-secondary">
+                        {t("foundingAuthorFieldNoteLabel", "Short Author Bio / Note (Optional)")}
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={1000}
+                        value={faNote}
+                        onChange={(e) => setFaNote(e.target.value)}
+                        placeholder={t(
+                          "foundingAuthorFieldNoteHint",
+                          "Tell the editorial team briefly about your writing journey..."
+                        )}
+                        className="w-full rounded-[12px] border border-border-subtle bg-card px-3 py-2 text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:border-[#F59E0B] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
           <button
             type="submit"

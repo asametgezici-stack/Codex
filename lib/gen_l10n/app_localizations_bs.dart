@@ -2274,7 +2274,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Na stranici sa detaljima priče';
 
   @override
-  String get birKanalSecin => 'Odaberite kanal';
+  String get birKanalSecin => 'Odaberite književni klub';
 
   @override
   String get birKullanici => 'korisnik';
@@ -2984,47 +2984,47 @@ class AppLocalizationsBs extends AppLocalizations {
   String get changeProfilePhoto => 'Promijeni profilnu sliku';
 
   @override
-  String get channelCreated => 'Kanal je uspješno kreiran';
+  String get channelCreated => 'Književni klub uspješno kreiran';
 
   @override
-  String get channelDeleted => 'Kanal je izbrisan';
+  String get channelDeleted => 'Književni klub izbrisan';
 
   @override
   String get channelDesc => 'Opis';
 
   @override
-  String get channelDescription => 'Opis kanala';
+  String get channelDescription => 'Opis kluba';
 
   @override
-  String get channelId => 'ID kanala';
+  String get channelId => 'ID književnog kluba';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'ID kanala je kopiran u međuspremnik';
+      'ID književnog kluba kopiran u međuspremnik';
 
   @override
   String get channelMembers => 'Članovi';
 
   @override
-  String get channelName => 'Naziv kanala';
+  String get channelName => 'Naziv kluba';
 
   @override
   String get channelNameHint => 'Na primjer: Book Club';
 
   @override
-  String get channelNameOnProfile => 'Naziv kanala na profilu';
+  String get channelNameOnProfile => 'Naziv književnog kluba na profilu';
 
   @override
-  String get channelOwner => 'Vlasnik Kanala';
+  String get channelOwner => 'OSNIVAČ KLUBA';
 
   @override
-  String get channelTitle => 'Kanal';
+  String get channelTitle => 'Klub knjige';
 
   @override
-  String get channelType => 'Vrsta kanala';
+  String get channelType => 'Tip književnog kluba';
 
   @override
-  String get channels => 'Kanali';
+  String get channels => 'Klubovi knjige';
 
   @override
   String get chapter => 'Poglavlje';
@@ -3524,7 +3524,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nOtkrio sam ovog sjajnog Codyja u aplikaciji Codex! ✨\nPreuzmite sada: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nOtkrio sam ovog sjajnog Codyja u aplikaciji Codex! ✨\nPreuzmite sada: https://codexstories.com';
   }
 
   @override
@@ -4037,10 +4037,10 @@ class AppLocalizationsBs extends AppLocalizations {
   String get createButton => 'Kreiraj';
 
   @override
-  String get createChannel => 'Kreiraj kanal';
+  String get createChannel => 'Kreiraj klub knjige';
 
   @override
-  String get createChannelTitle => 'Kreiraj kanal';
+  String get createChannelTitle => 'Kreiraj klub knjige';
 
   @override
   String get createCody => 'Create cody';
@@ -4079,7 +4079,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get createTestData => 'KREIRAJTE TESTNE PODATKE (50 KORISNIKA)';
 
   @override
-  String get createTextChannel => 'Kreirajte tekstualni kanal';
+  String get createTextChannel => 'Kreiraj tekstualnu sobu';
 
   @override
   String get createdBoards => 'Created boards';
@@ -4291,14 +4291,14 @@ class AppLocalizationsBs extends AppLocalizations {
       'Sva obavještenja će biti izbrisana. Jeste li sigurni?';
 
   @override
-  String get deleteChannel => 'Izbriši kanal';
+  String get deleteChannel => 'Obriši klub knjige';
 
   @override
-  String get deleteChannel1 => 'Izbrisati kanal?';
+  String get deleteChannel1 => 'Izbrisati književni klub?';
 
   @override
   String get deleteChannelConfirm =>
-      'Jeste li sigurni da želite izbrisati ovaj kanal? Ne može se poništiti.';
+      'Jeste li sigurni da želite izbrisati ovaj književni klub? Ova radnja se ne može poništiti.';
 
   @override
   String get deleteChapter => 'Izbriši poglavlje';
@@ -4821,10 +4821,10 @@ class AppLocalizationsBs extends AppLocalizations {
   String get editAudioChapter => 'Uredi poglavlje';
 
   @override
-  String get editChannel => 'Uredi kanal';
+  String get editChannel => 'Uredi klub knjige';
 
   @override
-  String get editChannel1 => 'Uredi kanal';
+  String get editChannel1 => 'Uredi klub knjige';
 
   @override
   String get editChapter => 'Uredi poglavlje';
@@ -6539,7 +6539,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Možete da imate jedan-na-jedan razgovori sa drugim korisnicima koristeći funkciju u-ap-u poruke. takođe možete da se pridružite komunitet Kanal za grupne razgovore organizovane oko određenih tema.';
+      'Možete razgovarati jedan na jedan s drugim korisnicima putem poruka u aplikaciji. Također se možete pridružiti književnim klubovima za grupne razgovore o određenim pričama i temama.';
 
   @override
   String get helpFaq21Q => 'Kako funkcioniše šat/poruka?';
@@ -7357,7 +7357,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get join => 'Pridružite se';
 
   @override
-  String get joinChannel => 'Pridružite se kanalu';
+  String get joinChannel => 'Pridruži se klubu';
 
   @override
   String get joinRoom => 'Pridružite se sobi';
@@ -7408,17 +7408,17 @@ class AppLocalizationsBs extends AppLocalizations {
   String get kalpCarpintisi => 'Srčani palpitacije';
 
   @override
-  String get kanalBulunamadi => 'Kanal nije pronađen.';
+  String get kanalBulunamadi => 'Književni klub nije pronađen.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Još uvijek nije poslana nijedna poruka na kanal.';
+      'U ovaj književni klub još nisu poslane poruke.';
 
   @override
-  String get kanallar => 'Kanali';
+  String get kanallar => 'Književni klubovi';
 
   @override
-  String get kanallardaAra => 'Traži po kanalima...';
+  String get kanallardaAra => 'Pretraži književne klubove...';
 
   @override
   String get kapagiDegistir => 'Zamijenite poklopac';
@@ -7524,7 +7524,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGORIJA *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategorije i kanali';
+  String get kategorilerVeKanallar => 'Kategorije i sobe';
 
   @override
   String get kategorisiz => 'Nekategorizirano';
@@ -7836,14 +7836,14 @@ class AppLocalizationsBs extends AppLocalizations {
       'Vrhunski pisci, radovi u trendu i najaktivniji čitaoci Codexa';
 
   @override
-  String get leaveChannel => 'Napusti kanal';
+  String get leaveChannel => 'Napusti književni klub';
 
   @override
-  String get leaveChannel1 => 'Napustiti kanal?';
+  String get leaveChannel1 => 'Napustiti književni klub?';
 
   @override
   String get leaveChannelConfirm =>
-      'Jeste li sigurni da želite napustiti ovaj kanal?';
+      'Jeste li sigurni da želite napustiti ovaj književni klub?';
 
   @override
   String get legalAndDisclaimer => 'Pravni i disklaimer';
@@ -8113,7 +8113,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get locked => 'Zaključen';
 
   @override
-  String get lockedChannel => 'Zaključan kanal (šifrirano)';
+  String get lockedChannel => 'Zaključana soba (Zaštićena lozinkom)';
 
   @override
   String get lockedChapter => 'Zaključano poglavlje';
@@ -8923,7 +8923,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get noBookmarks => 'Još nema oznaka.';
 
   @override
-  String get noChannels => 'Još nema kanala. Kreirajte jedan!';
+  String get noChannels => 'Još nema klubova knjige.';
 
   @override
   String get noChapters => 'Još nema poglavlja.';
@@ -9465,7 +9465,8 @@ class AppLocalizationsBs extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Samo administratori mogu objavljivati.';
+  String get onlyAdminsCanPost =>
+      'Samo administratori kluba mogu objavljivati u ovoj sobi.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9890,7 +9891,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get pleaseRecordAudio => 'Molimo snimite audio';
 
   @override
-  String get pleaseSelectAChannel => 'Molimo odaberite sliku kanala';
+  String get pleaseSelectAChannel => 'Molimo odaberite sliku književnog kluba';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10297,7 +10298,7 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Naziv kanala u profilu';
+  String get profildekiKanalAdi => 'Naziv književnog kluba na profilu';
 
   @override
   String get profile => 'Profil';
@@ -11311,7 +11312,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get searchByUsername => 'Traži po korisničkom imenu...';
 
   @override
-  String get searchChannels => 'Traži kanale';
+  String get searchChannels => 'Pretraži klubove knjige...';
 
   @override
   String get searchChapterHint => 'Tražite ime poglavlja ili broj...';
@@ -11697,7 +11698,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get shareAtTime => 'Podijelite na vrijeme';
 
   @override
-  String get shareChannel => 'Dijeli kanal';
+  String get shareChannel => 'Podijeli književni klub';
 
   @override
   String get shareImage => 'Podijelite sliku';
@@ -11747,7 +11748,7 @@ class AppLocalizationsBs extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Podijelite na kanalu';
+  String get shareToChannel => 'Podijeli u književnom klubu';
 
   @override
   String get shareVideo => 'Podijelite video';
@@ -12970,10 +12971,10 @@ class AppLocalizationsBs extends AppLocalizations {
   String get termsOfUseTitle => 'Uslovi korišćenja';
 
   @override
-  String get textChannel => 'Tekstni kanal';
+  String get textChannel => 'Tekstualna soba';
 
   @override
-  String get textChannels => 'TEKST KANALI';
+  String get textChannels => 'TEKSTUALNE SOBE';
 
   @override
   String get theme => 'Tema';
@@ -13906,7 +13907,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Možete razgovarati jedan na jedan s drugim korisnicima putem razmjene poruka u aplikaciji. Također možete učestvovati u grupnim razgovorima pridruživanjem kanalima zajednice. Kanali su organizirani oko određenih tema.';
+      'Možete razgovarati jedan na jedan s drugim korisnicima putem poruka u aplikaciji. Također možete učestvovati u grupnim razgovorima pridruživanjem književnim klubovima organizovanim oko priča i tema.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14172,7 +14173,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Nastavi da komuniciraš kroz knjižne klubove, diskusijske teme, kanale poruka i nedeljne leaderboarde.';
+      'Nastavite interakciju putem književnih klubova, diskusionih tema, poruka i sedmičnih rang-lista.';
 
   @override
   String get webAboutCard4Title => 'Živom zajednicom';
@@ -14907,10 +14908,10 @@ class AppLocalizationsBs extends AppLocalizations {
       'Sa sigurnošću ažurirajte lozinku svog računa';
 
   @override
-  String get webChannelDefault => 'Kanal';
+  String get webChannelDefault => 'Književni klub';
 
   @override
-  String get webChannelImageSelected => 'Slika je izabrana Kanal';
+  String get webChannelImageSelected => 'Slika književnog kluba odabrana';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15068,7 +15069,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get webCommentsUpper => 'Komentari';
 
   @override
-  String get webCommunityChannelsFeature => 'Komunitetni kanali';
+  String get webCommunityChannelsFeature => 'Književni klubovi';
 
   @override
   String get webCommunityUpper => 'ZAJEDNICA';
@@ -15891,7 +15892,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Uđite da se čitate sa čitaocima i piscima i pridružite se kanalima.';
+      'Prijavite se kako biste razgovarali s čitaocima i piscima te se pridružili književnim klubovima.';
 
   @override
   String get webMicPermissionDenied => 'Mikrofonski dozvolu je odbijeno.';
@@ -16412,7 +16413,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Govor mržnje, uznemiravanje, pretnje i neovlašćeno deljenje ličnih podataka strogo su zabranjeni u diskusijama, komentarima i kanalima poruka.';
+      'Govor mržnje, uznemiravanje, prijetnje i neovlašteno dijeljenje ličnih podataka strogo su zabranjeni u diskusijama, komentarima i književnim klubovima.';
 
   @override
   String get webRule1Title => '1. poštovan komunikacija i sigurnost';
@@ -16478,7 +16479,8 @@ class AppLocalizationsBs extends AppLocalizations {
   String get webSelectChapter => 'Izaberite poglavlje';
 
   @override
-  String get webSelectChatOrChannel => 'Izberite chat ili kanal sa leve liste.';
+  String get webSelectChatOrChannel =>
+      'Odaberite razgovor ili književni klub s liste.';
 
   @override
   String get webSelectCover => 'Izaberite naslovnicu';
@@ -17001,7 +17003,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Upload channel image';
+  String get webUploadChannelImage => 'Otpremi sliku književnog kluba';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17359,10 +17361,10 @@ class AppLocalizationsBs extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Pisanje kalendara';
+  String get webWritingCalendar => 'Kalendar pisanja';
 
   @override
-  String get webWritingStreak => 'Pisanje niz';
+  String get webWritingStreak => 'Niz pisanja';
 
   @override
   String get webWritingStyleFieldLabel => 'Stil pisanja';
@@ -17592,7 +17594,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get wrappedWriterSoul => 'Duša pisca';
 
   @override
-  String get wrappedWriterSoulDesc => 'napisane riječi';
+  String get wrappedWriterSoulDesc => 'napisanih riječi';
 
   @override
   String wrappedYourYear(int year) {
@@ -18129,7 +18131,7 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Već imate kanal. Možete kreirati samo jedan kanal.';
+      'Već imate književni klub. Možete kreirati samo jedan besplatni klub.';
 
   @override
   String get zirveOdakClimax => 'Summit focus (climax)';
@@ -18383,7 +18385,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get webManageInApp => 'Plan menadžera';
 
   @override
-  String get webMessages => 'Poruke i kanali';
+  String get webMessages => 'Poruke i književni klubovi';
 
   @override
   String get webMoodLabel => 'Čitanje raspoloženja';
@@ -19728,7 +19730,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get noDescriptionProvided => 'Opis nije naveden.';
 
   @override
-  String get unnamedChannel => 'Neimenovani kanal';
+  String get unnamedChannel => 'Neimenovani književni klub';
 
   @override
   String get noDescriptionShort => 'Nema opisa';
@@ -20185,4 +20187,2464 @@ class AppLocalizationsBs extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Neobavezno';
+
+  @override
+  String get ageDeclarationTitle => 'Potvrdite svoju dob';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Odaberite samo jednu izjavu koja se odnosi na vas. Morate odabrati jednu da biste nastavili.';
+
+  @override
+  String get ageDeclaration13Plus => 'Potvrđujem da imam 13 ili više godina.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Možete koristiti aplikaciju, ali priče označene sa 18+ ostat će zaključane.';
+
+  @override
+  String get ageDeclaration18Plus => 'Potvrđujem da imam 18 ili više godina.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Ovo otključava priče označene sa 18+. Odaberite ovo samo ako je tačno za vas.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Ova priča možda sadrži jezik za odrasle i treba oznaku 18+. Označite je kao 18+ ili izmijenite tekst prije objave.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Sakriti ovaj prijavljeni sadržaj od čitalaca? Prijava poglavlja skriva cijelu priču. Kasnije je možete vratiti.';
+
+  @override
+  String get adminModerationRestore => 'Vrati sadržaj';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Pratite listu zaštićeno';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Zbog sigurnosti korisnika od 13-17 godina, liste pratilaca i pratećih lista su privatne i vidljive samo vlasniku naloga.';
+
+  @override
+  String get updatesAndNews => 'Ažuriranja i vijesti';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Dnevnik promjena platforme, izdanja i službene najave';
+
+  @override
+  String get updatesFilterAll => 'Sve';
+
+  @override
+  String get updatesCategoryUpdate => 'Ažuriraj';
+
+  @override
+  String get updatesCategoryFeature => 'Nova karakteristika';
+
+  @override
+  String get updatesCategoryNews => 'Vijesti';
+
+  @override
+  String get updatesCategoryMaintenance => 'Napomena';
+
+  @override
+  String get updatesEmptyTitle => 'Svi ste uhvaćeni';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Ovdje će se pojaviti nova ažuriranja platforme, funkcije i službene najave.';
+
+  @override
+  String get updatesNewBadge => 'NOVO';
+
+  @override
+  String get updatesPinnedBadge => 'PRIKIVLJENO';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Automatski prevedeno za vaš jezik';
+
+  @override
+  String get updatesMarkAllRead => 'Označi sve kao pročitano';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Pošaljite push obavještenje svim korisnicima';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Isporučuje lokalizirano push obavještenje na svih 60 jezika';
+
+  @override
+  String get updatesPublishButton => 'Objavite i prevedite (60 jezika)';
+
+  @override
+  String get updatesTranslatingProgress => 'Prevod na 60 jezika...';
+
+  @override
+  String get updatesAdminTabFeed => 'Novosti i ažuriranja';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up banneri';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Oznaka verzije (opcionalno, npr. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Zakačite na vrh';
+
+  @override
+  String get updatesPushSentLabel => 'Push poslao';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Direktno slanje poruka je ograničeno pravilima o sigurnosti djece ili postavkama privatnosti korisnika.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Privatnost i sigurnost';
+
+  @override
+  String get dmPolicyTitle => 'Ko vam može slati direktne poruke?';
+
+  @override
+  String get dmPolicyEveryone => 'Svi';
+
+  @override
+  String get dmPolicyFollowing => 'Ljudi koje pratim';
+
+  @override
+  String get dmPolicyNone => 'Niko';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Sakrij moje pratioce i liste praćenja';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Samo vi možete vidjeti svoje liste praćenja (uvijek omogućeno za uzrast od 13-17 godina).';
+
+  @override
+  String get mutedTagsTitle => 'Isključene oznake';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Sakrij priče koje sadrže ove oznake iz vaših feedova otkrića.';
+
+  @override
+  String get mutedTagsInputHint => 'Dodajte oznaku (npr. horor, spojler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Arhiva moderacije';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-KARANTIN';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Sakrij i arhiviraj';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Vraćanje iz karantina';
+
+  @override
+  String get adminContentHiddenArchived => 'Sadržaj je skriven i arhiviran.';
+
+  @override
+  String get adminContentRestored => 'Sadržaj vraćen iz karantina.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Rebuild Leaderboards';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Leaderboards čisto osvježeni.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Direktno obavještenje korisnika i popravak profila';
+
+  @override
+  String get adminRepairProfilesBtn => 'Popravi nedostajuće profile';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Očistite nevažeće istaknute ID-ove';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Istaknuto čišćenje završeno';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Prikaži odjeljak Izbor urednika na početnoj stranici';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Uvoz iz korisničkih lista za čitanje';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Verzija aplikacije, linkovi trgovine i brendiranje';
+
+  @override
+  String get adminEconomySettingsTitle => 'Economy Settings';
+
+  @override
+  String get adminSetupDefaultPackagesBtn =>
+      'Podešavanje podrazumevanih paketa';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrirajte plaćena poglavlja';
+
+  @override
+  String get accountSuspendedTitle => 'Račun obustavljen';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Vaš račun je suspendiran zbog kršenja Codexovih smjernica zajednice.';
+
+  @override
+  String get adminCmdCenterTitle => 'Komandni centar';
+
+  @override
+  String get adminCmdStories => 'Priče';
+
+  @override
+  String get adminCmdCommunity => 'Zajednica';
+
+  @override
+  String get adminCmdRegistries => 'Korisnička imena i oznake';
+
+  @override
+  String get adminCmdLedger => 'Coin Ledger';
+
+  @override
+  String get adminCmdAuditLogs => 'Dnevnici revizije';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Sankcije korisnika i starosna sigurnost';
+
+  @override
+  String get adminDeletedUsersTab => 'Izbrisani korisnici';
+
+  @override
+  String get adminManageUserBtn => 'Upravljaj';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Račun obustavljen i autorizacija opozvana.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Suspenzija podignuta i autentifikacija vraćena.';
+
+  @override
+  String get storePackDesc50 =>
+      'Otključajte svoja prva plaćena poglavlja i podržite omiljene autore.';
+
+  @override
+  String get storePackDesc100 =>
+      'Čitajte tekuće serijske publikacije glatko uz uštedu od 5% po novčiću.';
+
+  @override
+  String get storePackDesc500 =>
+      'Idealno za pune romane i pretplate na pisce uz 10% uštede.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Najbolji skupljački paket za strastvene čitaoce uz 15% uštede.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Čitanje bez oglasa, +45 mjesečnih bonus novčića i ekskluzivne PRO pogodnosti.';
+
+  @override
+  String get storePerMonth => '/ mjesec';
+
+  @override
+  String get chatV2PrimaryTab => 'Glavno';
+
+  @override
+  String get chatV2RequestsTab => 'Zahtjevi';
+
+  @override
+  String get chatV2UnreadFilter => 'Nepročitano';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arhivirano';
+
+  @override
+  String get chatV2SearchChatsHint => 'Pretraži razgovore ili osobe...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Pretraži u razgovoru...';
+
+  @override
+  String get chatV2Online => 'Aktivno sada';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Zadnji put viđeno $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Zakači razgovor';
+
+  @override
+  String get chatV2UnpinChat => 'Otkači razgovor';
+
+  @override
+  String get chatV2MuteChat => 'Utišaj';
+
+  @override
+  String get chatV2UnmuteChat => 'Uključi zvuk';
+
+  @override
+  String get chatV2ArchiveChat => 'Arhiviraj';
+
+  @override
+  String get chatV2UnarchiveChat => 'Ukloni iz arhive';
+
+  @override
+  String get chatV2MarkRead => 'Označi kao pročitano';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Zahtjev za poruku';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Prihvatite da premjestite ovaj razgovor u Glavno i dijelite potvrde o čitanju.';
+
+  @override
+  String get chatV2AcceptRequest => 'Prihvati';
+
+  @override
+  String get chatV2DeclineRequest => 'Odbij';
+
+  @override
+  String get chatV2DeleteForMe => 'Izbriši za mene';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Izbriši za sve';
+
+  @override
+  String get chatV2ShareStory => 'Podijeli priču';
+
+  @override
+  String get chatV2ShareQuote => 'Podijeli citat';
+
+  @override
+  String get chatV2PickStoryTitle => 'Odaberite priču za dijeljenje';
+
+  @override
+  String get chatV2QuoteHint => 'Napišite omiljeni stih ili citat...';
+
+  @override
+  String get chatV2CaptionHint => 'Dodajte opis...';
+
+  @override
+  String get chatV2RecordingVoice => 'Snimanje...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Za glasovne poruke potrebna je dozvola za mikrofon.';
+
+  @override
+  String get chatV2ChatInfo => 'Informacije o razgovoru';
+
+  @override
+  String get chatV2SharedMedia => 'Dijeljeni mediji i priče';
+
+  @override
+  String get chatV2NoSharedMedia => 'Još nema dijeljenih medija.';
+
+  @override
+  String get chatV2Copied => 'Kopirano u međuspremnik';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count novo';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Direktne poruke nisu dostupne zbog postavki sigurnosti ili privatnosti računa.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Radi vaše sigurnosti, dijeljenje brojeva telefona ili vanjskih linkova za chat nije dozvoljeno.';
+
+  @override
+  String get chatV2LoadOlder => 'Učitaj starije poruke';
+
+  @override
+  String get audioV2StudioTitle => 'Audio studio';
+
+  @override
+  String get audioV2StepRecord => 'Snimi';
+
+  @override
+  String get audioV2StepMaster => 'Studijski miks';
+
+  @override
+  String get audioV2StepPublish => 'Objavi';
+
+  @override
+  String get audioV2ImportAudio => 'Uvezi audio';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — uredi i masteruj prije objave';
+
+  @override
+  String get audioV2PresetsTitle => 'Studijske postavke jednim dodirom';
+
+  @override
+  String get audioV2PresetOriginal => 'Original';
+
+  @override
+  String get audioV2PresetBroadcast => 'Emitovanje Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Topla audioknjiga';
+
+  @override
+  String get audioV2PresetDeepClean => 'Dubinsko čišćenje';
+
+  @override
+  String get audioV2PresetCinematic => 'Filmski';
+
+  @override
+  String get audioV2CompareOriginal => 'Original';
+
+  @override
+  String get audioV2CompareMastered => 'Masterovan';
+
+  @override
+  String get audioV2NoiseLevel => 'Uklanjanje pozadinske buke';
+
+  @override
+  String get audioV2NoiseOff => 'Isključeno';
+
+  @override
+  String get audioV2NoiseLight => 'Blago';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Maks';
+
+  @override
+  String get audioV2LoudnessNorm => 'Automatska jačina (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Nivelisanje glasnoće za emitovanje i limiter protiv izobličenja';
+
+  @override
+  String get audioV2TrimSection => 'Skraćivanje početka i kraja';
+
+  @override
+  String get audioV2TrimStart => 'Početak';
+
+  @override
+  String get audioV2TrimEnd => 'Kraj';
+
+  @override
+  String get audioV2ClipWarning => 'PREOPTEREĆENJE';
+
+  @override
+  String get audioV2InputLevel => 'Ulazni nivo';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Studijski mastering primijenjen';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Obrada audija nije uspjela: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Čitaj uz zvuk';
+
+  @override
+  String get audioV2SleepTimer => 'Tajmer za spavanje';
+
+  @override
+  String get audioV2NarratorSelect => 'Narator';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Audio studio';
+
+  @override
+  String get audioV2ResetEffects => 'Resetuj';
+
+  @override
+  String get audioV2RenderPreview => 'Obradi i pregledaj';
+
+  @override
+  String get commentV2Title => 'Komentari';
+
+  @override
+  String get commentV2FilterAll => 'Svi';
+
+  @override
+  String get commentV2FilterQuoted => 'Citirani';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Pasus $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Označite tekst u poglavlju da ga citirate ili podijelite misao...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Napišite komentar...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Odgovorite korisniku $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Odgovor korisniku $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Odabrani odlomak';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Komentariši';
+
+  @override
+  String get commentV2ActionLike => 'Sviđa mi se';
+
+  @override
+  String get commentV2ActionReply => 'Odgovori';
+
+  @override
+  String get commentV2ActionReport => 'Prijavi';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Prikaži odgovore ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Sakrij odgovore';
+
+  @override
+  String get commentV2LoadMore => 'Učitaj starije komentare';
+
+  @override
+  String get commentV2AuthorBadge => 'Autor';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Molimo pričekajte trenutak prije ponovnog objavljivanja.';
+
+  @override
+  String get commentV2ReportTitle => 'Prijavi komentar';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Neželjena pošta ili reklama';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Uznemiravanje ili govor mržnje';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Neoznačen spojler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Neprikladan sadržaj';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Hvala vam. Komentar je prijavljen na pregled.';
+
+  @override
+  String get clubV2TabTitle => 'Klub knjige';
+
+  @override
+  String get clubV2MyClubs => 'Pridruženi';
+
+  @override
+  String get clubV2Discover => 'Otkrij';
+
+  @override
+  String get clubV2CatAll => 'Sve';
+
+  @override
+  String get clubV2CatGeneral => 'Opšte';
+
+  @override
+  String get clubV2CatFantasy => 'Fantazija';
+
+  @override
+  String get clubV2CatRomance => 'Romantika';
+
+  @override
+  String get clubV2CatSciFi => 'Naučna fantastika';
+
+  @override
+  String get clubV2CatMystery => 'Misterija';
+
+  @override
+  String get clubV2CatWriters => 'Pisci';
+
+  @override
+  String get clubV2CategoryLabel => 'Kategorija kluba';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Nema pronađenih klubova knjige za \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Pridružen';
+
+  @override
+  String get clubV2LoadMore => 'Učitaj više klubova';
+
+  @override
+  String get clubV2CurrentBook => 'Trenutno se čita';
+
+  @override
+  String get clubV2SetBook => 'Zakači knjigu kluba';
+
+  @override
+  String get clubV2ClearBook => 'Ukloni knjigu';
+
+  @override
+  String get clubV2BookPlaceholder => 'Pretraži naslov priče...';
+
+  @override
+  String get clubV2RoomsTitle => 'Sobe';
+
+  @override
+  String get clubV2CreateRoom => 'Nova soba';
+
+  @override
+  String get clubV2RoomGeneral => 'opšte';
+
+  @override
+  String get clubV2FloodCooldown => 'Molimo sačekajte 2 sekunde između poruka.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Radi vaše sigurnosti, vanjski linkovi i brojevi telefona su blokirani u chatu kluba.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Učitaj starije poruke';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Zvuk nije snimljen sa mikrofona (tih snimak). Provjerite sistemski mikrofon ili odaberite drugi mikrofon u Audio studiju.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Nije detektovan zvuk sa ovog mikrofona. Pokušajte prebaciti na drugi mikrofon iznad ili provjerite sistemske postavke mikrofona.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Scene';
+
+  @override
+  String get interactiveV2MapTab => 'Mapa toka';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Probno igranje';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Izgradite svoju interaktivnu priču';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Pišite scene, dodajte do 4 izbora za čitaoca i povežite svaki izbor sa sljedećom scenom ili krajem.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Brzi početak sa 3 scene';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Kreira spremnu početnu scenu sa 2 izbora i 2 kraja koje možete odmah uređivati.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Napišite prvu scenu';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Nova scena';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Spremno za objavu';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count nepovezan(ih) izbor(a)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Dodajte najmanje 1 završnu scenu';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Uloga scene';
+
+  @override
+  String get interactiveV2RoleStart => 'Početak';
+
+  @override
+  String get interactiveV2RoleScene => 'Scena';
+
+  @override
+  String get interactiveV2RoleEnding => 'Kraj';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Tip kraja';
+
+  @override
+  String get interactiveV2EndingGood => 'Dobar kraj';
+
+  @override
+  String get interactiveV2EndingBad => 'Mračan kraj';
+
+  @override
+  String get interactiveV2EndingSecret => 'Tajni kraj';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klasični kraj';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Kreiraj i napiši sljedeću scenu';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Poveži postojeću';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Otvori scenu';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Otkriveno krajeva: $found/$total';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Korak $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Nepovezane scene';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Do 4 izbora po sceni';
+
+  @override
+  String get settingsV2SearchHint => 'Pretraži postavke...';
+
+  @override
+  String get settingsV2SectionAccount => 'Račun i profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Jezik i sadržaj';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Izgled i čitanje';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Privatnost, sigurnost i obavještenja';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Pohrana, pomoć i pravne informacije';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Jezik aplikacije';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Jezik uređaja (Automatski)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Jezik sadržaja priča';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Svi jezici';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Zaštićeno za uzrast 13–17 godina. Sadržaj za odrasle (+18) je trajno skriven.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Postavke obavještenja';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Odaberite koja obavještenja želite primati';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Nova poglavlja i ažuriranja';
+
+  @override
+  String get settingsV2NotifComments => 'Komentari i odgovori';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Direktne poruke';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Književni klubovi';
+
+  @override
+  String get settingsV2NotifFollowers => 'Novi pratioci i sviđanja';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Novosti i ažuriranja platforme';
+
+  @override
+  String get settingsV2NotifStreak => 'Podsjetnici za čitanje i pisanje';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Zadana veličina fonta za čitanje';
+
+  @override
+  String get settingsV2ReadingSampleText => 'Svaka priča otvara novi svemir.';
+
+  @override
+  String get settingsV2CacheTitle => 'Pohrana i keš';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Obriši keširane slike i privremene datoteke';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Očisti keš';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Keš je uspješno očišćen.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Preuzmi moje podatke (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Izvezi profil i postavke kao JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Izvoz podataka vašeg računa je spreman.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Pošalji zahtjev za podršku ili prijavi grešku';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Predmet (npr. Reprodukcija zvuka, Račun)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Detaljno opišite problem ili prijedlog...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Vaš zahtjev za podršku je poslan. Odgovorit ćemo uskoro!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Pretraži 30 često postavljanih pitanja...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopiraj e-mail';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Vaša lozinka je ažurirana.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'ČITALAČKI STO';
+
+  @override
+  String get libraryV2ResumeReading => 'Nastavi čitanje';
+
+  @override
+  String get libraryV2ResumeAudio => 'Nastavi audio';
+
+  @override
+  String get libraryV2StatSaved => 'Sačuvano';
+
+  @override
+  String get libraryV2StatInProgress => 'U toku';
+
+  @override
+  String get libraryV2StatCompleted => 'Završeno';
+
+  @override
+  String get libraryV2TabSaved => 'Sačuvano';
+
+  @override
+  String get libraryV2TabHistory => 'Historija';
+
+  @override
+  String get libraryV2TabLists => 'Liste';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Sve';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktivno';
+
+  @override
+  String get libraryV2SortRecent => 'Nedavno čitano';
+
+  @override
+  String get libraryV2SortAdded => 'Nedavno dodano';
+
+  @override
+  String get libraryV2SortTitle => 'Naslov A–Ž';
+
+  @override
+  String get libraryV2GroupToday => 'DANAS';
+
+  @override
+  String get libraryV2GroupThisWeek => 'OVE SEDMICE';
+
+  @override
+  String get libraryV2GroupEarlier => 'RANIJE';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Ukloni iz historije';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Obriši historiju čitanja';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Ovim se briše vaša historija čitanja dok knjige sačuvane u biblioteci ostaju sačuvane.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'U vašoj biblioteci nisu pronađene odgovarajuće priče.';
+
+  @override
+  String get libraryV2ResetFilters => 'Resetuj filtere';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Preuzeta poglavlja';
+
+  @override
+  String get helpV2Badge => 'CENTAR ZA POMOĆ';
+
+  @override
+  String get helpV2Headline => 'Kako vam možemo pomoći danas?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Pretražite vodiče, funkcije ili pitanja...';
+
+  @override
+  String get helpV2CatAll => 'Sve teme';
+
+  @override
+  String get helpV2CatReading => 'Čitanje i biblioteka';
+
+  @override
+  String get helpV2CatWriting => 'Pisanje i Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio i interaktivno';
+
+  @override
+  String get helpV2CatMonetization => 'Novčići i isplate';
+
+  @override
+  String get helpV2CatAccountSafety => 'Račun i sigurnost (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Klubovi i zajednica';
+
+  @override
+  String get helpV2CatTechnical => 'Tehnika i moderacija';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Kako funkcionišu interaktivne granate priče?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'U Studiju odaberite interaktivni format da kreirate granate scene s izborima, mapom toka uživo, Playtest pregledom i više završetaka (Dobar, Mračan, Tajni ili Klasični).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Šta su Klubovi knjige i kako da se pridružim?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Klubovi knjige omogućavaju čitaocima da glasaju za Knjigu sedmice, zajedno diskutuju o poglavljima i prate obavještenja kluba iz menija Klubovi knjige.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Kako Codex štiti korisnike uzrasta od 13 do 17 godina?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Za uzrast od 13 do 17 godina sadržaj za odrasle (+18) trajno je zaključan, liste pratilaca i praćenih strogo su privatne, a direktne poruke s 18+ računima su blokirane.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Kako funkcionišu autorske pretplate i prilagođene cijene poglavlja?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Prihvatljivi autori mogu u Postavkama priče uključiti plaćena poglavlja uz popuste za grupno otključavanje i prijaviti se za mjesečne autorske pretplate s vlastitim cijenama u novčićima i ranim pristupom.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Kako da snimim ili otpremim audio naracije?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Otvorite Audio Studio u uređivaču poglavlja da snimate uz studijsko uklanjanje šuma i prikaz talasnog oblika uživo, ili otpremite vlastitu MP3/WAV/M4A datoteku.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Može li više pisaca zajedno pisati priču?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Da! Pozovite koautore na kartici Koautori u Studiju kako bi pomogli u pisanju poglavlja dok vi zadržavate vlasništvo i kontrolu nad historijom verzija.';
+
+  @override
+  String get liveSupportTitle => 'Podrška uživo';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Povežite se direktno s odgovarajućim timom stručnjaka';
+
+  @override
+  String get liveSupportStartBtn => 'Pokreni podršku uživo';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Imate aktivan razgovor s podrškom uživo';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Otvori chat uživo';
+
+  @override
+  String get liveSupportSelectCategory => 'Odaberite kategoriju podrške';
+
+  @override
+  String get liveSupportCatAccount => 'Račun, prijava i sigurnost';
+
+  @override
+  String get liveSupportCatBilling => 'Novčići, pretplate i isplate';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Prijave, autorska prava (DMCA) i žalbe';
+
+  @override
+  String get liveSupportCatTechnical => 'Tehnička greška i Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Klubovi knjige, diskusije i značke';
+
+  @override
+  String get liveSupportCatGeneral => 'Opće pitanje i prijedlog';
+
+  @override
+  String get liveSupportStatusWaiting => 'Čeka se stručnjak';
+
+  @override
+  String get liveSupportStatusInProgress => 'Agent povezan';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Odgovoreno — čeka se vaš odgovor';
+
+  @override
+  String get liveSupportStatusClosed => 'Zatvoreno';
+
+  @override
+  String get liveSupportStatusResolved => 'Riješeno';
+
+  @override
+  String get liveSupportMessageHint => 'Napišite poruku podršci...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Završi chat';
+
+  @override
+  String get liveSupportRatePrompt => 'Kakvo je bilo vaše iskustvo s podrškom?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Moji tiketi';
+
+  @override
+  String get liveSupportFaqTab => 'Baza znanja';
+
+  @override
+  String get liveSupportEmptyTickets => 'Još nemate tiketa podrške.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Pregled i status';
+
+  @override
+  String get adminV2ModLiveSupport => 'Pult podrške uživo';
+
+  @override
+  String get adminV2ModModeration => 'Povjerenje i moderacija';
+
+  @override
+  String get adminV2ModFinance => 'Finansije i prodavnica';
+
+  @override
+  String get adminV2ModEditorial => 'Uredništvo i odobrenja';
+
+  @override
+  String get adminV2ModCommunity => 'Zajednica i klubovi';
+
+  @override
+  String get adminV2ModUsers => 'Korisnici i analitika';
+
+  @override
+  String get adminV2ModSystemRbac => 'Sistem, uloge i revizija';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Superadministrator';
+
+  @override
+  String get adminV2RoleSupport => 'Stručnjak za podršku';
+
+  @override
+  String get adminV2RoleModeration => 'Administrator moderacije';
+
+  @override
+  String get adminV2RoleFinance => 'Administrator finansija i isplata';
+
+  @override
+  String get adminV2RoleEditorial => 'Urednički administrator';
+
+  @override
+  String get adminV2RoleCommunity => 'Administrator zajednice';
+
+  @override
+  String get adminV2ClaimTicket => 'Preuzmi tiket';
+
+  @override
+  String get adminV2TransferTicket => 'Prebaci kategoriju';
+
+  @override
+  String get adminV2ResolveTicket => 'Označi kao riješeno';
+
+  @override
+  String get adminV2InspectRequester => 'Dijagnostika podnosioca';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Ograničen pristup: vidljivo samo dok obrađujete ovaj aktivni tiket. Svaki pregled se bilježi.';
+
+  @override
+  String get adminV2WaitingQueue => 'Red čekanja';
+
+  @override
+  String get adminV2MyActiveTickets => 'Moji aktivni';
+
+  @override
+  String get adminV2ClosedTickets => 'Riješeni / Zatvoreni';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Uloge osoblja i kategorije podrške';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Dodijelite uloge najmanjih ovlaštenja kako bi svaki administrator vidio samo svoj ovlašteni radni prostor.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Sačuvaj uloge osoblja';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Uloge osoblja ažurirane i sigurnosni tokeni sinhronizovani.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Nemate dozvolu za pristup ovom modulu.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Osvježi objedinjenu statistiku';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Izvezi CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Mjesečni';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Godišnji';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Čitalački arhetip';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Ponoćni čitač';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Maratonac poglavlja';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Arhitekta svjetova';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Čuvar plamena';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Poznavalac žanrova';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Istraživač priča';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Jednako $count cijelih romana';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Podržani autori';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Podržao/la si $authors autora sa $coins Codex Coin novčića';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Podijeli i preuzmi +5 bonus novčića';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Bonus za dijeljenje Wrappeda preuzet';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Omiljeni autor';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNK priča';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'h';
+
+  @override
+  String get ecoV2LbWeekly => 'Ove sedmice';
+
+  @override
+  String get ecoV2LbMonthly => 'Ovog mjeseca';
+
+  @override
+  String get ecoV2LbAllTime => 'Svih vremena';
+
+  @override
+  String get ecoV2LbTabXp => 'XP i nivo';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Najduži nizovi';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Najveći pokrovitelji';
+
+  @override
+  String get ecoV2LbYourRank => 'Tvoj rang';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Sedmičnih Top 10 svake nedjelje osvaja bonus novčiće i 7-dnevni lovorov okvir';
+
+  @override
+  String get ecoV2LbNewBadge => 'NOVO';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Rast i motivacija';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Dnevni zadaci';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Preuzmi dnevni sanduk (+2 bonus novčića)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Čitaj 10 minuta danas';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Završi 1 poglavlje danas';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Napiši 150 riječi ili ostavi 1 komentar';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Niz čitanja';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Niz pisanja';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Iskoristi besplatno zamrzavanje niza ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48h 2x XP pojačanje (15 novčića)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Dnevni cilj';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Kreiraj maraton';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Čitalački sprint uživo';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Pokreni sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Prijavi se (+1 bonus novčić)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Ankete kluba';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Kreiraj anketu';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Glasanje za knjigu mjeseca';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Dodirni da otkriješ spojler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Unesi lozinku sobe za otključavanje';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Netačna lozinka sobe';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Nagradi istaknutog autora';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Objavi na Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Sačuvaj u fotografije';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Pozadina s koricama knjige';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Priča';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Objava';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Kvadrat';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Istakni Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'ISTAKNUTO';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Prijavi Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Nagradi autora';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Pratiš';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Za tebe';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio i glasovne bilješke';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Presloži poglavlja';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Zakaži objavu';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Udio koautora u prihodu (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus lore (PRO / Propusnica)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Otključaj na poglavlju #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Mreža odnosa';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Ukloni mapu';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'STVARNA ANALITIKA OD 1 ČITANJA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Sinhronizuj stare podatke';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Stopa dovršenosti';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Prosj. vrijeme čitanja';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Neto prihod novčića';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Zadržavanje po poglavljima i paywall lijevak';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Plaćeni novčići (70%) vs. bonus novčići (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platforme i režimi čitanja';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Najaktivniji sati čitanja (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Otvori novčanik';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Zahtjev za podršku uživo na čekanju!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Agent podrške uživo se pridružio';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName sada pomaže oko vašeg zahtjeva.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Odgovor podrške uživo';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Poruka podrške uživo';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Preusmjeren tiket podrške uživo';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Značka verificiranog pisca odobrena!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'Pretplate za pisca omogućene!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Čestitamo! Vaša prijava je odobrena i aktivirana.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Ažuriranje prijave';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Vaša prijava trenutno nije mogla biti odobrena.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Sedmična rang-lista #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Čestitamo! Osvojili ste +$coins bonus novčića i 7-dnevni lovorov okvir.';
+  }
+
+  @override
+  String get active => 'Aktivno';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Trenutno pregledavamo detalje vašeg računa.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Možete li podijeliti snimak ekrana ili tačne korake za reprodukciju problema?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Ovo je riješeno s naše strane — molimo osvježite i provjerite.';
+
+  @override
+  String get adminV2KpiCommunity => 'KNJIŽEVNI KLUBOVI I DISKUSIJE';
+
+  @override
+  String get adminV2KpiPendingReports => 'PRIJAVE NA ČEKANJU';
+
+  @override
+  String get adminV2KpiTotalUsers => 'UKUPNO KORISNIKA';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'PODRŠKA UŽIVO NA ČEKANJU';
+
+  @override
+  String get adultContentLabel => 'Puni pristup';
+
+  @override
+  String get audioEqMid => 'Srednji';
+
+  @override
+  String get audioV2CountdownToggle => 'Odbrojavanje 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Zadani mikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofon $n';
+  }
+
+  @override
+  String get audioVolume => 'Jačina zvuka';
+
+  @override
+  String get block => 'Blokiraj';
+
+  @override
+  String get codexWrappedTitle => 'Pregled vaše književne godine';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Učitaj više odgovora';
+
+  @override
+  String get contents => 'Sadržaj';
+
+  @override
+  String get currentBalance => 'Trenutno stanje';
+
+  @override
+  String get deletedAccount => 'Izbrisani račun';
+
+  @override
+  String get dismissed => 'Prijava odbijena i evidentirana.';
+
+  @override
+  String get followersRequirement => 'Pratioci';
+
+  @override
+  String get free => 'Besplatno';
+
+  @override
+  String get girisYap => 'Prijavi se';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Povežite se direktno sa specijaliziranim agentima podrške po kategorijama i pratite svoje tikete u realnom vremenu.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex Centar za pomoć i podršku uživo';
+
+  @override
+  String get helpCenterLiveBadge => 'PODRŠKA UŽIVO';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Pokreni podršku uživo';
+
+  @override
+  String get hidePassword => 'Sakrij lozinku';
+
+  @override
+  String get leaderboardKeepReading => 'Nastavite čitati da uđete u Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Sačuvano';
+
+  @override
+  String get liveSupport => 'Centar za podršku uživo';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Sigurni način rada';
+
+  @override
+  String get myFeedback => 'Vaše nedavne poruke';
+
+  @override
+  String get noReadingHistory => 'Još nema historije čitanja';
+
+  @override
+  String get optional => 'Opcionalno';
+
+  @override
+  String get paid => 'Plaćeno';
+
+  @override
+  String get pending => 'Na čekanju';
+
+  @override
+  String get profileUnavailable => 'Profil nedostupan';
+
+  @override
+  String get refresh => 'Osvježi';
+
+  @override
+  String get resolved => 'Prijava riješena i evidentirana.';
+
+  @override
+  String get retry => 'Pokušaj ponovo';
+
+  @override
+  String get showPassword => 'Prikaži lozinku';
+
+  @override
+  String get storyRequirement => 'Objavljene priče';
+
+  @override
+  String get topUp => 'Dopuni';
+
+  @override
+  String get updatesSubtitle =>
+      'Službena ažuriranja Codex platforme, nove funkcije, bilješke o izdanjima i objave zajednice na 60 jezika.';
+
+  @override
+  String get updatesTitle => 'Ažuriranja i novosti';
+
+  @override
+  String get viewsRequirement => 'Ukupno pregleda';
+
+  @override
+  String get webAddedLabel => 'Dodano';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Priča je već u Izboru urednika za ovaj jezik.';
+
+  @override
+  String get webAdminAppVersionTab => 'Verzija aplikacije i operacije';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Prijava odobrena, korisnik obaviješten i evidentirano.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Prijava odbijena, korisnik obaviješten i evidentirano.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Ovaj stari arhivski unos nema povezani reportId za oporavak sa servera.';
+
+  @override
+  String get webAdminBanAppealTag => 'Žalba na zabranu';
+
+  @override
+  String get webAdminBanUserBtn => 'Zabrani korisnika';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Zabrani / Suspenduj prijavljenog korisnika';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Pokrenuti serversku funkciju migrateBookClubsToChannels? Postojeći klubovi s istim ID-om bit će sigurno preskočeni.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Migrirani književni klubovi: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Migriraj stare književne klubove';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Blokirano: Ne možete izbrisati vlastiti račun niti bilo koji račun osoblja/administratora.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Promjena novčića (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Izbrisati ovaj zapis iz arhive moderacije?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Trajno izbrisati ovu prijavu (evidentirano na serveru)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Kreiraj događaj maratona pisanja';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Jeste li sigurni da želite trajno ukloniti ovaj paket iz prodavnice?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Izbriši stavku iz reda za ponovni pokušaj';
+
+  @override
+  String get webAdminEditorPickAdded => 'Priča dodana u Izbor urednika.';
+
+  @override
+  String get webAdminEditorPickRemoved => 'Priča uklonjena iz Izbora urednika.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Redoslijed Izbora urednika je sačuvan.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Izbor urednika po jeziku';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Prisilno ažuriranje (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Pregledaj red';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Kreiraj maratonski događaj';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Učitaj liste za čitanje';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Događaj maratona pisanja kreiran ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratoni';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migriraj književne klubove';
+
+  @override
+  String get webAdminModerationNote => 'Bilješka';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Opcionalna bilješka moderacije / razlog upozorenja...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Za ovaj jezik još nisu postavljeni ID-ovi priča za Izbor urednika.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Na ovoj prijavi nije pronađen UID ciljnog korisnika.';
+
+  @override
+  String get webAdminPackageUpdated => 'Paket novčića je ažuriran.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Zalijepite ID priče za dodavanje...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Pokrenuti serversku funkciju migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Migracija privatnih PII podataka završena na serveru.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Migriraj privatne PII podatke profila';
+
+  @override
+  String get webAdminPushRetryQueueLabel =>
+      'Red za ponovno slanje push obavijesti';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Odobrite isplate, pregledajte prodaju u prodavnici i ekonomiju';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Preuzmite i riješite pristigle tikete podrške čitalaca i pisaca';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Bruto evidentirani prihod (prodaja u prodavnici + kupovine) minus isplaćene i neriješene isplate:';
+
+  @override
+  String get webAdminReconciliationTab => 'Finansijsko usklađivanje';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Razlog odbijanja (opcionalno)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Verzija aplikacije i prekidač za obavezno ažuriranje';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Direktno brisanje iz notification_retry_queue je zaključano Firestore pravilima (red kojim upravlja server).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Direktno pisanje u red je zaključano na serveru; korisniku je poslana nova push obavijest.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Redom za ponovni pokušaj upravlja server (automatski se obrađuje svakih 30 minuta).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Red za ponovno slanje (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Stavka u redu zakazana je za ponovni pokušaj.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Pokreni migraciju';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Pretraži priče na serveru po naslovu ili ID-u...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'Ne možete zabraniti vlastiti račun.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Serverske migracijske funkcije (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Trajanje suspenzije';
+
+  @override
+  String get webAdminSystemLogsTab => 'Sistemski zapisi (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Referentni broj transfera / potvrde (opcionalno)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Korisnik je trajno zabranjen i prijava je riješena.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Upozorenje je poslano korisniku i zabilježeno.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Konfiguracija verzije aplikacije i mustUpdate je sačuvana.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Upozori korisnika';
+
+  @override
+  String get webBlockedProfileDesc => 'Trenutno ne možete vidjeti ovaj profil.';
+
+  @override
+  String get webCoinStoreTab => 'Prodavnica novčića';
+
+  @override
+  String get webDailyViewsTitle => '30-dnevni trend učinka';
+
+  @override
+  String get webDeletedAccountDesc => 'Ovaj Codex račun više nije aktivan.';
+
+  @override
+  String get webExploreStoriesCta => 'Istraži priče';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Prijavite se kako biste sinhronizovali sačuvane priče, liste za čitanje i napredak čitanja na svim uređajima.';
+
+  @override
+  String get webLoadError =>
+      'Nije moguće učitati vašu biblioteku. Molimo pokušajte ponovo.';
+
+  @override
+  String get webLockedRoomBadge => 'ZAKLJUČANA SOBA';
+
+  @override
+  String get webNoChaptersYet => 'Još nema statistike za poglavlja.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Ova lista za čitanje je privatna ili više nije dostupna. Prijavite se kao vlasnik da biste vidjeli privatne liste.';
+
+  @override
+  String get webResetSearchBtn => 'Resetuj pretragu';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Pristup odbijen ili ste zabranjeni u ovom klubu.';
+
+  @override
+  String get webRoomNotFound => 'Ova soba nije pronađena.';
+
+  @override
+  String get webRoomUnlocked => 'Soba otključana!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Nije moguće provjeriti lozinku. Molimo pokušajte ponovo.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Ekskluzivna značka podrške za pretplatnike u komentarima i klubovima.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Trenutni pristup poglavljima samo za pretplatnike i ranom pristupu.';
+
+  @override
+  String get webSubBenefitSupport => 'Direktno podržite autora';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Pročitajte priču da otključate svoj Codex Wrapped!';
+
+  @override
+  String get writeYourScript =>
+      'Napišite ili zalijepite tekst poglavlja ovdje...';
+
+  @override
+  String get writer => 'napisano';
+
+  @override
+  String get yourRank => 'Vaš rang';
+
+  @override
+  String get getCoins => 'Nabavi novčiće';
+
+  @override
+  String get webAudioPlaybackError =>
+      'Nije moguće reproducirati audio isječak.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Istaknite svoj citat više u traci za otkrivanje.';
+
+  @override
+  String get webBoostShort => 'Istakni';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Vaš Cody je sada istaknut na $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody izbrisan.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Priča autora: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Nije moguće učitati još Cody objava.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Još nema Cody objava koje odgovaraju ovom filteru.';
+
+  @override
+  String get webPauseAudioCody => 'Pauziraj audio';
+
+  @override
+  String get webPlayAudioCody => 'Slušaj audio Cody';
+
+  @override
+  String get webTipShort => 'Napojnica';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Dodaj bonus priču svijeta';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Ekskluzivne bilješke iza kulisa, izbrisane scene ili tajne priče svijeta *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bonus zapis o svijetu izbrisan.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Autorske bilješke iza kulisa, izbrisane scene i tajne izgradnje svijeta ekskluzivne su za pretplatnike pisca, članove Codex PRO i vlasnike Lore Passa.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Ekskluzivni bonus sadržaj svijeta';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Cijena Lore Passa (5–25 novčića)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus zapis o svijetu sačuvan.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'PRETPLATNIK · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Naslov *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Pogl. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Lik izbrisan.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Uredi bonus sadržaj svijeta';
+
+  @override
+  String get worldHideSpoilerBtn => 'Sakrij spojler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price novčića';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Nije moguće otključati Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass otključan! Sada imate pristup ekskluzivnom sadržaju svijeta.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Novi bonus sadržaj svijeta';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Još nema bonus sadržaja svijeta. Objavite bilješke iza kulisa za pretplatnike i vlasnike Lore Passa!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Autor još nije objavio bonus sadržaj svijeta.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Napredak: pogl. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Osvježi pristup';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Otkrij spojler';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Prijavite se za otključavanje Lore Passa';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Ostavite 0 ili prazno za trenutni prikaz svim čitaocima.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Zaštita od spojlera · Pogl. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Otključaj Lore Pass ($price novčića)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Otključavanje...';
+
+  @override
+  String get foundingAuthorBadge => 'Provjereni osnivač osnivač';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Autor osnivač #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Aplikacija osnivača';
+
+  @override
+  String get foundingAuthorMenuSub => 'Prvih 100 · 0% provizije';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'PROGRAM PRVI 100 AUTORA';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Postanite provjereni autor osnivač';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Pridružite se Codex-ovim prvih 100 provjerenih autora. Zadržite 100% neto prihoda nakon trgovine i poreza uz 0% provizije platforme Codex, uživajte u iskustvu bez oglasa i nosite stalni pečat osnivača na svom profilu.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining od $max slotova lijevo';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Provjereno';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Svih 100 mjesta za osnivače je popunjeno';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Hvala na interesovanju. Zauzeto je svih 100 mjesta za autora osnivača.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% naknade za Codex platformu';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Nakon obavezne trgovine (Apple/Google) i zakonskih poreza, 100% preostalog neto prihoda je vaš.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Iskustvo bez oglasa';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Čitajte i pišite na mobilnim uređajima i webu potpuno bez oglasa.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Provjereni osnivački pečat (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Istaknite se numeriranom zlatnom značkom autora osnivača na svom profilu i pričama.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Prijavite se da postanete autor osnivač (prvih 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% provizije platforme nakon trgovine/poreza, iskustvo bez oglasa i provjerena značka osnivača.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Prethodno napisane knjige / priče *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Navedite naslove vaših objavljenih ili tekućih knjiga/romana...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Računi društvenih medija *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Linkovi na Instagram, X, TikTok, YouTube ili web stranice (jedan u retku ili odvojeni zarezima)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platforme na kojima se objavljuju vaše knjige *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Ime druge platforme ili izdavača (opcionalno)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Link za prodaju štampanih knjiga (ako je objavljeno u štampi)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, itd.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Kratka biografija autora / Napomena (opciono)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Ispričajte ukratko uredništvu o svom spisateljskom putu...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Podnesite prijavu za osnivača';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'Ažurirajte i ponovo pošaljite aplikaciju';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Vaša prijava za osnivača je primljena! Naš urednički tim će pregledati i provjeriti vaše podatke.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Aplikacija u pregledu';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Naš urednički tim provjerava vaše knjige, društvene veze i historiju izdavanja. Bit ćete obaviješteni nakon pregleda.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Vi ste provjereni autor osnivač!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Dobrodošli u Founding 100 (#$num). Vaša 0% provizije za Codex platformu, pristup bez oglasa i značka osnivača su aktivni.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Aplikacija nije odobrena';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Možete ažurirati svoje veze za verifikaciju i ponovo se prijaviti dok mjesta ostaju otvorena.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Unesite barem jedan naslov knjige ili priče.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Unesite barem jedan račun na društvenim mrežama.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Odaberite ili unesite barem jednu izdavačku platformu.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Link za prodaju mora početi sa https:// ili http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Osnivači autori';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Nema aplikacija osnivača u ovom filteru.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Potvrdi i odobri';
+
+  @override
+  String get foundingAuthorAdminReject => 'Odbiti';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Opozovi status';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Opcioni razlog prikazan podnosiocu zahtjeva...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Izvor: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Odobriti ovog autora kao provjerenog osnivača? Oni će dobiti stalni termin (od 100), 0% provizije Codex platforme i pristup bez oglasa.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Poništiti status osnivača ovom korisniku i osloboditi njegovo mjesto?';
+
+  @override
+  String get walletV3Eyebrow => 'AUTORSKA RIZNICA I ZARADA';
+
+  @override
+  String get walletV3Title => 'Author Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'OSNIVANJE #$num · 0% NAKNADE ZA PLATFORMU';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% AUTORSKOG UDELA';
+
+  @override
+  String get walletV3WithdrawableLabel => 'NETO BILANS koji se može povući';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimalni cilj isplate: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Spreman za povlačenje';
+
+  @override
+  String get walletV3WithdrawCta => 'Zatražite isplatu';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Prednost osnivača: Uštedjeli ste $amount u naknadama za Codex platformu!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Doživotna neto zarada';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Isplata na čekanju';
+
+  @override
+  String get walletV3StatPaidOut => 'Ukupno isplaćeno';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Plaćeno · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparentna ekonomija jedinica';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 novčić = 3,00 ₺ → Post-store/porez neto 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Globalna trgovina: 1 novčić = 0,25 USD → Neto nakon trgovine/poreza 0,145 USD';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Kao verifikovani osnivač, Codex naplaćuje 0% naknade za platformu. Nakon obavezne provizije Apple/Google trgovine i zakonskih poreza, 100% neto prihoda ide vama.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Nakon obavezne provizije Apple/Google trgovine i zakonskih poreza, 70% neto prihoda ide autoru, a 30% pokriva naknadu za Codex platformu. 0% dodatne naknade za povlačenje.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Doživotna analiza prihoda';
+
+  @override
+  String get walletV3CatSales => 'Prodaja poglavlja i priča';
+
+  @override
+  String get walletV3CatSubs => 'Pretplate na pisce';
+
+  @override
+  String get walletV3CatTips => 'Savjeti i pokroviteljstvo';
+
+  @override
+  String get walletV3CatCoAuthor => 'Dijeli koautora';
+
+  @override
+  String get walletV3CatLegacy => 'Pre-v3 Locked Balance';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Zahtjevi za isplatu';
+
+  @override
+  String get walletV3LedgerTitle => 'Knjiga transakcija';
+
+  @override
+  String get walletV3FilterAll => 'Sve';
+
+  @override
+  String get walletV3FilterSales => 'Prodaja';
+
+  @override
+  String get walletV3FilterSubs => 'Pretplate';
+
+  @override
+  String get walletV3FilterTips => 'Savjeti';
+
+  @override
+  String get walletV3FilterPayouts => 'Isplate';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'Global USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Miješano';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex naknade';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex naknada ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise e-pošta, PayPal e-pošta ili SWIFT / IBAN detalji';
+
+  @override
+  String get walletV3CancelRequest => 'Otkaži zahtjev';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Transfer Ref: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Još nijedna finansijska transakcija ne odgovara ovom filteru.';
 }

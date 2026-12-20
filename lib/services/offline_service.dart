@@ -36,6 +36,8 @@ class OfflineService {
     required String title,
     required String content,
     required bool isLocked,
+    int? order,
+    String? audioUrl,
   }) async {
     final box = await _ensureBox();
     if (box == null) return;
@@ -46,6 +48,8 @@ class OfflineService {
       'title': title,
       'content': isLocked ? "LOCKED_CONTENT" : content,
       'isLocked': isLocked,
+      if (order != null) 'order': order,
+      if (audioUrl != null && audioUrl.isNotEmpty) 'audioUrl': audioUrl,
       'savedAt': DateTime.now().toIso8601String(),
     });
   }
@@ -55,6 +59,7 @@ class OfflineService {
     required String title,
     required String coverUrl,
     required String authorName,
+    bool hasAudio = false,
   }) async {
     final box = await _ensureBox();
     if (box == null) return;
@@ -65,6 +70,7 @@ class OfflineService {
       'title': title,
       'coverUrl': coverUrl,
       'authorName': authorName,
+      'hasAudio': hasAudio,
       'downloadedAt': DateTime.now().toIso8601String(),
     });
   }
@@ -101,6 +107,36 @@ class OfflineService {
       return Map<String, dynamic>.from(data);
     }
     return null;
+  }
+
+  static List<Map<String, dynamic>> getDownloadedChaptersForStory(String storyId) {
+    final box = _box;
+    if (box == null) return [];
+    final prefix = '${storyId}_';
+    final chapters = <Map<String, dynamic>>[];
+    for (final key in box.keys) {
+      final k = key.toString();
+      if (k.startsWith(prefix)) {
+        final chapterId = k.substring(prefix.length);
+        final data = box.get(key);
+        if (data is Map) {
+          final map = Map<String, dynamic>.from(data);
+          map['chapterId'] = chapterId;
+          chapters.add(map);
+        }
+      }
+    }
+    chapters.sort((a, b) {
+      final aOrd = (a['order'] as num?)?.toInt();
+      final bOrd = (b['order'] as num?)?.toInt();
+      if (aOrd != null && bOrd != null && aOrd != bOrd) {
+        return aOrd.compareTo(bOrd);
+      }
+      final aDate = a['savedAt']?.toString() ?? '';
+      final bDate = b['savedAt']?.toString() ?? '';
+      return aDate.compareTo(bDate);
+    });
+    return chapters;
   }
 
   static bool isStoryDownloaded(String storyId) {

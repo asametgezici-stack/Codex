@@ -272,7 +272,11 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      nameCtrl.dispose();
+      roleCtrl.dispose();
+      descCtrl.dispose();
+    });
   }
 
   Future<void> _saveQuiz() async {
@@ -285,8 +289,9 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
         .toList();
 
     final validQuestions = <Map<String, dynamic>>[];
-    for (var qi = 0; qi < _questions.length; qi++) {
-      final q = _questions[qi];
+    final cappedQuestions = _questions.take(50).toList();
+    for (var qi = 0; qi < cappedQuestions.length; qi++) {
+      final q = cappedQuestions[qi];
       final stem = q.questionController.text.trim();
       final opts = <Map<String, dynamic>>[];
       for (final opt in q.options) {

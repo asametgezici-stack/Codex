@@ -6,6 +6,7 @@ import '../widgets/common/codex_cached_image.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
+import 'public_profile_screen.dart';
 
 class BlockedUsersScreen extends StatefulWidget {
   const BlockedUsersScreen({super.key});
@@ -16,7 +17,9 @@ class BlockedUsersScreen extends StatefulWidget {
 
 class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   final DiscussionService _service = DiscussionService();
+  final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>>? _blockedUsers;
+  String _searchQuery = '';
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -24,6 +27,12 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   void initState() {
     super.initState();
     _loadBlockedUsers();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadBlockedUsers() async {
@@ -71,7 +80,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           children: [
             Flexible(
               child: FolioMonoBadge(
-                label: folioUpper(context, l10n.blockUser),
+                label: folioUpper(context, l10n.webBlockedUsersTitle),
                 fontSize: 12.5,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -141,14 +150,83 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
-      physics: const BouncingScrollPhysics(),
-      itemCount: _blockedUsers!.length,
-      itemBuilder: (context, index) {
-        final user = _blockedUsers![index];
+    final q = _searchQuery.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? _blockedUsers!
+        : _blockedUsers!.where((u) {
+            final n = (u['name'] ?? '').toString().toLowerCase();
+            final un = (u['username'] ?? '').toString().toLowerCase();
+            return n.contains(q) || un.contains(q);
+          }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (v) => setState(() => _searchQuery = v),
+            style: FolioTypography.body(fontSize: 14, color: t.inkPrimary),
+            decoration: InputDecoration(
+              hintText: l10n.search,
+              hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
+              prefixIcon: Icon(Icons.search_rounded, color: t.inkMuted, size: 19),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(Icons.close_rounded, color: t.inkMuted, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: t.surfaceCard,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                borderSide: BorderSide(color: t.borderSubtle),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                borderSide: BorderSide(color: t.borderSubtle),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                borderSide: BorderSide(color: t.signalCoral, width: 1.2),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: t.signalCoral,
+            onRefresh: _loadBlockedUsers,
+            child: filtered.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Center(
+                          child: Text(
+                            l10n.noResultsFound,
+                            style: FolioTypography.body(color: t.inkMuted, fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
+                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final user = filtered[index];
         final String? profilePic = user['profilePic'];
-        final String name = (user['name'] ?? "").toString();
+        final String rawName = (user['name'] ?? '').toString().trim();
+        final String name =
+            (rawName.isEmpty || rawName == 'Unknown User') ? l10n.unknown : rawName;
         final String? username = user['username']?.toString();
 
         return Padding(
@@ -156,6 +234,15 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           child: FolioBentoCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             borderRadius: FolioMetrics.midRadius,
+            onTap: (user['uid'] ?? '').toString().isNotEmpty
+                ? () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            PublicProfileScreen(userId: user['uid'].toString()),
+                      ),
+                    )
+                : null,
             child: Row(
               children: [
                 CodexAvatar(
@@ -200,8 +287,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
                     final deletedUser = user;
+                    final originalIndex = _blockedUsers!.indexWhere((u) => u['uid'] == user['uid']);
                     setState(() {
-                      _blockedUsers!.removeAt(index);
+                      if (originalIndex >= 0) _blockedUsers!.removeAt(originalIndex);
                     });
 
                     try {
@@ -226,7 +314,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                     } catch (e) {
                       if (mounted) {
                         setState(() {
-                          _blockedUsers!.insert(index, deletedUser);
+                          if (originalIndex >= 0) {
+                            _blockedUsers!.insert(originalIndex.clamp(0, _blockedUsers!.length), deletedUser);
+                          }
                         });
                         scaffoldMessenger.showSnackBar(
                           SnackBar(content: Text(l10n.error(e.toString()))),
@@ -258,6 +348,10 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           ),
         );
       },
+      ),
+    ),
+        ),
+      ],
     );
   }
 }

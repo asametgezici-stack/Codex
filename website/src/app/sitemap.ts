@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { getStoryHref, sanitizeCoverUrl } from "@/lib/content-parser";
 import { SITE_URL } from "@/lib/firebase-config";
 import { runFirestoreQuery } from "@/lib/firestore-rest";
+import { fetchPublishedStoryPool } from "@/lib/public-data";
 
-export const revalidate = 1800;
+export const revalidate = 3600;
 
 function parseFirestoreDate(raw: unknown, fallback: Date): Date {
   if (!raw) return fallback;
@@ -23,18 +24,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticFallbackDate = new Date("2026-01-01T00:00:00Z");
 
   const [stories, discussions, clubs, playlists] = await Promise.all([
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
-      limit: 2000,
-      revalidateSeconds: 1800,
-    }).catch(() => []),
+    fetchPublishedStoryPool(),
     runFirestoreQuery({
       collectionId: "discussions",
       orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
       limit: 1000,
-      revalidateSeconds: 1800,
+      revalidateSeconds: 3600,
     }).catch(() => []),
     runFirestoreQuery({
       collectionId: "book_clubs",
@@ -75,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/codys`, lastModified: latestStoryDate, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/clubs`, lastModified: latestStoryDate, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/leaderboard`, lastModified: latestStoryDate, changeFrequency: "daily", priority: 0.75 },
+    { url: `${SITE_URL}/updates`, lastModified: latestStoryDate, changeFrequency: "daily", priority: 0.75 },
     { url: `${SITE_URL}/challenges`, lastModified: latestStoryDate, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/about`, lastModified: staticFallbackDate, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/help`, lastModified: staticFallbackDate, changeFrequency: "monthly", priority: 0.6 },

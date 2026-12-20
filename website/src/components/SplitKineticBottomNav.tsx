@@ -98,6 +98,7 @@ export function SplitKineticBottomNav() {
             const active = isActive(item.href);
             return (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 aria-label={item.label}
@@ -124,6 +125,7 @@ export function SplitKineticBottomNav() {
 
         {/* Right Circular Kinetic Profile Capsule */}
         <Link
+          prefetch={false}
           href={profileHref}
           aria-label={t("profile", "Profile")}
           className={`pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-[var(--contrast-block)] shadow-[0_12px_28px_rgba(0,0,0,0.32)] transition-transform active:scale-95 ${

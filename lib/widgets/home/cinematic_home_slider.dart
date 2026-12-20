@@ -16,15 +16,35 @@ import '../mobile/folio_bento.dart';
 class CinematicHomeSlider extends ConsumerStatefulWidget {
   const CinematicHomeSlider({super.key});
 
+  static void clearCache() => _CinematicHomeSliderState.clearCache();
+
   @override
   ConsumerState<CinematicHomeSlider> createState() =>
       _CinematicHomeSliderState();
 }
 
 class _CinematicHomeSliderState extends ConsumerState<CinematicHomeSlider> {
+  static const Duration _cacheTtl = Duration(minutes: 15);
+  static Map<String, dynamic>? _cachedConfig;
+  static DateTime? _cachedConfigAt;
+  static final Map<String, List<DocumentSnapshot>> _cachedStoriesByLang = {};
+  static final Map<String, DateTime> _cachedStoriesAtByLang = {};
+  static final Map<String, Future<List<DocumentSnapshot>>> _inFlightByLang = {};
+
+  static void clearCache() {
+    _cachedConfig = null;
+    _cachedConfigAt = null;
+    _cachedStoriesByLang.clear();
+    _cachedStoriesAtByLang.clear();
+    _inFlightByLang.clear();
+  }
+
   final PageController _pageController = PageController(viewportFraction: 0.91);
   int _currentPage = 0;
+  int _virtualPage = 0;
   Timer? _timer;
+  String? _loadedLanguage;
+  Future<List<DocumentSnapshot>>? _storiesFuture;
 
   @override
   void initState() {
@@ -42,7 +62,7 @@ class _CinematicHomeSliderState extends ConsumerState<CinematicHomeSlider> {
   void _startAutoPlay() {
     _timer = Timer.periodic(const Duration(seconds: 8), (timer) {
       if (_pageController.hasClients) {
-        final int nextPage = _currentPage + 1;
+        final int nextPage = _virtualPage + 1;
         _pageController.animateToPage(
           nextPage,
           duration: const Duration(milliseconds: 900),
@@ -52,137 +72,195 @@ class _CinematicHomeSliderState extends ConsumerState<CinematicHomeSlider> {
     });
   }
 
+  static Future<Map<String, dynamic>?> _loadFeaturedConfig() async {
+    final now = DateTime.now();
+    if (_cachedConfigAt != null && now.difference(_cachedConfigAt!) < _cacheTtl) {
+      return _cachedConfig;
+    }
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('featured')
+          .get();
+      _cachedConfig = snap.exists ? snap.data() : null;
+      _cachedConfigAt = DateTime.now();
+      return _cachedConfig;
+    } catch (_) {
+      return _cachedConfig;
+    }
+  }
+
+  static Future<List<DocumentSnapshot>> _loadFeaturedStories(String language) {
+    final now = DateTime.now();
+    final cached = _cachedStoriesByLang[language];
+    final cachedAt = _cachedStoriesAtByLang[language];
+    if (cached != null &&
+        cachedAt != null &&
+        now.difference(cachedAt) < _cacheTtl) {
+      return Future.value(cached);
+    }
+    final existing = _inFlightByLang[language];
+    if (existing != null) return existing;
+
+    final future = () async {
+      try {
+        final configData = await _loadFeaturedConfig();
+        List<String> featuredIds = [];
+        if (configData != null) {
+          if (configData[language] is List &&
+              (configData[language] as List).isNotEmpty) {
+            featuredIds = List<String>.from(configData[language]);
+          } else if (configData['tr'] is List &&
+              (configData['tr'] as List).isNotEmpty) {
+            featuredIds = List<String>.from(configData['tr']);
+          }
+        }
+
+        List<DocumentSnapshot> stories = [];
+        if (featuredIds.isNotEmpty) {
+          final safeIds = featuredIds.take(10).toList();
+          final docs = await Future.wait(
+            safeIds.map(
+              (id) => FirebaseFirestore.instance
+                  .collection('stories')
+                  .doc(id)
+                  .get()
+                  .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                  .catchError((_) => null),
+            ),
+          );
+          for (final doc in docs) {
+            if (doc == null || !doc.exists) continue;
+            final data = doc.data();
+            if (data == null) continue;
+            if (data['isPublished'] != true || data['moderationHidden'] == true) {
+              continue;
+            }
+            stories.add(doc);
+          }
+        }
+
+        if (stories.isEmpty) {
+          final fallbackSnap = await FirebaseFirestore.instance
+              .collection('stories')
+              .where('isPublished', isEqualTo: true)
+              .limit(5)
+              .get();
+          stories = fallbackSnap.docs;
+        }
+
+        _cachedStoriesByLang[language] = stories;
+        _cachedStoriesAtByLang[language] = DateTime.now();
+        return stories;
+      } finally {
+        _inFlightByLang.remove(language);
+      }
+    }();
+
+    _inFlightByLang[language] = future;
+    return future;
+  }
+
   @override
   Widget build(BuildContext context) {
     final langAsync = ref.watch(contentLanguageProvider);
     final t = context.folio;
 
     return langAsync.when(
-      data: (language) => SizedBox(
-        height: 318,
-        child: StreamBuilder<DocumentSnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('app_config')
-              .doc('featured')
-              .snapshots(),
-          builder: (context, configSnapshot) {
-            List<String> featuredIds = [];
-            if (configSnapshot.hasData && configSnapshot.data!.exists) {
-              final data =
-                  configSnapshot.data!.data() as Map<String, dynamic>?;
-              if (data != null) {
-                if (data[language] is List &&
-                    (data[language] as List).isNotEmpty) {
-                  featuredIds = List<String>.from(data[language]);
-                } else if (data['tr'] is List && (data['tr'] as List).isNotEmpty) {
-                  featuredIds = List<String>.from(data['tr']);
-                }
+      data: (language) {
+        if (_loadedLanguage != language || _storiesFuture == null) {
+          _loadedLanguage = language;
+          _storiesFuture = _loadFeaturedStories(language);
+        }
+
+        return SizedBox(
+          height: 318,
+          child: FutureBuilder<List<DocumentSnapshot>>(
+            future: _storiesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                final l10n = AppLocalizations.of(context)!;
+                return Center(
+                  child: Text(
+                    l10n.error(snapshot.error.toString()),
+                    style: FolioTypography.body(color: t.statusDanger),
+                  ),
+                );
               }
-            }
+              if (!snapshot.hasData) return const SizedBox.shrink();
 
-            final Stream<QuerySnapshot> storiesStream = featuredIds.isNotEmpty
-                ? FirebaseFirestore.instance
-                    .collection('stories')
-                    .where(FieldPath.documentId, whereIn: featuredIds)
-                    .snapshots()
-                : FirebaseFirestore.instance
-                    .collection('stories')
-                    .where('isPublished', isEqualTo: true)
-                    .limit(5)
-                    .snapshots();
+              final stories = snapshot.data!;
+              if (stories.isEmpty) return const SizedBox.shrink();
 
-            return StreamBuilder<QuerySnapshot>(
-              stream: storiesStream,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  final l10n = AppLocalizations.of(context)!;
-                  return Center(
-                    child: Text(
-                      l10n.error(snapshot.error.toString()),
-                      style: FolioTypography.body(color: t.statusDanger),
-                    ),
-                  );
-                }
-                if (!snapshot.hasData) return const SizedBox.shrink();
+              return Column(
+                children: [
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      onPageChanged: (int index) {
+                        setState(() {
+                          _virtualPage = index;
+                          _currentPage = index % stories.length;
+                        });
+                      },
+                      itemBuilder: (context, index) {
+                        final realIndex = index % stories.length;
+                        final story = stories[realIndex];
+                        final l10n = AppLocalizations.of(context)!;
 
-                var stories = snapshot.data!.docs;
-                if (featuredIds.isNotEmpty) {
-                  final storyMap = {for (var doc in stories) doc.id: doc};
-                  stories = featuredIds
-                      .map((id) => storyMap[id])
-                      .where((doc) => doc != null)
-                      .cast<QueryDocumentSnapshot>()
-                      .toList();
-                }
-                if (stories.isEmpty) return const SizedBox.shrink();
-
-                return Column(
-                  children: [
-                    Expanded(
-                      child: PageView.builder(
-                        controller: _pageController,
-                        onPageChanged: (int index) {
-                          setState(() => _currentPage = index % stories.length);
-                        },
-                        itemBuilder: (context, index) {
-                          final realIndex = index % stories.length;
-                          final story = stories[realIndex];
-                          final l10n = AppLocalizations.of(context)!;
-
-                          return AnimatedBuilder(
-                            animation: _pageController,
-                            builder: (context, child) {
-                              double value = 1.0;
-                              if (_pageController.position.haveDimensions) {
-                                value = (_pageController.page! - index).abs();
-                                value = (1 - (value * 0.08)).clamp(0.92, 1.0);
-                              } else {
-                                value = (index == _currentPage) ? 1.0 : 0.92;
-                              }
-                              return Transform.scale(scale: value, child: child);
-                            },
-                            child: _FolioHeroStageCard(
-                              story: story,
-                              indexNumber: realIndex + 1,
-                              l10n: l10n,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    if (stories.length > 1)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(
-                            stories.length.clamp(0, 10),
-                            (i) {
-                              final isSelected = i == _currentPage;
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 3),
-                                width: isSelected ? 24 : 7,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(2),
-                                  color: isSelected
-                                      ? t.signalCoral
-                                      : t.borderSubtle,
-                                ),
-                              );
-                            },
+                        return AnimatedBuilder(
+                          animation: _pageController,
+                          builder: (context, child) {
+                            double value = 1.0;
+                            if (_pageController.position.haveDimensions) {
+                              value = (_pageController.page! - index).abs();
+                              value = (1 - (value * 0.08)).clamp(0.92, 1.0);
+                            } else {
+                              value = (index == _currentPage) ? 1.0 : 0.92;
+                            }
+                            return Transform.scale(scale: value, child: child);
+                          },
+                          child: _FolioHeroStageCard(
+                            story: story,
+                            indexNumber: realIndex + 1,
+                            l10n: l10n,
                           ),
+                        );
+                      },
+                    ),
+                  ),
+                  if (stories.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          stories.length.clamp(0, 10),
+                          (i) {
+                            final isSelected = i == _currentPage;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 3),
+                              width: isSelected ? 24 : 7,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2),
+                                color: isSelected
+                                    ? t.signalCoral
+                                    : t.borderSubtle,
+                              ),
+                            );
+                          },
                         ),
                       ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
-      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        );
+      },
       loading: () => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Container(
@@ -203,7 +281,7 @@ class _CinematicHomeSliderState extends ConsumerState<CinematicHomeSlider> {
 }
 
 class _FolioHeroStageCard extends StatelessWidget {
-  final QueryDocumentSnapshot story;
+  final DocumentSnapshot story;
   final int indexNumber;
   final AppLocalizations l10n;
 

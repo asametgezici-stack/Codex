@@ -42,6 +42,7 @@ export function SectionHeader({
 
       {actionHref && (
         <Link
+          prefetch={false}
           href={actionHref}
           className="inline-flex items-center gap-1.5 rounded-[10px] border border-border-subtle bg-card px-3 py-1.5 text-xs font-semibold text-ink-primary hover:border-coral transition-colors"
         >

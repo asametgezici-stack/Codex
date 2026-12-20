@@ -24,11 +24,11 @@ export default async function NotFound() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <Link href="/" className="folio-btn folio-btn-coral !px-5 !py-2.5 !text-xs">
+          <Link prefetch={false} href="/" className="folio-btn folio-btn-coral !px-5 !py-2.5 !text-xs">
             <Home className="h-4 w-4" />
             {t("webBackToHome", "Back to Home")}
           </Link>
-          <Link href="/explore" className="folio-btn folio-btn-outline !px-5 !py-2.5 !text-xs">
+          <Link prefetch={false} href="/explore" className="folio-btn folio-btn-outline !px-5 !py-2.5 !text-xs">
             <Compass className="h-4 w-4" />
             {t("explore", "Explore")}
           </Link>

@@ -697,94 +697,157 @@ class AudioProcessingService {
     }
   }
 
-  /// Apply all selected effects in one pass for efficiency
+  /// Apply all selected studio mastering effects & optional trim in one high-quality FFmpeg pass.
+  /// - `noiseLevel`: 0=Off, 1=Light, 2=Studio (adaptive), 3=Max (deep clean + noise gate)
+  /// - `loudnessNormalize`: EBU R128 -16 LUFS broadcast normalization + true-peak limiter
+  /// - `trimStartMs` / `trimEndMs`: Optional non-destructive start/end trim in milliseconds
   Future<AudioProcessingResult> applyMultipleEffects({
     required String inputPath,
     String? outputPath,
     bool noiseReduction = false,
+    int? noiseLevel,
     bool voiceClarity = false,
-    double bass = 0,    // -10 to +10 dB
-    double mid = 0,     // -10 to +10 dB
-    double treble = 0,  // -10 to +10 dB
-    double pitch = 1.0,  // 0.5 to 2.0
-    double speed = 1.0,  // 0.5 to 2.0
+    bool loudnessNormalize = false,
+    double bass = 0, // -10 to +10 dB
+    double mid = 0, // -10 to +10 dB
+    double treble = 0, // -10 to +10 dB
+    double pitch = 1.0, // 0.5 to 2.0
+    double speed = 1.0, // 0.5 to 2.0
     bool reverb = false,
     double reverbLevel = 0.3,
+    int? trimStartMs,
+    int? trimEndMs,
   }) async {
     try {
       final dir = await getTemporaryDirectory();
-      final output = outputPath ?? 
-          '${dir.path}/processed_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final output = outputPath ??
+          '${dir.path}/mastered_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
-      final filters = <String>[];
+      final int effectiveNoiseLevel =
+          noiseLevel ?? (noiseReduction ? 2 : 0);
+      final bool hasTrim = (trimStartMs != null && trimStartMs > 0) ||
+          (trimEndMs != null && trimEndMs > 0);
 
-      // 1. Noise Reduction (FFT Denoiser)
-      if (noiseReduction) {
-        filters.add('afftdn=nf=-25:nt=w:nr=12');
-      }
-
-      // 2. Voice Clarity (High-pass + Presence EQ)
-      if (voiceClarity) {
-        filters.add('highpass=f=80'); // Remove rumble
-        filters.add('equalizer=f=3000:t=h:w=2000:g=4'); // Presence boost
-      }
-
-      // 3. 3-Band Equalizer
-      if (bass != 0) {
-        filters.add('equalizer=f=100:t=h:w=200:g=${bass.clamp(-10.0, 10.0)}');
-      }
-      if (mid != 0) {
-        filters.add('equalizer=f=1000:t=h:w=1000:g=${mid.clamp(-10.0, 10.0)}');
-      }
-      if (treble != 0) {
-        filters.add('equalizer=f=4000:t=h:w=2000:g=${treble.clamp(-10.0, 10.0)}');
-      }
-
-      // 4. Reverb (using aecho)
-      if (reverb) {
-        final wet = reverbLevel.clamp(0.0, 0.7);
-        filters.add('aecho=0.8:$wet:60:0.4');
-      }
-
-      // 5. Pitch & Speed (Tempo)
-      // FFmpeg requires a specific order and calculation for pitch vs tempo
+      // Detect actual source sample rate to keep pitch shifting 100% accurate (44.1k vs 48k)
+      int sourceSampleRate = 44100;
       if (pitch != 1.0 || speed != 1.0) {
-        final p = pitch.clamp(0.5, 2.0);
-        final s = speed.clamp(0.5, 2.0);
-        
-        // asetrate changes pitch and speed. atempo corrects speed.
-        // Total speed change = (p * s) / p = s.
-        final tempoCorrection = s / p;
-        
-        filters.add('asetrate=44100*$p,aresample=44100');
-        
-        // atempo only supports 0.5 to 2.0 range. Chain multiple if needed.
-        if (tempoCorrection < 0.5) {
-          filters.add('atempo=0.5');
-          filters.add('atempo=${(tempoCorrection / 0.5)}');
-        } else if (tempoCorrection > 2.0) {
-          filters.add('atempo=2.0');
-          filters.add('atempo=${(tempoCorrection / 2.0)}');
-        } else {
-          filters.add('atempo=$tempoCorrection');
+        final info = await getAudioInfo(inputPath);
+        if (info != null && info['sampleRate'] is int && (info['sampleRate'] as int) >= 8000) {
+          sourceSampleRate = info['sampleRate'] as int;
         }
       }
 
-      if (filters.isEmpty) {
+      final filters = <String>[];
+
+      // 1. Background Noise Cleaning & Rumble Cut (High-Pass + Adaptive FFT Denoiser + Soft Gate)
+      if (effectiveNoiseLevel == 1) {
+        filters.add('highpass=f=75');
+        filters.add('afftdn=nf=-30:nt=w:nr=8:tn=1');
+      } else if (effectiveNoiseLevel == 2) {
+        filters.add('highpass=f=85');
+        filters.add('afftdn=nf=-26:nt=w:nr=14:tn=1');
+        filters.add('agate=threshold=0.008:ratio=2.5:attack=6:release=90');
+      } else if (effectiveNoiseLevel >= 3) {
+        filters.add('highpass=f=100');
+        filters.add('afftdn=nf=-22:nt=w:nr=20:tn=1');
+        filters.add('agate=threshold=0.015:ratio=3.5:attack=5:release=75');
+      }
+
+      // 2. Broadcast Voice Clarity (De-mud + Presence + Air + Vocal Compressor)
+      if (voiceClarity) {
+        if (effectiveNoiseLevel == 0) {
+          filters.add('highpass=f=80');
+        }
+        filters.add('equalizer=f=240:t=q:w=1.2:g=-2.0'); // Remove boxiness/mud
+        filters.add('equalizer=f=3200:t=q:w=1.4:g=3.2'); // Vocal intelligibility
+        filters.add('highshelf=f=9500:g=1.6'); // Crisp studio air
+        filters.add('acompressor=threshold=-18dB:ratio=3:attack=8:release=120:makeup=2dB');
+      }
+
+      // 3. 3-Band Parametric Equalizer
+      if (bass.abs() >= 0.1) {
+        filters.add('equalizer=f=110:t=q:w=1.0:g=${bass.clamp(-10.0, 10.0).toStringAsFixed(1)}');
+      }
+      if (mid.abs() >= 0.1) {
+        filters.add('equalizer=f=1000:t=q:w=1.2:g=${mid.clamp(-10.0, 10.0).toStringAsFixed(1)}');
+      }
+      if (treble.abs() >= 0.1) {
+        filters.add('equalizer=f=4800:t=q:w=1.0:g=${treble.clamp(-10.0, 10.0).toStringAsFixed(1)}');
+      }
+
+      // 4. Smooth Studio Room Reverb (diffused dual-tap instead of metallic slapback)
+      if (reverb) {
+        final wet = reverbLevel.clamp(0.05, 0.7);
+        final d1 = (0.14 + wet * 0.35).toStringAsFixed(2);
+        final d2 = (0.08 + wet * 0.22).toStringAsFixed(2);
+        filters.add('aecho=0.88:0.86:28|54:$d1|$d2');
+      }
+
+      // 5. Pitch & Speed (Sample-rate aware, artifact-safe atempo chaining)
+      if ((pitch - 1.0).abs() >= 0.01 || (speed - 1.0).abs() >= 0.01) {
+        final p = pitch.clamp(0.5, 2.0);
+        final s = speed.clamp(0.5, 2.0);
+        final tempoCorrection = s / p;
+
+        filters.add('asetrate=${(sourceSampleRate * p).round()},aresample=44100');
+
+        double remaining = tempoCorrection;
+        while (remaining < 0.5) {
+          filters.add('atempo=0.5');
+          remaining /= 0.5;
+        }
+        while (remaining > 2.0) {
+          filters.add('atempo=2.0');
+          remaining /= 2.0;
+        }
+        filters.add('atempo=${remaining.toStringAsFixed(4)}');
+      }
+
+      // 6. Broadcast EBU R128 Loudness Normalization (-16 LUFS) + True-Peak Limiter
+      if (loudnessNormalize) {
+        filters.add('loudnorm=I=-16:TP=-1.5:LRA=11');
+        filters.add('alimiter=limit=0.95:attack=5:release=50');
+      } else if (filters.isNotEmpty) {
+        // Always guard against clipping when EQ/effects are active
+        filters.add('alimiter=limit=0.95:attack=5:release=50');
+      }
+
+      if (filters.isEmpty && !hasTrim) {
         return AudioProcessingResult(success: true, outputPath: inputPath);
       }
 
-      final filterChain = filters.join(',');
-      final command = '-i "$inputPath" -af "$filterChain" "$output"';
+      final cmdParts = <String>['-y'];
+      if (trimStartMs != null && trimStartMs > 0) {
+        cmdParts.add('-ss ${(trimStartMs / 1000.0).toStringAsFixed(3)}');
+      }
+      cmdParts.add('-i "$inputPath"');
+      if (trimEndMs != null && trimEndMs > 0) {
+        final startMs = trimStartMs ?? 0;
+        final durMs = (trimEndMs - startMs).clamp(300, 3600000);
+        cmdParts.add('-t ${(durMs / 1000.0).toStringAsFixed(3)}');
+      }
+      if (filters.isNotEmpty) {
+        cmdParts.add('-af "${filters.join(',')}"');
+      }
+      cmdParts.add('-c:a aac -b:a 192k -ar 44100 -ac 1 -movflags +faststart "$output"');
 
+      final command = cmdParts.join(' ');
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
 
       if (ReturnCode.isSuccess(returnCode)) {
-        return AudioProcessingResult(success: true, outputPath: output);
+        final outDur = await getAudioDuration(output);
+        return AudioProcessingResult(
+          success: true,
+          outputPath: output,
+          duration: outDur,
+        );
       } else {
         final logs = await session.getLogsAsString();
-        return AudioProcessingResult(success: false, errorMessage: 'Processing error: $logs');
+        return AudioProcessingResult(
+          success: false,
+          errorMessage: 'FFmpeg error: ${logs.length > 260 ? logs.substring(logs.length - 260) : logs}',
+        );
       }
     } catch (e) {
       return AudioProcessingResult(success: false, errorMessage: e.toString());

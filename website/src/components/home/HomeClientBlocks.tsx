@@ -10,7 +10,6 @@ import {
   getDoc,
   getDocs,
   limit,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -107,6 +106,7 @@ export function HomeGenreChipsBar() {
         const Icon = item.icon;
         return (
           <Link
+            prefetch={false}
             key={item.href}
             href={item.href}
             className="inline-flex items-center gap-1.5 shrink-0 rounded-[12px] border border-border-subtle bg-card px-3.5 py-2 text-xs font-semibold text-ink-primary hover:border-coral hover:text-coral transition-colors"
@@ -161,6 +161,7 @@ export function CommunityActivityTicker({
 
   return (
     <Link
+      prefetch={false}
       href={active.href}
       className="folio-bento flex items-center justify-between gap-3 px-4 py-2.5 hover:border-coral transition-colors group"
     >
@@ -280,6 +281,7 @@ export function ContinueReadingClient() {
   if (items !== null && items.length === 0) {
     return (
       <Link
+        prefetch={false}
         href="/explore"
         className="folio-bento p-4 flex items-center justify-between gap-4 hover:border-coral transition-colors group"
       >
@@ -313,6 +315,7 @@ export function ContinueReadingClient() {
           </h2>
         </div>
         <Link
+          prefetch={false}
           href="/library"
           className="text-xs font-semibold text-ink-secondary hover:text-coral transition-colors inline-flex items-center gap-1"
         >
@@ -329,6 +332,7 @@ export function ContinueReadingClient() {
           const pctLabel = Math.round(item.progress * 100);
           return (
             <Link
+              prefetch={false}
               key={item.storyId}
               href={href}
               className="folio-bento folio-bento-interactive w-[265px] shrink-0 p-3 flex items-center gap-3 group"
@@ -396,10 +400,9 @@ export function HeroCarouselSlider({
   teasers: StoryTeaserSummary[];
 }) {
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { user, savedStoryIds, setSavedStoryLocal } = useAuth();
   const router = useRouter();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [savedMap, setSavedMap] = useState<Record<string, boolean>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -412,21 +415,7 @@ export function HeroCarouselSlider({
 
   const currentStory = featured[activeSlide % Math.max(1, featured.length)] || null;
 
-  useEffect(() => {
-    if (!user?.uid || !currentStory?.id) return;
-    const sid = currentStory.id;
-    let active = true;
-    getDoc(doc(db, "users", user.uid, "library", sid))
-      .then((snap) => {
-        if (active) {
-          setSavedMap((prev) => ({ ...prev, [sid]: snap.exists() }));
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [user?.uid, currentStory?.id]);
+  const isSaved = Boolean(user?.uid && currentStory && savedStoryIds.has(currentStory.id));
 
   const handleToggleHeroSave = async () => {
     if (!currentStory) return;
@@ -436,9 +425,9 @@ export function HeroCarouselSlider({
     }
     if (savingId === currentStory.id) return;
     const sid = currentStory.id;
-    const nextVal = !savedMap[sid];
+    const nextVal = !isSaved;
     setSavingId(sid);
-    setSavedMap((prev) => ({ ...prev, [sid]: nextVal }));
+    setSavedStoryLocal(sid, nextVal);
     try {
       const ref = doc(db, "users", user.uid, "library", sid);
       if (nextVal) {
@@ -449,6 +438,7 @@ export function HeroCarouselSlider({
             title: currentStory.title,
             coverUrl: currentStory.coverUrl || "",
             authorName: currentStory.authorName || "",
+            isSaved: true,
             addedAt: serverTimestamp(),
             lastReadAt: serverTimestamp(),
           },
@@ -458,13 +448,11 @@ export function HeroCarouselSlider({
         await deleteDoc(ref);
       }
     } catch {
-      setSavedMap((prev) => ({ ...prev, [sid]: !nextVal }));
+      setSavedStoryLocal(sid, !nextVal);
     } finally {
       setSavingId(null);
     }
   };
-
-  const isSaved = currentStory ? Boolean(savedMap[currentStory.id]) : false;
 
   return (
     <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -499,6 +487,7 @@ export function HeroCarouselSlider({
             <div className="flex flex-col sm:flex-row gap-6 items-start">
               {/* 3D Shadowed Cover Bookplate */}
               <Link
+                prefetch={false}
                 href={getStoryHref(currentStory)}
                 className="folio-cover-wrap folio-book-3d !border-white/20 w-44 sm:w-52 aspect-[2/3] shrink-0 mx-auto sm:mx-0 block group transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-0.8deg]"
               >
@@ -527,6 +516,7 @@ export function HeroCarouselSlider({
                     </span>
                     {currentStory.categories[0] && (
                       <Link
+                        prefetch={false}
                         href={`/explore?category=${encodeURIComponent(currentStory.categories[0])}`}
                         className="inline-flex items-center rounded-[7px] bg-white/10 border border-white/15 px-2.5 py-1 folio-mono text-[10px] font-bold uppercase text-white/90 hover:border-[#FF623D] hover:text-white transition-colors backdrop-blur-sm"
                       >
@@ -588,6 +578,7 @@ export function HeroCarouselSlider({
 
                 <h1 className="folio-display text-2xl sm:text-3xl lg:text-[38px] font-extrabold leading-[1.08] tracking-tight text-white">
                   <Link
+                    prefetch={false}
                     href={getStoryHref(currentStory)}
                     className="hover:text-[#FF7E5F] transition-colors"
                   >
@@ -600,6 +591,7 @@ export function HeroCarouselSlider({
                     {t("author", "Author")}:{" "}
                     {currentStory.authorId ? (
                       <Link
+                        prefetch={false}
                         href={`/user/${currentStory.authorId}`}
                         className="font-semibold text-white hover:text-[#FF623D] transition-colors"
                       >
@@ -644,6 +636,7 @@ export function HeroCarouselSlider({
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
                   <Link
+                    prefetch={false}
                     href={getStoryHref(currentStory)}
                     className="folio-btn !bg-[#FF623D] !text-white hover:brightness-110 !py-2.5 !px-5 !text-xs sm:!text-sm shadow-lg shadow-[#FF623D]/25"
                   >
@@ -669,6 +662,7 @@ export function HeroCarouselSlider({
                     </span>
                   </button>
                   <Link
+                    prefetch={false}
                     href="/explore"
                     className="folio-btn !bg-transparent !text-white/85 !border-white/15 hover:!border-white/40 hover:!text-white !py-2.5 !px-4 !text-xs sm:!text-sm"
                   >
@@ -724,7 +718,7 @@ export function HeroCarouselSlider({
             <h1 className="folio-display text-3xl font-bold text-white">
               {t("webTagline", "Read, Write & Explore")}
             </h1>
-            <Link href="/explore" className="folio-btn folio-btn-coral">
+            <Link prefetch={false} href="/explore" className="folio-btn folio-btn-coral">
               {t("explore", "Explore")}
             </Link>
           </div>
@@ -740,6 +734,7 @@ export function HeroCarouselSlider({
                 {t("tutorialHomeForumTitle", "Forum & Discussion")}
               </span>
               <Link
+                prefetch={false}
                 href="/discussions"
                 className="text-xs font-semibold text-white/75 hover:text-white inline-flex items-center gap-1"
               >
@@ -751,6 +746,7 @@ export function HeroCarouselSlider({
             <div className="space-y-2.5">
               {discussions.slice(0, 4).map((post) => (
                 <Link
+                  prefetch={false}
                   key={post.id}
                   href={`/discussion/${post.id}`}
                   className="block rounded-[13px] border border-white/12 bg-white/[0.05] p-3 hover:border-[#FF623D]/70 hover:bg-white/[0.09] transition-colors"
@@ -773,6 +769,7 @@ export function HeroCarouselSlider({
 
             {teasers[0] && (
               <Link
+                prefetch={false}
                 href="/codys"
                 className="flex items-center justify-between gap-2 rounded-[13px] border border-[#FF623D]/40 bg-[#FF623D]/15 px-3.5 py-3 text-xs font-semibold text-white hover:bg-[#FF623D]/25 transition-colors"
               >
@@ -860,6 +857,7 @@ export function DailyQuoteInteractive({ quote }: { quote: DailyQuoteItem }) {
               </button>
               {quote.storyId && (
                 <Link
+                  prefetch={false}
                   href={`/story/${quote.storyId}`}
                   className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
                 >
@@ -878,32 +876,44 @@ export function DailyQuoteInteractive({ quote }: { quote: DailyQuoteItem }) {
 export function ReadingStreakClient() {
   const { user, profile } = useAuth();
   const { t } = useI18n();
-  const [liveData, setLiveData] = useState<{ streak: number; mins: number } | null>(
-    null
-  );
-
-  useEffect(() => {
-    if (!user) return;
-    const unsub = onSnapshot(doc(db, "users", user.uid), (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data() as Record<string, unknown>;
-      setLiveData({
-        streak: Number(d.readingStreak ?? d.streak ?? 0) || 0,
-        mins: Number(d.dailyReadingMinutes ?? d.todayMinutes ?? 0) || 0,
-      });
-    });
-    return () => unsub();
-  }, [user]);
 
   if (!user) return null;
 
-  const streak = liveData?.streak ?? Number(profile?.stats?.readingStreak ?? 0) ?? 0;
-  const mins = liveData?.mins ?? 0;
-  const targetMins = 25;
+  // Reuse AuthProvider's live users/{uid} stream + fix midnight reset & custom target!
+  const rawProfile = (profile || {}) as Record<string, unknown>;
+  const rawStats = (profile?.stats || {}) as Record<string, unknown>;
+  const rawStreaks = (rawProfile.streaks as Record<string, unknown> | undefined) || {};
+  const rStreak = (rawStreaks.reading as Record<string, unknown> | undefined) || {};
+  const streak =
+    Number(
+      rStreak.current ??
+        rawProfile.readingStreak ??
+        rawProfile.streak ??
+        rawStats.readingStreak ??
+        rawStats.streak ??
+        0
+    ) || 0;
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const lastReadDate = String(rStreak.lastDate || rawProfile.lastReadingDate || "");
+  const rawMins =
+    Number(
+      rStreak.todayMinutes ??
+        rawProfile.dailyReadingMinutes ??
+        rawProfile.todayMinutes ??
+        rawStats.dailyReadingMinutes ??
+        0
+    ) || 0;
+  const mins = lastReadDate === todayKey ? rawMins : 0;
+  const targetMins = Math.max(
+    5,
+    Math.min(180, Number(rStreak.dailyTargetMinutes ?? rawStats.dailyTargetMinutes ?? 25) || 25)
+  );
   const pct = Math.min(100, Math.round((mins / targetMins) * 100));
 
   return (
     <Link
+      prefetch={false}
       href="/challenges"
       className="folio-bento folio-bento-interactive p-4 flex items-center gap-4 border-coral/40"
     >

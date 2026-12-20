@@ -36,17 +36,30 @@ const {
   submitUrlsToIndexNow,
 } = require("./indexnow");
 const {
+  createAdminRbacSupportModule,
+} = require("./admin_rbac_support");
+const {
+  createEcosystemStudioModule,
+  recordStoryRevenueInTransaction,
+} = require("./ecosystem_studio");
+const {
   DEFAULT_ECONOMY_CONFIG,
   OPTION_A_COIN_PACKAGES,
   round2,
   getEconomyConfig,
   splitCoinSpend,
+  buildReaderSpendUpdates,
+  buildAuthorEarningUpdates,
+  buildAuthorEarningMergeObject,
   computeAuthorTotalNetTL,
   usdToTlParity,
   getEffectiveWriterSubBounds,
   resolveWriterSubCoinPrice,
   normalizeSubscriptionBenefits,
 } = require("./economy");
+const {
+  createFoundingAuthorModule,
+} = require("./founding_author");
 
 if (admin.apps.length === 0) {
   admin.initializeApp();
@@ -198,30 +211,8 @@ exports.syncAdminClaims = onDocumentWritten(
     const afterData = afterSnap?.exists ? afterSnap.data() : null;
     const beforeData = beforeSnap?.exists ? beforeSnap.data() : null;
 
-    const wasAdmin = Boolean(
-      beforeData &&
-      (beforeData.role === "admin" || beforeData.isAdmin === true),
-    );
-    const isNowAdmin = Boolean(
-      afterData &&
-      (afterData.role === "admin" || afterData.isAdmin === true),
-    );
-
-    if (wasAdmin === isNowAdmin) return null;
-
     try {
-      const userRecord = await admin.auth().getUser(userId);
-      const existingClaims = { ...(userRecord.customClaims || {}) };
-      if (isNowAdmin) {
-        existingClaims.admin = true;
-        existingClaims.role = "admin";
-      } else {
-        delete existingClaims.admin;
-        if (existingClaims.role === "admin") {
-          delete existingClaims.role;
-        }
-      }
-      await admin.auth().setCustomUserClaims(userId, existingClaims);
+      await rbacSupport.syncStaffClaimsForUser(userId, beforeData, afterData);
     } catch (err) {
       console.error("syncAdminClaims error:", err);
     }
@@ -414,25 +405,82 @@ exports.rescueWritingStreak = onCall(async (request) => {
   const uid = verifyUser(request);
   const STREAK_RESCUE_COST = 10;
   const now = new Date();
+  const serverToday = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
   const rawDateKey = typeof request.data?.dateKey === "string" ?
     request.data.dateKey.trim() : "";
-  const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(rawDateKey) ?
-    rawDateKey :
-    `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
+  let todayKey = serverToday;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDateKey)) {
+    const parsedMs = Date.parse(`${rawDateKey}T12:00:00Z`);
+    if (Number.isFinite(parsedMs) && Math.abs(parsedMs - now.getTime()) <= 26 * 60 * 60 * 1000) {
+      todayKey = rawDateKey;
+    }
+  }
+  const streakKind = request.data?.streakType === "reading" ? "reading" : "writing";
 
   const userRef = db.collection("users").doc(uid);
-  const dayRef = userRef.collection("writing_days").doc(todayKey);
+  const dayCol = streakKind === "reading" ? "reading_days" : "writing_days";
+  const dayRef = userRef.collection(dayCol).doc(todayKey);
   const txRef = db.collection("transactions").doc();
 
   return db.runTransaction(async (transaction) => {
-    const userDoc = await transaction.get(userRef);
+    const [userDoc, dayDoc] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(dayRef),
+    ]);
     if (!userDoc.exists) {
-      throw new HttpsError("not-found", "Kullanıcı bulunamadı.");
+      throw new HttpsError("not-found", "User not found.");
     }
     const userData = userDoc.data() || {};
     const stats = userData.stats && typeof userData.stats === "object" ?
       userData.stats : {};
-    const currentStreak = Math.max(0, Math.floor(Number(stats.streak || 0) || 0));
+    const streaks = userData.streaks && typeof userData.streaks === "object" ?
+      userData.streaks : {};
+    const currentStreak = streakKind === "reading" ?
+      Math.max(0, Math.floor(Number(streaks.reading?.current ?? userData.readingStreak ?? 0) || 0)) :
+      Math.max(0, Math.floor(Number(streaks.writing?.current ?? stats.streak ?? 0) || 0));
+
+    if (currentStreak < 3) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Streak rescue requires an active streak of at least 3 days.",
+        { code: "STREAK_TOO_SHORT" },
+      );
+    }
+    const monthKey = todayKey.slice(0, 7);
+    const rescuesThisMonth = userData.streakRescueMonth === monthKey ?
+      Number(userData.streakRescuesThisMonth || 0) : 0;
+    if (rescuesThisMonth >= 2) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Monthly streak rescue limit reached (max 2/month).",
+        { code: "MONTHLY_RESCUE_LIMIT" },
+      );
+    }
+    const lastDate = streakKind === "reading" ?
+      String(streaks.reading?.lastDate || userData.lastReadingDate || "") :
+      String(streaks.writing?.lastDate || stats.last_write_date || "");
+    if (lastDate === todayKey || dayDoc.data()?.rescued === true) {
+      return {
+        success: true,
+        alreadyRescued: true,
+        cost: 0,
+        dateKey: todayKey,
+        streak: currentStreak,
+      };
+    }
+    if (lastDate && /^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+      const daysGap = Math.round(
+        (Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${lastDate}T00:00:00Z`)) /
+          (24 * 60 * 60 * 1000),
+      );
+      if (daysGap > 2) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Streak rescue window expired (must rescue within 48 hours).",
+          { code: "RESCUE_WINDOW_EXPIRED" },
+        );
+      }
+    }
 
     const spend = splitCoinSpend(userData, STREAK_RESCUE_COST);
     if (!spend.ok) {
@@ -443,16 +491,17 @@ exports.rescueWritingStreak = onCall(async (request) => {
       };
     }
 
-    const userUpdates = {
-      "stats.streak": currentStreak,
-      "stats.last_write_date": todayKey,
+    const userUpdates = buildReaderSpendUpdates(admin, spend, {
+      streakRescueMonth: monthKey,
+      streakRescuesThisMonth: rescuesThisMonth + 1,
       "stats.streak_rescued": admin.firestore.FieldValue.increment(1),
-    };
-    if (spend.fromBonus > 0) {
-      userUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.fromBonus);
-    }
-    if (spend.fromPaid > 0) {
-      userUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.fromPaid);
+    });
+    if (streakKind === "reading") {
+      userUpdates.lastReadingDate = todayKey;
+      userUpdates["streaks.reading.lastDate"] = todayKey;
+    } else {
+      userUpdates["stats.last_write_date"] = todayKey;
+      userUpdates["streaks.writing.lastDate"] = todayKey;
     }
 
     transaction.update(userRef, userUpdates);
@@ -471,9 +520,10 @@ exports.rescueWritingStreak = onCall(async (request) => {
       userId: uid,
       readerId: uid,
       type: "streak_rescue",
+      streakType: streakKind,
       amount: STREAK_RESCUE_COST,
-      fromBonus: spend.fromBonus,
-      fromPaid: spend.fromPaid,
+      bonusCoinsSpent: spend.bonusSpent,
+      paidCoinsSpent: spend.paidSpent,
       dateKey: todayKey,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -760,6 +810,7 @@ async function verifyGooglePlayPurchase(
     verified: true,
     format: "google_play_products_v3",
     orderId: prodData.orderId || null,
+    regionCode: prodData.regionCode || null,
     expiresAtMs: null,
   };
 }
@@ -903,6 +954,8 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
     originalTransactionId: payload.originalTransactionId ?
       String(payload.originalTransactionId) :
       null,
+    storefront: payload.storefront || null,
+    currency: payload.currency || null,
     environment: payload.environment || null,
     expiresAtMs,
   };
@@ -1135,10 +1188,24 @@ exports.buyCoins = onCall(async (request) => {
       throw new HttpsError("not-found", "Kullanıcı profili bulunamadı.");
     }
 
+    const verifiedRegion = String(
+      appleVerification?.storefront || googleVerification?.regionCode || "",
+    ).trim().toUpperCase();
+    const verifiedCurrency = String(
+      appleVerification?.currency || "",
+    ).trim().toUpperCase();
+    const isVerifiedGlobalUsd =
+      (verifiedCurrency && verifiedCurrency !== "TRY") ||
+      (verifiedRegion && verifiedRegion !== "TR" && verifiedRegion !== "TUR");
+    const coinPool = isVerifiedGlobalUsd ? "usd" : "tr";
+
     transaction.set(purchaseRef, {
       userId: uid,
       productId: productId,
       amount: coinAmount,
+      coinPool: coinPool,
+      verifiedRegion: verifiedRegion || null,
+      verifiedCurrency: verifiedCurrency || null,
       platform: normalizedPlatform,
       type: "coins",
       purchaseToken: purchaseToken,
@@ -1154,8 +1221,10 @@ exports.buyCoins = onCall(async (request) => {
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
+    const coinBucketField = coinPool === "usd" ? "usdPaidCoins" : "trPaidCoins";
     transaction.update(userRef, {
       "codexCoins": admin.firestore.FieldValue.increment(coinAmount),
+      [coinBucketField]: admin.firestore.FieldValue.increment(coinAmount),
       "stats.totalCoinsPurchased":
         admin.firestore.FieldValue.increment(coinAmount),
       "stats.lastPurchaseAt": admin.firestore.FieldValue.serverTimestamp(),
@@ -1168,6 +1237,7 @@ exports.buyCoins = onCall(async (request) => {
       type: "coin_purchase",
       productId: productId,
       amount: coinAmount,
+      coinPool: coinPool,
       platform: normalizedPlatform,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -1177,6 +1247,7 @@ exports.buyCoins = onCall(async (request) => {
       success: true,
       coinsAdded: coinAmount,
       productId: productId,
+      coinPool: coinPool,
     };
   });
 });
@@ -2052,7 +2123,10 @@ exports.subscribeToWriter = onCall(async (request) => {
     const writerPic = String(
       writerData.profilePic || writerData.profilePicUrl || "",
     );
-    const spend = splitCoinSpend(readerData, authorPrice, economy);
+    const writerIsFounding = writerData.isFoundingAuthor === true;
+    const spend = splitCoinSpend(readerData, authorPrice, economy, {
+      isFoundingAuthor: writerIsFounding,
+    });
     if (!spend.ok) {
       return { success: false, error: "INSUFFICIENT_FUNDS", currentPrice: authorPrice };
     }
@@ -2062,22 +2136,18 @@ exports.subscribeToWriter = onCall(async (request) => {
     const expiryTs = admin.firestore.Timestamp.fromDate(expiryDate);
     const netCoins = spend.netAuthorCoins;
 
-    const readerUpdates = {
+    const readerUpdates = buildReaderSpendUpdates(admin, spend, {
       "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
-    };
-    if (spend.paidSpent > 0) {
-      readerUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      readerUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    });
     transaction.update(readerRef, readerUpdates);
 
-    transaction.update(writerRef, {
-      "stats.earnedCoins": admin.firestore.FieldValue.increment(netCoins),
-      "stats.subscriptionCoins": admin.firestore.FieldValue.increment(netCoins),
-      "stats.total_sales": admin.firestore.FieldValue.increment(1),
-    });
+    transaction.update(
+      writerRef,
+      buildAuthorEarningUpdates(admin, spend, "subscription", 1, {
+        "stats.subscriptionCoins": admin.firestore.FieldValue.increment(netCoins),
+        "stats.total_sales": admin.firestore.FieldValue.increment(1),
+      }),
+    );
 
     // Public-safe subscription metadata (visible in user's public "Subscriptions" profile tab)
     transaction.set(readerSubRef, {
@@ -2117,6 +2187,13 @@ exports.subscribeToWriter = onCall(async (request) => {
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
       netAmount: netCoins,
+      earnedNetTL: spend.earnedNetTL,
+      earnedNetUSD: spend.earnedNetUSD,
+      paidPoolTL: spend.paidPoolTL,
+      platformFeeTL: spend.platformFeeTL,
+      platformFeePct: spend.platformFeePct,
+      isFoundingAuthor: writerIsFounding,
+      coinOrigin: spend.coinOrigin,
       payoutRateTL: economy.coinPayoutTL,
       payoutRateUSD: economy.coinPayoutUSD,
       type: "writer_subscription",
@@ -2170,37 +2247,92 @@ exports.becomePatron = onCall(async (request) => {
     const userData = userDoc.data() || {};
     const storyData = storyDoc.data() || {};
     const authorId = storyData.authorId;
-    const spend = splitCoinSpend(userData, coinAmount, economy);
+    let authorRef = null;
+    let authorDoc = null;
+    if (typeof authorId === "string" && authorId && authorId !== uid) {
+      authorRef = db.collection("users").doc(authorId);
+      authorDoc = await transaction.get(authorRef);
+    }
+    const authorIsFounding = authorDoc?.exists && authorDoc.data()?.isFoundingAuthor === true;
+    const spend = splitCoinSpend(userData, coinAmount, economy, {
+      isFoundingAuthor: authorIsFounding,
+    });
     if (!spend.ok) {
       return { success: false, error: "INSUFFICIENT_FUNDS" };
     }
 
     const netCoins = spend.netAuthorCoins;
-    const patronUserUpdates = {
+    const coSplitsMap = storyData.coAuthorRevenueSplits && typeof storyData.coAuthorRevenueSplits === "object"
+      ? storyData.coAuthorRevenueSplits : {};
+    const coAuthorIds = Array.isArray(storyData.coAuthorIds) ? storyData.coAuthorIds : [];
+    const validSplits = [];
+    let totalCoPct = 0;
+    for (const coUid of coAuthorIds) {
+      if (coUid && coUid !== authorId && coUid !== uid) {
+        const pct = Math.min(80, Math.max(0, Number(coSplitsMap[coUid] || 0)));
+        if (pct > 0 && totalCoPct + pct <= 80) {
+          validSplits.push({ uid: coUid, pct });
+          totalCoPct += pct;
+        }
+      }
+    }
+    const primaryRatio = (100 - totalCoPct) / 100;
+    const primaryAuthorNet = round2(netCoins * primaryRatio);
+
+    const patronUserUpdates = buildReaderSpendUpdates(admin, spend, {
       "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
-    };
-    if (spend.paidSpent > 0) {
-      patronUserUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      patronUserUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    });
     transaction.update(userRef, patronUserUpdates);
 
-    if (typeof authorId === "string" && authorId && authorId !== uid) {
-      const authorRef = db.collection("users").doc(authorId);
-      const authorDoc = await transaction.get(authorRef);
-      if (authorDoc.exists) {
-        transaction.update(authorRef, {
-          "stats.earnedCoins": admin.firestore.FieldValue.increment(netCoins),
+    if (authorRef && authorDoc && authorDoc.exists) {
+      transaction.update(
+        authorRef,
+        buildAuthorEarningUpdates(admin, spend, "tip", primaryRatio, {
           "stats.total_sales": admin.firestore.FieldValue.increment(1),
+        }),
+      );
+    }
+    for (const sp of validSplits) {
+      const coRatio = sp.pct / 100;
+      const coShare = round2(netCoins * coRatio);
+      if (coShare > 0) {
+        transaction.set(
+          db.collection("users").doc(sp.uid),
+          buildAuthorEarningMergeObject(admin, spend, "co_author", coRatio),
+          { merge: true },
+        );
+        const coTxRef = db.collection("transactions").doc();
+        transaction.set(coTxRef, {
+          userId: uid,
+          readerId: uid,
+          readerName: String(userData.name || userData.username || "Reader").trim(),
+          authorId: sp.uid,
+          storyId,
+          storyTitle: typeof storyTitle === "string" ? storyTitle : (storyData.title || ""),
+          tier,
+          amount: coinAmount,
+          paidCoinsSpent: spend.paidSpent,
+          bonusCoinsSpent: spend.bonusSpent,
+          netAmount: coShare,
+          earnedNetTL: round2(spend.earnedNetTL * coRatio),
+          earnedNetUSD: round2(spend.earnedNetUSD * coRatio),
+          platformFeeTL: round2(spend.platformFeeTL * coRatio),
+          platformFeePct: spend.platformFeePct,
+          isFoundingAuthor: authorIsFounding,
+          coinOrigin: spend.coinOrigin,
+          splitPct: sp.pct,
+          payoutRateTL: economy.coinPayoutTL,
+          payoutRateUSD: economy.coinPayoutUSD,
+          type: "co_author_share",
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
         });
       }
     }
 
     transaction.set(patronRef, {
       userId: uid,
-      userName: userData.name || userData.username || "Okur",
+      userName: userData.name || userData.username || "Reader",
       userAvatar: userData.profilePic || userData.profileImg ||
         userData.avatarUrl || "",
       tier: tier,
@@ -2220,9 +2352,9 @@ exports.becomePatron = onCall(async (request) => {
 
     const resolvedStoryTitle = typeof storyTitle === "string" && storyTitle.trim() ?
       storyTitle.trim() :
-      String(storyData.title || storyData.name || "Hikaye");
+      String(storyData.title || storyData.name || "Story");
     const readerDisplayName = String(
-      userData.name || userData.username || "Bir Okur",
+      userData.name || userData.username || "Reader",
     ).trim();
 
     const txRef = db.collection("transactions").doc();
@@ -2238,13 +2370,32 @@ exports.becomePatron = onCall(async (request) => {
       amount: coinAmount,
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
-      netAmount: netCoins,
+      netAmount: primaryAuthorNet,
+      grossNetAmount: netCoins,
+      ...(validSplits.length > 0 ? { coAuthorSplits: validSplits } : {}),
       payoutRateTL: economy.coinPayoutTL,
       payoutRateUSD: economy.coinPayoutUSD,
       type: "patronage",
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+
+    if (typeof authorId === "string" && authorId) {
+      recordStoryRevenueInTransaction({
+        transaction,
+        db,
+        storyId,
+        chapterId: "",
+        authorId,
+        grossCoins: coinAmount,
+        paidSpent: spend.paidSpent,
+        bonusSpent: spend.bonusSpent,
+        netAuthorCoins: netCoins,
+        payoutRateTL: economy.coinPayoutTL,
+        payoutRateUSD: economy.coinPayoutUSD,
+        kind: "patronage",
+      });
+    }
 
     return { success: true, coinsContributed: coinAmount };
   });
@@ -2295,7 +2446,7 @@ exports.unlockChapter = onCall(async (request) => {
     const minChapterPrice = Math.max(1, Number(economy.minChapterPrice || 1));
     const maxChapterPrice = Math.max(minChapterPrice, Number(economy.maxChapterPrice || 100));
     const price = Math.min(maxChapterPrice, Math.max(minChapterPrice, rawChapterPrice));
-    if (story.isOriginal !== true || rawChapterPrice < 1 || rawChapterPrice > maxChapterPrice) {
+    if (story.isOriginal !== true || story.isPaid === false || rawChapterPrice < 1 || rawChapterPrice > maxChapterPrice) {
       throw new HttpsError(
         "failed-precondition",
         `Bu bölüm ücretli olarak açılamaz (maks. ${maxChapterPrice} Coin).`,
@@ -2320,7 +2471,10 @@ exports.unlockChapter = onCall(async (request) => {
       return { success: true, message: "Zaten açık." };
     }
 
-    const spend = splitCoinSpend(userData, price, economy);
+    const authorIsFounding = authorDoc.data()?.isFoundingAuthor === true;
+    const spend = splitCoinSpend(userData, price, economy, {
+      isFoundingAuthor: authorIsFounding,
+    });
     if (!spend.ok) {
       return {
         success: false,
@@ -2330,39 +2484,114 @@ exports.unlockChapter = onCall(async (request) => {
     }
 
     const netAuthorCoins = spend.netAuthorCoins;
-    const readerUpdates = {
+    const readerUpdates = buildReaderSpendUpdates(admin, spend, {
       [`unlockedChapters.${unlockKey}`]: true,
-    };
-    if (spend.paidSpent > 0) {
-      readerUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      readerUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    });
     transaction.update(userRef, readerUpdates);
 
-    transaction.update(authorRef, {
-      "stats.earnedCoins": admin.firestore.FieldValue.increment(netAuthorCoins),
-      "stats.total_sales": admin.firestore.FieldValue.increment(1),
-    });
+    // Optional Co-Author Revenue Split (capped <= 50% total split to co-authors)
+    const splits = story.coAuthorRevenueSplits && typeof story.coAuthorRevenueSplits === "object" ?
+      story.coAuthorRevenueSplits : {};
+    const validSplits = [];
+    let totalCoPct = 0;
+    const coAuthorIds = Array.isArray(story.coAuthorIds) ? story.coAuthorIds : [];
+    for (const coUid of coAuthorIds) {
+      const pct = Math.max(0, Math.min(50, Number(splits[coUid] || 0)));
+      if (coUid && coUid !== authorId && pct > 0 && totalCoPct + pct <= 50) {
+        totalCoPct += pct;
+        validSplits.push({ uid: coUid, pct });
+      }
+    }
+    const primaryRatio = 1 - totalCoPct / 100;
+    const primaryAuthorNet = round2(netAuthorCoins * primaryRatio);
+    transaction.update(
+      authorRef,
+      buildAuthorEarningUpdates(admin, spend, "sales", primaryRatio, {
+        "stats.total_sales": admin.firestore.FieldValue.increment(1),
+      }),
+    );
+    for (const sp of validSplits) {
+      const coRatio = sp.pct / 100;
+      const coShare = round2(netAuthorCoins * coRatio);
+      if (coShare > 0) {
+        transaction.set(
+          db.collection("users").doc(sp.uid),
+          buildAuthorEarningMergeObject(admin, spend, "co_author", coRatio),
+          { merge: true },
+        );
+        const coTxRef = db.collection("transactions").doc();
+        transaction.set(coTxRef, {
+          userId: readerId,
+          readerId: readerId,
+          readerName: userData.name || userData.username || "Reader",
+          authorId: sp.uid,
+          storyId: storyId,
+          chapterId: chapterId,
+          storyTitle: story.title || story.name || "Story",
+          chapterTitle: chapterDoc.data().title || "",
+          amount: price,
+          paidCoinsSpent: spend.paidSpent,
+          bonusCoinsSpent: spend.bonusSpent,
+          netAmount: coShare,
+          earnedNetTL: round2(spend.earnedNetTL * coRatio),
+          earnedNetUSD: round2(spend.earnedNetUSD * coRatio),
+          platformFeeTL: round2(spend.platformFeeTL * coRatio),
+          platformFeePct: spend.platformFeePct,
+          isFoundingAuthor: authorIsFounding,
+          coinOrigin: spend.coinOrigin,
+          splitPct: sp.pct,
+          payoutRateTL: economy.coinPayoutTL,
+          payoutRateUSD: economy.coinPayoutUSD,
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          type: "co_author_share",
+        });
+      }
+    }
 
     const txRef = db.collection("transactions").doc();
     transaction.set(txRef, {
       userId: readerId,
       readerId: readerId,
-      readerName: userData.name || "Okuyucu",
+      readerName: userData.name || userData.username || "Reader",
       authorId: authorId,
-      storyTitle: story.title || story.name || "Hikaye",
-      chapterTitle: chapterDoc.data().title || "Bölüm",
+      storyId: storyId,
+      chapterId: chapterId,
+      storyTitle: story.title || story.name || "Story",
+      chapterTitle: chapterDoc.data().title || "",
       amount: price,
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
-      netAmount: netAuthorCoins,
+      netAmount: primaryAuthorNet,
+      grossNetAmount: netAuthorCoins,
+      earnedNetTL: round2(spend.earnedNetTL * primaryRatio),
+      earnedNetUSD: round2(spend.earnedNetUSD * primaryRatio),
+      paidPoolTL: round2(spend.paidPoolTL * primaryRatio),
+      platformFeeTL: round2(spend.platformFeeTL * primaryRatio),
+      platformFeePct: spend.platformFeePct,
+      isFoundingAuthor: authorIsFounding,
+      coinOrigin: spend.coinOrigin,
+      ...(validSplits.length > 0 ? { coAuthorSplits: validSplits } : {}),
       payoutRateTL: economy.coinPayoutTL,
       payoutRateUSD: economy.coinPayoutUSD,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       type: "purchase",
+    });
+
+    recordStoryRevenueInTransaction({
+      transaction,
+      db,
+      storyId,
+      chapterId,
+      authorId,
+      grossCoins: price,
+      paidSpent: spend.paidSpent,
+      bonusSpent: spend.bonusSpent,
+      netAuthorCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
+      kind: "single_unlock",
     });
 
     return {
@@ -2401,7 +2630,7 @@ exports.purchaseStory = onCall(async (request) => {
     const userData = userDoc.data();
     const story = storyDoc.data();
     const authorId = story.authorId;
-    if (story.isOriginal !== true || typeof authorId !== "string" ||
+    if (story.isOriginal !== true || story.isPaid === false || typeof authorId !== "string" ||
       !authorId || authorId === readerId) {
       throw new HttpsError("failed-precondition", "Bu hikaye satın alınamaz.");
     }
@@ -2426,24 +2655,21 @@ exports.purchaseStory = onCall(async (request) => {
       1,
       Math.round(chaptersToUnlock.length * pricePerChapter * (1 - discount / 100)),
     );
-    const spend = splitCoinSpend(userData, price, economy);
-    if (!spend.ok) {
-      return { success: false, error: "INSUFFICIENT_FUNDS", price: price };
-    }
     const authorRef = db.collection("users").doc(authorId);
     const authorDoc = await transaction.get(authorRef);
     if (!authorDoc.exists) {
       throw new HttpsError("not-found", "Yazar bulunamadı.");
     }
+    const authorIsFounding = authorDoc.data()?.isFoundingAuthor === true;
+    const spend = splitCoinSpend(userData, price, economy, {
+      isFoundingAuthor: authorIsFounding,
+    });
+    if (!spend.ok) {
+      return { success: false, error: "INSUFFICIENT_FUNDS", price: price };
+    }
 
     const netAuthorCoins = spend.netAuthorCoins;
-    const userUpdates = {};
-    if (spend.paidSpent > 0) {
-      userUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      userUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    const userUpdates = buildReaderSpendUpdates(admin, spend);
     for (const chapter of chaptersToUnlock) {
       userUpdates[`unlockedChapters.${storyId}_${chapter.id}`] = {
         unlockedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2451,19 +2677,82 @@ exports.purchaseStory = onCall(async (request) => {
       };
     }
     transaction.update(userRef, userUpdates);
-    transaction.update(authorRef, {
-      "stats.earnedCoins": admin.firestore.FieldValue.increment(netAuthorCoins),
-      "stats.total_sales": admin.firestore.FieldValue.increment(1),
-    });
+    // Optional Co-Author Revenue Split (capped <= 50% total split to co-authors)
+    const bulkSplits = story.coAuthorRevenueSplits && typeof story.coAuthorRevenueSplits === "object" ?
+      story.coAuthorRevenueSplits : {};
+    const validBulkSplits = [];
+    let totalBulkCoPct = 0;
+    const bulkCoAuthorIds = Array.isArray(story.coAuthorIds) ? story.coAuthorIds : [];
+    for (const coUid of bulkCoAuthorIds) {
+      const pct = Math.max(0, Math.min(50, Number(bulkSplits[coUid] || 0)));
+      if (coUid && coUid !== authorId && pct > 0 && totalBulkCoPct + pct <= 50) {
+        totalBulkCoPct += pct;
+        validBulkSplits.push({ uid: coUid, pct });
+      }
+    }
+    const primaryBulkRatio = 1 - totalBulkCoPct / 100;
+    const primaryBulkNet = round2(netAuthorCoins * primaryBulkRatio);
+    transaction.update(
+      authorRef,
+      buildAuthorEarningUpdates(admin, spend, "sales", primaryBulkRatio, {
+        "stats.total_sales": admin.firestore.FieldValue.increment(1),
+      }),
+    );
+    for (const sp of validBulkSplits) {
+      const coRatio = sp.pct / 100;
+      const coShare = round2(netAuthorCoins * coRatio);
+      if (coShare > 0) {
+        transaction.set(
+          db.collection("users").doc(sp.uid),
+          buildAuthorEarningMergeObject(admin, spend, "co_author", coRatio),
+          { merge: true },
+        );
+        const coTxRef = db.collection("transactions").doc();
+        transaction.set(coTxRef, {
+          userId: readerId,
+          readerId: readerId,
+          readerName: String(
+            userData.name || userData.username || userData.displayName || "Reader",
+          ).trim(),
+          authorId: sp.uid,
+          storyId: storyId,
+          storyTitle: story.title || story.name || "Story",
+          amount: price,
+          paidCoinsSpent: spend.paidSpent,
+          bonusCoinsSpent: spend.bonusSpent,
+          netAmount: coShare,
+          earnedNetTL: round2(spend.earnedNetTL * coRatio),
+          earnedNetUSD: round2(spend.earnedNetUSD * coRatio),
+          platformFeeTL: round2(spend.platformFeeTL * coRatio),
+          platformFeePct: spend.platformFeePct,
+          isFoundingAuthor: authorIsFounding,
+          coinOrigin: spend.coinOrigin,
+          splitPct: sp.pct,
+          chaptersUnlocked: chaptersToUnlock.length,
+          payoutRateTL: economy.coinPayoutTL,
+          payoutRateUSD: economy.coinPayoutUSD,
+          type: "co_author_share",
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+    }
     transaction.set(purchaseRef, {
       userId: readerId,
       storyId: storyId,
-      storyTitle: story.title || story.name || "Hikaye",
+      storyTitle: story.title || story.name || "Story",
       authorId: authorId,
       price: price,
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
-      netAmount: netAuthorCoins,
+      netAmount: primaryBulkNet,
+      grossNetAmount: netAuthorCoins,
+      earnedNetTL: round2(spend.earnedNetTL * primaryBulkRatio),
+      earnedNetUSD: round2(spend.earnedNetUSD * primaryBulkRatio),
+      platformFeeTL: round2(spend.platformFeeTL * primaryBulkRatio),
+      platformFeePct: spend.platformFeePct,
+      isFoundingAuthor: authorIsFounding,
+      coinOrigin: spend.coinOrigin,
       chaptersUnlocked: chaptersToUnlock.length,
       type: "full_purchase",
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2473,17 +2762,45 @@ exports.purchaseStory = onCall(async (request) => {
       userId: readerId,
       readerId: readerId,
       readerName: String(
-        userData.name || userData.username || userData.displayName || "Okur",
+        userData.name || userData.username || userData.displayName || "Reader",
       ).trim(),
       authorId: authorId,
       storyId: storyId,
-      storyTitle: story.title || story.name || "Hikaye",
+      storyTitle: story.title || story.name || "Story",
       amount: price,
-      netAmount: netAuthorCoins,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
+      netAmount: primaryBulkNet,
+      grossNetAmount: netAuthorCoins,
+      earnedNetTL: round2(spend.earnedNetTL * primaryBulkRatio),
+      earnedNetUSD: round2(spend.earnedNetUSD * primaryBulkRatio),
+      paidPoolTL: round2(spend.paidPoolTL * primaryBulkRatio),
+      platformFeeTL: round2(spend.platformFeeTL * primaryBulkRatio),
+      platformFeePct: spend.platformFeePct,
+      isFoundingAuthor: authorIsFounding,
+      coinOrigin: spend.coinOrigin,
+      ...(validBulkSplits.length > 0 ? { coAuthorSplits: validBulkSplits } : {}),
       chaptersUnlocked: chaptersToUnlock.length,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
       type: "full_purchase",
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    recordStoryRevenueInTransaction({
+      transaction,
+      db,
+      storyId,
+      chapterId: null,
+      authorId,
+      grossCoins: price,
+      paidSpent: spend.paidSpent,
+      bonusSpent: spend.bonusSpent,
+      netAuthorCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
+      kind: "bulk_purchase",
+      chaptersUnlocked: chaptersToUnlock.length,
     });
     return { success: true, price: price };
   });
@@ -2518,8 +2835,6 @@ exports.getChapterContent = onCall(async (request) => {
 
   const story = storyDoc.data() || {};
   const chapter = chapterDoc.data() || {};
-  const isStaffOrAuthor = isAuthorOrCoauthor(story, uid);
-
   let cachedUserDoc = null;
   const getCallerUser = async () => {
     if (!cachedUserDoc) {
@@ -2527,11 +2842,28 @@ exports.getChapterContent = onCall(async (request) => {
     }
     return cachedUserDoc.data() || {};
   };
+  const callerData = await getCallerUser();
+  const callerClaims = request.auth?.token || {};
+  const isAdminUser =
+    callerClaims.admin === true ||
+    callerClaims.role === "admin" ||
+    callerData.role === "admin" ||
+    callerData.isAdmin === true;
+  const isStaffOrAuthor = isAdminUser || isAuthorOrCoauthor(story, uid);
+
+  if (!isStaffOrAuthor && (
+    story.isPublished !== true ||
+    story.moderationHidden === true ||
+    chapter.moderationHidden === true
+  )) {
+    throw new HttpsError(
+      "permission-denied",
+      "Bu içerik şu anda okuyuculara açık değil.",
+    );
+  }
 
   if (chapter.isPremiumOnly === true && !isStaffOrAuthor) {
     const userData = await getCallerUser();
-    const isAdminUser =
-      userData.role === "admin" || userData.isAdmin === true;
     const authorId = String(story.authorId || "");
     let isActiveSub = false;
     if (authorId) {
@@ -2559,7 +2891,7 @@ exports.getChapterContent = onCall(async (request) => {
     }
   }
 
-  if (story.isOriginal === true && !isStaffOrAuthor) {
+  if (story.isOriginal === true && story.isPaid !== false && !isStaffOrAuthor) {
     const freeChapters = Number.isInteger(story.freeChapters) ?
       Math.max(0, story.freeChapters) : 3;
     const orderSnap = await storyRef
@@ -2700,14 +3032,23 @@ exports.giftChapter = onCall(async (request) => {
       );
     }
     const story = storyDoc.data();
+    const chData = chapterDoc.data() || {};
     const authorId = story.authorId;
+    const maxChapterPrice = Number(economy.maxChapterPrice || 100);
     const price = Number.isInteger(story.customChapterPrice) ?
       story.customChapterPrice : 5;
-    if (story.isOriginal !== true || typeof authorId !== "string" ||
-      !authorId || price < 1 || price > 100000) {
+    const freeChapters = Number.isFinite(Number(story.freeChapters))
+      ? Math.max(0, Number(story.freeChapters))
+      : 3;
+    const chIndex = Number.isFinite(Number(chData.index ?? chData.order))
+      ? Number(chData.index ?? chData.order)
+      : 999;
+    const isChapterFree = chData.isPaidLocked === false || (chData.isPaidLocked !== true && chIndex < freeChapters);
+    if (story.isOriginal !== true || story.isPaid === false || isChapterFree ||
+      typeof authorId !== "string" || !authorId || price < 1 || price > maxChapterPrice) {
       throw new HttpsError(
         "failed-precondition",
-        "Bu bölüm hediye edilemiyor.",
+        "CHAPTER_NOT_GIFTABLE",
       );
     }
     const receiverData = receiverDoc.data();
@@ -2716,8 +3057,6 @@ exports.giftChapter = onCall(async (request) => {
       return { success: false, error: "ALREADY_OWNED" };
     }
     const senderData = senderDoc.data();
-    const spend = splitCoinSpend(senderData, price, economy);
-    if (!spend.ok) return { success: false, error: "INSUFFICIENT_FUNDS" };
     const authorRef = db.collection("users").doc(authorId);
     let authorDoc;
     if (authorId === senderId) {
@@ -2730,17 +3069,16 @@ exports.giftChapter = onCall(async (request) => {
     if (!authorDoc.exists) {
       throw new HttpsError("not-found", "Yazar bulunamadı.");
     }
+    const authorIsFounding = authorDoc.data()?.isFoundingAuthor === true;
+    const spend = splitCoinSpend(senderData, price, economy, {
+      isFoundingAuthor: authorIsFounding,
+    });
+    if (!spend.ok) return { success: false, error: "INSUFFICIENT_FUNDS" };
 
     const netAuthorCoins = spend.netAuthorCoins;
-    const senderUpdates = {
+    const senderUpdates = buildReaderSpendUpdates(admin, spend, {
       "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
-    };
-    if (spend.paidSpent > 0) {
-      senderUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      senderUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    });
     transaction.update(senderRef, senderUpdates);
     transaction.update(receiverRef, {
       [`unlockedChapters.${unlockKey}`]: {
@@ -2750,32 +3088,131 @@ exports.giftChapter = onCall(async (request) => {
       },
     });
     if (authorId !== senderId) {
-      transaction.update(authorRef, {
-        "stats.earnedCoins":
-          admin.firestore.FieldValue.increment(netAuthorCoins),
+      const giftSplits = story.coAuthorRevenueSplits && typeof story.coAuthorRevenueSplits === "object" ?
+        story.coAuthorRevenueSplits : {};
+      const validGiftSplits = [];
+      let totalGiftCoPct = 0;
+      const giftCoIds = Array.isArray(story.coAuthorIds) ? story.coAuthorIds : [];
+      for (const coUid of giftCoIds) {
+        const pct = Math.max(0, Math.min(50, Number(giftSplits[coUid] || 0)));
+        if (coUid && coUid !== authorId && pct > 0 && totalGiftCoPct + pct <= 50) {
+          totalGiftCoPct += pct;
+          validGiftSplits.push({ uid: coUid, pct });
+        }
+      }
+      const primaryGiftRatio = 1 - totalGiftCoPct / 100;
+      const primaryGiftNet = round2(netAuthorCoins * primaryGiftRatio);
+      transaction.update(
+        authorRef,
+        buildAuthorEarningUpdates(admin, spend, "sales", primaryGiftRatio, {
+          "stats.total_sales": admin.firestore.FieldValue.increment(1),
+        }),
+      );
+      const giftAuthorTxRef = db.collection("transactions").doc();
+      transaction.set(giftAuthorTxRef, {
+        userId: senderId,
+        readerId: senderId,
+        readerName: senderData.name || senderData.username || "Reader",
+        receiverId: receiverId,
+        authorId: authorId,
+        storyId: storyId,
+        chapterId: chapterId,
+        storyTitle: story.title || story.name || "Story",
+        chapterTitle: chData.title || "",
+        amount: price,
+        paidCoinsSpent: spend.paidSpent,
+        bonusCoinsSpent: spend.bonusSpent,
+        netAmount: primaryGiftNet,
+        grossNetAmount: netAuthorCoins,
+        earnedNetTL: round2(spend.earnedNetTL * primaryGiftRatio),
+        earnedNetUSD: round2(spend.earnedNetUSD * primaryGiftRatio),
+        paidPoolTL: round2(spend.paidPoolTL * primaryGiftRatio),
+        platformFeeTL: round2(spend.platformFeeTL * primaryGiftRatio),
+        platformFeePct: spend.platformFeePct,
+        isFoundingAuthor: authorIsFounding,
+        coinOrigin: spend.coinOrigin,
+        payoutRateTL: economy.coinPayoutTL,
+        payoutRateUSD: economy.coinPayoutUSD,
+        type: "gift_chapter",
+        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
+      for (const sp of validGiftSplits) {
+        const coRatio = sp.pct / 100;
+        const coShare = round2(netAuthorCoins * coRatio);
+        if (coShare > 0) {
+          transaction.set(
+            db.collection("users").doc(sp.uid),
+            buildAuthorEarningMergeObject(admin, spend, "co_author", coRatio),
+            { merge: true },
+          );
+          const coGiftTxRef = db.collection("transactions").doc();
+          transaction.set(coGiftTxRef, {
+            userId: senderId,
+            readerId: senderId,
+            readerName: senderData.name || senderData.username || "Reader",
+            authorId: sp.uid,
+            storyId: storyId,
+            chapterId: chapterId,
+            storyTitle: story.title || story.name || "Story",
+            chapterTitle: chData.title || "",
+            amount: price,
+            paidCoinsSpent: spend.paidSpent,
+            bonusCoinsSpent: spend.bonusSpent,
+            netAmount: coShare,
+            earnedNetTL: round2(spend.earnedNetTL * coRatio),
+            earnedNetUSD: round2(spend.earnedNetUSD * coRatio),
+            platformFeeTL: round2(spend.platformFeeTL * coRatio),
+            platformFeePct: spend.platformFeePct,
+            isFoundingAuthor: authorIsFounding,
+            coinOrigin: spend.coinOrigin,
+            splitPct: sp.pct,
+            payoutRateTL: economy.coinPayoutTL,
+            payoutRateUSD: economy.coinPayoutUSD,
+            type: "co_author_share",
+            timestamp: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        }
+      }
     }
     transaction.set(giftRef, {
       senderId: senderId,
-      senderName: senderData.name || senderData.username || "Bir Okur",
+      senderName: senderData.name || senderData.username || "Reader",
       receiverId: receiverId,
       storyId: storyId,
       chapterId: chapterId,
-      chapterTitle: chapterDoc.data().title || "Bölüm",
-      storyTitle: story.title || story.name || "Hikaye",
+      chapterTitle: chData.title || "",
+      storyTitle: story.title || story.name || "Story",
       price: price,
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+    if (authorId !== senderId) {
+      recordStoryRevenueInTransaction({
+        transaction,
+        db,
+        storyId,
+        chapterId,
+        authorId,
+        grossCoins: price,
+        paidSpent: spend.paidSpent,
+        bonusSpent: spend.bonusSpent,
+        netAuthorCoins,
+        payoutRateTL: economy.coinPayoutTL,
+        payoutRateUSD: economy.coinPayoutUSD,
+        kind: "gift",
+      });
+    }
     return { success: true, price: price };
   });
 });
 
 exports.sendTip = onCall(async (request) => {
   const readerId = verifyUser(request);
-  const { authorId, amount, storyTitle, chapterTitle } = request.data || {};
+  const { authorId, amount, storyId, storyTitle, chapterTitle } = request.data || {};
   if (typeof authorId !== "string" || !authorId || authorId === readerId ||
     !Number.isInteger(amount) || amount < 1 || amount > 10000) {
     throw new HttpsError(
@@ -2797,7 +3234,10 @@ exports.sendTip = onCall(async (request) => {
       throw new HttpsError("not-found", "Gönderen veya yazar bulunamadı.");
     }
     const userData = userDoc.data();
-    const spend = splitCoinSpend(userData, amount, economy);
+    const authorIsFounding = authorDoc.data()?.isFoundingAuthor === true;
+    const spend = splitCoinSpend(userData, amount, economy, {
+      isFoundingAuthor: authorIsFounding,
+    });
 
     if (!spend.ok) {
       return {
@@ -2808,20 +3248,15 @@ exports.sendTip = onCall(async (request) => {
     }
 
     const netAuthorCoins = spend.netAuthorCoins;
-    const tipperUpdates = {
+    const tipperUpdates = buildReaderSpendUpdates(admin, spend, {
       "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
-    };
-    if (spend.paidSpent > 0) {
-      tipperUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
-    }
-    if (spend.bonusSpent > 0) {
-      tipperUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
-    }
+    });
     transaction.update(userRef, tipperUpdates);
 
-    transaction.update(authorRef, {
-      "stats.earnedCoins": admin.firestore.FieldValue.increment(netAuthorCoins),
-    });
+    transaction.update(
+      authorRef,
+      buildAuthorEarningUpdates(admin, spend, "tip", 1),
+    );
 
     const txRef = db.collection("transactions").doc();
     transaction.set(txRef, {
@@ -2829,17 +3264,39 @@ exports.sendTip = onCall(async (request) => {
       readerId: readerId,
       readerName: userData.name || "Okuyucu",
       authorId: authorId,
+      ...(typeof storyId === "string" && storyId ? { storyId } : {}),
       storyTitle: storyTitle || "Genel",
       chapterTitle: chapterTitle || "Bahşiş",
       amount: amount,
       paidCoinsSpent: spend.paidSpent,
       bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
+      earnedNetTL: spend.earnedNetTL,
+      earnedNetUSD: spend.earnedNetUSD,
+      paidPoolTL: spend.paidPoolTL,
+      platformFeeTL: spend.platformFeeTL,
+      platformFeePct: spend.platformFeePct,
+      isFoundingAuthor: authorIsFounding,
+      coinOrigin: spend.coinOrigin,
       payoutRateTL: economy.coinPayoutTL,
       payoutRateUSD: economy.coinPayoutUSD,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       type: "tip",
+    });
+    recordStoryRevenueInTransaction({
+      transaction,
+      db,
+      storyId: typeof storyId === "string" && storyId ? storyId : null,
+      chapterId: null,
+      authorId,
+      grossCoins: amount,
+      paidSpent: spend.paidSpent,
+      bonusSpent: spend.bonusSpent,
+      netAuthorCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
+      kind: "tip",
     });
 
     return { success: true };
@@ -3325,6 +3782,44 @@ exports.sendPushNotification = onDocumentCreated(
 
       const tokens = extractUserTokens(userData);
       const type = String(notificationData.type || "info");
+
+      // Enforce user's 7-category granular notificationPrefs before pushing FCM
+      const nPrefs = userData.notificationPrefs && typeof userData.notificationPrefs === "object"
+        ? userData.notificationPrefs : null;
+      if (nPrefs) {
+        const lowerType = type.toLowerCase();
+        const isCritical =
+          lowerType.includes("live_support") ||
+          lowerType.includes("security") ||
+          lowerType.includes("withdrawal") ||
+          lowerType === "admin";
+        if (!isCritical) {
+          let prefKey = null;
+          if (lowerType === "chat" || lowerType === "direct_message" || lowerType === "message") {
+            prefKey = "directMessages";
+          } else if (lowerType.includes("club") || lowerType.includes("channel") || lowerType.includes("sprint") || lowerType.includes("poll")) {
+            prefKey = "bookClubs";
+          } else if (lowerType.includes("follow") || lowerType.includes("subscriber")) {
+            prefKey = "followers";
+          } else if (lowerType.includes("comment") || lowerType.includes("reply") || lowerType.includes("mention") || lowerType.includes("repost") || lowerType.includes("quote")) {
+            prefKey = "comments";
+          } else if (lowerType.includes("chapter") || lowerType.includes("story") || lowerType.includes("teaser")) {
+            prefKey = "newChapters";
+          } else if (lowerType.includes("announcement") || lowerType === "update" || lowerType === "curiosity" || lowerType === "system") {
+            prefKey = "announcements";
+          } else if (lowerType.includes("streak") || lowerType.includes("marathon") || lowerType.includes("growth")) {
+            prefKey = "streak";
+          }
+          if (prefKey && nPrefs[prefKey] === false) {
+            await event.data.ref.update({
+              deliveryStatus: "muted_by_pref",
+              mutedPrefKey: prefKey,
+              needsUnreadIncrement: admin.firestore.FieldValue.delete(),
+            }).catch(() => {});
+            return { success: true, mutedByPref: prefKey };
+          }
+        }
+      }
       const relatedId = String(notificationData.relatedId || "");
       const resolvedStoryId = String(
         notificationData.storyId ||
@@ -3379,10 +3874,33 @@ exports.sendPushNotification = onDocumentCreated(
           storyImg: imageUrl,
           chatId: resolvedChatId,
           chapterId: String(notificationData.chapterId || ""),
+          discussionId: String(
+            notificationData.discussionId ||
+            (["discussion", "discussion_like", "discussion_comment", "discussion_reply", "discussion_repost", "reply", "repost"].includes(type) ?
+              relatedId :
+              ""),
+          ),
+          announcementId: String(
+            notificationData.announcementId ||
+            (type === "platform_announcement" ? relatedId : ""),
+          ),
+          clubId: String(
+            notificationData.clubId ||
+            (["book_club", "club_message", "club_invite"].includes(type) ? relatedId : ""),
+          ),
+          mentionContext: String(notificationData.mentionContext || ""),
+          route: String(notificationData.route || ""),
+          ticketId: String(
+            notificationData.ticketId ||
+            (["live_support_request", "live_support_reply"].includes(type) ? relatedId : ""),
+          ),
+          supportCategory: String(notificationData.supportCategory || ""),
+          title,
           storyTitle: String(notificationData.storyTitle || ""),
           userId: String(notificationData.senderId || ""),
           senderId: String(notificationData.senderId || ""),
           senderImg: String(notificationData.senderImg || ""),
+          click_action: "FLUTTER_NOTIFICATION_CLICK",
         },
       });
 
@@ -3411,7 +3929,7 @@ exports.sendPushNotification = onDocumentCreated(
  * Retries transient FCM failures with exponential backoff (up to 3 attempts).
  */
 exports.retryFailedNotifications = onSchedule(
-  "every 10 minutes",
+  "every 30 minutes",
   async () => {
     const now = admin.firestore.Timestamp.now();
     const snap = await db.collection("notification_retry_queue")
@@ -3494,13 +4012,25 @@ exports.onChatMessageCreated = onDocumentCreated(
     try {
       const senderDoc = await db.collection("users").doc(senderId).get();
       const senderData = senderDoc.data() || {};
-      const senderName = String(senderData.name || "Yeni Mesaj");
+      const senderName = String(senderData.name || "New Message");
       const senderImg = String(senderData.profilePic || "");
-      const type = String(msg.type || "text");
-      const body = type === "image" ?
-        "📸 Fotoğraf gönderdi" :
-        (type === "teaser" ? "Sana bir hikaye gönderdi." :
-          String(msg.content || "Yeni mesaj"));
+      const type = String(msg.type || "text").toLowerCase();
+      const rawContent = String(msg.content || "").trim();
+      const looksLikeUrl = /^https?:\/\//i.test(rawContent);
+      let body;
+      if (type === "image") {
+        body = "📷 Sent a photo";
+      } else if (type === "audio" || type === "voice") {
+        body = "🎤 Sent a voice message";
+      } else if (type === "video") {
+        body = "🎬 Sent a video";
+      } else if (type === "story" || type === "teaser") {
+        body = "✨ Shared a story";
+      } else if (type === "quote") {
+        body = "❝ Shared a quote";
+      } else {
+        body = looksLikeUrl ? "📎 Sent an attachment" : (rawContent || "New message");
+      }
 
       await notifRef.create({
         senderId,
@@ -3553,9 +4083,10 @@ exports.onStoryCommentCreated = onDocumentCreated(
 
       const commenterName = String(comment.userName || "").trim();
       const text = String(comment.text || "").trim();
+      // Shared deterministic docId prevents duplicate notifications when chapter comments mirror to stories/{storyId}/comments
       await createIdempotentNotification({
         targetUserId: authorId,
-        docId: `story_comment_${commentId}`,
+        docId: `comment_notif_${commentId}`,
         senderId: commenterId,
         senderName: commenterName,
         senderImg: String(comment.userPic || ""),
@@ -3615,7 +4146,7 @@ exports.onChapterCommentCreated = onDocumentCreated(
       if (authorId && authorId !== commenterId) {
         await createIdempotentNotification({
           targetUserId: authorId,
-          docId: `chapter_comment_${commentId}`,
+          docId: `comment_notif_${commentId}`,
           senderId: commenterId,
           senderName: commenterName,
           senderImg: commenterPic,
@@ -3644,6 +4175,54 @@ exports.onChapterCommentCreated = onDocumentCreated(
       });
     } catch (err) {
       console.error("onChapterCommentCreated notification error:", err);
+    }
+    return null;
+  },
+);
+
+/**
+ * Guarantees parent commenter notification when anyone replies to a chapter comment (Web & Mobile).
+ */
+exports.onChapterCommentReplyCreated = onDocumentCreated(
+  "stories/{storyId}/chapters/{chapterId}/comments/{commentId}/replies/{replyId}",
+  async (event) => {
+    const reply = event.data?.data();
+    if (!reply) return null;
+    const { storyId, chapterId, commentId, replyId } = event.params;
+    const replierId = String(reply.userId || "").trim();
+    if (!replierId) return null;
+    try {
+      const [parentSnap, storySnap] = await Promise.all([
+        db.collection("stories").doc(storyId)
+          .collection("chapters").doc(chapterId)
+          .collection("comments").doc(commentId).get(),
+        db.collection("stories").doc(storyId).get(),
+      ]);
+      const parentData = parentSnap.exists ? (parentSnap.data() || {}) : {};
+      const parentUserId = String(parentData.userId || "").trim();
+      const storyTitle = String(storySnap.data()?.title || "");
+      const replierName = String(reply.userName || "").trim();
+      const replierPic = String(reply.userPic || "");
+      const text = String(reply.text || "").trim();
+
+      if (parentUserId && parentUserId !== replierId) {
+        await createIdempotentNotification({
+          targetUserId: parentUserId,
+          docId: `chapter_reply_${replyId}`,
+          senderId: replierId,
+          senderName: replierName,
+          senderImg: replierPic,
+          type: "reply",
+          titleKey: "fnNotifNewReplyTitle",
+          body: replierName ? `${replierName}: ${text}` : text,
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+          chapterId,
+        });
+      }
+    } catch (err) {
+      console.error("onChapterCommentReplyCreated error:", err);
     }
     return null;
   },
@@ -3987,13 +4566,18 @@ exports.onDiscussionUpdatedNotifications = onDocumentUpdated(
     const before = event.data?.before?.data() || {};
     const after = event.data?.after?.data() || {};
     const { postId } = event.params;
+    const authorId = String(after.authorId || "");
+    if (!authorId) return null;
+
     const beforeLikes = new Set(Array.isArray(before.likes) ? before.likes : []);
     const afterLikes = Array.isArray(after.likes) ? after.likes : [];
     const newLikers = afterLikes.filter((uid) => typeof uid === "string" && !beforeLikes.has(uid));
-    if (newLikers.length === 0) return null;
 
-    const authorId = String(after.authorId || "");
-    if (!authorId) return null;
+    const beforeReposts = new Set(Array.isArray(before.reposts) ? before.reposts : []);
+    const afterReposts = Array.isArray(after.reposts) ? after.reposts : [];
+    const newReposters = afterReposts.filter((uid) => typeof uid === "string" && !beforeReposts.has(uid));
+
+    if (newLikers.length === 0 && newReposters.length === 0) return null;
 
     for (const likerId of newLikers.slice(0, 5)) {
       if (likerId === authorId) continue;
@@ -4011,6 +4595,27 @@ exports.onDiscussionUpdatedNotifications = onDocumentUpdated(
         titleKey: "fnNotifDiscussionLikedTitle",
         bodyKey: "fnNotifDiscussionLikedBody",
         bodyVars: { likerName },
+        relatedId: postId,
+        postId,
+      });
+    }
+
+    for (const reposterId of newReposters.slice(0, 5)) {
+      if (reposterId === authorId) continue;
+      const repDoc = await db.collection("users").doc(reposterId).get().catch(() => null);
+      const rep = repDoc?.data() || {};
+      const repName = String(rep.name || rep.username || "").trim();
+      const repImg = String(rep.profilePic || "");
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `disc_repost_${postId}_${reposterId}`,
+        senderId: reposterId,
+        senderName: repName,
+        senderImg: repImg,
+        type: "repost",
+        titleKey: "fnNotifDiscussionLikedTitle",
+        bodyKey: "fnNotifDiscussionLikedBody",
+        bodyVars: { likerName: repName },
         relatedId: postId,
         postId,
       });
@@ -4047,8 +4652,9 @@ exports.onTeaserLikeCreated = onDocumentCreated(
         titleKey: "fnNotifTeaserLikedTitle",
         bodyKey: "fnNotifTeaserLikedBody",
         bodyVars: { likerName, storyTitle: String(teaser.storyTitle || "").trim() },
-        relatedId: String(teaser.storyId || ""),
+        relatedId: teaserId,
         storyId: String(teaser.storyId || ""),
+        extra: { teaserId },
       });
     } catch (err) {
       console.error("onTeaserLikeCreated error:", err);
@@ -4082,8 +4688,9 @@ exports.onTeaserCommentCreated = onDocumentCreated(
         type: "comment",
         titleKey: "fnNotifTeaserCommentTitle",
         body: userName ? `${userName}: ${text}` : text,
-        relatedId: String(teaser.storyId || ""),
+        relatedId: teaserId,
         storyId: String(teaser.storyId || ""),
+        extra: { teaserId },
       });
     } catch (err) {
       console.error("onTeaserCommentCreated error:", err);
@@ -4759,7 +5366,7 @@ exports.sendTestPushNotification = onCall(async (request) => {
  */
 async function loadSmartNotificationStoryPools() {
   const poolsByLang = new Map();
-  const feedSnaps = await db.collection("app_config").get();
+  const feedSnaps = await db.collection("app_config").limit(40).get();
 
   for (const doc of feedSnaps.docs) {
     if (!doc.id.startsWith("home_feed_")) continue;
@@ -4891,6 +5498,7 @@ async function runSmartCuriosityCampaign({
         userData: data,
         candidateStories: candidates,
         seedNumber: force ? nowMs : waveKey,
+        nowMs,
       });
 
       const docId = force ?
@@ -4910,6 +5518,7 @@ async function runSmartCuriosityCampaign({
         storyTitle: payload.storyTitle || "",
         extra: {
           ...(payload.storyImg ? { storyImg: payload.storyImg, imageUrl: payload.storyImg } : {}),
+          ...(payload.route ? { route: payload.route } : {}),
           templateKey: payload.templateKey,
           smartWave: waveKey,
         },
@@ -4921,12 +5530,20 @@ async function runSmartCuriosityCampaign({
           data.lastSmartPushStoryIds.map((x) => String(x)) :
           [];
         const nextSeen = payload.storyId ?
-          [payload.storyId, ...prevSeen.filter((id) => id !== payload.storyId)].slice(0, 12) :
-          prevSeen.slice(0, 12);
+          [payload.storyId, ...prevSeen.filter((id) => id !== payload.storyId)].slice(0, 16) :
+          prevSeen.slice(0, 16);
+
+        const prevKeys = Array.isArray(data.lastSmartPushTemplateKeys) ?
+          data.lastSmartPushTemplateKeys.map((x) => String(x)) :
+          [];
+        const nextKeys = payload.templateKey ?
+          [payload.templateKey, ...prevKeys.filter((k) => k !== payload.templateKey)].slice(0, 14) :
+          prevKeys.slice(0, 14);
 
         await userDoc.ref.update({
           lastSmartPushAt: nowTs,
           lastSmartPushStoryIds: nextSeen,
+          lastSmartPushTemplateKeys: nextKeys,
         }).catch(() => { });
       }
     }
@@ -4948,9 +5565,11 @@ async function runSmartCuriosityCampaign({
           "fcmToken",
           "fcmTokens",
           "isDeleted",
+          "isFoundingAuthor",
           "smartNotificationsEnabled",
           "lastSmartPushAt",
           "lastSmartPushStoryIds",
+          "lastSmartPushTemplateKeys",
         )
         .orderBy(admin.firestore.FieldPath.documentId())
         .limit(200);
@@ -5001,7 +5620,7 @@ async function runSmartCuriosityCampaign({
  * their local 11:00–22:59 prime reading window).
  */
 exports.dispatchSmartCuriosityNotifications = onSchedule(
-  { schedule: "every 3 hours", timeoutSeconds: 300, memory: "512MiB" },
+  { schedule: "every 6 hours", timeoutSeconds: 300, memory: "512MiB" },
   async () => {
     try {
       await runSmartCuriosityCampaign({ force: false });
@@ -5574,7 +6193,7 @@ exports.onUserProfileUpdated = onDocumentUpdated(
       );
 
       await commitUpdates(
-        db.collection("book_clubs").where("creatorId", "==", userId).select(),
+        db.collection("book_clubs").where("createdBy", "==", userId).select(),
         () => ({
           ...(picChanged ? { creatorImage: newPic } : {}),
           ...(nameChanged ? { creatorName: newName } : {}),
@@ -5684,7 +6303,7 @@ function buildWriterSubscriptionLifecycleCopy(
  * 2) Writer Subscriptions: 3-day reminder + auto-cleanup expired `activeSubscriptions` & `subscribers`
  *    docs (revoking the writer-only subscriber badge and public profile listing) + expiry notice.
  */
-exports.expireExpiredSubscriptions = onSchedule("every 1 hours", async () => {
+exports.expireExpiredSubscriptions = onSchedule("every 6 hours", async () => {
   const nowMs = Date.now();
   const nowTs = admin.firestore.Timestamp.fromMillis(nowMs);
   const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
@@ -7015,16 +7634,35 @@ async function buildLeaderboardsAggregation() {
     return "";
   };
 
-  // 1. Aggregate REAL published stories (top stories + true per-author views/works/written words)
+  // 1. Aggregate top published stories using field projection (saves bandwidth & RAM)
   const topStoriesPool = [];
   const authorStoryAgg = new Map(); // authorId -> { works, views, likes, comments, words }
 
   await paginateQueryBatch(
-    db.collection("stories").where("isPublished", "==", true),
+    db.collection("stories")
+      .where("isPublished", "==", true)
+      .select(
+        "title",
+        "coverUrl",
+        "authorId",
+        "authorName",
+        "category",
+        "categories",
+        "stats",
+        "views",
+        "likes",
+        "chapterCount",
+        "wordCount",
+        "rating",
+        "ratingCount",
+        "isDeleted",
+        "status",
+        "moderationHidden",
+      ),
     async (docs) => {
       for (const d of docs) {
         const s = d.data() || {};
-        if (s.isDeleted === true || s.status === "deleted") continue;
+        if (s.isDeleted === true || s.status === "deleted" || s.moderationHidden === true) continue;
         const authorId = String(s.authorId || "").trim();
         if (!authorId || authorId === "codex_library_official") continue;
 
@@ -7051,7 +7689,6 @@ async function buildLeaderboardsAggregation() {
         prev.words += totalWords;
         authorStoryAgg.set(authorId, prev);
 
-        // Wattpad-grade engagement formula: real views + likes + discussions + ratings
         const engagementScore = Math.round(
           views + likes * 6 + comments * 8 + rating * Math.min(ratingCount, 50) * 5,
         );
@@ -7089,7 +7726,76 @@ async function buildLeaderboardsAggregation() {
   );
   const topStories = topStoriesPool.slice(0, 25);
 
-  // 2. Scan active real users and compute verified rankings (zero fake / zero-score / deleted rows)
+  // 2. BILLING SHIELD (>99% cost cut): Replace full `users` collection scan with
+  //    targeted indexed top-60 projected queries + batch fetch of top author profiles!
+  const userSelectFields = [
+    "name",
+    "displayName",
+    "username",
+    "profilePic",
+    "photoURL",
+    "isVerified",
+    "isFounder",
+    "joinIndex",
+    "isPremium",
+    "premiumUntil",
+    "isDeleted",
+    "deleted",
+    "status",
+    "isBanned",
+    "isTest",
+    "followerCount",
+    "xp",
+    "readingStreak",
+    "streaks",
+    "weeklyStats",
+    "stats",
+  ];
+
+  const candidateUsers = new Map(); // uid -> userData
+  const addDocs = (snap) => {
+    if (!snap || !snap.docs) return;
+    for (const d of snap.docs) {
+      if (!candidateUsers.has(d.id)) candidateUsers.set(d.id, d.data() || {});
+    }
+  };
+
+  const indexedQueries = [
+    db.collection("users").orderBy("stats.words", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("stats.chapters", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("stats.written_words", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("followerCount", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("stats.comments", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("xp", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("readingStreak", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("stats.gifts_sent", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("weeklyStats.wordsRead", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+    db.collection("users").orderBy("weeklyStats.wordsWritten", "desc").limit(60).select(...userSelectFields).get().catch(() => null),
+  ];
+
+  const [prevLbSnap, ...qResults] = await Promise.all([
+    db.collection("app_config").doc("leaderboards").get().catch(() => null),
+    ...indexedQueries,
+  ]);
+  for (const res of qResults) addDocs(res);
+
+  // Batch-fetch top 60 authors by views & works via getAll (1 batched RPC instead of full user scan!)
+  const topAuthorIds = new Set([
+    ...[...authorStoryAgg.entries()].sort((a, b) => b[1].views - a[1].views).slice(0, 50).map(([id]) => id),
+    ...[...authorStoryAgg.entries()].sort((a, b) => b[1].works - a[1].works).slice(0, 50).map(([id]) => id),
+    ...[...authorStoryAgg.entries()].sort((a, b) => b[1].words - a[1].words).slice(0, 50).map(([id]) => id),
+  ]);
+  const missingAuthorRefs = [...topAuthorIds]
+    .filter((id) => !candidateUsers.has(id))
+    .map((id) => db.collection("users").doc(id));
+  for (let i = 0; i < missingAuthorRefs.length; i += 80) {
+    const chunk = missingAuthorRefs.slice(i, i + 80);
+    const docs = await db.getAll(...chunk).catch(() => []);
+    for (const d of docs) {
+      if (d && d.exists) candidateUsers.set(d.id, d.data() || {});
+    }
+  }
+
   const buckets = {
     author_reads: [],
     author_works: [],
@@ -7098,90 +7804,116 @@ async function buildLeaderboardsAggregation() {
     reader_chapters: [],
     top_followers: [],
     top_community: [],
+    top_xp: [],
+    top_streaks: [],
+    top_patrons: [],
+    weekly_readers: [],
+    weekly_writers: [],
   };
 
-  await paginateQueryBatch(
-    db.collection("users"),
-    async (docs) => {
-      for (const d of docs) {
-        const u = d.data() || {};
-        if (isExcludedSystemOrDeletedUser(d.id, u)) continue;
+  const nowDate = new Date();
+  const curWeekKey = `${nowDate.getUTCFullYear()}-W${String(Math.ceil(nowDate.getUTCDate() / 7)).padStart(2, "0")}`;
 
-        const name = resolveDisplayName(u);
-        if (!name) continue;
+  for (const [uid, u] of candidateUsers.entries()) {
+    if (isExcludedSystemOrDeletedUser(uid, u)) continue;
+    const name = resolveDisplayName(u);
+    if (!name) continue;
 
-        const st = u.stats && typeof u.stats === "object" ? u.stats : {};
-        const agg = authorStoryAgg.get(d.id);
-        const joinIndexNum = Number(u.joinIndex || 0) || 0;
-        const baseRow = {
-          uid: d.id,
-          name,
-          username: String(u.username || "").trim(),
-          profilePic: String(u.profilePic || u.photoURL || ""),
-          isVerified: u.isVerified === true,
-          isFounder: u.isFounder === true || (joinIndexNum > 0 && joinIndexNum <= 1000),
-          isPremium: hasActivePremium(u),
-          ...(joinIndexNum > 0 ? { joinIndex: joinIndexNum } : {}),
-        };
+    const st = u.stats && typeof u.stats === "object" ? u.stats : {};
+    const agg = authorStoryAgg.get(uid);
+    const joinIndexNum = Number(u.joinIndex || 0) || 0;
+    const baseRow = {
+      uid,
+      id: uid,
+      name,
+      username: String(u.username || "").trim(),
+      profilePic: String(u.profilePic || u.photoURL || ""),
+      isVerified: u.isVerified === true,
+      isFounder: u.isFounder === true || (joinIndexNum > 0 && joinIndexNum <= 1000),
+      isPremium: hasActivePremium(u),
+      ...(joinIndexNum > 0 ? { joinIndex: joinIndexNum } : {}),
+    };
 
-        const realAuthorViews = agg ? agg.views : 0;
-        const realAuthorWorks = agg ? agg.works : 0;
-        const realWrittenWords = Math.max(
-          Math.floor(Number(st.written_words || 0) || 0),
-          agg ? agg.words : 0,
-        );
-        const wordsRead = Math.floor(Number(st.words || 0) || 0);
-        const chaptersRead = Math.floor(Number(st.chapters || 0) || 0);
-        const followers = Math.max(
-          Math.floor(Number(u.followerCount || 0) || 0),
-          Math.floor(Number(st.followers || 0) || 0),
-        );
-        const communityScore =
-          Math.floor(Number(st.comments || 0) || 0) +
-          Math.floor(Number(st.ratings || 0) || 0);
+    const realAuthorViews = agg ? agg.views : 0;
+    const realAuthorWorks = agg ? agg.works : 0;
+    const realWrittenWords = Math.max(
+      Math.floor(Number(st.written_words || 0) || 0),
+      agg ? agg.words : 0,
+    );
+    const wordsRead = Math.floor(Number(st.words || 0) || 0);
+    const chaptersRead = Math.floor(Number(st.chapters || 0) || 0);
+    const followers = Math.max(
+      Math.floor(Number(u.followerCount || 0) || 0),
+      Math.floor(Number(st.followers || 0) || 0),
+    );
+    const communityScore =
+      Math.floor(Number(st.comments || 0) || 0) +
+      Math.floor(Number(st.ratings || 0) || 0);
+    const totalXp = Math.max(
+      Math.floor(Number(u.xp || 0) || 0),
+      Math.floor(Number(st.xp || 0) || 0),
+    );
+    const activeStreak = Math.max(
+      Math.floor(Number(u.streaks?.reading?.current || 0) || 0),
+      Math.floor(Number(u.streaks?.writing?.current || 0) || 0),
+      Math.floor(Number(u.readingStreak || 0) || 0),
+    );
+    const giftsSent = Math.floor(Number(st.gifts_sent || 0) || 0);
+    const wStats = u.weeklyStats && typeof u.weeklyStats === "object" ? u.weeklyStats : {};
+    const weeklyWordsRead = wStats.weekKey === curWeekKey ? Math.floor(Number(wStats.wordsRead || 0) || 0) : 0;
+    const weeklyWordsWritten = wStats.weekKey === curWeekKey ? Math.floor(Number(wStats.wordsWritten || 0) || 0) : 0;
 
-        if (realAuthorViews > 0) {
-          buckets.author_reads.push({ ...baseRow, score: realAuthorViews, works: realAuthorWorks });
-        }
-        if (realAuthorWorks > 0) {
-          buckets.author_works.push({ ...baseRow, score: realAuthorWorks, views: realAuthorViews });
-        }
-        if (realWrittenWords > 0) {
-          buckets.author_words.push({ ...baseRow, score: realWrittenWords });
-        }
-        if (wordsRead > 0) {
-          buckets.reader_words.push({ ...baseRow, score: wordsRead });
-        }
-        if (chaptersRead > 0) {
-          buckets.reader_chapters.push({ ...baseRow, score: chaptersRead });
-        }
-        if (followers > 0) {
-          buckets.top_followers.push({ ...baseRow, score: followers });
-        }
-        if (communityScore > 0) {
-          buckets.top_community.push({ ...baseRow, score: communityScore });
-        }
-      }
-    },
-    300,
-  );
+    if (realAuthorViews > 0) buckets.author_reads.push({ ...baseRow, score: realAuthorViews, works: realAuthorWorks });
+    if (realAuthorWorks > 0) buckets.author_works.push({ ...baseRow, score: realAuthorWorks, views: realAuthorViews });
+    if (realWrittenWords > 0) buckets.author_words.push({ ...baseRow, score: realWrittenWords });
+    if (wordsRead > 0) buckets.reader_words.push({ ...baseRow, score: wordsRead });
+    if (chaptersRead > 0) buckets.reader_chapters.push({ ...baseRow, score: chaptersRead });
+    if (followers > 0) buckets.top_followers.push({ ...baseRow, score: followers });
+    if (communityScore > 0) buckets.top_community.push({ ...baseRow, score: communityScore });
+    if (totalXp > 0) buckets.top_xp.push({ ...baseRow, score: totalXp });
+    if (activeStreak > 0) buckets.top_streaks.push({ ...baseRow, score: activeStreak });
+    if (giftsSent > 0) buckets.top_patrons.push({ ...baseRow, score: giftsSent });
+    if (weeklyWordsRead > 0) buckets.weekly_readers.push({ ...baseRow, score: weeklyWordsRead });
+    if (weeklyWordsWritten > 0) buckets.weekly_writers.push({ ...baseRow, score: weeklyWordsWritten });
+  }
 
-  const finalize = (arr, tieField) =>
-    arr
+  const prevData = prevLbSnap && prevLbSnap.exists ? (prevLbSnap.data() || {}) : {};
+  const finalizeWithDelta = (key, arr, tieField) => {
+    const prevList = Array.isArray(prevData[key]) ? prevData[key] : [];
+    const prevRankMap = new Map();
+    prevList.forEach((r, idx) => {
+      const id = String(r?.uid || r?.id || "");
+      if (id) prevRankMap.set(id, idx + 1);
+    });
+    return arr
       .sort((a, b) => (b.score - a.score) || ((b[tieField] || 0) - (a[tieField] || 0)))
-      .slice(0, 25);
+      .slice(0, 25)
+      .map((row, idx) => {
+        const prevRank = prevRankMap.get(row.uid);
+        const rankDelta = prevRank ? prevRank - (idx + 1) : null;
+        return { ...row, rankDelta };
+      });
+  };
 
+  const topXpRows = finalizeWithDelta("top_xp", buckets.top_xp);
   const payload = {
-    version: 2,
+    version: 3,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    weekKey: curWeekKey,
     top_stories: topStories,
-    author_reads: finalize(buckets.author_reads, "works"),
-    author_works: finalize(buckets.author_works, "views"),
-    author_words: finalize(buckets.author_words),
-    reader_words: finalize(buckets.reader_words),
-    reader_chapters: finalize(buckets.reader_chapters),
-    top_followers: finalize(buckets.top_followers),
-    top_community: finalize(buckets.top_community),
+    author_reads: finalizeWithDelta("author_reads", buckets.author_reads, "works"),
+    author_works: finalizeWithDelta("author_works", buckets.author_works, "views"),
+    author_words: finalizeWithDelta("author_words", buckets.author_words),
+    reader_words: finalizeWithDelta("reader_words", buckets.reader_words),
+    reader_chapters: finalizeWithDelta("reader_chapters", buckets.reader_chapters),
+    top_followers: finalizeWithDelta("top_followers", buckets.top_followers),
+    top_community: finalizeWithDelta("top_community", buckets.top_community),
+    top_xp: topXpRows,
+    topXp: topXpRows, // Legacy compatibility alias for UserProfileTabsClient
+    top_streaks: finalizeWithDelta("top_streaks", buckets.top_streaks),
+    top_patrons: finalizeWithDelta("top_patrons", buckets.top_patrons),
+    weekly_readers: finalizeWithDelta("weekly_readers", buckets.weekly_readers),
+    weekly_writers: finalizeWithDelta("weekly_writers", buckets.weekly_writers),
   };
 
   await db.collection("app_config").doc("leaderboards").set(payload);
@@ -7190,15 +7922,20 @@ async function buildLeaderboardsAggregation() {
     authorReads: payload.author_reads.length,
     readerWords: payload.reader_words.length,
     topFollowers: payload.top_followers.length,
+    topXp: payload.top_xp.length,
+    candidatesScanned: candidateUsers.size,
   };
 }
 
-exports.rebuildDiscoveryFeeds = onSchedule("every 30 minutes", async () => {
-  await buildDiscoveryAggregations();
-  await buildLeaderboardsAggregation().catch((err) =>
-    console.error("Scheduled buildLeaderboardsAggregation error:", err),
-  );
-});
+exports.rebuildDiscoveryFeeds = onSchedule(
+  { schedule: "every 3 hours", memory: "512MiB", timeoutSeconds: 180 },
+  async () => {
+    await buildDiscoveryAggregations();
+    await buildLeaderboardsAggregation().catch((err) =>
+      console.error("Scheduled buildLeaderboardsAggregation error:", err),
+    );
+  },
+);
 
 exports.rebuildDiscoveryFeedsNow = onCall(async (request) => {
   await requireAdmin(request);
@@ -7331,7 +8068,8 @@ exports.requestWithdrawal = onCall(async (request) => {
   if (provider === "password" && token.email_verified !== true) {
     throw new HttpsError(
       "failed-precondition",
-      "Para çekme talebi için önce e-posta adresinizi doğrulamanız gerekir.",
+      "Please verify your email address before requesting a payout.",
+      { code: "EMAIL_NOT_VERIFIED" },
     );
   }
 
@@ -7349,7 +8087,8 @@ exports.requestWithdrawal = onCall(async (request) => {
     fullName.split(/\s+/).filter(Boolean).length < 2) {
     throw new HttpsError(
       "invalid-argument",
-      "Hesap sahibinin geçerli Ad ve Soyad bilgisini girin.",
+      "Please enter the account holder's full first and last name.",
+      { code: "INVALID_FULL_NAME" },
     );
   }
 
@@ -7361,13 +8100,15 @@ exports.requestWithdrawal = onCall(async (request) => {
     if (!isValidTurkishIban(normalizedPayment)) {
       throw new HttpsError(
         "invalid-argument",
-        "Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli bir IBAN girin.",
+        "Invalid Turkish IBAN. Enter a valid 26-character IBAN starting with TR.",
+        { code: "INVALID_IBAN" },
       );
     }
   } else if (normalizedPayment.length < 6 || normalizedPayment.length > 160) {
     throw new HttpsError(
       "invalid-argument",
-      "Geçerli bir SWIFT/PayPal/hesap bilgisi girin.",
+      "Please enter valid SWIFT / PayPal payout account details.",
+      { code: "INVALID_PAYMENT_INFO" },
     );
   }
 
@@ -7375,7 +8116,8 @@ exports.requestWithdrawal = onCall(async (request) => {
   if (!Number.isFinite(amount) || amount < minLimit) {
     throw new HttpsError(
       "invalid-argument",
-      `Minimum çekim tutarı ${minLimit} ${isTL ? "TL" : "USD"}'dir.`,
+      `Minimum withdrawal amount is ${minLimit} ${isTL ? "TRY" : "USD"}.`,
+      { code: "BELOW_MIN_WITHDRAWAL", minLimit, currency: isTL ? "TRY" : "USD" },
     );
   }
 
@@ -7385,7 +8127,8 @@ exports.requestWithdrawal = onCall(async (request) => {
   if (requestedTL > economy.maxWithdrawTL) {
     throw new HttpsError(
       "invalid-argument",
-      `Tek seferde en fazla ${economy.maxWithdrawTL} TL çekim talebi verilebilir.`,
+      `Maximum single withdrawal limit is ${economy.maxWithdrawTL} TRY.`,
+      { code: "ABOVE_MAX_WITHDRAWAL", maxWithdrawTL: economy.maxWithdrawTL },
     );
   }
 
@@ -7395,6 +8138,8 @@ exports.requestWithdrawal = onCall(async (request) => {
   // Single-field query avoids composite index requirements.
   const legacyPendingSnap = await db.collection("withdrawal_requests")
     .where("userId", "==", uid)
+    .where("status", "==", "pending")
+    .limit(100)
     .get();
 
   let legacyUnescrowedTL = 0;
@@ -7412,13 +8157,16 @@ exports.requestWithdrawal = onCall(async (request) => {
   return db.runTransaction(async (tx) => {
     const userDoc = await tx.get(userRef);
     if (!userDoc.exists) {
-      throw new HttpsError("not-found", "Kullanıcı hesabı bulunamadı.");
+      throw new HttpsError("not-found", "User account not found.", {
+        code: "USER_NOT_FOUND",
+      });
     }
     const uData = userDoc.data() || {};
     if (uData.isBanned === true) {
       throw new HttpsError(
         "permission-denied",
-        "Askıya alınmış hesaplar para çekim talebi oluşturamaz.",
+        "Suspended accounts cannot request withdrawals.",
+        { code: "ACCOUNT_SUSPENDED" },
       );
     }
 
@@ -7442,7 +8190,8 @@ exports.requestWithdrawal = onCall(async (request) => {
     if (effectivePendingCount >= PAYOUT_MAX_ACTIVE_PENDING) {
       throw new HttpsError(
         "failed-precondition",
-        `Aynı anda en fazla ${PAYOUT_MAX_ACTIVE_PENDING} adet bekleyen çekim talebiniz olabilir.`,
+        `You can have at most ${PAYOUT_MAX_ACTIVE_PENDING} pending withdrawal requests at once.`,
+        { code: "MAX_PENDING_REACHED", maxPending: PAYOUT_MAX_ACTIVE_PENDING },
       );
     }
 
@@ -7516,7 +8265,9 @@ exports.cancelWithdrawalRequest = onCall(async (request) => {
   const uid = verifyUser(request);
   const requestId = String(request.data?.requestId || "").trim();
   if (!requestId) {
-    throw new HttpsError("invalid-argument", "Geçersiz çekim talebi ID'si.");
+    throw new HttpsError("invalid-argument", "Invalid withdrawal request ID.", {
+      code: "INVALID_REQUEST_ID",
+    });
   }
 
   const economy = await getEconomyConfig(db);
@@ -7530,19 +8281,23 @@ exports.cancelWithdrawalRequest = onCall(async (request) => {
       tx.get(userRef),
     ]);
     if (!reqSnap.exists) {
-      throw new HttpsError("not-found", "Çekim talebi bulunamadı.");
+      throw new HttpsError("not-found", "Withdrawal request not found.", {
+        code: "REQUEST_NOT_FOUND",
+      });
     }
     const reqData = reqSnap.data() || {};
     if (reqData.userId !== uid) {
       throw new HttpsError(
         "permission-denied",
-        "Yalnızca kendi çekim talebinizi iptal edebilirsiniz.",
+        "You can only cancel your own withdrawal request.",
+        { code: "FORBIDDEN_REQUEST" },
       );
     }
     if (reqData.status !== "pending") {
       throw new HttpsError(
         "failed-precondition",
-        "Yalnızca bekleyen durumdaki talepler iptal edilebilir.",
+        "Only pending withdrawal requests can be cancelled.",
+        { code: "REQUEST_NOT_PENDING" },
       );
     }
 
@@ -7584,7 +8339,7 @@ exports.cancelWithdrawalRequest = onCall(async (request) => {
  * and notifies the writer.
  */
 exports.processWithdrawalRequest = onCall(async (request) => {
-  const adminUid = await requireAdmin(request);
+  const { uid: adminUid } = await rbacSupport.requireAdminRole(request, ["finance_admin", "super_admin"]);
   const data = request.data || {};
   const requestId = String(data.requestId || "").trim();
   const action = String(data.action || "").trim().toLowerCase();
@@ -7594,7 +8349,8 @@ exports.processWithdrawalRequest = onCall(async (request) => {
   if (!requestId || (action !== "approve" && action !== "reject")) {
     throw new HttpsError(
       "invalid-argument",
-      "Geçerli bir talep ID'si ve işlem türü (approve/reject) gerekli.",
+      "A valid request ID and action (approve/reject) are required.",
+      { code: "INVALID_PAYOUT_ACTION" },
     );
   }
 
@@ -7605,25 +8361,34 @@ exports.processWithdrawalRequest = onCall(async (request) => {
   const outcome = await db.runTransaction(async (tx) => {
     const reqSnap = await tx.get(reqRef);
     if (!reqSnap.exists) {
-      throw new HttpsError("not-found", "Çekim talebi bulunamadı.");
+      throw new HttpsError("not-found", "Withdrawal request not found.", {
+        code: "REQUEST_NOT_FOUND",
+      });
     }
     const reqData = reqSnap.data() || {};
     if (reqData.status !== "pending") {
       throw new HttpsError(
         "failed-precondition",
-        `Bu talep zaten işlenmiş (durum: ${reqData.status}).`,
+        `This request has already been processed (status: ${reqData.status}).`,
+        { code: "ALREADY_PROCESSED", status: reqData.status },
       );
     }
 
     const targetUid = String(reqData.userId || "").trim();
     if (!targetUid) {
-      throw new HttpsError("failed-precondition", "Talep kullanıcı bilgisi eksik.");
+      throw new HttpsError(
+        "failed-precondition",
+        "Withdrawal request is missing user ID.",
+        { code: "MISSING_USER_ID" },
+      );
     }
 
     const userRef = db.collection("users").doc(targetUid);
     const userSnap = await tx.get(userRef);
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "Yazar hesabı bulunamadı.");
+      throw new HttpsError("not-found", "Author account not found.", {
+        code: "AUTHOR_NOT_FOUND",
+      });
     }
 
     const uData = userSnap.data() || {};
@@ -7664,7 +8429,12 @@ exports.processWithdrawalRequest = onCall(async (request) => {
       if (reqAmountTL > remainingUnpaidTL + 0.50) {
         throw new HttpsError(
           "failed-precondition",
-          `Yazarın ödenebilir net kazancı yetersiz (Kalan: ${remainingUnpaidTL} TL, Talep: ${reqAmountTL} TL).`,
+          `Insufficient payable net balance (Remaining: ${remainingUnpaidTL} TRY, Requested: ${reqAmountTL} TRY).`,
+          {
+            code: "INSUFFICIENT_PAYABLE_BALANCE",
+            remainingUnpaidTL,
+            reqAmountTL,
+          },
         );
       }
 
@@ -7690,9 +8460,8 @@ exports.processWithdrawalRequest = onCall(async (request) => {
         authorId: targetUid,
         readerId: targetUid,
         readerName: reqData.fullName || uData.name || "Codex",
-        storyTitle: transferRef
-          ? `Ödeme Dekontu: ${transferRef}`
-          : "Yazar Ödemesi (IBAN/Banka)",
+        storyTitle: transferRef || "",
+        payoutMethod: "bank_transfer",
         amount: reqAmount,
         amountTL: reqAmountTL,
         currency: reqData.currency || "TL",
@@ -7705,7 +8474,10 @@ exports.processWithdrawalRequest = onCall(async (request) => {
 
       tx.set(auditRef, {
         action: "withdrawal_approved",
+        adminUid,
         adminId: adminUid,
+        targetType: "withdrawal_request",
+        targetId: requestId,
         targetUserId: targetUid,
         requestId,
         amount: reqAmount,
@@ -7713,6 +8485,7 @@ exports.processWithdrawalRequest = onCall(async (request) => {
         currency: reqData.currency || "TL",
         transferRef: transferRef || null,
         adminNote: adminNote || null,
+        details: { targetUserId: targetUid, amount: reqAmount, currency: reqData.currency || "TL" },
         createdAt: nowTs,
       });
 
@@ -7764,13 +8537,17 @@ exports.processWithdrawalRequest = onCall(async (request) => {
 
       tx.set(auditRef, {
         action: "withdrawal_rejected",
+        adminUid,
         adminId: adminUid,
+        targetType: "withdrawal_request",
+        targetId: requestId,
         targetUserId: targetUid,
         requestId,
         amount: reqAmount,
         amountTL: reqAmountTL,
         currency: reqData.currency || "TL",
         rejectionReason: adminNote || null,
+        details: { targetUserId: targetUid, amount: reqAmount, rejectionReason: adminNote || null },
         createdAt: nowTs,
       });
 
@@ -7826,7 +8603,7 @@ exports.processWithdrawalRequest = onCall(async (request) => {
         },
       });
     } catch (pushErr) {
-      logger.warn("Withdrawal push notification failed:", pushErr);
+      console.warn("Withdrawal push notification failed:", pushErr);
     }
   }
 
@@ -7842,7 +8619,7 @@ exports.processWithdrawalRequest = onCall(async (request) => {
 // ==========================================
 
 exports.setupCoinPackages = onCall(async (request) => {
-  await requireAdmin(request);
+  await rbacSupport.requireAdminRole(request, ["finance_admin", "super_admin"]);
 
   const results = [];
 
@@ -8628,7 +9405,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
  * Automatically publishes stories scheduled via "Publish Later" (`isScheduled == true`
  * and `scheduledPublishAt <= now`). Runs every 5 minutes.
  */
-exports.publishScheduledStories = onSchedule("every 5 minutes", async () => {
+exports.publishScheduledStories = onSchedule("every 15 minutes", async () => {
   const nowTs = admin.firestore.Timestamp.now();
   try {
     const dueSnap = await db
@@ -8803,3 +9580,646 @@ exports.onDiscussionCreatedIndexNow = onDocumentCreated(
     ]);
   },
 );
+
+/**
+ * Admin-only callable that broadcasts a `platform_announcements/{announcementId}`
+ * update across all 60 localized FCM topics (`codex_lang_<lang>`) so every user
+ * receives the push notification in their own device language with zero user-collection scans.
+ */
+exports.broadcastPlatformAnnouncement = onCall(async (request) => {
+  await rbacSupport.requireAdminRole(request, ["editorial_admin", "super_admin"]);
+
+  const announcementId = String(request.data?.announcementId || "").trim();
+  if (!announcementId) {
+    throw new HttpsError("invalid-argument", "announcementId is required.");
+  }
+
+  const docRef = db.collection("platform_announcements").doc(announcementId);
+  const snap = await docRef.get();
+  if (!snap.exists) {
+    throw new HttpsError("not-found", "Announcement not found.");
+  }
+
+  const data = snap.data() || {};
+  if (data.isPublished === false) {
+    throw new HttpsError("failed-precondition", "Announcement is not published.");
+  }
+
+  const titlesMap = (data.titles && typeof data.titles === "object") ? data.titles : {};
+  const bodiesMap = (data.bodies && typeof data.bodies === "object") ? data.bodies : {};
+  const fallbackTitle = String(data.title || titlesMap.en || titlesMap.tr || "Codex").trim();
+  const fallbackBody = String(data.body || bodiesMap.en || bodiesMap.tr || "").trim();
+  const safeImageUrl =
+    typeof data.imageUrl === "string" && data.imageUrl.startsWith("https://") ?
+      data.imageUrl.trim() :
+      "";
+
+  const ALL_60_LANGS = [
+    "af", "ar", "az", "bg", "bn", "ca", "cs", "da", "de", "el",
+    "en", "es", "et", "fa", "fi", "fil", "fr", "gu", "he", "hi",
+    "hr", "hu", "id", "is", "it", "ja", "ka", "kk", "km", "kn",
+    "ko", "lt", "lv", "mk", "ml", "mr", "ms", "my", "nb", "ne",
+    "nl", "pa", "pl", "pt", "ro", "ru", "si", "sk", "sl", "sq",
+    "sr", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh",
+  ];
+
+  let sentTopics = 0;
+  const failedTopics = [];
+  const chunkSize = 12;
+
+  for (let i = 0; i < ALL_60_LANGS.length; i += chunkSize) {
+    const chunk = ALL_60_LANGS.slice(i, i + chunkSize);
+    await Promise.all(
+      chunk.map(async (lang) => {
+        const cleanLang = lang.replace(/[^a-z]/g, "");
+        const topic = `codex_lang_${cleanLang}`;
+        const locTitle = String(
+          titlesMap[cleanLang] || titlesMap.en || fallbackTitle,
+        ).trim().slice(0, 120);
+        const locBody = String(
+          bodiesMap[cleanLang] || bodiesMap.en || fallbackBody,
+        ).trim().slice(0, 240);
+
+        try {
+          await admin.messaging().send({
+            topic,
+            notification: {
+              title: locTitle || "Codex",
+              body: locBody,
+              ...(safeImageUrl ? { imageUrl: safeImageUrl } : {}),
+            },
+            data: {
+              type: "platform_announcement",
+              announcementId,
+              relatedId: announcementId,
+              title: locTitle || "Codex",
+              route: "announcements",
+              click_action: "FLUTTER_NOTIFICATION_CLICK",
+            },
+            android: {
+              priority: "high",
+              notification: {
+                channelId: "high_importance_channel",
+                clickAction: "FLUTTER_NOTIFICATION_CLICK",
+                ...(safeImageUrl ? { imageUrl: safeImageUrl } : {}),
+              },
+            },
+            apns: {
+              headers: {
+                "apns-push-type": "alert",
+                "apns-priority": "10",
+              },
+              payload: {
+                aps: {
+                  alert: { title: locTitle || "Codex", body: locBody },
+                  sound: "default",
+                  "mutable-content": 1,
+                },
+              },
+              ...(safeImageUrl ? { fcmOptions: { imageUrl: safeImageUrl } } : {}),
+            },
+          });
+          sentTopics++;
+        } catch (err) {
+          failedTopics.push({ topic, error: err?.message || String(err) });
+        }
+      }),
+    );
+  }
+
+  await docRef.update({
+    sendPush: true,
+    pushSentAt: admin.firestore.FieldValue.serverTimestamp(),
+    pushSentTopicsCount: sentTopics,
+  }).catch(() => {});
+
+  return {
+    success: sentTopics > 0,
+    sentTopics,
+    failedCount: failedTopics.length,
+  };
+});
+
+/**
+ * Community safety Auto-Quarantine: when 5+ distinct users report the same
+ * story, discussion, or teaser, automatically sets `moderationHidden: true`
+ * and flags the report as urgent for admin review.
+ */
+exports.onReportCreatedAutoQuarantine = onDocumentCreated(
+  "reports/{reportId}",
+  async (event) => {
+    const data = event.data?.data();
+    if (!data) return null;
+
+    const targetId = String(data.targetId || data.storyId || data.postId || "").trim();
+    const rawType = String(data.targetType || data.type || "").trim().toLowerCase();
+    if (!targetId) return null;
+
+    try {
+      const recentSnap = await db
+        .collection("reports")
+        .where("targetId", "==", targetId)
+        .limit(25)
+        .get();
+
+      const uniqueReporters = new Set();
+      for (const docSnap of recentSnap.docs) {
+        const d = docSnap.data() || {};
+        const rep = String(d.reporterId || d.userId || "").trim();
+        if (rep) uniqueReporters.add(rep);
+      }
+
+      if (uniqueReporters.size < 5) return null;
+
+      await event.data.ref.update({
+        priority: "urgent",
+        autoQuarantined: true,
+        uniqueReporterCount: uniqueReporters.size,
+      }).catch(() => {});
+
+      const colMap = {
+        story: "stories",
+        discussion: "discussions",
+        discussion_post: "discussions",
+        post: "discussions",
+        teaser: "story_teasers",
+        story_teaser: "story_teasers",
+      };
+      const targetCollection = colMap[rawType];
+      if (!targetCollection) return null;
+
+      const targetRef = db.collection(targetCollection).doc(targetId);
+      const targetDoc = await targetRef.get();
+      if (!targetDoc.exists) return null;
+      if (targetDoc.data()?.moderationHidden === true) return null;
+
+      await targetRef.update({
+        moderationHidden: true,
+        autoQuarantinedAt: admin.firestore.FieldValue.serverTimestamp(),
+        autoQuarantineReason: "community_reports_threshold",
+        autoQuarantineReportCount: uniqueReporters.size,
+      });
+
+      return { quarantined: true, targetCollection, targetId, reporters: uniqueReporters.size };
+    } catch (err) {
+      console.error("onReportCreatedAutoQuarantine error:", err);
+      return null;
+    }
+  },
+);
+
+/**
+ * Helper: writes an immutable audit log entry to `admin_logs`.
+ */
+async function writeAdminAuditLog({ adminUid, action, targetType, targetId, details = {} }) {
+  try {
+    await db.collection("admin_logs").add({
+      adminUid: String(adminUid || ""),
+      action: String(action || ""),
+      targetType: String(targetType || "system"),
+      targetId: String(targetId || ""),
+      details,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn("writeAdminAuditLog non-fatal error:", err);
+  }
+}
+
+/**
+ * Admin-only real ban / timed suspension / unban callable.
+ * Updates `users/{targetUid}`, toggles Firebase Auth `disabled`, revokes active
+ * refresh tokens when banning, and records an immutable `admin_logs` entry.
+ */
+exports.adminSetUserBanStatus = onCall(async (request) => {
+  const { uid: adminUid } = await rbacSupport.requireAdminRole(request, ["moderation_admin", "super_admin"]);
+  const targetUid = String(request.data?.targetUid || "").trim();
+  const isBanned = request.data?.isBanned === true || request.data?.ban === true;
+  const suspendDays = Number(request.data?.suspendDays || 0);
+  const reason = String(request.data?.reason || "").trim().slice(0, 500);
+
+  if (!targetUid) {
+    throw new HttpsError("invalid-argument", "targetUid is required.");
+  }
+  if (targetUid === adminUid) {
+    throw new HttpsError("failed-precondition", "Cannot ban your own admin account.");
+  }
+
+  const userRef = db.collection("users").doc(targetUid);
+  // Protect super_admin accounts from being banned by non-super-admins (or any staff)
+  const targetSnap = await userRef.get();
+  if (targetSnap.exists) {
+    const td = targetSnap.data() || {};
+    const targetRoles = Array.isArray(td.adminRoles) ? td.adminRoles : [];
+    const targetIsSuperAdmin =
+      td.role === "admin" ||
+      td.isAdmin === true ||
+      targetRoles.includes("super_admin");
+    if (targetIsSuperAdmin) {
+      throw new HttpsError(
+        "permission-denied",
+        "Super Admin accounts cannot be suspended or banned via moderation.",
+      );
+    }
+  }
+  const bannedUntil =
+    isBanned && Number.isFinite(suspendDays) && suspendDays > 0
+      ? admin.firestore.Timestamp.fromMillis(
+          Date.now() + Math.min(suspendDays, 3650) * 24 * 60 * 60 * 1000,
+        )
+      : null;
+
+  await userRef.set(
+    {
+      isBanned,
+      bannedReason: isBanned ? (reason || "Community guidelines violation") : null,
+      bannedUntil,
+      bannedBy: isBanned ? adminUid : null,
+      bannedAt: isBanned ? admin.firestore.FieldValue.serverTimestamp() : null,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+
+  // Enforce immediately at Firebase Auth level for permanent bans; re-enable on unban.
+  try {
+    if (isBanned && !bannedUntil) {
+      await admin.auth().updateUser(targetUid, { disabled: true });
+      await admin.auth().revokeRefreshTokens(targetUid);
+    } else if (isBanned && bannedUntil) {
+      await admin.auth().revokeRefreshTokens(targetUid);
+    } else {
+      await admin.auth().updateUser(targetUid, { disabled: false });
+    }
+  } catch (authErr) {
+    console.warn(`adminSetUserBanStatus Auth sync warning (${targetUid}):`, authErr?.message);
+  }
+
+  await writeAdminAuditLog({
+    adminUid,
+    action: isBanned ? (bannedUntil ? "user_suspended" : "user_banned") : "user_unbanned",
+    targetType: "user",
+    targetId: targetUid,
+    details: { isBanned, suspendDays: suspendDays || 0, reason },
+  });
+
+  return { success: true, targetUid, isBanned, suspendDays: suspendDays || 0 };
+});
+
+/**
+ * Admin-only unified user governance callable:
+ * - adjust_coins: atomic +/- codexCoins delta
+ * - set_premium: grant/revoke Codex Premium with expiry
+ * - set_age_safety: toggle 13-17 minor safety lock (`hideFollowLists` + `private/account`)
+ * - toggle_badge: grant/revoke custom badge ID
+ * - restore_deleted: recover a soft-deleted account
+ * Every operation writes an immutable audit log entry to `admin_logs`.
+ */
+exports.adminManageUserGovernance = onCall(async (request) => {
+  const targetUid = String(request.data?.targetUid || "").trim();
+  const action = String(request.data?.action || "").trim();
+  if (!targetUid || !action) {
+    throw new HttpsError("invalid-argument", "targetUid and action are required.");
+  }
+
+  const actionRoleMap = {
+    adjust_coins: ["finance_admin", "super_admin"],
+    set_premium: ["finance_admin", "super_admin"],
+    set_age_safety: ["moderation_admin", "super_admin"],
+    toggle_badge: ["community_admin", "editorial_admin", "super_admin"],
+    restore_deleted: ["moderation_admin", "super_admin"],
+  };
+  const { uid: adminUid } = await rbacSupport.requireAdminRole(
+    request,
+    actionRoleMap[action] || ["super_admin"],
+  );
+
+  const userRef = db.collection("users").doc(targetUid);
+
+  if (action === "adjust_coins") {
+    const rawDelta = request.data?.delta ?? request.data?.coinDelta ?? 0;
+    const delta = Math.round(Number(rawDelta));
+    if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 1000000) {
+      throw new HttpsError("invalid-argument", "Valid non-zero coin delta required.");
+    }
+    const reason = String(request.data?.reason || "Admin adjustment").trim().slice(0, 200);
+    const nextBalance = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(userRef);
+      const current = Number(snap.data()?.codexCoins || 0);
+      const next = Math.max(0, current + delta);
+      const nowTs = admin.firestore.FieldValue.serverTimestamp();
+      tx.set(
+        userRef,
+        {
+          codexCoins: next,
+          updatedAt: nowTs,
+        },
+        { merge: true },
+      );
+      tx.set(db.collection("transactions").doc(), {
+        userId: targetUid,
+        type: "admin_adjustment",
+        amount: delta,
+        coins: delta,
+        balanceAfter: next,
+        currency: "COIN",
+        reason,
+        adminUid,
+        timestamp: nowTs,
+        createdAt: nowTs,
+      });
+      return next;
+    });
+    await writeAdminAuditLog({
+      adminUid,
+      action: "adjust_coins",
+      targetType: "user",
+      targetId: targetUid,
+      details: { delta, nextBalance, reason },
+    });
+    return { success: true, action, delta, nextBalance };
+  }
+
+  if (action === "set_premium") {
+    const isPremium = request.data?.isPremium === true;
+    const rawDays = request.data?.days ?? request.data?.premiumDays ?? 30;
+    const days = Math.max(1, Math.min(3650, Math.round(Number(rawDays || 30))));
+    const expiryDate = isPremium
+      ? admin.firestore.Timestamp.fromMillis(Date.now() + days * 24 * 60 * 60 * 1000)
+      : null;
+    await Promise.all([
+      userRef.set(
+        {
+          isPremium,
+          premiumExpiryDate: expiryDate,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      ),
+      db.collection("user_stats").doc(targetUid).set(
+        {
+          isPremium,
+          premiumExpiryDate: expiryDate,
+        },
+        { merge: true },
+      ).catch(() => {}),
+    ]);
+    await writeAdminAuditLog({
+      adminUid,
+      action: isPremium ? "grant_premium" : "revoke_premium",
+      targetType: "user",
+      targetId: targetUid,
+      details: { isPremium, days: isPremium ? days : 0 },
+    });
+    return { success: true, action, isPremium, days: isPremium ? days : 0 };
+  }
+
+  if (action === "set_age_safety") {
+    const isMinor = request.data?.isMinor === true;
+    const minAge = isMinor ? 13 : 18;
+    await Promise.all([
+      userRef.set(
+        {
+          hideFollowLists: isMinor,
+          isMinor,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      ),
+      userRef.collection("private").doc("account").set(
+        {
+          ageDeclarationAccepted: true,
+          ageDeclarationVersion: 2,
+          ageDeclarationMinimum: minAge,
+          ageDeclarationLevel: isMinor ? "13_plus" : "18_plus",
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      ),
+    ]);
+    await writeAdminAuditLog({
+      adminUid,
+      action: "set_age_safety",
+      targetType: "user",
+      targetId: targetUid,
+      details: { isMinor, ageDeclarationLevel: isMinor ? "13_plus" : "18_plus" },
+    });
+    return { success: true, action, isMinor };
+  }
+
+  if (action === "toggle_badge") {
+    const badgeId = String(request.data?.badgeId || "").trim().slice(0, 60);
+    const grant = request.data?.grant !== false;
+    if (!badgeId) {
+      throw new HttpsError("invalid-argument", "badgeId is required.");
+    }
+    await userRef.set(
+      {
+        badges: grant
+          ? admin.firestore.FieldValue.arrayUnion(badgeId)
+          : admin.firestore.FieldValue.arrayRemove(badgeId),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    await writeAdminAuditLog({
+      adminUid,
+      action: grant ? "grant_badge" : "revoke_badge",
+      targetType: "user",
+      targetId: targetUid,
+      details: { badgeId, grant },
+    });
+    return { success: true, action, badgeId, grant };
+  }
+
+  if (action === "restore_deleted") {
+    await userRef.set(
+      {
+        isDeleted: false,
+        deleted: false,
+        deletedAt: null,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    try {
+      await admin.auth().updateUser(targetUid, { disabled: false });
+    } catch (_) {}
+    await writeAdminAuditLog({
+      adminUid,
+      action: "restore_deleted_user",
+      targetType: "user",
+      targetId: targetUid,
+      details: {},
+    });
+    return { success: true, action };
+  }
+
+  throw new HttpsError("invalid-argument", `Unknown action: ${action}`);
+});
+
+// ==========================================
+// RBAC, SCOPED LIVE SUPPORT & PLATFORM STATS
+// ==========================================
+const rbacSupport = createAdminRbacSupportModule({
+  db,
+  verifyUser,
+  writeAdminAuditLog,
+  createIdempotentNotification,
+  extractUserLang,
+});
+
+exports.adminAssignStaffRoles = rbacSupport.adminAssignStaffRoles;
+exports.createSupportTicket = rbacSupport.createSupportTicket;
+exports.claimSupportTicket = rbacSupport.claimSupportTicket;
+exports.sendSupportMessage = rbacSupport.sendSupportMessage;
+exports.transferSupportTicket = rbacSupport.transferSupportTicket;
+exports.closeSupportTicket = rbacSupport.closeSupportTicket;
+exports.rateSupportTicket = rbacSupport.rateSupportTicket;
+exports.getSupportTicketContext = rbacSupport.getSupportTicketContext;
+exports.adminSearchDirectory = rbacSupport.adminSearchDirectory;
+exports.adminReviewCreatorApplication = rbacSupport.adminReviewCreatorApplication;
+exports.adminRefreshPlatformStats = rbacSupport.adminRefreshPlatformStats;
+exports.rebuildAdminPlatformStats = rbacSupport.rebuildAdminPlatformStats;
+exports.adminModerateReport = rbacSupport.adminModerateReport;
+exports.adminTranslateBatch = rbacSupport.adminTranslateBatch;
+
+// ==========================================
+// ECOSYSTEM, ANALYTICS, GROWTH, CLUBS & STUDIO V2
+// ==========================================
+const ecoStudio = createEcosystemStudioModule({
+  db,
+  verifyUser,
+  hasActivePremium,
+  createIdempotentNotification,
+  writeAdminAuditLog,
+});
+
+exports.recordChapterSession = ecoStudio.recordChapterSession;
+exports.recordWritingProgress = ecoStudio.recordWritingProgress;
+exports.claimGrowthReward = ecoStudio.claimGrowthReward;
+exports.purchaseGrowthItem = ecoStudio.purchaseGrowthItem;
+exports.getOrBuildWrappedSnapshot = ecoStudio.getOrBuildWrappedSnapshot;
+exports.backfillStoryAnalyticsSummary = ecoStudio.backfillStoryAnalyticsSummary;
+exports.setRoomPassword = ecoStudio.setRoomPassword;
+exports.verifyAndJoinLockedRoom = ecoStudio.verifyAndJoinLockedRoom;
+exports.createClubPoll = ecoStudio.createClubPoll;
+exports.voteClubPoll = ecoStudio.voteClubPoll;
+exports.startReadingSprint = ecoStudio.startReadingSprint;
+exports.checkInReadingSprint = ecoStudio.checkInReadingSprint;
+exports.onChannelDeleted = ecoStudio.onChannelDeleted;
+exports.deleteStoryCharacter = ecoStudio.deleteStoryCharacter;
+exports.flushTeaserViews = ecoStudio.flushTeaserViews;
+exports.publishScheduledChapters = ecoStudio.publishScheduledChapters;
+exports.awardWeeklyLeaderboardPrizes = ecoStudio.awardWeeklyLeaderboardPrizes;
+exports.createMarathonEvent = ecoStudio.createMarathonEvent;
+exports.migrateBookClubsToChannels = ecoStudio.migrateBookClubsToChannels;
+exports.recordDailySessionCheckIn = ecoStudio.recordDailySessionCheckIn;
+exports.syncOwnProfileStats = ecoStudio.syncOwnProfileStats;
+exports.awardActivityXp = ecoStudio.awardActivityXp;
+exports.deleteStoryCascade = ecoStudio.deleteStoryCascade;
+
+// ==========================================
+// FOUNDING AUTHOR PROGRAM (FIRST 100 VERIFIED AUTHORS)
+// ==========================================
+const foundingAuthor = createFoundingAuthorModule({
+  db,
+  verifyUser,
+  requireAdminRole: rbacSupport.requireAdminRole,
+  writeAdminAuditLog,
+  createIdempotentNotification,
+  extractUserLang,
+});
+
+exports.getFoundingAuthorStatus = foundingAuthor.getFoundingAuthorStatus;
+exports.submitFoundingAuthorApplication = foundingAuthor.submitFoundingAuthorApplication;
+exports.adminListFoundingAuthorApplications = foundingAuthor.adminListFoundingAuthorApplications;
+exports.adminReviewFoundingAuthorApplication = foundingAuthor.adminReviewFoundingAuthorApplication;
+
+/**
+ * Revokes a Sign in with Apple OAuth token during account deletion (Apple Guideline 5.1.1(v)).
+ * Requires `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID`, and `APPLE_SIGNIN_PRIVATE_KEY` env vars;
+ * degrades gracefully without blocking account deletion when not yet provisioned.
+ */
+exports.revokeAppleSignInToken = onCall(async (request) => {
+  verifyUser(request);
+  const authCode = String(request.data?.authorizationCode || "").trim();
+  if (!authCode) {
+    return { revoked: false, reason: "missing_code" };
+  }
+
+  const teamId = String(process.env.APPLE_TEAM_ID || "T7484L9YLH").trim();
+  const keyId = String(process.env.APPLE_SIGNIN_KEY_ID || "").trim();
+  const rawKey = String(process.env.APPLE_SIGNIN_PRIVATE_KEY || "").trim();
+  if (!teamId || !keyId || !rawKey) {
+    return { revoked: false, reason: "apple_signin_secret_not_configured" };
+  }
+
+  try {
+    const privateKeyPem = rawKey.includes("BEGIN PRIVATE KEY")
+      ? rawKey.replace(/\\n/g, "\n")
+      : Buffer.from(rawKey, "base64").toString("utf8");
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const headerB64 = Buffer.from(
+      JSON.stringify({ alg: "ES256", kid: keyId }),
+    ).toString("base64url");
+    const payloadB64 = Buffer.from(
+      JSON.stringify({
+        iss: teamId,
+        iat: nowSec,
+        exp: nowSec + 300,
+        aud: "https://appleid.apple.com",
+        sub: APPLE_BUNDLE_ID,
+      }),
+    ).toString("base64url");
+    const signingInput = `${headerB64}.${payloadB64}`;
+    const sig = crypto.sign("sha256", Buffer.from(signingInput), {
+      key: privateKeyPem,
+      dsaEncoding: "ieee-p1363",
+    });
+    const clientSecret = `${signingInput}.${sig.toString("base64url")}`;
+
+    // 1. Exchange authorizationCode for refresh_token
+    const tokenResp = await fetch("https://appleid.apple.com/auth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: APPLE_BUNDLE_ID,
+        client_secret: clientSecret,
+        code: authCode,
+        grant_type: "authorization_code",
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const tokenJson = await tokenResp.json().catch(() => ({}));
+    const tokenToRevoke = tokenJson.refresh_token || tokenJson.access_token;
+    if (!tokenResp.ok || !tokenToRevoke) {
+      return {
+        revoked: false,
+        reason: tokenJson.error || `token_http_${tokenResp.status}`,
+      };
+    }
+
+    // 2. Revoke token at Apple
+    const revokeResp = await fetch("https://appleid.apple.com/auth/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: APPLE_BUNDLE_ID,
+        client_secret: clientSecret,
+        token: tokenToRevoke,
+        token_type_hint: tokenJson.refresh_token ? "refresh_token" : "access_token",
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    return {
+      revoked: revokeResp.ok,
+      status: revokeResp.status,
+    };
+  } catch (err) {
+    console.warn("revokeAppleSignInToken error:", err?.message || err);
+    return { revoked: false, reason: "exception" };
+  }
+});

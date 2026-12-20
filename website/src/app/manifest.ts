@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Read and write stories, novels, interactive branching fiction, and audio stories in 60 languages.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F2F2EE",
-    theme_color: "#FF4F17",
+    background_color: "#0E1017",
+    theme_color: "#F97316",
     orientation: "portrait-primary",
     categories: ["books", "entertainment", "social"],
     icons: [

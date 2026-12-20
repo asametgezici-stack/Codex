@@ -15,6 +15,72 @@ class WritingMarathonScreen extends StatefulWidget {
 
 class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
   final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  List<DocumentSnapshot> _events = [];
+  List<DocumentSnapshot> _leaders = [];
+  bool _loading = true;
+  String? _errorMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  /// One-shot `.get()` instead of permanent `.snapshots()` streams (Billing Shield).
+  /// Ranks active marathon event participants first (`events/{id}/participants`), falling back cleanly to verified author words.
+  Future<void> _loadData() async {
+    setState(() {
+      _loading = true;
+      _errorMsg = null;
+    });
+    try {
+      final eventsSnap = await FirebaseFirestore.instance
+          .collection('events')
+          .where('status', isEqualTo: 'active')
+          .orderBy('startDate', descending: true)
+          .limit(20)
+          .get()
+          .then<List<DocumentSnapshot>>((s) => s.docs)
+          .catchError((_) => <DocumentSnapshot>[]);
+
+      List<DocumentSnapshot> leaders = [];
+      if (eventsSnap.isNotEmpty) {
+        try {
+          final pSnap = await FirebaseFirestore.instance
+              .collection('events')
+              .doc(eventsSnap.first.id)
+              .collection('participants')
+              .orderBy('wordsWritten', descending: true)
+              .limit(20)
+              .get();
+          leaders = pSnap.docs;
+        } catch (_) {}
+      }
+      if (leaders.isEmpty) {
+        leaders = await FirebaseFirestore.instance
+            .collection('users')
+            .orderBy('stats.written_words', descending: true)
+            .limit(20)
+            .get()
+            .then<List<DocumentSnapshot>>((s) => s.docs)
+            .catchError((_) => <DocumentSnapshot>[]);
+      }
+      if (mounted) {
+        setState(() {
+          _events = eventsSnap;
+          _leaders = leaders;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMsg = e.toString();
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +89,12 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
 
     return Scaffold(
       backgroundColor: t.bgCanvas,
-      body: CustomScrollView(
-        slivers: [
+      body: RefreshIndicator(
+        color: t.signalCoral,
+        onRefresh: _loadData,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
@@ -90,28 +160,30 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
               ),
             ),
           ),
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('events')
-                .where('status', isEqualTo: 'active')
-                .orderBy('startDate', descending: true)
-                .snapshots(),
-            builder: (ctx, snap) {
-              if (!snap.hasData) {
-                return const SliverToBoxAdapter(
-                    child: SearchResultSkeleton(count: 2));
-              }
-              if (snap.data!.docs.isEmpty) {
-                return SliverToBoxAdapter(child: _buildNoEventsCard(t));
-              }
-              return SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (ctx, i) => _buildEventCard(snap.data!.docs[i], t),
-                  childCount: snap.data!.docs.length,
+          if (_loading)
+            const SliverToBoxAdapter(child: SearchResultSkeleton(count: 2))
+          else if (_errorMsg != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    l10n.error(_errorMsg!),
+                    style: FolioTypography.body(color: t.statusDanger),
+                  ),
                 ),
-              );
-            },
-          ),
+              ),
+            )
+          else if (_events.isEmpty)
+            SliverToBoxAdapter(child: _buildNoEventsCard(t))
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (ctx, i) => _buildEventCard(_events[i], t),
+                childCount: _events.length,
+              ),
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(0, 28, 0, 12),
@@ -120,26 +192,16 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
               ),
             ),
           ),
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('users')
-                .orderBy('stats.written_words', descending: true)
-                .limit(20)
-                .snapshots(),
-            builder: (ctx, snap) {
-              if (!snap.hasData) {
-                return const SliverToBoxAdapter(child: SizedBox());
-              }
-              return SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (ctx, i) => _buildLeaderRow(snap.data!.docs[i], i, t),
-                  childCount: snap.data!.docs.length,
-                ),
-              );
-            },
-          ),
+          if (!_loading && _leaders.isNotEmpty)
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (ctx, i) => _buildLeaderRow(_leaders[i], i, t),
+                childCount: _leaders.length,
+              ),
+            ),
           const SliverToBoxAdapter(child: SizedBox(height: 80)),
         ],
+        ),
       ),
     );
   }
@@ -175,8 +237,8 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
 
   Widget _buildEventCard(DocumentSnapshot doc, FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
-    final data = doc.data() as Map<String, dynamic>;
-    final title = data['title'] ?? 'Maraton';
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    final title = (data['title'] ?? l10n.marathonTitle).toString();
     final target = (data['target'] as num?)?.toInt() ?? 50000;
     final description = data['description'] ?? '';
     final isJoined = (data['participants'] as List?)?.contains(uid) ?? false;
@@ -241,8 +303,9 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
     final l10n = AppLocalizations.of(context)!;
     final data = doc.data() as Map<String, dynamic>;
     final name = data['name'] ?? data['displayName'] ?? l10n.author;
-    final words =
-        ((data['stats'] as Map?)?['written_words'] as num?)?.toInt() ?? 0;
+    final words = (data['wordsWritten'] as num?)?.toInt() ??
+        ((data['stats'] as Map?)?['written_words'] as num?)?.toInt() ??
+        0;
     final isMe = doc.id == uid;
     final rankLabel = (index + 1).toString().padLeft(2, '0');
 
@@ -306,17 +369,43 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
   }
 
   Future<void> _joinEvent(String eventId) async {
+    if (uid.isEmpty) return;
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    await FirebaseFirestore.instance.collection('events').doc(eventId).update({
-      'participants': FieldValue.arrayUnion([uid]),
-    });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+    try {
+      await FirebaseFirestore.instance.collection('events').doc(eventId).update({
+        'participants': FieldValue.arrayUnion([uid]),
+      });
+      final userName = FirebaseAuth.instance.currentUser?.displayName ?? '';
+      await FirebaseFirestore.instance
+          .collection('events')
+          .doc(eventId)
+          .collection('participants')
+          .doc(uid)
+          .set({
+        'uid': uid,
+        'name': userName,
+        'wordsWritten': FieldValue.increment(0),
+        'joinedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).catchError((_) {});
+      await _loadData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
             content: Text(l10n.marathonJoined),
-            backgroundColor: t.statusSuccess),
-      );
+            backgroundColor: t.statusSuccess,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 }

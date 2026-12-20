@@ -461,7 +461,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              l10n.cancel.toUpperCase(),
+              folioUpper(context, l10n.cancel),
               style: FolioTypography.mono(color: t.inkSecondary, fontWeight: FontWeight.w700),
             ),
           ),
@@ -805,12 +805,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                             labelPadding: const EdgeInsets.symmetric(horizontal: 14),
                             indicatorSize: TabBarIndicatorSize.tab,
                             tabs: [
-                              Tab(text: l10n.stories.toUpperCase()),
-                              Tab(text: l10n.boards.toUpperCase()),
-                              Tab(text: l10n.discussionTitle.toUpperCase()),
-                              Tab(text: l10n.readingLists.toUpperCase()),
+                              Tab(text: folioUpper(context, l10n.stories)),
+                              Tab(text: folioUpper(context, l10n.boards)),
+                              Tab(text: folioUpper(context, l10n.discussionTitle)),
+                              Tab(text: folioUpper(context, l10n.readingLists)),
                               Tab(text: l10n.subProfileTabUpper),
-                              Tab(text: l10n.achievements.toUpperCase()),
+                              Tab(text: folioUpper(context, l10n.achievements)),
                             ],
                           ),
                         ),

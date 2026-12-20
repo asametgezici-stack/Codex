@@ -63,12 +63,12 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
           ? Icons.system_update_rounded
           : Icons.campaign_rounded;
       final String badgeText = widget.isPreview
-          ? "${l10n.popupPreview.toUpperCase()} (${effectiveLang.toUpperCase()})"
+          ? "${folioUpper(context, l10n.popupPreview)} (${effectiveLang.toUpperCase()})"
           : (isUpdate
               ? (versionText.isNotEmpty
                   ? l10n.popupNewUpdateWithVersion(versionText)
                   : l10n.popupNewUpdateUpper)
-              : l10n.popupAnnouncements.toUpperCase());
+              : folioUpper(context, l10n.popupAnnouncements));
 
       return PopScope(
         canPop: !isForced,
@@ -280,7 +280,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                                   ? l10n.popupNewUpdateWithVersion(versionText)
                                   : (isUpdate
                                       ? l10n.popupNewUpdateUpper
-                                      : l10n.popupAnnouncements.toUpperCase()),
+                                      : folioUpper(context, l10n.popupAnnouncements)),
                               backgroundColor: (isUpdate ? t.petrolTeal : t.signalCoral)
                                   .withValues(alpha: 0.12),
                               textColor: isUpdate ? t.petrolTeal : t.signalCoral,
@@ -422,7 +422,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                "${l10n.popupPreview.toUpperCase()} (${effectiveLang.toUpperCase()})",
+                                "${folioUpper(context, l10n.popupPreview)} (${effectiveLang.toUpperCase()})",
                                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -448,7 +448,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                                 const Icon(Icons.campaign_rounded, size: 16, color: Color(0xFF6C5CE7)),
                                 const SizedBox(width: 6),
                                 Text(
-                                  widget.isPreview ? "${l10n.popupPreview.toUpperCase()} (${effectiveLang.toUpperCase()})" : l10n.popupAnnouncements.toUpperCase(),
+                                  widget.isPreview ? "${folioUpper(context, l10n.popupPreview)} (${effectiveLang.toUpperCase()})" : folioUpper(context, l10n.popupAnnouncements),
                                   style: GoogleFonts.outfit(
                                     color: const Color(0xFF6C5CE7),
                                     fontSize: 12,
@@ -516,7 +516,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              l10n.popupAnnouncements.toUpperCase(),
+                              folioUpper(context, l10n.popupAnnouncements),
                               style: GoogleFonts.outfit(
                                 color: const Color(0xFF6C5CE7),
                                 fontSize: 11,

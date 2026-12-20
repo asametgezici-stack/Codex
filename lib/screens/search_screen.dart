@@ -29,6 +29,7 @@ import 'story_detail_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/home_provider.dart';
 import '../services/reading_habit_service.dart';
+import '../services/age_eligibility_service.dart';
 import '../services/recommendation_engine.dart';
 import '../services/user_service.dart';
 import '../utils/discovery_matcher.dart';
@@ -50,6 +51,58 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
+  static const Duration _sharedPoolTtl = Duration(minutes: 15);
+  static List<DocumentSnapshot>? _sharedDiscoveryPool;
+  static DateTime? _sharedDiscoveryPoolAt;
+  static Future<List<DocumentSnapshot>>? _sharedDiscoveryPoolInFlight;
+
+  static Future<List<DocumentSnapshot>> _getSharedDiscoveryPool() {
+    final now = DateTime.now();
+    if (_sharedDiscoveryPool != null &&
+        _sharedDiscoveryPoolAt != null &&
+        now.difference(_sharedDiscoveryPoolAt!) < _sharedPoolTtl) {
+      return Future.value(_sharedDiscoveryPool!);
+    }
+    if (_sharedDiscoveryPoolInFlight != null) {
+      return _sharedDiscoveryPoolInFlight!;
+    }
+
+    final future = () async {
+      try {
+        final col = FirebaseFirestore.instance.collection('stories');
+        final snaps = await Future.wait([
+          col
+              .where('isPublished', isEqualTo: true)
+              .orderBy('stats.views', descending: true)
+              .limit(35)
+              .get(),
+          col
+              .where('isPublished', isEqualTo: true)
+              .orderBy('publishedDate', descending: true)
+              .limit(35)
+              .get(),
+        ]);
+        final merged = <String, DocumentSnapshot>{};
+        for (final snap in snaps) {
+          for (final d in snap.docs) {
+            merged.putIfAbsent(d.id, () => d);
+          }
+        }
+        final list = merged.values.toList();
+        _sharedDiscoveryPool = list;
+        _sharedDiscoveryPoolAt = DateTime.now();
+        return list;
+      } catch (_) {
+        return _sharedDiscoveryPool ?? const <DocumentSnapshot>[];
+      } finally {
+        _sharedDiscoveryPoolInFlight = null;
+      }
+    }();
+
+    _sharedDiscoveryPoolInFlight = future;
+    return future;
+  }
+
   String _searchQuery = "";
   late TextEditingController _searchController;
   final FocusNode _searchFocusNode = FocusNode();
@@ -103,38 +156,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _loadExploreIndex() async {
-    // Always live-aggregate real user-added tags from published stories + hashtags collection
-    // so newly added tags appear right away and smashed category names never clutter Popular Tags.
+    // Reuse cached shared discovery pool (<=70 stories, 15m TTL) + top 20 hashtags
+    // instead of scanning 270+ uncached stories on every Explore open.
     try {
       final results = await Future.wait([
-        FirebaseFirestore.instance
-            .collection('stories')
-            .where('isPublished', isEqualTo: true)
-            .orderBy('publishedDate', descending: true)
-            .limit(120)
-            .get()
-            .timeout(const Duration(seconds: 5))
-            .catchError((_) => FirebaseFirestore.instance
-                .collection('stories')
-                .where('isPublished', isEqualTo: true)
-                .limit(1)
-                .get()),
-        FirebaseFirestore.instance
-            .collection('stories')
-            .where('isPublished', isEqualTo: true)
-            .orderBy('stats.views', descending: true)
-            .limit(120)
-            .get()
-            .timeout(const Duration(seconds: 5))
-            .catchError((_) => FirebaseFirestore.instance
-                .collection('stories')
-                .where('isPublished', isEqualTo: true)
-                .limit(1)
-                .get()),
+        _getSharedDiscoveryPool(),
         FirebaseFirestore.instance
             .collection('hashtags')
             .orderBy('count', descending: true)
-            .limit(30)
+            .limit(20)
             .get()
             .timeout(const Duration(seconds: 4))
             .catchError((_) => FirebaseFirestore.instance
@@ -143,9 +173,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 .get()),
       ]);
 
+      final poolDocs = results[0] as List<DocumentSnapshot>;
+      final hashtagSnap = results[1] as QuerySnapshot<Map<String, dynamic>>;
+
       final uniqueStories = <String, Map<String, dynamic>>{};
-      for (final d in [...results[0].docs, ...results[1].docs]) {
-        uniqueStories.putIfAbsent(d.id, () => d.data());
+      for (final d in poolDocs) {
+        final m = d.data() as Map<String, dynamic>?;
+        if (m != null) uniqueStories.putIfAbsent(d.id, () => m);
       }
 
       final blockedSlugs = {'novella', 'interactive', 'audio', 'genel'};
@@ -161,7 +195,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       };
 
       for (final data in uniqueStories.values) {
-        if ((data['isMature'] ?? false) && !_isAdult) continue;
+        if (AgeEligibilityService.isMatureStory(data) && !_isAdult) continue;
         final rawTags =
             (data['tags'] is List) ? (data['tags'] as List) : const [];
         final seenForBook = <String>{};
@@ -189,7 +223,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         }
       }
 
-      for (final hDoc in results[2].docs) {
+      for (final hDoc in hashtagSnap.docs) {
         final hData = hDoc.data();
         final rawName =
             (hData['name'] ?? hData['tag'] ?? hDoc.id).toString().trim();
@@ -303,21 +337,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     try {
       final deviceLocale = Platform.localeName;
       final languageCode = deviceLocale.split('_').first.toLowerCase();
-      const supportedLanguages = [
-        'tr',
-        'en',
-        'de',
-        'fr',
-        'es',
-        'it',
-        'pt',
-        'ru',
-        'zh',
-        'hi',
-        'ja',
-        'ko',
-        'ar'
-      ];
+      const supportedLanguages = {
+        'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'hi', 'ja', 'ko',
+        'ar', 'nl', 'pl', 'sv', 'da', 'nb', 'fi', 'el', 'cs', 'ro', 'hu', 'uk',
+        'bg', 'hr', 'sr', 'bs', 'sk', 'sl', 'sq', 'id', 'ms', 'vi', 'th', 'fil',
+        'he', 'fa', 'az', 'uz', 'kk', 'ky', 'tk', 'ka', 'bn', 'ur', 'ta', 'te',
+        'mr', 'gu', 'kn', 'ml', 'pa', 'my', 'km', 'sw', 'af', 'am', 'ha', 'yo',
+      };
       if (supportedLanguages.contains(languageCode)) {
         return languageCode;
       }
@@ -336,26 +362,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           .get();
       if (doc.exists && doc.data() != null) {
         final data = doc.data() as Map<String, dynamic>;
-        final privateDoc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(currentUserId)
-            .collection('private')
-            .doc('account')
-            .get();
-        final String? birthDateString = privateDoc.data()?['birthDate'] as String?;
-        int age = (data['age'] as num?)?.toInt() ?? 18;
-        if (birthDateString != null) {
-          DateTime birthDate = DateTime.parse(birthDateString);
-          age = DateTime.now().year - birthDate.year;
-          if (DateTime.now().month < birthDate.month ||
-              (DateTime.now().month == birthDate.month &&
-                  DateTime.now().day < birthDate.day)) {
-            age--;
-          }
-        }
+        final canAccessMatureContent =
+            await AgeEligibilityService.canAccessMatureContent(
+          currentUserId,
+        );
         if (mounted) {
           setState(() {
-            _isAdult = age >= 18;
+            _isAdult = canAccessMatureContent;
             _contentLanguage = _getDeviceLanguageCode();
             _userGenreAffinity =
                 (data['stats']?['genre_affinity'] as Map<String, dynamic>?) ??
@@ -526,6 +539,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (fmt == 'interactive') {
           snapshot = await collectionRef
               .where('storyFormat', isEqualTo: 'interactive')
+              .where('isPublished', isEqualTo: true)
               .limit(40)
               .get();
         } else {
@@ -538,7 +552,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         final matched = snapshot.docs.where((d) {
           final data = d.data() as Map<String, dynamic>;
           if (data['isPublished'] != true) return false;
-          if ((data['isMature'] ?? false) && !_isAdult) return false;
+          if (AgeEligibilityService.isMatureStory(data) && !_isAdult) {
+            return false;
+          }
           return _storyMatchesFormat(data, fmt);
         }).toList();
         if (mounted) {
@@ -586,32 +602,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             collectionRef
                 .where('isPublished', isEqualTo: true)
                 .where('moods', arrayContains: moodKey)
-                .limit(60)
+                .limit(45)
                 .get()
                 .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
             if (primaryCats.isNotEmpty)
               collectionRef
                   .where('isPublished', isEqualTo: true)
                   .where('categories', arrayContainsAny: primaryCats)
-                  .limit(60)
+                  .limit(45)
                   .get(),
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('stats.views', descending: true)
-                .limit(100)
-                .get(),
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('publishedDate', descending: true)
-                .limit(80)
-                .get(),
           ];
-          final snaps = await Future.wait(futures);
+          final [snapsRaw, poolDocsRaw] = await Future.wait<dynamic>([
+            Future.wait(futures),
+            _getSharedDiscoveryPool(),
+          ]);
+          final snaps = snapsRaw as List<QuerySnapshot>;
+          final poolDocs = poolDocsRaw as List<DocumentSnapshot>;
           final uniqueDocs = <String, DocumentSnapshot>{};
           for (final snap in snaps) {
             for (final d in snap.docs) {
               uniqueDocs.putIfAbsent(d.id, () => d);
             }
+          }
+          for (final d in poolDocs) {
+            uniqueDocs.putIfAbsent(d.id, () => d);
           }
 
           final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
@@ -620,7 +634,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             final data = Map<String, dynamic>.from(d.data() as Map<String, dynamic>)
               ..['_id'] = d.id;
             if (data['isPublished'] != true) continue;
-            if ((data['isMature'] ?? false) && !_isAdult) continue;
+            if (AgeEligibilityService.isMatureStory(data) && !_isAdult) {
+              continue;
+            }
             if (!_storyMatchesFormat(data, _selectedFormat)) continue;
 
             final mScore = DiscoveryMatcher.moodScore(data, moodKey);
@@ -678,37 +694,35 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             if (label.isNotEmpty) '#$label',
           }.where((e) => e.isNotEmpty).take(10).toList();
 
-          final snaps = await Future.wait([
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .where('normalizedTags', arrayContains: slug)
-                .limit(60)
-                .get()
-                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
-            if (rawVariants.isNotEmpty)
+          final [snapsRaw, poolDocsRaw] = await Future.wait<dynamic>([
+            Future.wait([
               collectionRef
                   .where('isPublished', isEqualTo: true)
-                  .where('tags', arrayContainsAny: rawVariants)
-                  .limit(60)
+                  .where('normalizedTags', arrayContains: slug)
+                  .limit(45)
                   .get()
                   .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('stats.views', descending: true)
-                .limit(100)
-                .get(),
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('publishedDate', descending: true)
-                .limit(80)
-                .get(),
+              if (rawVariants.isNotEmpty)
+                collectionRef
+                    .where('isPublished', isEqualTo: true)
+                    .where('tags', arrayContainsAny: rawVariants)
+                    .limit(45)
+                    .get()
+                    .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            ]),
+            _getSharedDiscoveryPool(),
           ]);
+          final snaps = snapsRaw as List<QuerySnapshot>;
+          final poolDocs = poolDocsRaw as List<DocumentSnapshot>;
 
           final uniqueDocs = <String, DocumentSnapshot>{};
           for (final snap in snaps) {
             for (final d in snap.docs) {
               uniqueDocs.putIfAbsent(d.id, () => d);
             }
+          }
+          for (final d in poolDocs) {
+            uniqueDocs.putIfAbsent(d.id, () => d);
           }
 
           final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
@@ -717,7 +731,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             final data = Map<String, dynamic>.from(d.data() as Map<String, dynamic>)
               ..['_id'] = d.id;
             if (data['isPublished'] != true) continue;
-            if ((data['isMature'] ?? false) && !_isAdult) continue;
+            if (AgeEligibilityService.isMatureStory(data) && !_isAdult) {
+              continue;
+            }
             if (!_storyMatchesFormat(data, _selectedFormat)) continue;
 
             final tScore = DiscoveryMatcher.tagMatchScore(data, slug);
@@ -799,41 +815,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (_lastStoryDocument != null) {
           titleQuery = titleQuery.startAfterDocument(_lastStoryDocument!);
         }
-        final results = await Future.wait([
-          titleQuery.get(),
-          if (isInitial && slugQuery.isNotEmpty)
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .where('normalizedTags', arrayContains: slugQuery)
-                .limit(25)
-                .get()
-                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
-          if (isInitial && slugQuery.isNotEmpty)
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .where('searchKeywords', arrayContains: slugQuery)
-                .limit(25)
-                .get()
-                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
-          if (isInitial)
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .where('tags', arrayContains: cleanQuery)
-                .limit(15)
-                .get(),
-          if (isInitial)
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('publishedDate', descending: true)
-                .limit(90)
-                .get(),
-          if (isInitial)
-            collectionRef
-                .where('isPublished', isEqualTo: true)
-                .orderBy('stats.views', descending: true)
-                .limit(90)
-                .get(),
+        final [resultsRaw, poolDocsRaw] = await Future.wait<dynamic>([
+          Future.wait([
+            titleQuery.get(),
+            if (isInitial && slugQuery.isNotEmpty)
+              collectionRef
+                  .where('isPublished', isEqualTo: true)
+                  .where('normalizedTags', arrayContains: slugQuery)
+                  .limit(25)
+                  .get()
+                  .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            if (isInitial && slugQuery.isNotEmpty)
+              collectionRef
+                  .where('isPublished', isEqualTo: true)
+                  .where('searchKeywords', arrayContains: slugQuery)
+                  .limit(25)
+                  .get()
+                  .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            if (isInitial)
+              collectionRef
+                  .where('isPublished', isEqualTo: true)
+                  .where('tags', arrayContains: cleanQuery)
+                  .limit(15)
+                  .get(),
+          ]),
+          if (isInitial) _getSharedDiscoveryPool() else Future.value(const <DocumentSnapshot>[]),
         ]);
+        final results = resultsRaw as List<QuerySnapshot>;
+        final poolDocs = poolDocsRaw as List<DocumentSnapshot>;
         final titleSnap = results[0];
         final Map<String, DocumentSnapshot> uniqueDocs = {};
         for (var doc in titleSnap.docs) {
@@ -848,13 +857,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             }
           }
         }
+        for (final doc in poolDocs) {
+          final d = doc.data() as Map<String, dynamic>;
+          if (d['isPublished'] != true) continue;
+          if (DiscoveryMatcher.queryMatchScore(d, foldedQuery) >= 14.0) {
+            uniqueDocs.putIfAbsent(doc.id, () => doc);
+          }
+        }
         fetchedDocs = uniqueDocs.values.toList();
         if (titleSnap.docs.isNotEmpty) _lastStoryDocument = titleSnap.docs.last;
         if (titleSnap.docs.length < _pageSize) _hasMoreStories = false;
       }
       final filteredNewDocs = fetchedDocs.where((doc) {
         final data = doc.data() as Map<String, dynamic>;
-        final matureOk = !(data['isMature'] ?? false) || _isAdult;
+        final matureOk =
+            !AgeEligibilityService.isMatureStory(data) || _isAdult;
         return matureOk && _storyMatchesFormat(data, _selectedFormat);
       }).toList();
 
@@ -1585,6 +1602,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final collectionRef = FirebaseFirestore.instance.collection('stories');
 
     try {
+      if (key == 'collection:freshly_updated') {
+        final snapshot = await collectionRef
+            .where('isPublished', isEqualTo: true)
+            .orderBy('publishedDate', descending: true)
+            .limit(30)
+            .get();
+        return snapshot.docs.where((d) {
+          final data = d.data();
+          if (data['moderationHidden'] == true) return false;
+          if (AgeEligibilityService.isMatureStory(data) && !_isAdult) {
+            return false;
+          }
+          return true;
+        }).toList();
+      }
+
       if (key == 'collection:weekly_best') {
         // Published in last 7 days + High Score
         final weekAgo = now.subtract(const Duration(days: 7));
@@ -1637,16 +1670,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             }
 
             if (featuredIds.isNotEmpty) {
-              // Safety: Firestore 'whereIn' supports max 10
               final safeIds = featuredIds.take(10).toList();
-              final snapshot = await collectionRef
-                  .where(FieldPath.documentId, whereIn: safeIds)
-                  .get();
+              final fetchedDocs = await Future.wait(
+                safeIds.map(
+                  (id) => collectionRef
+                      .doc(id)
+                      .get()
+                      .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                      .catchError((_) => null),
+                ),
+              );
 
-              // Restore order (Firestore doesn't guarantee order in whereIn)
-              final docs = snapshot.docs;
-              docs.sort((a, b) =>
-                  safeIds.indexOf(a.id).compareTo(safeIds.indexOf(b.id)));
+              final docs = <DocumentSnapshot>[];
+              for (final doc in fetchedDocs) {
+                if (doc == null || !doc.exists) continue;
+                final storyData = doc.data();
+                if (storyData == null ||
+                    storyData['isPublished'] != true ||
+                    storyData['moderationHidden'] == true) {
+                  continue;
+                }
+                docs.add(doc);
+              }
               return docs;
             }
           }

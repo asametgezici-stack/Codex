@@ -30,7 +30,9 @@ class FirestoreHelper {
     Duration refreshInterval = const Duration(minutes: 10),
     bool forceRefresh = false,
   }) async {
-    final key = query.parameters.toString();
+    // Include query.hashCode (which hashes collection/parent path + constraints) to
+    // prevent cross-collection cache collisions between e.g. stories/{A}/chapters vs stories/{B}/chapters.
+    final key = '${query.hashCode}:${query.parameters}';
 
     if (forceRefresh || _shouldForceServer) {
       return _fetchQueryWithDedup(query, key);

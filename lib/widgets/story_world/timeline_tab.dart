@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,12 +10,14 @@ class TimelineTab extends StatefulWidget {
   final String storyId;
   final bool isAuthor;
   final String searchQuery;
+  final int readerChapterProgress;
 
   const TimelineTab({
     super.key,
     required this.storyId,
     required this.isAuthor,
     required this.searchQuery,
+    this.readerChapterProgress = 0,
   });
 
   @override
@@ -23,13 +26,26 @@ class TimelineTab extends StatefulWidget {
 
 class _TimelineTabState extends State<TimelineTab> {
   final _service = StoryWorldService();
+  final Set<String> _revealedSpoilers = {};
 
   void _addOrEditEvent(BuildContext context, [DocumentSnapshot? doc]) {
     final l10n = AppLocalizations.of(context)!;
+    final isTr = Localizations.localeOf(context).languageCode == 'tr';
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleController = TextEditingController(text: doc?['title']);
-    final dateController = TextEditingController(text: doc?['date'] ?? '');
-    final descController = TextEditingController(text: doc?['description']);
+    final existing = doc?.data() as Map<String, dynamic>?;
+    final titleController =
+        TextEditingController(text: existing?['title']?.toString() ?? '');
+    final dateController =
+        TextEditingController(text: existing?['date']?.toString() ?? '');
+    final descController =
+        TextEditingController(text: existing?['description']?.toString() ?? '');
+    final existingUnlock =
+        (existing?['unlocksAtChapterIndex'] as num?)?.toInt();
+    final unlockChCtrl = TextEditingController(
+      text: (existingUnlock != null && existingUnlock > 0)
+          ? existingUnlock.toString()
+          : '',
+    );
 
     showModalBottomSheet(
       context: context,
@@ -48,59 +64,95 @@ class _TimelineTabState extends State<TimelineTab> {
           right: 20,
           top: 20,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              doc == null ? l10n.addEvent : l10n.editEvent,
-              style: GoogleFonts.merriweather(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: isDark ? Colors.white : Colors.black87,
+              const SizedBox(height: 20),
+              Text(
+                doc == null ? l10n.addEvent : l10n.editEvent,
+                style: GoogleFonts.merriweather(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            _buildField(titleController, l10n.eventHint, isDark),
-            const SizedBox(height: 12),
-            _buildField(dateController, l10n.timelineDateLabel, isDark),
-            const SizedBox(height: 12),
-            _buildField(descController, l10n.descriptionLabel, isDark,
-                maxLines: 3),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  await _service.saveTimelineEvent(widget.storyId, doc?.id, {
-                    'title': titleController.text,
-                    'date': dateController.text,
-                    'description': descController.text,
-                  });
-                  if (mounted) Navigator.pop(ctx);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amber.shade700,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+              const SizedBox(height: 20),
+              _buildField(titleController, l10n.eventHint, isDark),
+              const SizedBox(height: 12),
+              _buildField(dateController, l10n.timelineDateLabel, isDark),
+              const SizedBox(height: 12),
+              _buildField(descController, l10n.descriptionLabel, isDark,
+                  maxLines: 3),
+              const SizedBox(height: 12),
+              TextField(
+                controller: unlockChCtrl,
+                keyboardType: TextInputType.number,
+                style: GoogleFonts.outfit(
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+                decoration: InputDecoration(
+                  labelText: isTr
+                      ? 'Spoiler Kalkanı: Açılacağı Bölüm # (Opsiyonel)'
+                      : 'Spoiler Shield: Unlocks at Chapter # (Optional)',
+                  labelStyle: GoogleFonts.outfit(
+                    color: isDark ? Colors.white38 : Colors.black38,
+                  ),
+                  filled: true,
+                  fillColor: isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.03),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
                   ),
                 ),
-                child: Text(l10n.save,
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
               ),
-            ),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    if (titleController.text.trim().isEmpty) return;
+                    final parsedUnlock =
+                        int.tryParse(unlockChCtrl.text.trim());
+                    final payload = <String, dynamic>{
+                      'title': titleController.text.trim(),
+                      'date': dateController.text.trim(),
+                      'description': descController.text.trim(),
+                    };
+                    if (parsedUnlock != null && parsedUnlock > 0) {
+                      payload['unlocksAtChapterIndex'] = parsedUnlock;
+                    } else if (doc != null) {
+                      payload['unlocksAtChapterIndex'] = FieldValue.delete();
+                    }
+                    await _service.saveTimelineEvent(
+                        widget.storyId, doc?.id, payload);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber.shade700,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: Text(l10n.save,
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     ).whenComplete(() {
@@ -108,6 +160,7 @@ class _TimelineTabState extends State<TimelineTab> {
         titleController.dispose();
         dateController.dispose();
         descController.dispose();
+        unlockChCtrl.dispose();
       });
     });
   }
@@ -174,6 +227,11 @@ class _TimelineTabState extends State<TimelineTab> {
                 itemBuilder: (context, index) {
                   final doc = docs[index];
                   final data = doc.data() as Map<String, dynamic>;
+                  final unlocksAt =
+                      (data['unlocksAtChapterIndex'] as num?)?.toInt() ?? 0;
+                  final isSpoilerLocked = unlocksAt > 0 &&
+                      unlocksAt > widget.readerChapterProgress &&
+                      !_revealedSpoilers.contains(doc.id);
                   return _PremiumTimelineNode(
                     title: data['title'] ?? '',
                     date: data['date'] ?? '',
@@ -182,6 +240,10 @@ class _TimelineTabState extends State<TimelineTab> {
                     isLast: index == docs.length - 1,
                     index: index,
                     isDark: isDark,
+                    unlocksAtChapterIndex: unlocksAt,
+                    isSpoilerLocked: isSpoilerLocked,
+                    onRevealSpoiler: () =>
+                        setState(() => _revealedSpoilers.add(doc.id)),
                     onTap: () => _showChronicleDetailSheet(context, data, index, isDark, l10n),
                   );
                 },
@@ -432,6 +494,9 @@ class _PremiumTimelineNode extends StatelessWidget {
   final bool isLast;
   final int index;
   final bool isDark;
+  final int unlocksAtChapterIndex;
+  final bool isSpoilerLocked;
+  final VoidCallback? onRevealSpoiler;
   final VoidCallback onTap;
 
   const _PremiumTimelineNode({
@@ -442,6 +507,9 @@ class _PremiumTimelineNode extends StatelessWidget {
     required this.isLast,
     required this.index,
     required this.isDark,
+    this.unlocksAtChapterIndex = 0,
+    this.isSpoilerLocked = false,
+    this.onRevealSpoiler,
     required this.onTap,
   });
 
@@ -481,56 +549,149 @@ class _PremiumTimelineNode extends StatelessWidget {
   }
 
   Widget _buildCardSection(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF1A192A).withValues(alpha: 0.88)
-              : Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.amber.withValues(alpha: 0.25),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.amber.withValues(alpha: isDark ? 0.04 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+    final isTr = Localizations.localeOf(context).languageCode == 'tr';
+    final cardBody = Container(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF1A192A).withValues(alpha: 0.88)
+            : Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.amber.withValues(alpha: 0.25),
+          width: 1.2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.merriweather(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: isDark ? Colors.white : Colors.black87,
-                    ),
-                  ),
-                  if (description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                      ),
-                    ),
-                  ],
-                ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.amber.withValues(alpha: isDark ? 0.04 : 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.merriweather(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                fontSize: 10,
+                color: isDark ? Colors.white54 : Colors.black54,
               ),
             ),
+          ],
+        ],
+      ),
+    );
+
+    if (isSpoilerLocked) {
+      return GestureDetector(
+        onTap: onRevealSpoiler,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1A192A)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.merriweather(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            description.isNotEmpty ? description : '...',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.amber.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.visibility_off_rounded,
+                            color: Color(0xFFFBBF24), size: 18),
+                        const SizedBox(height: 3),
+                        Text(
+                          isTr
+                              ? 'Spoiler (Böl. $unlocksAtChapterIndex)'
+                              : 'Spoiler (Ch. $unlocksAtChapterIndex)',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.outfit(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          isTr ? 'Görmek için dokun' : 'Tap to reveal',
+                          style: GoogleFonts.outfit(
+                            fontSize: 9,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: cardBody,
     );
   }
 
@@ -716,13 +877,48 @@ class _PremiumTimelineCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          data['title'] ?? '',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                data['title'] ?? '',
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                            ),
+                            if (((data['unlocksAtChapterIndex'] as num?)
+                                        ?.toInt() ??
+                                    0) >
+                                0) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: Colors.amber.withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: Text(
+                                  Localizations.localeOf(context)
+                                              .languageCode ==
+                                          'tr'
+                                      ? 'Böl. ${(data['unlocksAtChapterIndex'] as num).toInt()}+'
+                                      : 'Ch. ${(data['unlocksAtChapterIndex'] as num).toInt()}+',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.amber.shade700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         if (data['date'] != null && (data['date'] as String).isNotEmpty)
                           Text(

@@ -2277,7 +2277,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Na stránce podrobností příběhu';
 
   @override
-  String get birKanalSecin => 'Vyberte kanál';
+  String get birKanalSecin => 'Vyberte čtenářský klub';
 
   @override
   String get birKullanici => 'uživatel';
@@ -2985,46 +2985,47 @@ class AppLocalizationsCs extends AppLocalizations {
   String get changeProfilePhoto => 'Změnit profilovou fotku';
 
   @override
-  String get channelCreated => 'Kanál byl úspěšně vytvořen';
+  String get channelCreated => 'Čtenářský klub byl úspěšně vytvořen';
 
   @override
-  String get channelDeleted => 'Kanál byl smazán';
+  String get channelDeleted => 'Čtenářský klub byl smazán';
 
   @override
   String get channelDesc => 'Popis';
 
   @override
-  String get channelDescription => 'Popis kanálu';
+  String get channelDescription => 'Popis klubu';
 
   @override
-  String get channelId => 'ID kanálu';
+  String get channelId => 'ID čtenářského klubu';
 
   @override
-  String get channelIdCopiedToClipboard => 'ID kanálu zkopírováno do schránky';
+  String get channelIdCopiedToClipboard =>
+      'ID čtenářského klubu zkopírováno do schránky';
 
   @override
   String get channelMembers => 'členové';
 
   @override
-  String get channelName => 'Název kanálu';
+  String get channelName => 'Název klubu';
 
   @override
   String get channelNameHint => 'Příklad: Knižní klub';
 
   @override
-  String get channelNameOnProfile => 'Název kanálu v profilu';
+  String get channelNameOnProfile => 'Název čtenářského klubu na profilu';
 
   @override
-  String get channelOwner => 'VLASTNÍK KANÁLU';
+  String get channelOwner => 'ZAKLADATEL KLUBU';
 
   @override
-  String get channelTitle => 'Kanál Channel';
+  String get channelTitle => 'Knižní klub';
 
   @override
-  String get channelType => 'Typ kanálu';
+  String get channelType => 'Typ čtenářského klubu';
 
   @override
-  String get channels => 'Kanály';
+  String get channels => 'Knižní kluby';
 
   @override
   String get chapter => 'kapitola';
@@ -3525,7 +3526,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nObjevil jsem tohoto skvělého Codyho v aplikaci Codex! ✨\nStáhnout nyní: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nObjevil jsem tohoto skvělého Codyho v aplikaci Codex! ✨\nStáhnout nyní: https://codexstories.com';
   }
 
   @override
@@ -4042,10 +4043,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get createButton => 'Vytvořit';
 
   @override
-  String get createChannel => 'Vytvořit kanál';
+  String get createChannel => 'Vytvořit knižní klub';
 
   @override
-  String get createChannelTitle => 'Vytvořit kanál';
+  String get createChannelTitle => 'Vytvořit knižní klub';
 
   @override
   String get createCody => 'Vytvořte Codyho';
@@ -4084,7 +4085,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get createTestData => 'VYTVOŘIT TESTOVACÍ DATA (50 UŽIVATELŮ)';
 
   @override
-  String get createTextChannel => 'Vytvořit textový kanál';
+  String get createTextChannel => 'Vytvořit textovou místnost';
 
   @override
   String get createdBoards => 'Vytvořené nástěnky';
@@ -4295,14 +4296,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Všechna oznámení budou smazána. jsi si jistý?';
 
   @override
-  String get deleteChannel => 'Smazat kanál';
+  String get deleteChannel => 'Smazat knižní klub';
 
   @override
-  String get deleteChannel1 => 'Smazat kanál?';
+  String get deleteChannel1 => 'Smazat čtenářský klub?';
 
   @override
   String get deleteChannelConfirm =>
-      'Opravdu chcete tento kanál smazat? Nelze vrátit zpět.';
+      'Opravdu chcete smazat tento čtenářský klub? Tuto akci nelze vrátit zpět.';
 
   @override
   String get deleteChapter => 'Smazat kapitolu';
@@ -4822,10 +4823,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get editAudioChapter => 'Upravit kapitolu';
 
   @override
-  String get editChannel => 'Upravit kanál';
+  String get editChannel => 'Upravit knižní klub';
 
   @override
-  String get editChannel1 => 'Upravit kanál';
+  String get editChannel1 => 'Upravit knižní klub';
 
   @override
   String get editChapter => 'Upravit kapitolu';
@@ -6539,7 +6540,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Můžete mít osobní rozhovor s ostatními uživateli pomocí funkce in-app messaging, můžete se také připojit k komunitním kanálům pro skupinové konverzace organizované kolem konkrétních témat.';
+      'S ostatními uživateli si můžete psát jeden na jednoho pomocí zpráv v aplikaci. Můžete se také připojit ke čtenářským klubům pro skupinové rozhovory o konkrétních příbězích a tématech.';
 
   @override
   String get helpFaq21Q => 'Jak funguje chat/poselství?';
@@ -7363,7 +7364,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get join => 'Připojte se';
 
   @override
-  String get joinChannel => 'Připojte se ke kanálu';
+  String get joinChannel => 'Připojit se ke klubu';
 
   @override
   String get joinRoom => 'Připojte se k místnosti';
@@ -7414,17 +7415,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get kalpCarpintisi => 'Bušení srdce';
 
   @override
-  String get kanalBulunamadi => 'Kanál nenalezen.';
+  String get kanalBulunamadi => 'Čtenářský klub nebyl nalezen.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Na kanál dosud nebyly odeslány žádné zprávy.';
+      'Do tohoto čtenářského klubu zatím nebyly odeslány žádné zprávy.';
 
   @override
-  String get kanallar => 'Kanály';
+  String get kanallar => 'Čtenářské kluby';
 
   @override
-  String get kanallardaAra => 'Hledat v kanálech...';
+  String get kanallardaAra => 'Hledat ve čtenářských klubech...';
 
   @override
   String get kapagiDegistir => 'Vyměňte kryt';
@@ -7531,7 +7532,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGORIE *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategorie a kanály';
+  String get kategorilerVeKanallar => 'Kategorie a místnosti';
 
   @override
   String get kategorisiz => 'Bez kategorie';
@@ -7842,13 +7843,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Nejlepší autoři, populární díla a nejaktivnější čtenáři na Codexu';
 
   @override
-  String get leaveChannel => 'Opustit kanál';
+  String get leaveChannel => 'Opustit čtenářský klub';
 
   @override
-  String get leaveChannel1 => 'Opustit kanál?';
+  String get leaveChannel1 => 'Opustit čtenářský klub?';
 
   @override
-  String get leaveChannelConfirm => 'Opravdu chcete opustit tento kanál?';
+  String get leaveChannelConfirm =>
+      'Opravdu chcete opustit tento čtenářský klub?';
 
   @override
   String get legalAndDisclaimer => 'Právní a odmítnutí odpovědnosti';
@@ -8119,7 +8121,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get locked => 'ZAMKNUTO';
 
   @override
-  String get lockedChannel => 'Uzamčený kanál (šifrovaný)';
+  String get lockedChannel => 'Uzamčená místnost (Chráněná heslem)';
 
   @override
   String get lockedChapter => 'Uzamčená kapitola';
@@ -8931,7 +8933,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noBookmarks => 'Zatím žádné záložky.';
 
   @override
-  String get noChannels => 'Zatím žádné kanály. Vytvořte si jeden!';
+  String get noChannels => 'Zatím žádné knižní kluby.';
 
   @override
   String get noChapters => 'Zatím žádné kapitoly.';
@@ -9473,7 +9475,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onlineStatus => 'On-line';
 
   @override
-  String get onlyAdminsCanPost => 'Přispívat mohou pouze administrátoři.';
+  String get onlyAdminsCanPost =>
+      'V této místnosti mohou přispívat pouze správci klubu.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9897,7 +9900,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pleaseRecordAudio => 'Nahrajte prosím zvuk';
 
   @override
-  String get pleaseSelectAChannel => 'Vyberte prosím obrázek kanálu';
+  String get pleaseSelectAChannel => 'Vyberte prosím obrázek čtenářského klubu';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10304,7 +10307,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Název kanálu v profilu';
+  String get profildekiKanalAdi => 'Název čtenářského klubu na profilu';
 
   @override
   String get profile => 'Profil';
@@ -11317,7 +11320,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get searchByUsername => 'Hledat podle uživatelského jména...';
 
   @override
-  String get searchChannels => 'Hledat kanály';
+  String get searchChannels => 'Hledat knižní kluby...';
 
   @override
   String get searchChapterHint => 'Hledejte název kapitoly nebo číslo...';
@@ -11703,7 +11706,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get shareAtTime => 'Sdílejte v čase';
 
   @override
-  String get shareChannel => 'Sdílet kanál';
+  String get shareChannel => 'Sdílet čtenářský klub';
 
   @override
   String get shareImage => 'Sdílet obrázek';
@@ -11753,7 +11756,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Sdílet na kanálu';
+  String get shareToChannel => 'Sdílet do čtenářského klubu';
 
   @override
   String get shareVideo => 'Sdílejte video';
@@ -12974,10 +12977,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get termsOfUseTitle => 'Podmínky použití';
 
   @override
-  String get textChannel => 'Textový kanál';
+  String get textChannel => 'Textová místnost';
 
   @override
-  String get textChannels => 'TEXTOVÉ KANÁLY';
+  String get textChannels => 'TEXTOVÉ MÍSTNOSTI';
 
   @override
   String get theme => 'téma';
@@ -13910,7 +13913,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Můžete chatovat jeden na jednoho s ostatními uživateli prostřednictvím zpráv v aplikaci. Můžete se také zúčastnit skupinových chatů tím, že se připojíte ke komunitním kanálům. Kanály jsou uspořádány podle konkrétních témat.';
+      'S ostatními uživateli můžete chatovat jeden na jednoho přes zprávy v aplikaci. Můžete se také zapojit do skupinových chatů připojením ke čtenářským klubům zaměřeným na příběhy a témata.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14175,7 +14178,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Buďte v kontaktu prostřednictvím knihových klubů, diskusních článků, komunikačních kanálů a týdenních leaderboardů.';
+      'Zůstaňte v kontaktu prostřednictvím čtenářských klubů, diskusních vláken, zpráv a týdenních žebříčků.';
 
   @override
   String get webAboutCard4Title => 'Live community';
@@ -14904,10 +14907,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webChangePasswordDesc => 'Bezpečně aktualizujte heslo svého účtu';
 
   @override
-  String get webChannelDefault => 'Kanál Channel';
+  String get webChannelDefault => 'Čtenářský klub';
 
   @override
-  String get webChannelImageSelected => 'Obraz vybraný Channel';
+  String get webChannelImageSelected => 'Obrázek čtenářského klubu vybrán';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15065,7 +15068,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webCommentsUpper => 'COMMENTS';
 
   @override
-  String get webCommunityChannelsFeature => 'Kanály Společenství';
+  String get webCommunityChannelsFeature => 'Čtenářské kluby';
 
   @override
   String get webCommunityUpper => 'KOMUNITA';
@@ -15884,7 +15887,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Přihlaste se k chatování s čtenáři a spisovatelé a připojte se k kanálům.';
+      'Přihlaste se, abyste mohli chatovat se čtenáři i autory a připojit se ke čtenářským klubům.';
 
   @override
   String get webMicPermissionDenied => 'Smlouva pro mikrofon byla zamítnuta.';
@@ -16408,7 +16411,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Nenávidí, obtěžování, hrozby a neoprávněné sdílení osobních údajů jsou v diskusi, komentářích a komunikačních kanálech přísně zakázány.';
+      'Nenávistné projevy, obtěžování, výhrůžky a neoprávněné sdílení osobních údajů jsou v diskusích, komentářích i čtenářských klubech přísně zakázány.';
 
   @override
   String get webRule1Title => '1. respektovná komunikace a bezpečnost';
@@ -16474,7 +16477,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Zleva vyberte seznam chatů nebo kanálů.';
+      'Vyberte chat nebo čtenářský klub ze seznamu.';
 
   @override
   String get webSelectCover => 'Vyberte si obálku';
@@ -16995,7 +16998,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Upload channel image';
+  String get webUploadChannelImage => 'Nahrát obrázek čtenářského klubu';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17351,10 +17354,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Psaní kalendáře';
+  String get webWritingCalendar => 'Kalendář psaní';
 
   @override
-  String get webWritingStreak => 'Psaní řady';
+  String get webWritingStreak => 'Série psaní';
 
   @override
   String get webWritingStyleFieldLabel => 'Psaní stylu';
@@ -17583,7 +17586,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wrappedWriterSoul => 'Spisovatelova duše';
 
   @override
-  String get wrappedWriterSoulDesc => 'slova napsaná';
+  String get wrappedWriterSoulDesc => 'napsaných slov';
 
   @override
   String wrappedYourYear(int year) {
@@ -18120,7 +18123,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Již máte kanál. Můžete vytvořit pouze jeden kanál.';
+      'Už máte vlastní čtenářský klub. Můžete vytvořit pouze jeden bezplatný klub.';
 
   @override
   String get zirveOdakClimax => 'ZAMĚŘENÍ NA SUMMIT (CLIMAX)';
@@ -18372,7 +18375,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get webManageInApp => 'Manage plan';
 
   @override
-  String get webMessages => 'Zprávy a kanály';
+  String get webMessages => 'Zprávy a čtenářské kluby';
 
   @override
   String get webMoodLabel => 'Čtení nálady';
@@ -19719,7 +19722,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noDescriptionProvided => 'Popis nebyl zadán.';
 
   @override
-  String get unnamedChannel => 'Nepojmenovaný kanál';
+  String get unnamedChannel => 'Nepojmenovaný čtenářský klub';
 
   @override
   String get noDescriptionShort => 'Bez popisu';
@@ -20178,4 +20181,2452 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Nepovinné';
+
+  @override
+  String get ageDeclarationTitle => 'Potvrďte svůj věk';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Vyberte pouze jedno prohlášení, které se vás týká. Pro pokračování musíte jedno vybrat.';
+
+  @override
+  String get ageDeclaration13Plus => 'Potvrzuji, že mi je alespoň 13 let.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Aplikaci můžete používat, ale příběhy označené 18+ zůstanou zamčené.';
+
+  @override
+  String get ageDeclaration18Plus => 'Potvrzuji, že mi je alespoň 18 let.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Tím odemknete příběhy označené 18+. Vyberte tuto možnost, pouze pokud je to pravda.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Tento příběh může obsahovat jazyk pro dospělé a vyžadovat označení 18+. Před zveřejněním jej označte 18+ nebo text upravte.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Skrýt tento nahlášený obsah před čtenáři? Nahlášení kapitoly skryje celý příběh. Později jej můžete obnovit.';
+
+  @override
+  String get adminModerationRestore => 'Obnovit obsah';
+
+  @override
+  String get minorFollowListPrivateTitle =>
+      'Postupujte podle chráněného seznamu';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Z důvodu bezpečnosti uživatelů ve věku 13–17 let jsou seznamy sledujících a následující seznamy soukromé a viditelné pouze vlastníkovi účtu.';
+
+  @override
+  String get updatesAndNews => 'Aktualizace a novinky';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platform changelog, verze a oficiální oznámení';
+
+  @override
+  String get updatesFilterAll => 'všechny';
+
+  @override
+  String get updatesCategoryUpdate => 'Aktualizovat';
+
+  @override
+  String get updatesCategoryFeature => 'Nová funkce';
+
+  @override
+  String get updatesCategoryNews => 'Novinky';
+
+  @override
+  String get updatesCategoryMaintenance => 'Všimněte si';
+
+  @override
+  String get updatesEmptyTitle => 'Všichni jste zachyceni';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Zde se objeví nové aktualizace platformy, funkce a oficiální oznámení.';
+
+  @override
+  String get updatesNewBadge => 'NOVÉ';
+
+  @override
+  String get updatesPinnedBadge => 'PŘIPNUTO';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Automaticky přeloženo pro váš jazyk';
+
+  @override
+  String get updatesMarkAllRead => 'Označte vše jako přečtené';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Odeslat oznámení push všem uživatelům';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Poskytuje lokalizované oznámení push ve všech 60 jazycích';
+
+  @override
+  String get updatesPublishButton => 'Publikování a překlad (60 jazyků)';
+
+  @override
+  String get updatesTranslatingProgress => 'Překlad do 60 jazyků...';
+
+  @override
+  String get updatesAdminTabFeed => 'Novinky a aktualizace';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up bannery';
+
+  @override
+  String get updatesVersionTagHint => 'Značka verze (volitelné, např. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Připnout nahoru';
+
+  @override
+  String get updatesPushSentLabel => 'Push odeslán';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Přímé zasílání zpráv je omezeno pravidly bezpečnosti dětí nebo nastavením soukromí uživatelů.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Ochrana osobních údajů a bezpečnost';
+
+  @override
+  String get dmPolicyTitle => 'Kdo vám může posílat přímé zprávy?';
+
+  @override
+  String get dmPolicyEveryone => 'Všichni';
+
+  @override
+  String get dmPolicyFollowing => 'Lidé, které sleduji';
+
+  @override
+  String get dmPolicyNone => 'Nikdo';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Skrýt mé sledující a seznamy sledujících';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Své seznamy sledování můžete zobrazit pouze vy (vždy povoleno pro věk 13–17 let).';
+
+  @override
+  String get mutedTagsTitle => 'Ztlumené značky';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Skryjte příběhy obsahující tyto značky z vašich zdrojů objevů.';
+
+  @override
+  String get mutedTagsInputHint => 'Přidat štítek (např. horor, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Archiv moderování';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTOKARANTÉNA';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Skrýt a archivovat';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Obnovit z karantény';
+
+  @override
+  String get adminContentHiddenArchived => 'Obsah skrytý a archivovaný.';
+
+  @override
+  String get adminContentRestored => 'Obsah obnoven z karantény.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Přestavte žebříčky';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Žebříčky byly čistě obnoveny.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Přímé upozornění uživatele a oprava profilu';
+
+  @override
+  String get adminRepairProfilesBtn => 'Opravte chybějící profily';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn => 'Vymazat neplatná doporučená ID';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Doporučené čištění dokončeno';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Zobrazit sekci Tipy redaktora na domovské stránce';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Import ze seznamů četby uživatelů';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Verze aplikace, odkazy na obchod a branding';
+
+  @override
+  String get adminEconomySettingsTitle => 'Ekonomická nastavení';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Nastavení výchozích balíčků';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrujte placené kapitoly';
+
+  @override
+  String get accountSuspendedTitle => 'Účet pozastaven';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Váš účet byl pozastaven z důvodu porušení pokynů komunity Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Command Center';
+
+  @override
+  String get adminCmdStories => 'Příběhy';
+
+  @override
+  String get adminCmdCommunity => 'Společenství';
+
+  @override
+  String get adminCmdRegistries => 'Uživatelská jména a štítky';
+
+  @override
+  String get adminCmdLedger => 'Kniha mincí';
+
+  @override
+  String get adminCmdAuditLogs => 'Protokoly auditu';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Uživatelské sankce a věková bezpečnost';
+
+  @override
+  String get adminDeletedUsersTab => 'Smazaní uživatelé';
+
+  @override
+  String get adminManageUserBtn => 'Spravovat';
+
+  @override
+  String get webAdminUserSuspendedMsg => 'Účet pozastaven a ověření zrušeno.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Pozastavení zrušeno a ověření obnoveno.';
+
+  @override
+  String get storePackDesc50 =>
+      'Odemkněte své první placené kapitoly a podpořte oblíbené autory.';
+
+  @override
+  String get storePackDesc100 =>
+      'Čtěte plynule probíhající seriály s 5% úsporou na minci.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideální pro předplatné celých románů a spisovatelů s 10% úsporou.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Nejlepší sběratelský balíček pro vášnivé čtenáře s 15% úsporou.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Čtení bez reklam, +45 měsíčních bonusových mincí a exkluzivní výhody PRO.';
+
+  @override
+  String get storePerMonth => '/ měsíc';
+
+  @override
+  String get chatV2PrimaryTab => 'Hlavní';
+
+  @override
+  String get chatV2RequestsTab => 'Žádosti';
+
+  @override
+  String get chatV2UnreadFilter => 'Nepřečtené';
+
+  @override
+  String get chatV2ArchivedFilter => 'Archivované';
+
+  @override
+  String get chatV2SearchChatsHint => 'Hledat chaty nebo lidi...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Hledat v konverzaci...';
+
+  @override
+  String get chatV2Online => 'Právě online';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Naposledy viděn $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Připnout chat';
+
+  @override
+  String get chatV2UnpinChat => 'Odepnout chat';
+
+  @override
+  String get chatV2MuteChat => 'Ztlumit';
+
+  @override
+  String get chatV2UnmuteChat => 'Zrušit ztlumení';
+
+  @override
+  String get chatV2ArchiveChat => 'Archivovat';
+
+  @override
+  String get chatV2UnarchiveChat => 'Zrušit archivaci';
+
+  @override
+  String get chatV2MarkRead => 'Označit jako přečtené';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Žádost o zprávu';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Přijměte, pokud chcete tento chat přesunout do sekce Hlavní a sdílet potvrzení o přečtení.';
+
+  @override
+  String get chatV2AcceptRequest => 'Přijmout';
+
+  @override
+  String get chatV2DeclineRequest => 'Odmítnout';
+
+  @override
+  String get chatV2DeleteForMe => 'Smazat pro mě';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Smazat pro všechny';
+
+  @override
+  String get chatV2ShareStory => 'Sdílet příběh';
+
+  @override
+  String get chatV2ShareQuote => 'Sdílet citát';
+
+  @override
+  String get chatV2PickStoryTitle => 'Vyberte příběh ke sdílení';
+
+  @override
+  String get chatV2QuoteHint => 'Napište oblíbený řádek nebo citát...';
+
+  @override
+  String get chatV2CaptionHint => 'Přidejte popisek...';
+
+  @override
+  String get chatV2RecordingVoice => 'Nahrávání...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Pro hlasové zprávy je vyžadováno oprávnění k mikrofonu.';
+
+  @override
+  String get chatV2ChatInfo => 'Informace o chatu';
+
+  @override
+  String get chatV2SharedMedia => 'Sdílená média a příběhy';
+
+  @override
+  String get chatV2NoSharedMedia => 'Zatím žádná sdílená média.';
+
+  @override
+  String get chatV2Copied => 'Zkopírováno do schránky';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count nových';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Přímé zprávy jsou nedostupné z důvodu nastavení bezpečnosti nebo soukromí účtu.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Z bezpečnostních důvodů není povoleno sdílet telefonní čísla ani externí odkazy na chat.';
+
+  @override
+  String get chatV2LoadOlder => 'Načíst starší zprávy';
+
+  @override
+  String get audioV2StudioTitle => 'Audio studio';
+
+  @override
+  String get audioV2StepRecord => 'Nahrát';
+
+  @override
+  String get audioV2StepMaster => 'Studiový mix';
+
+  @override
+  String get audioV2StepPublish => 'Publikovat';
+
+  @override
+  String get audioV2ImportAudio => 'Importovat zvuk';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — upravte a zmasterujte před publikováním';
+
+  @override
+  String get audioV2PresetsTitle => 'Studiové předvolby jedním klepnutím';
+
+  @override
+  String get audioV2PresetOriginal => 'Originál';
+
+  @override
+  String get audioV2PresetBroadcast => 'Vysílání Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Hřejivá audiokniha';
+
+  @override
+  String get audioV2PresetDeepClean => 'Hloubkové čištění';
+
+  @override
+  String get audioV2PresetCinematic => 'Filmový';
+
+  @override
+  String get audioV2CompareOriginal => 'Originál';
+
+  @override
+  String get audioV2CompareMastered => 'Masterováno';
+
+  @override
+  String get audioV2NoiseLevel => 'Odstranění šumu na pozadí';
+
+  @override
+  String get audioV2NoiseOff => 'Vypnuto';
+
+  @override
+  String get audioV2NoiseLight => 'Lehké';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Max';
+
+  @override
+  String get audioV2LoudnessNorm => 'Automatická hlasitost (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Vyrovnání hlasitosti pro vysílání a omezovač přebuzení';
+
+  @override
+  String get audioV2TrimSection => 'Oříznout začátek a konec';
+
+  @override
+  String get audioV2TrimStart => 'Začátek';
+
+  @override
+  String get audioV2TrimEnd => 'Konec';
+
+  @override
+  String get audioV2ClipWarning => 'PŘEBUZENÍ';
+
+  @override
+  String get audioV2InputLevel => 'Vstupní úroveň';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Studiový mastering použit';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Zpracování zvuku se nezdařilo: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Čtení s poslechem';
+
+  @override
+  String get audioV2SleepTimer => 'Časovač spánku';
+
+  @override
+  String get audioV2NarratorSelect => 'Vypravěč';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Audio studio';
+
+  @override
+  String get audioV2ResetEffects => 'Obnovit';
+
+  @override
+  String get audioV2RenderPreview => 'Zpracovat a přehrát';
+
+  @override
+  String get commentV2Title => 'Komentáře';
+
+  @override
+  String get commentV2FilterAll => 'Vše';
+
+  @override
+  String get commentV2FilterQuoted => 'Citované';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Odstavec $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Vyberte text v kapitole k citování nebo se podělte o svůj názor...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Napsat komentář...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Odpovědět uživateli $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Odpověď uživateli $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Vybraná pasáž';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Komentovat';
+
+  @override
+  String get commentV2ActionLike => 'To se mi líbí';
+
+  @override
+  String get commentV2ActionReply => 'Odpovědět';
+
+  @override
+  String get commentV2ActionReport => 'Nahlásit';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Zobrazit odpovědi ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Skrýt odpovědi';
+
+  @override
+  String get commentV2LoadMore => 'Načíst starší komentáře';
+
+  @override
+  String get commentV2AuthorBadge => 'Autor';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Počkejte prosím chvíli před dalším příspěvkem.';
+
+  @override
+  String get commentV2ReportTitle => 'Nahlásit komentář';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam nebo reklama';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Obtěžování nebo nenávistné projevy';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Neoznačený spoiler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Nevhodný obsah';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Děkujeme. Komentář byl nahlášen ke kontrole.';
+
+  @override
+  String get clubV2TabTitle => 'Knižní klub';
+
+  @override
+  String get clubV2MyClubs => 'Připojené';
+
+  @override
+  String get clubV2Discover => 'Objevovat';
+
+  @override
+  String get clubV2CatAll => 'Vše';
+
+  @override
+  String get clubV2CatGeneral => 'Obecné';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasy';
+
+  @override
+  String get clubV2CatRomance => 'Romantika';
+
+  @override
+  String get clubV2CatSciFi => 'Sci-fi';
+
+  @override
+  String get clubV2CatMystery => 'Mysteriózní';
+
+  @override
+  String get clubV2CatWriters => 'Spisovatelé';
+
+  @override
+  String get clubV2CategoryLabel => 'Kategorie klubu';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Pro „$query“ nebyly nalezeny žádné knižní kluby.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Připojeno';
+
+  @override
+  String get clubV2LoadMore => 'Načíst další kluby';
+
+  @override
+  String get clubV2CurrentBook => 'Právě se čte';
+
+  @override
+  String get clubV2SetBook => 'Připnout knihu klubu';
+
+  @override
+  String get clubV2ClearBook => 'Odebrat knihu';
+
+  @override
+  String get clubV2BookPlaceholder => 'Hledat název příběhu...';
+
+  @override
+  String get clubV2RoomsTitle => 'Místnosti';
+
+  @override
+  String get clubV2CreateRoom => 'Nová místnost';
+
+  @override
+  String get clubV2RoomGeneral => 'obecné';
+
+  @override
+  String get clubV2FloodCooldown => 'Počkejte prosím 2 sekundy mezi zprávami.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Pro vaše bezpečí jsou v klubovém chatu blokovány externí odkazy a telefonní čísla.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Načíst starší zprávy';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Z mikrofonu nebyl zachycen žádný zvuk (tichá nahrávka). Zkontrolujte prosím systémový mikrofon nebo vyberte jiný mikrofon v Audio studiu.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Z tohoto mikrofonu nebyl detekován žádný zvuk. Zkuste výše přepnout na jiný mikrofon nebo zkontrolujte systémové nastavení mikrofonu.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Scény';
+
+  @override
+  String get interactiveV2MapTab => 'Mapa toku';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Testovací hraní';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Vytvořte svůj interaktivní příběh';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Pište scény, přidejte až 4 volby pro čtenáře a propojte každou volbu s další scénou nebo koncem.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Rychlý start se 3 scénami';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Vytvoří připravenou úvodní scénu se 2 volbami a 2 konci, které můžete ihned upravit.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Napsat první scénu';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Nová scéna';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Připraveno ke zveřejnění';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count nepropojená volba/volby';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Přidejte alespoň 1 závěrečnou scénu';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Role scény';
+
+  @override
+  String get interactiveV2RoleStart => 'Začátek';
+
+  @override
+  String get interactiveV2RoleScene => 'Scéna';
+
+  @override
+  String get interactiveV2RoleEnding => 'Konec';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Typ konce';
+
+  @override
+  String get interactiveV2EndingGood => 'Dobrý konec';
+
+  @override
+  String get interactiveV2EndingBad => 'Temný konec';
+
+  @override
+  String get interactiveV2EndingSecret => 'Tajný konec';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klasický konec';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Vytvořit a napsat další scénu';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Propojit stávající';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Otevřít scénu';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Objeveno konců: $found/$total';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Krok $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Nepropojené scény';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Až 4 volby na scénu';
+
+  @override
+  String get settingsV2SearchHint => 'Hledat v nastavení...';
+
+  @override
+  String get settingsV2SectionAccount => 'Účet a profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Jazyk a obsah';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Vzhled a čtení';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Soukromí, bezpečnost a upozornění';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Úložiště, nápověda a právní informace';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Jazyk aplikace';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Jazyk zařízení (Automaticky)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Jazyk obsahu příběhů';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Všechny jazyky';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Chráněno pro věk 13–17 let. Obsah pro dospělé (+18) je trvale skrytý.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Předvolby oznámení';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Vyberte si, jaká upozornění chcete dostávat';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Nové kapitoly a aktualizace';
+
+  @override
+  String get settingsV2NotifComments => 'Komentáře a odpovědi';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Přímé zprávy';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Čtenářské kluby';
+
+  @override
+  String get settingsV2NotifFollowers => 'Noví sledující a lajky';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Novinky a aktualizace platformy';
+
+  @override
+  String get settingsV2NotifStreak => 'Připomenutí čtení a psaní';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Výchozí velikost písma pro čtení';
+
+  @override
+  String get settingsV2ReadingSampleText => 'Každý příběh otevírá nový vesmír.';
+
+  @override
+  String get settingsV2CacheTitle => 'Úložiště a mezipaměť';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Vymazat obrázky v mezipaměti a dočasné soubory';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Vymazat mezipaměť';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Mezipaměť byla úspěšně vymazána.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Stáhnout moje data (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Exportovat profil a předvolby jako JSON';
+
+  @override
+  String get settingsV2ExportDataDone => 'Export dat vašeho účtu je připraven.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Odeslat žádost o podporu nebo nahlásit chybu';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Předmět (např. Přehrávání zvuku, Účet)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Popište podrobně svůj problém nebo návrh...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Váš požadavek na podporu byl odeslán. Brzy se vám ozveme!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Prohledat 30 často kladených otázek...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopírovat e-mail';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Vaše heslo bylo aktualizováno.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'ČTENÁŘSKÝ STŮL';
+
+  @override
+  String get libraryV2ResumeReading => 'Pokračovat ve čtení';
+
+  @override
+  String get libraryV2ResumeAudio => 'Pokračovat v audiu';
+
+  @override
+  String get libraryV2StatSaved => 'Uloženo';
+
+  @override
+  String get libraryV2StatInProgress => 'Rozečteno';
+
+  @override
+  String get libraryV2StatCompleted => 'Dokončeno';
+
+  @override
+  String get libraryV2TabSaved => 'Uložené';
+
+  @override
+  String get libraryV2TabHistory => 'Historie';
+
+  @override
+  String get libraryV2TabLists => 'Seznamy';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Vše';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktivní';
+
+  @override
+  String get libraryV2SortRecent => 'Naposledy čtené';
+
+  @override
+  String get libraryV2SortAdded => 'Naposledy přidané';
+
+  @override
+  String get libraryV2SortTitle => 'Název A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'DNES';
+
+  @override
+  String get libraryV2GroupThisWeek => 'TENTO TÝDEN';
+
+  @override
+  String get libraryV2GroupEarlier => 'DŘÍVE';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Odebrat z historie';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Vymazat historii čtení';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Tímto vymažete historii čtení, ale uložené knihy ve vaší knihovně zůstanou zachovány.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Ve vaší knihovně nebyly nalezeny žádné odpovídající příběhy.';
+
+  @override
+  String get libraryV2ResetFilters => 'Obnovit filtry';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Stažené kapitoly';
+
+  @override
+  String get helpV2Badge => 'CENTRUM NÁPOVĚDY';
+
+  @override
+  String get helpV2Headline => 'Jak vám dnes můžeme pomoci?';
+
+  @override
+  String get helpV2SearchPlaceholder => 'Hledat návody, funkce nebo dotazy...';
+
+  @override
+  String get helpV2CatAll => 'Všechna témata';
+
+  @override
+  String get helpV2CatReading => 'Čtení a knihovna';
+
+  @override
+  String get helpV2CatWriting => 'Psaní a Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio a interaktivní';
+
+  @override
+  String get helpV2CatMonetization => 'Mince a výplaty';
+
+  @override
+  String get helpV2CatAccountSafety => 'Účet a bezpečí (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Kluby a komunita';
+
+  @override
+  String get helpV2CatTechnical => 'Technika a moderace';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Jak fungují interaktivní větvené příběhy?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Ve Studiu vyberte formát Interaktivní a vytvářejte větvené scény s volbami, živou mapou toku, náhledem Playtest a více konci (Dobrý, Temný, Tajný nebo Klasický).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Co jsou Knižní kluby a jak se připojím?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Knižní kluby umožňují čtenářům hlasovat o Knize týdne, společně probírat kapitoly a sledovat oznámení klubu v nabídce Knižní kluby.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Jak Codex chrání uživatele ve věku 13–17 let?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'U uživatelů ve věku 13–17 let je obsah pro dospělé (+18) trvale uzamčen, seznamy sledujících a sledovaných jsou přísně soukromé a přímé zprávy s účty 18+ jsou zablokovány.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Jak fungují autorská předplatná a vlastní ceny kapitol?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Oprávnění autoři mohou v Nastavení příběhu zapnout placené kapitoly se slevami za hromadné odemknutí a požádat o měsíční autorská předplatná s vlastními cenami v mincích a předběžným přístupem.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Jak nahraji nebo nahraji ze souboru audio vyprávění?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Otevřete Audio Studio přímo v editoru kapitoly pro nahrávání se studiovým potlačením šumu a živým průběhem vlny, nebo nahrajte vlastní soubor MP3/WAV/M4A.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Může jeden příběh psát více autorů společně?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ano! Pozvěte spoluautory na kartě Spoluautoři ve Studiu, aby mohli pomáhat s kapitolami, zatímco vy si ponecháte vlastnictví a kontrolu nad historií verzí.';
+
+  @override
+  String get liveSupportTitle => 'Živá podpora';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Spojte se přímo se správným týmem specialistů';
+
+  @override
+  String get liveSupportStartBtn => 'Spustit živou podporu';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Máte aktivní konverzaci se živou podporou';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Otevřít živý chat';
+
+  @override
+  String get liveSupportSelectCategory => 'Vyberte kategorii podpory';
+
+  @override
+  String get liveSupportCatAccount => 'Účet, přihlášení a zabezpečení';
+
+  @override
+  String get liveSupportCatBilling => 'Mince, předplatná a výplaty';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Hlášení, autorská práva (DMCA) a odvolání';
+
+  @override
+  String get liveSupportCatTechnical => 'Technická chyba a Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Knižní kluby, diskuze a odznaky';
+
+  @override
+  String get liveSupportCatGeneral => 'Obecný dotaz a návrh';
+
+  @override
+  String get liveSupportStatusWaiting => 'Čeká se na specialistu';
+
+  @override
+  String get liveSupportStatusInProgress => 'Operátor připojen';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Zodpovězeno — čeká na vás';
+
+  @override
+  String get liveSupportStatusClosed => 'Uzavřeno';
+
+  @override
+  String get liveSupportStatusResolved => 'Vyřešeno';
+
+  @override
+  String get liveSupportMessageHint => 'Napište zprávu podpoře...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Ukončit chat';
+
+  @override
+  String get liveSupportRatePrompt => 'Jaká byla vaše zkušenost s podporou?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Moje tikety';
+
+  @override
+  String get liveSupportFaqTab => 'Znalostní báze';
+
+  @override
+  String get liveSupportEmptyTickets => 'Zatím nemáte žádné tikety podpory.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Přehled a stav';
+
+  @override
+  String get adminV2ModLiveSupport => 'Pracoviště živé podpory';
+
+  @override
+  String get adminV2ModModeration => 'Důvěra a moderace';
+
+  @override
+  String get adminV2ModFinance => 'Finance a obchod';
+
+  @override
+  String get adminV2ModEditorial => 'Redakce a schvalování';
+
+  @override
+  String get adminV2ModCommunity => 'Komunita a kluby';
+
+  @override
+  String get adminV2ModUsers => 'Uživatelé a analytika';
+
+  @override
+  String get adminV2ModSystemRbac => 'Systém, role a audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Superadministrátor';
+
+  @override
+  String get adminV2RoleSupport => 'Specialista podpory';
+
+  @override
+  String get adminV2RoleModeration => 'Správce moderace';
+
+  @override
+  String get adminV2RoleFinance => 'Správce financí a výplat';
+
+  @override
+  String get adminV2RoleEditorial => 'Správce redakce';
+
+  @override
+  String get adminV2RoleCommunity => 'Správce komunity';
+
+  @override
+  String get adminV2ClaimTicket => 'Převzít tiket';
+
+  @override
+  String get adminV2TransferTicket => 'Převést kategorii';
+
+  @override
+  String get adminV2ResolveTicket => 'Označit jako vyřešené';
+
+  @override
+  String get adminV2InspectRequester => 'Diagnostika žadatele';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Omezený přístup: viditelné pouze během řešení tohoto aktivního tiketu. Každé zobrazení se zaznamenává.';
+
+  @override
+  String get adminV2WaitingQueue => 'Čekací fronta';
+
+  @override
+  String get adminV2MyActiveTickets => 'Moje aktivní';
+
+  @override
+  String get adminV2ClosedTickets => 'Vyřešené / Uzavřené';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Role týmu a kategorie podpory';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Přiřaďte role s nejnižšími oprávněními, aby každý správce viděl jen svůj povolený prostor.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Uložit role týmu';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Role týmu byly aktualizovány a bezpečnostní tokeny synchronizovány.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Nemáte oprávnění k přístupu do tohoto modulu.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Obnovit souhrnné statistiky';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Exportovat CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Měsíční';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Roční';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Čtenářský archetyp';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Půlnoční čtenář';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Maratonec kapitol';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Architekt světů';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Strážce plamene';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Znalec žánrů';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Průzkumník příběhů';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Odpovídá $count celým románům';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Podpoření autoři';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Podpořil(a) jsi $authors autorů částkou $coins Codex Coinů';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Sdílej a získej +5 bonusových mincí';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Bonus za sdílení Wrapped vyzvednut';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Oblíbený autor';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA příběhů';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'h';
+
+  @override
+  String get ecoV2LbWeekly => 'Tento týden';
+
+  @override
+  String get ecoV2LbMonthly => 'Tento měsíc';
+
+  @override
+  String get ecoV2LbAllTime => 'Celkově';
+
+  @override
+  String get ecoV2LbTabXp => 'XP a úroveň';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Nejdelší série';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Top mecenáši';
+
+  @override
+  String get ecoV2LbYourRank => 'Tvé pořadí';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Týdenní Top 10 získává každou neděli bonusové mince a 7denní vavřínový rám';
+
+  @override
+  String get ecoV2LbNewBadge => 'NOVÉ';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Růst a motivace';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Denní úkoly';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Vyzvednout denní truhlu (+2 bonusové mince)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Čti dnes alespoň 10 minut';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Dokonči dnes 1 kapitolu';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Napiš 150 slov nebo přidej 1 komentář';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Čtenářská série';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Spisovatelská série';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Použít zmrazení série zdarma ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48h 2x XP podpora (15 mincí)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Denní cíl';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Vytvořit maraton';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Živý čtenářský sprint';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Spustit sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Potvrdit účast (+1 bonusová mince)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klubové ankety';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Vytvořit anketu';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Hlasování o knihu měsíce';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Klepnutím zobrazíš spoiler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Zadej heslo místnosti pro odemčení';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Nesprávné heslo místnosti';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Odměnit vybraného autora';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Publikovat na Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Uložit do fotek';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Pozadí z obálky knihy';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Příběh';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Příspěvek';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Čtverec';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Zvýraznit Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'DOPORUČENO';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Nahlásit Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Odměnit autora';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Sledované';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Pro tebe';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio a hlasové poznámky';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Seřadit kapitoly';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Naplánovat vydání';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Podíl spoluautora na příjmech (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonusový lore (PRO / Průkaz)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Odemknout u kapitoly #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Síť vztahů';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Odebrat mapu';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'REÁLNÁ ANALYTIKA OD 1 PŘEČTENÍ';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Synchronizovat starší data';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Míra dočtení';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Prům. doba čtení';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Čistý příjem mincí';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Udržení po kapitolách a paywall trychtýř';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Placené mince (70 %) vs. bonusové mince (10 %)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platformy a režimy čtení';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Nejčtenější hodiny (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Otevřít peněženku';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Čekající požadavek živé podpory!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'Připojil se agent živé podpory';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName nyní pomáhá s vaším požadavkem.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Odpověď živé podpory';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Zpráva živé podpory';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => 'Předaný tiket živé podpory';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Odznak ověřeného autora schválen!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Autorské předplatné aktivováno!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Gratulujeme! Vaše žádost byla schválena a aktivována.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Aktualizace žádosti';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Vaši žádost se v tuto chvíli nepodařilo schválit.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Týdenní žebříček #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Gratulujeme! Vyhráli jste +$coins bonusových mincí a 7denní vavřínový rámeček.';
+  }
+
+  @override
+  String get active => 'Aktivní';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Právě kontrolujeme podrobnosti vašeho účtu.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Mohli byste sdílet snímek obrazovky nebo přesný postup k reprodukci chyby?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Na naší straně bylo opraveno — prosím obnovte stránku a zkontrolujte.';
+
+  @override
+  String get adminV2KpiCommunity => 'ČTENÁŘSKÉ KLUBY A DISKUSE';
+
+  @override
+  String get adminV2KpiPendingReports => 'ČEKAJÍCÍ HLÁŠENÍ';
+
+  @override
+  String get adminV2KpiTotalUsers => 'CELKEM UŽIVATELŮ';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ČEKAJÍCÍ ŽIVÁ PODPORA';
+
+  @override
+  String get adultContentLabel => 'Plný přístup';
+
+  @override
+  String get audioEqMid => 'Středy';
+
+  @override
+  String get audioV2CountdownToggle => 'Odpočet 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Výchozí mikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofon $n';
+  }
+
+  @override
+  String get audioVolume => 'Hlasitost';
+
+  @override
+  String get block => 'Zablokovat';
+
+  @override
+  String get codexWrappedTitle => 'Přehled vašeho literárního roku';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Načíst další odpovědi';
+
+  @override
+  String get contents => 'Obsah';
+
+  @override
+  String get currentBalance => 'Aktuální zůstatek';
+
+  @override
+  String get deletedAccount => 'Smazaný účet';
+
+  @override
+  String get dismissed => 'Hlášení zamítnuto a zaznamenáno v auditu.';
+
+  @override
+  String get followersRequirement => 'Sledující';
+
+  @override
+  String get free => 'Zdarma';
+
+  @override
+  String get girisYap => 'Přihlásit se';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Spojte se přímo se specialisty podpory podle kategorie a sledujte své tikety v reálném čase.';
+
+  @override
+  String get helpCenterHeroTitle => 'Centrum nápovědy a živé podpory Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'ŽIVÁ PODPORA';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Spustit živou podporu';
+
+  @override
+  String get hidePassword => 'Skrýt heslo';
+
+  @override
+  String get leaderboardKeepReading => 'Čtěte dál a dostaňte se do Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Uloženo';
+
+  @override
+  String get liveSupport => 'Centrum živé podpory';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Bezpečný režim';
+
+  @override
+  String get myFeedback => 'Vaše nedávné zprávy';
+
+  @override
+  String get noReadingHistory => 'Zatím žádná historie čtení';
+
+  @override
+  String get optional => 'Volitelné';
+
+  @override
+  String get paid => 'Placené';
+
+  @override
+  String get pending => 'Čeká na vyřízení';
+
+  @override
+  String get profileUnavailable => 'Profil není dostupný';
+
+  @override
+  String get refresh => 'Obnovit';
+
+  @override
+  String get resolved => 'Hlášení vyřešeno a zaznamenáno v auditu.';
+
+  @override
+  String get retry => 'Zkusit znovu';
+
+  @override
+  String get showPassword => 'Zobrazit heslo';
+
+  @override
+  String get storyRequirement => 'Publikované příběhy';
+
+  @override
+  String get topUp => 'Dobít';
+
+  @override
+  String get updatesSubtitle =>
+      'Oficiální aktualizace platformy Codex, nové funkce, poznámky k vydáním a oznámení komunity v 60 jazycích.';
+
+  @override
+  String get updatesTitle => 'Aktualizace a novinky';
+
+  @override
+  String get viewsRequirement => 'Celkem zobrazení';
+
+  @override
+  String get webAddedLabel => 'Přidáno';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Příběh už je ve Výběru redakce pro tento jazyk.';
+
+  @override
+  String get webAdminAppVersionTab => 'Verze aplikace a provoz';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Žádost schválena, uživatel informován a zauditováno.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Žádost zamítnuta, uživatel informován a zauditováno.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Tento starší archivní záznam nemá propojené reportId pro obnovení ze serveru.';
+
+  @override
+  String get webAdminBanAppealTag => 'Odvolání proti banu';
+
+  @override
+  String get webAdminBanUserBtn => 'Zabanovat uživatele';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Zabanovat / Pozastavit nahlášeného uživatele';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Spustit serverovou funkci migrateBookClubsToChannels? Existující kluby se stejným ID budou bezpečně přeskočeny.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Migrované čtenářské kluby: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Migrovat starší čtenářské kluby';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Blokováno: Nelze smazat vlastní účet ani žádný účet zaměstnance/správce.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Změna mincí (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Smazat tento záznam z archivu moderace?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Trvale smazat toto hlášení (auditováno na serveru)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Vytvořit akci psacího maratonu';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Opravdu chcete trvale odstranit tento balíček z obchodu?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Smazat položku z fronty opakování';
+
+  @override
+  String get webAdminEditorPickAdded => 'Příběh byl přidán do Výběru redakce.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Příběh byl odebrán z Výběru redakce.';
+
+  @override
+  String get webAdminEditorPickReordered => 'Pořadí Výběru redakce uloženo.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Výběr redakce podle jazyka';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Vynutit aktualizaci (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Zkontrolovat frontu';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Vytvořit maraton';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Načíst seznamy ke čtení';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Akce psacího maratonu vytvořena ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratony';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migrovat čtenářské kluby';
+
+  @override
+  String get webAdminModerationNote => 'Poznámka';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Volitelná poznámka moderace / důvod varování...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Pro tento jazyk zatím nejsou nastavena žádná ID příběhů ve Výběru redakce.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'V tomto hlášení nebylo nalezeno UID cílového uživatele.';
+
+  @override
+  String get webAdminPackageUpdated => 'Balíček mincí byl aktualizován.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Vložte ID příběhu k přidání...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Spustit serverovou funkci migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Migrace soukromých PII údajů dokončena na serveru.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Migrovat soukromé PII údaje profilu';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Fronta opakování push oznámení';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Schvalujte výplaty, kontrolujte prodeje v obchodě a ekonomiku';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Převzít a vyřešit příchozí tikety podpory čtenářů a autorů';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Hrubé zaznamenané příjmy (prodeje v obchodě + nákupy) minus vyplacené a čekající výplaty:';
+
+  @override
+  String get webAdminReconciliationTab => 'Finanční vyrovnání';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Důvod zamítnutí (volitelné)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Verze aplikace a přepínač povinné aktualizace';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Přímé mazání v notification_retry_queue je uzamčeno pravidly Firestore (fronta spravovaná serverem).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Přímý zápis do fronty je uzamčen serverem; uživateli bylo odesláno nové push oznámení.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Fronta opakování je spravována serverem (automaticky se zpracovává každých 30 minut).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Fronta opakování push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Položka ve frontě byla naplánována k opakování.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Spustit migraci';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Hledat příběhy na serveru podle názvu nebo ID...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'Nemůžete zabanovat vlastní účet.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Serverové migrační funkce (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Doba pozastavení';
+
+  @override
+  String get webAdminSystemLogsTab => 'Systémové logy (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Referenční číslo převodu / dokladu (volitelné)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Uživatel byl trvale zabanován a hlášení vyřešeno.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Uživateli bylo odesláno varování a zaznamenáno.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Konfigurace verze aplikace a mustUpdate byla uložena.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Varovat uživatele';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Tento profil si momentálně nemůžete prohlédnout.';
+
+  @override
+  String get webCoinStoreTab => 'Obchod s mincemi';
+
+  @override
+  String get webDailyViewsTitle => '30denní trend výkonu';
+
+  @override
+  String get webDeletedAccountDesc => 'Tento účet Codex už není aktivní.';
+
+  @override
+  String get webExploreStoriesCta => 'Procházet příběhy';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Přihlaste se pro synchronizaci uložených příběhů, seznamů ke čtení a postupu ve čtení napříč všemi zařízeními.';
+
+  @override
+  String get webLoadError =>
+      'Vaši knihovnu se nepodařilo načíst. Zkuste to prosím znovu.';
+
+  @override
+  String get webLockedRoomBadge => 'UZAMČENÁ MÍSTNOST';
+
+  @override
+  String get webNoChaptersYet => 'Zatím žádná telemetrie kapitol.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Tento seznam ke čtení je soukromý nebo už není dostupný. Pro zobrazení soukromých seznamů se přihlaste jako vlastník.';
+
+  @override
+  String get webResetSearchBtn => 'Obnovit hledání';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Přístup odepřen nebo máte v tomto klubu ban.';
+
+  @override
+  String get webRoomNotFound => 'Tuto místnost se nepodařilo najít.';
+
+  @override
+  String get webRoomUnlocked => 'Místnost odemčena!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Heslo se nepodařilo ověřit. Zkuste to prosím znovu.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Exkluzivní odznak podporovatele pro předplatitele v komentářích a klubech.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Okamžitý přístup ke kapitolám pouze pro předplatitele a s předběžným přístupem.';
+
+  @override
+  String get webSubBenefitSupport => 'Přímo podpořte autora';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Přečtěte si příběh a odemkněte svůj Codex Wrapped!';
+
+  @override
+  String get writeYourScript => 'Napište nebo vložte text kapitoly sem...';
+
+  @override
+  String get writer => 'napsáno';
+
+  @override
+  String get yourRank => 'Vaše pořadí';
+
+  @override
+  String get getCoins => 'Získat mince';
+
+  @override
+  String get webAudioPlaybackError => 'Zvukový klip se nepodařilo přehrát.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Zviditelněte svůj citát výše v proudu objevování.';
+
+  @override
+  String get webBoostShort => 'Zvýraznit';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Váš Cody je nyní zvýrazněn po dobu $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody byl smazán.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Příběh od $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Nepodařilo se načíst další Cody.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Tomuto filtru zatím neodpovídají žádné Cody.';
+
+  @override
+  String get webPauseAudioCody => 'Pozastavit zvuk';
+
+  @override
+  String get webPlayAudioCody => 'Poslechnout audio Cody';
+
+  @override
+  String get webTipShort => 'Dýško';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Přidat bonusový lore';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Exkluzivní poznámky ze zákulisí, vystřižené scény nebo tajný lore světa *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Záznam bonusového lore smazán.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Autorské poznámky ze zákulisí, vystřižené scény a tajný lore světa jsou exkluzivní pro předplatitele autora, členy Codex PRO a držitele Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Exkluzivní bonusový lore';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Cena Lore Pass (5–25 mincí)';
+
+  @override
+  String get worldBonusLoreSaved => 'Záznam bonusového lore uložen.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'PŘEDPLATITEL · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Název *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Kap. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Postava smazána.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Upravit bonusový lore';
+
+  @override
+  String get worldHideSpoilerBtn => 'Skrýt spoiler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price mincí';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass se nepodařilo odemknout.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass odemčen! Nyní máte přístup k exkluzivnímu lore.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Nový bonusový lore';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Zatím žádný bonusový lore. Publikujte poznámky ze zákulisí pro předplatitele a držitele Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Autor zatím nepublikoval žádný bonusový lore.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Postup kap. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Obnovit přístup';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Zobrazit spoiler';
+
+  @override
+  String get worldSignInToUnlockLore => 'Přihlaste se k odemknutí Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Nechte 0 nebo prázdné pro okamžité zobrazení všem čtenářům.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Ochrana před spoilery · Kap. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Odemknout Lore Pass ($price mincí)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Odemykání...';
+
+  @override
+  String get foundingAuthorBadge => 'Ověřený zakládající autor';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Zakládající autor #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Aplikace zakládajícího autora';
+
+  @override
+  String get foundingAuthorMenuSub => 'Prvních 100 · 0 % provize';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'PROGRAM PRVNÍCH 100 AUTORŮ';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Staňte se ověřeným zakládajícím autorem';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Připojte se k prvním 100 ověřeným autorům Codex. Udržujte si 100 % čistého výnosu z obchodu a daní s 0 % provizí platformy Codex, užívejte si zážitek bez reklam a noste na svém profilu trvalou pečeť zakládajícího autora.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining ze slotů $max vlevo';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Ověřeno';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Všech 100 slotů zakládajících autorů je zaplněno';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'děkujeme za váš zájem. Všech 100 spotů zakládajících autorů bylo nárokováno.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0 % Poplatek za platformu Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Po povinném obchodě (Apple/Google) a zákonných daních je 100 % zbývajícího čistého výnosu vašich.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Zážitek bez reklam';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Čtěte a pište přes mobil a web zcela bez reklam.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Ověřená pečeť založení (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Vynikněte s očíslovaným zlatým odznakem zakládajícího autora na svém profilu a příbězích.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Požádejte o to, abyste se stali zakládajícím autorem (prvních 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% provize za platformu po obchodě/daních, zkušenost bez reklam a ověřený odznak zakládajícího autora.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel => 'Dříve napsané knihy / příběhy *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Seznam názvů vašich vydaných nebo právě probíhajících knih/románů...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Účty sociálních sítí *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube nebo odkazy na webové stránky (jeden na řádek nebo oddělené čárkami)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platformy, kde jsou vaše knihy publikovány *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Název jiné platformy nebo vydavatele (volitelné)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Odkaz na prodej tištěné knihy (pokud byla vydána v tištěné podobě)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble atd.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Krátký životopis / poznámka autora (volitelné)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Povězte stručně redakčnímu týmu o své spisovatelské cestě...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Odeslat přihlášku zakládajícího autora';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Aktualizujte a znovu odešlete žádost';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Vaše přihláška zakládajícího autora byla přijata! Náš redakční tým zkontroluje a ověří vaše údaje.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Aplikace ve kontrole';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Náš redakční tým ověřuje vaše knihy, sociální odkazy a historii publikování. Po kontrole budete informováni.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Jste ověřený zakládající autor!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Vítejte ve Founding 100 (#$num). Vaše 0% provize za platformu Codex, přístup bez reklam a odznak zakládajícího autora jsou aktivní.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Aplikace není schválena';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Ověřovací odkazy můžete aktualizovat a znovu podat žádost, dokud sloty zůstanou volné.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Zadejte alespoň jeden název knihy nebo příběhu.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Zadejte prosím alespoň jeden účet na sociální síti.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Vyberte nebo zadejte alespoň jednu publikační platformu.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Prodejní odkaz musí začínat https:// nebo http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Zakládající autoři';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'V tomto filtru nejsou žádné aplikace zakládajícího autora.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Ověřit a schválit';
+
+  @override
+  String get foundingAuthorAdminReject => 'Odmítnout';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Odvolat stav';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Volitelný důvod uvedený žadateli...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Zdroj: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Schválit tohoto autora jako ověřeného zakládajícího autora? Dostanou stálý slot (ze 100), 0% provizi platformy Codex a přístup bez reklam.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Odebrat tomuto uživateli status zakládajícího autora a uvolnit jeho slot?';
+
+  @override
+  String get walletV3Eyebrow => 'AUTORSKÁ POKLADNA A VÝDĚLKY';
+
+  @override
+  String get walletV3Title => 'Autorská peněženka';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'ZALOŽENÍ #$num · 0% POPLATEK ZA PLATFORMU';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARDNÍ · 70% PODÍL AUTORA';
+
+  @override
+  String get walletV3WithdrawableLabel => 'VÝBĚRNÝ ČISTÝ ZŮSTATEK';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimální cíl výplaty: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Připraveno k odstoupení';
+
+  @override
+  String get walletV3WithdrawCta => 'Žádost o výplatu';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Výhoda zakládajícího autora: Ušetřili jste $amount na poplatcích za platformu Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Celoživotní čistý zisk';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Čeká na výplatu';
+
+  @override
+  String get walletV3StatPaidOut => 'Celkem vyplaceno';
+
+  @override
+  String get walletV3StatReaderCoins => 'Peněženka na mince Reader';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Placeno · Bonus $bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparentní ekonomika jednotky';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 coin = 3,00 ₺ → Post-store/daň netto 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Globální obchod: 1 coin = 0,25 \$ → Čisté po obchodě/daň 0,145 \$';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Jako ověřený zakládající autor si Codex účtuje 0% poplatek za platformu. Po povinné provizi za obchod Apple/Google a zákonných daních jde 100 % čistého výnosu k vám.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Po povinné provizi za obchod Apple/Google a zákonných daních jde 70 % čistého výnosu autorovi a 30 % pokrývá poplatek za platformu Codex. 0% extra poplatek za výběr.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Celoživotní členění příjmů';
+
+  @override
+  String get walletV3CatSales => 'Prodej kapitol a příběhů';
+
+  @override
+  String get walletV3CatSubs => 'Spisovatelské předplatné';
+
+  @override
+  String get walletV3CatTips => 'Tipy a záštita';
+
+  @override
+  String get walletV3CatCoAuthor => 'Spoluautorské podíly';
+
+  @override
+  String get walletV3CatLegacy => 'Uzamčený zůstatek před verzí 3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Žádosti o výplatu';
+
+  @override
+  String get walletV3LedgerTitle => 'Kniha transakcí';
+
+  @override
+  String get walletV3FilterAll => 'všechny';
+
+  @override
+  String get walletV3FilterSales => 'Prodej';
+
+  @override
+  String get walletV3FilterSubs => 'Předplatné';
+
+  @override
+  String get walletV3FilterTips => 'Tipy';
+
+  @override
+  String get walletV3FilterPayouts => 'Výplaty';
+
+  @override
+  String get walletV3OriginTr => 'TR bazén';
+
+  @override
+  String get walletV3OriginUsd => 'Globální USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Smíšené';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Poplatek Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Poplatek Codex ($pct %): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Podrobnosti e-mailu Wise, e-mailu PayPal nebo SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Zrušit požadavek';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Přenosové číslo: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Tomuto filtru zatím neodpovídají žádné finanční transakce.';
 }

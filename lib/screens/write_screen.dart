@@ -328,7 +328,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                             ),
                             const SizedBox(width: 6),
                             FolioMonoBadge(
-                              label: l10n.author.toUpperCase(),
+                              label: folioUpper(context, l10n.author),
                               backgroundColor:
                                   t.signalCoral.withValues(alpha: 0.12),
                               textColor: t.signalCoral,
@@ -480,7 +480,8 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                             variant: FolioButtonVariant.primaryCoral,
                             onPressed: () async {
                               try {
-                                await FirebaseFunctions.instance
+                                await FirebaseFunctions.instanceFor(
+                                        region: 'us-central1')
                                     .httpsCallable('respondToCoAuthorInvite')
                                     .call({'inviteId': doc.id, 'accept': true});
                                 if (context.mounted) {
@@ -508,7 +509,8 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                             size: 34,
                             onPressed: () async {
                               try {
-                                await FirebaseFunctions.instance
+                                await FirebaseFunctions.instanceFor(
+                                        region: 'us-central1')
                                     .httpsCallable('respondToCoAuthorInvite')
                                     .call({'inviteId': doc.id, 'accept': false});
                               } catch (_) {}
@@ -549,15 +551,16 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
             );
           }
         } else if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          if (_hasCachedStories) {
-            storiesData = _cachedStories;
-            usingCache = true;
-          } else {
-            return SliverFillRemaining(
-              hasScrollBody: false,
-              child: _buildCreativeEmptyState(context, l10n),
-            );
+          // Server confirmed 0 stories — clear stale cache instead of showing deleted ghost stories
+          if (snapshot.hasData && _hasCachedStories) {
+            _cachedStories = [];
+            _hasCachedStories = false;
+            HiveCacheService.delete('${HiveCacheService.keyAuthorStories}$currentUserId');
           }
+          return SliverFillRemaining(
+            hasScrollBody: false,
+            child: _buildCreativeEmptyState(context, l10n),
+          );
         } else {
           final docs = snapshot.data!.docs;
           _cacheStories(docs);

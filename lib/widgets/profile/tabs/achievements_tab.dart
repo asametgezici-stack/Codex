@@ -65,7 +65,7 @@ class AchievementsTab extends StatelessWidget {
           
           // 2. Statistics Grid (Box Style)
           Text(
-            l10n.readingStats.toUpperCase(),
+            folioUpper(context, l10n.readingStats),
             style: GoogleFonts.outfit(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -83,7 +83,7 @@ class AchievementsTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                l10n.badgeCollection.toUpperCase(),
+                folioUpper(context, l10n.badgeCollection),
                 style: GoogleFonts.outfit(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -692,7 +692,7 @@ class _RankCardState extends State<_RankCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.l10n.globalRanking.toUpperCase(),
+                    folioUpper(context, widget.l10n.globalRanking),
                     style: FolioTypography.mono(
                       color: t.contrastInk.withValues(alpha: 0.7),
                       fontSize: 10.5,

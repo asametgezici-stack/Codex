@@ -2288,7 +2288,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'ಕಥೆಯ ವಿವರ ಪುಟದಲ್ಲಿ';
 
   @override
-  String get birKanalSecin => 'ಚಾನಲ್ ಆಯ್ಕೆಮಾಡಿ';
+  String get birKanalSecin => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಆಯ್ಕೆಮಾಡಿ';
 
   @override
   String get birKullanici => 'ಒಬ್ಬ ಬಳಕೆದಾರ';
@@ -3001,47 +3001,47 @@ class AppLocalizationsKn extends AppLocalizations {
   String get changeProfilePhoto => 'ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಬದಲಾಯಿಸಿ';
 
   @override
-  String get channelCreated => 'ಚಾನಲ್ ಅನ್ನು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ';
+  String get channelCreated => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ';
 
   @override
-  String get channelDeleted => 'ಚಾನಲ್ ಅಳಿಸಲಾಗಿದೆ';
+  String get channelDeleted => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಅಳಿಸಲಾಗಿದೆ';
 
   @override
   String get channelDesc => 'ವಿವರಣೆ';
 
   @override
-  String get channelDescription => 'ಚಾನಲ್ ವಿವರಣೆ';
+  String get channelDescription => 'ಕ್ಲಬ್ ವಿವರಣೆ';
 
   @override
-  String get channelId => 'ಚಾನಲ್ ಐಡಿ';
+  String get channelId => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಐಡಿ';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'ಚಾನಲ್ ಐಡಿಯನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ';
+      'ಪುಸ್ತಕ ಕ್ಲಬ್ ಐಡಿ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ';
 
   @override
   String get channelMembers => 'ಸದಸ್ಯರು';
 
   @override
-  String get channelName => 'ಚಾನಲ್ ಹೆಸರು';
+  String get channelName => 'ಕ್ಲಬ್ ಹೆಸರು';
 
   @override
   String get channelNameHint => 'ಉದಾ: ಬುಕ್ ಕ್ಲಬ್';
 
   @override
-  String get channelNameOnProfile => 'ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಚಾನಲ್ ಹೆಸರು';
+  String get channelNameOnProfile => 'ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಪುಸ್ತಕ ಕ್ಲಬ್ ಹೆಸರು';
 
   @override
-  String get channelOwner => 'ಚಾನೆಲ್ ಮಾಲೀಕರು';
+  String get channelOwner => 'ಕ್ಲಬ್ ಸ್ಥಾಪಕರು';
 
   @override
-  String get channelTitle => 'ಚಾನೆಲ್';
+  String get channelTitle => 'ಪುಸ್ತಕ ಕ್ಲಬ್';
 
   @override
-  String get channelType => 'ಚಾನಲ್ ಪ್ರಕಾರ';
+  String get channelType => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಪ್ರಕಾರ';
 
   @override
-  String get channels => 'ಚಾನೆಲ್‌ಗಳು';
+  String get channels => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು';
 
   @override
   String get chapter => 'ಅಧ್ಯಾಯ';
@@ -3544,7 +3544,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nನಾನು ಕೋಡೆಕ್ಸ್ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಈ ಉತ್ತಮ ಕೋಡಿಯನ್ನು ಕಂಡುಹಿಡಿದಿದ್ದೇನೆ! ✨\nಈಗ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nನಾನು ಕೋಡೆಕ್ಸ್ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಈ ಉತ್ತಮ ಕೋಡಿಯನ್ನು ಕಂಡುಹಿಡಿದಿದ್ದೇನೆ! ✨\nಈಗ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ: https://codexstories.com';
   }
 
   @override
@@ -4060,10 +4060,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get createButton => 'ರಚಿಸಿ';
 
   @override
-  String get createChannel => 'ಚಾನಲ್ ರಚಿಸಿ';
+  String get createChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ರಚಿಸಿ';
 
   @override
-  String get createChannelTitle => 'ಚಾನಲ್ ರಚಿಸಿ';
+  String get createChannelTitle => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ರಚಿಸಿ';
 
   @override
   String get createCody => 'ಕೋಡಿ ರಚಿಸಿ';
@@ -4102,7 +4102,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get createTestData => 'ಪರೀಕ್ಷಾ ಡೇಟಾವನ್ನು ರಚಿಸಿ (50 ಬಳಕೆದಾರರು)';
 
   @override
-  String get createTextChannel => 'ಪಠ್ಯ ಚಾನಲ್ ರಚಿಸಿ';
+  String get createTextChannel => 'ಪಠ್ಯ ಕೊಠಡಿ ರಚಿಸಿ';
 
   @override
   String get createdBoards => 'ಮಂಡಳಿಗಳನ್ನು ರಚಿಸಲಾಗಿದೆ';
@@ -4314,14 +4314,14 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಎಲ್ಲಾ ಅಧಿಸೂಚನೆಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ನೀವು ಖಚಿತವಾಗಿರುವಿರಾ?';
 
   @override
-  String get deleteChannel => 'ಚಾನಲ್ ಅಳಿಸಿ';
+  String get deleteChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಅಳಿಸಿ';
 
   @override
-  String get deleteChannel1 => 'ಚಾನಲ್ ಅಳಿಸುವುದೇ?';
+  String get deleteChannel1 => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಅಳಿಸುವುದೇ?';
 
   @override
   String get deleteChannelConfirm =>
-      'ಈ ಚಾನಲ್ ಅನ್ನು ಅಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ.';
+      'ಈ ಪುಸ್ತಕ ಕ್ಲಬ್ ಅನ್ನು ಅಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
 
   @override
   String get deleteChapter => 'ಅಧ್ಯಾಯವನ್ನು ಅಳಿಸಿ';
@@ -4843,10 +4843,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get editAudioChapter => 'ಅಧ್ಯಾಯವನ್ನು ಸಂಪಾದಿಸಿ';
 
   @override
-  String get editChannel => 'ಚಾನಲ್ ಸಂಪಾದಿಸಿ';
+  String get editChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಸಂಪಾದಿಸಿ';
 
   @override
-  String get editChannel1 => 'ಚಾನಲ್ ಸಂಪಾದಿಸಿ';
+  String get editChannel1 => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಸಂಪಾದಿಸಿ';
 
   @override
   String get editChapter => 'ಅಧ್ಯಾಯವನ್ನು ಸಂಪಾದಿಸಿ';
@@ -6573,7 +6573,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'ನೀವು ಇನ್-ಅಪ್ ಮೆಸೇಜಿಂಗ್ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಬಳಸಿಕೊಂಡು ಇತರ ಬಳಕೆದಾರರೊಂದಿಗೆ ಒಬ್ಬರೊಂದಿಗಿನ ಚಾಟ್ಗಳನ್ನು ನಡೆಸಬಹುದು.';
+      'ಆ್ಯಪ್‌ನೊಳಗಿನ ಸಂದೇಶ ಕಳುಹಿಸುವಿಕೆಯ ಮೂಲಕ ನೀವು ಇತರ ಬಳಕೆದಾರರೊಂದಿಗೆ ನೇರವಾಗಿ ಚಾಟ್ ಮಾಡಬಹುದು. ನಿರ್ದಿಷ್ಟ ಕಥೆಗಳು ಮತ್ತು ವಿಷಯಗಳ ಸುತ್ತಲಿನ ಗುಂಪು ಸಂಭಾಷಣೆಗಳಿಗಾಗಿ ನೀವು ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಿಗೂ ಸೇರಬಹುದು.';
 
   @override
   String get helpFaq21Q => 'ಚಾಟ್/ಮೆಸೇಜಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?';
@@ -7396,7 +7396,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get join => 'ಸೇರಿಕೊಳ್ಳಿ';
 
   @override
-  String get joinChannel => 'ಚಾನಲ್ ಸೇರಿ';
+  String get joinChannel => 'ಕ್ಲಬ್ ಸೇರಿ';
 
   @override
   String get joinRoom => 'ರೂಮ್ ಸೇರಿರಿ';
@@ -7448,17 +7448,17 @@ class AppLocalizationsKn extends AppLocalizations {
   String get kalpCarpintisi => 'ಹೃದಯ ಬಡಿತಗಳು';
 
   @override
-  String get kanalBulunamadi => 'ಚಾನಲ್ ಕಂಡುಬಂದಿಲ್ಲ.';
+  String get kanalBulunamadi => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಕಂಡುಬಂದಿಲ್ಲ.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'ಚಾನಲ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸಲಾಗಿಲ್ಲ.';
+      'ಈ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸಲಾಗಿಲ್ಲ.';
 
   @override
-  String get kanallar => 'ಚಾನೆಲ್‌ಗಳು';
+  String get kanallar => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು';
 
   @override
-  String get kanallardaAra => 'ಚಾನಲ್‌ಗಳಲ್ಲಿ ಹುಡುಕಿ...';
+  String get kanallardaAra => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಲ್ಲಿ ಹುಡುಕಿ...';
 
   @override
   String get kapagiDegistir => 'ಕವರ್ ಬದಲಾಯಿಸಿ';
@@ -7564,7 +7564,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get kategoriZorunlu => 'ವರ್ಗ *';
 
   @override
-  String get kategorilerVeKanallar => 'ವರ್ಗಗಳು ಮತ್ತು ಚಾನಲ್‌ಗಳು';
+  String get kategorilerVeKanallar => 'ವರ್ಗಗಳು ಮತ್ತು ಕೊಠಡಿಗಳು';
 
   @override
   String get kategorisiz => 'ವರ್ಗೀಕರಿಸದ';
@@ -7880,13 +7880,14 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಉನ್ನತ ಶ್ರೇಣಿಯ ಬರಹಗಾರರು, ಟ್ರೆಂಡಿಂಗ್ ಕೃತಿಗಳು ಮತ್ತು ಕೋಡೆಕ್ಸ್‌ನಲ್ಲಿ ಹೆಚ್ಚು ಸಕ್ರಿಯ ಓದುಗರು';
 
   @override
-  String get leaveChannel => 'ಚಾನಲ್ ಬಿಡಿ';
+  String get leaveChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ತೊರೆಯಿರಿ';
 
   @override
-  String get leaveChannel1 => 'ಚಾನಲ್ ತೊರೆಯುವುದೇ?';
+  String get leaveChannel1 => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ತೊರೆಯುವುದೇ?';
 
   @override
-  String get leaveChannelConfirm => 'ಈ ಚಾನಲ್ ತೊರೆಯಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?';
+  String get leaveChannelConfirm =>
+      'ಈ ಪುಸ್ತಕ ಕ್ಲಬ್ ಅನ್ನು ತೊರೆಯಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?';
 
   @override
   String get legalAndDisclaimer => 'ಕಾನೂನು ಮತ್ತು ಹಕ್ಕು ನಿರಾಕರಣೆ';
@@ -8157,7 +8158,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get locked => 'ಲಾಕ್ ಮಾಡಲಾಗಿದೆ';
 
   @override
-  String get lockedChannel => 'ಲಾಕ್ ಮಾಡಿದ ಚಾನಲ್ (ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ)';
+  String get lockedChannel => 'ಲಾಕ್ ಮಾಡಿದ ಕೊಠಡಿ (ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಿತ)';
 
   @override
   String get lockedChapter => 'ಲಾಕ್ ಮಾಡಿದ ಅಧ್ಯಾಯ';
@@ -8974,7 +8975,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get noBookmarks => 'ಇನ್ನೂ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳಿಲ್ಲ.';
 
   @override
-  String get noChannels => 'ಇನ್ನೂ ಯಾವುದೇ ಚಾನಲ್‌ಗಳಿಲ್ಲ. ಒಂದನ್ನು ರಚಿಸಿ!';
+  String get noChannels => 'ಇನ್ನೂ ಯಾವುದೇ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಿಲ್ಲ.';
 
   @override
   String get noChapters => 'ಇನ್ನೂ ಯಾವುದೇ ಅಧ್ಯಾಯಗಳಿಲ್ಲ.';
@@ -9520,7 +9521,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get onlineStatus => 'ಆನ್ಲೈನ್';
 
   @override
-  String get onlyAdminsCanPost => 'ನಿರ್ವಾಹಕರು ಮಾತ್ರ ಪೋಸ್ಟ್ ಮಾಡಬಹುದು.';
+  String get onlyAdminsCanPost =>
+      'ಈ ಕೊಠಡಿಯಲ್ಲಿ ಕ್ಲಬ್ ನಿರ್ವಾಹಕರು ಮಾತ್ರ ಪೋಸ್ಟ್ ಮಾಡಬಹುದು.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9946,7 +9948,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get pleaseRecordAudio => 'ದಯವಿಟ್ಟು ಆಡಿಯೋ ರೆಕಾರ್ಡ್ ಮಾಡಿ';
 
   @override
-  String get pleaseSelectAChannel => 'ದಯವಿಟ್ಟು ಚಾನಲ್ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+  String get pleaseSelectAChannel =>
+      'ದಯವಿಟ್ಟು ಪುಸ್ತಕ ಕ್ಲಬ್ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ';
 
   @override
   String get podcastAudioStudioHeader => 'ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ // rec';
@@ -10354,7 +10357,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಚಾನಲ್ ಹೆಸರು';
+  String get profildekiKanalAdi => 'ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿನ ಪುಸ್ತಕ ಕ್ಲಬ್ ಹೆಸರು';
 
   @override
   String get profile => 'ಪ್ರೊಫೈಲ್';
@@ -11373,7 +11376,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get searchByUsername => 'ಬಳಕೆದಾರ ಹೆಸರಿನ ಮೂಲಕ ಹುಡುಕಿ...';
 
   @override
-  String get searchChannels => 'ಚಾನಲ್‌ಗಳನ್ನು ಹುಡುಕಿ';
+  String get searchChannels => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳನ್ನು ಹುಡುಕಿ...';
 
   @override
   String get searchChapterHint => 'ಅಧ್ಯಾಯದ ಹೆಸರು ಅಥವಾ ಸಂಖ್ಯೆಯನ್ನು ಹುಡುಕಿ. . .';
@@ -11761,7 +11764,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get shareAtTime => 'ಸಮಯಕ್ಕೆ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
-  String get shareChannel => 'ಚಾನಲ್ ಹಂಚಿಕೊಳ್ಳಿ';
+  String get shareChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
   String get shareImage => 'ಚಿತ್ರವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
@@ -11812,7 +11815,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'ಚಾನಲ್‌ಗೆ ಹಂಚಿಕೊಳ್ಳಿ';
+  String get shareToChannel => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗೆ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
   String get shareVideo => 'ವೀಡಿಯೊ ಹಂಚಿಕೊಳ್ಳಿ';
@@ -13041,10 +13044,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get termsOfUseTitle => 'ಬಳಕೆಯ ನಿಯಮಗಳು';
 
   @override
-  String get textChannel => 'ಪಠ್ಯ ಚಾನಲ್';
+  String get textChannel => 'ಪಠ್ಯ ಕೊಠಡಿ';
 
   @override
-  String get textChannels => 'ಪಠ್ಯ ಚಾನೆಲ್‌ಗಳು';
+  String get textChannels => 'ಪಠ್ಯ ಕೊಠಡಿಗಳು';
 
   @override
   String get theme => 'ಥೀಮ್';
@@ -13978,7 +13981,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸುವ ಮೂಲಕ ನೀವು ಇತರ ಬಳಕೆದಾರರೊಂದಿಗೆ ಒಬ್ಬರಿಗೊಬ್ಬರು ಚಾಟ್ ಮಾಡಬಹುದು. ಸಮುದಾಯ ಚಾನಲ್‌ಗಳಿಗೆ ಸೇರುವ ಮೂಲಕ ನೀವು ಗುಂಪು ಚಾಟ್‌ಗಳಲ್ಲಿ ಭಾಗವಹಿಸಬಹುದು. ನಿರ್ದಿಷ್ಟ ವಿಷಯಗಳ ಸುತ್ತ ಚಾನೆಲ್‌ಗಳನ್ನು ಆಯೋಜಿಸಲಾಗಿದೆ.';
+      'ಆ್ಯಪ್‌ನೊಳಗಿನ ಸಂದೇಶಗಳ ಮೂಲಕ ನೀವು ಇತರ ಬಳಕೆದಾರರೊಂದಿಗೆ ಒಬ್ಬರಿಗೊಬ್ಬರು ಚಾಟ್ ಮಾಡಬಹುದು. ಕಥೆಗಳು ಮತ್ತು ವಿಷಯಗಳ ಸುತ್ತ ಆಯೋಜಿಸಲಾದ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಿಗೆ ಸೇರುವ ಮೂಲಕ ಗುಂಪು ಚಾಟ್‌ಗಳಲ್ಲಿಯೂ ಭಾಗವಹಿಸಬಹುದು.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14243,7 +14246,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'ಪುಸ್ತಕ ಕ್ಲಬ್ಗಳು, ಚರ್ಚಾ ಥ್ರೆಡ್ಗಳು, ಸಂದೇಶ ಚಾನೆಲ್ಗಳು ಮತ್ತು ಸಾಪ್ತಾಹಿಕ ಶ್ರೇಯಾಂಕ ಮಂಡಳಿಗಳ ಮೂಲಕ ಸಂವಹನವನ್ನು ಮುಂದುವರಿಸಿ.';
+      'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು, ಚರ್ಚಾ ಥ್ರೆಡ್‌ಗಳು, ಸಂದೇಶಗಳು ಮತ್ತು ಸಾಪ್ತಾಹಿಕ ಲೀಡರ್‌ಬೋರ್ಡ್‌ಗಳ ಮೂಲಕ ಸಂವಹನ ಮುಂದುವರಿಸಿ.';
 
   @override
   String get webAboutCard4Title => 'ಲೈವ್ ಸಮುದಾಯ';
@@ -14984,10 +14987,10 @@ class AppLocalizationsKn extends AppLocalizations {
       'ನಿಮ್ಮ ಖಾತೆಯ ಪಾಸ್ವರ್ಡ್ ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ನವೀಕರಿಸಿ';
 
   @override
-  String get webChannelDefault => 'ಚಾನೆಲ್';
+  String get webChannelDefault => 'ಪುಸ್ತಕ ಕ್ಲಬ್';
 
   @override
-  String get webChannelImageSelected => 'ಆಯ್ಕೆಮಾಡಿದ ಚಿತ್ರ ಚಾನೆಲ್';
+  String get webChannelImageSelected => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಚಿತ್ರ ಆಯ್ಕೆಯಾಗಿದೆ';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15146,7 +15149,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get webCommentsUpper => 'ಕಾಮೆಂಟ್ಗಳು';
 
   @override
-  String get webCommunityChannelsFeature => 'ಸಮುದಾಯದ ಚಾನೆಲ್ಗಳು';
+  String get webCommunityChannelsFeature => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು';
 
   @override
   String get webCommunityUpper => 'ಸಮುದಾಯ';
@@ -15976,7 +15979,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'ಓದುಗರು ಮತ್ತು ಬರಹಗಾರರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತು ಚಾನೆಲ್ಗಳಿಗೆ ಸೇರಿ.';
+      'ಓದುಗರು ಮತ್ತು ಬರಹಗಾರರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಮತ್ತು ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಿಗೆ ಸೇರಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.';
 
   @override
   String get webMicPermissionDenied => 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.';
@@ -16505,7 +16508,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'ದ್ವೇಷದ ಮಾತು, ದೌರ್ಜನ್ಯ, ಬೆದರಿಕೆಗಳು ಮತ್ತು ಅನಧಿಕೃತವಾಗಿ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಚರ್ಚೆಗಳು, ಕಾಮೆಂಟ್ಗಳು ಮತ್ತು ಸಂದೇಶ ಚಾನಲ್ಗಳಲ್ಲಿ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸಲಾಗಿದೆ.';
+      'ಚರ್ಚೆಗಳು, ಕಾಮೆಂಟ್‌ಗಳು ಮತ್ತು ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳಲ್ಲಿ ದ್ವೇಷದ ಮಾತು, ಕಿರುಕುಳ, ಬೆದರಿಕೆಗಳು ಮತ್ತು ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯ ಅನಧಿಕೃತ ಹಂಚಿಕೆಯನ್ನು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸಲಾಗಿದೆ.';
 
   @override
   String get webRule1Title => '1. ಗೌರವಾನ್ವಿತ ಸಂವಹನ ಮತ್ತು ಸುರಕ್ಷತೆ';
@@ -16572,7 +16575,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'ಎಡ ಪಟ್ಟಿಯಿಂದ ಚಾಟ್ ಅಥವಾ ಚಾನಲ್ ಆಯ್ಕೆಮಾಡಿ.';
+      'ಪಟ್ಟಿಯಿಂದ ಚಾಟ್ ಅಥವಾ ಪುಸ್ತಕ ಕ್ಲಬ್ ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
   String get webSelectCover => 'ಕವರ್ ಆಯ್ಕೆಮಾಡಿ';
@@ -17101,7 +17104,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get webUploadAudioBtn => 'ಆಡಿಯೋ ಅಪ್ಲೋಡ್ ಮಾಡಿ';
 
   @override
-  String get webUploadChannelImage => 'ಚಾನಲ್ ಚಿತ್ರವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ';
+  String get webUploadChannelImage => 'ಪುಸ್ತಕ ಕ್ಲಬ್ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ';
 
   @override
   String get webUploadCoverImage => 'ಕವರ್ ಇಮೇಜ್ ಅಪ್ಲೋಡ್ ಮಾಡಿ';
@@ -17692,7 +17695,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get wrappedWriterSoul => 'ಬರಹಗಾರರ ಆತ್ಮ';
 
   @override
-  String get wrappedWriterSoulDesc => 'ಬರೆದ ಪದಗಳು';
+  String get wrappedWriterSoulDesc => 'ಪದಗಳನ್ನು ಬರೆಯಲಾಗಿದೆ';
 
   @override
   String wrappedYourYear(int year) {
@@ -18234,7 +18237,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'ನೀವು ಈಗಾಗಲೇ ಚಾನಲ್ ಅನ್ನು ಹೊಂದಿದ್ದೀರಿ. ನೀವು ಕೇವಲ ಒಂದು ಚಾನಲ್ ಅನ್ನು ಮಾತ್ರ ರಚಿಸಬಹುದು.';
+      'ನೀವು ಈಗಾಗಲೇ ಒಂದು ಪುಸ್ತಕ ಕ್ಲಬ್ ಹೊಂದಿದ್ದೀರಿ. ನೀವು ಕೇವಲ ಒಂದು ಉಚಿತ ಕ್ಲಬ್ ಮಾತ್ರ ರಚಿಸಬಹುದು.';
 
   @override
   String get zirveOdakClimax => 'ಸಮ್ಮಿಟ್ ಫೋಕಸ್ (ಕ್ಲೈಮ್ಯಾಕ್ಸ್)';
@@ -18484,7 +18487,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get webManageInApp => 'ಯೋಜನೆಯನ್ನು ನಿರ್ವಹಿಸಿ';
 
   @override
-  String get webMessages => 'ಸಂದೇಶಗಳು ಮತ್ತು ಚಾನಲ್ಗಳು';
+  String get webMessages => 'ಸಂದೇಶಗಳು ಮತ್ತು ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು';
 
   @override
   String get webMoodLabel => 'ಓದುವ ಮನಸ್ಥಿತಿ';
@@ -19838,7 +19841,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get noDescriptionProvided => 'ಯಾವುದೇ ವಿವರಣೆ ನೀಡಲಾಗಿಲ್ಲ.';
 
   @override
-  String get unnamedChannel => 'ಹೆಸರಿಲ್ಲದ ಚಾನೆಲ್';
+  String get unnamedChannel => 'ಹೆಸರಿಲ್ಲದ ಪುಸ್ತಕ ಕ್ಲಬ್';
 
   @override
   String get noDescriptionShort => 'ವಿವರಣೆ ಇಲ್ಲ';
@@ -20299,4 +20302,2472 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'ಐಚ್ಛಿಕ';
+
+  @override
+  String get ageDeclarationTitle => 'ನಿಮ್ಮ ವಯಸ್ಸನ್ನು ದೃಢೀಕರಿಸಿ';
+
+  @override
+  String get ageDeclarationIntro =>
+      'ನಿಮಗೆ ಅನ್ವಯಿಸುವ ಒಂದೇ ಹೇಳಿಕೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಮುಂದುವರಿಯಲು ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಬೇಕು.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'ನನಗೆ 13 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ಎಂದು ದೃಢೀಕರಿಸುತ್ತೇನೆ.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'ನೀವು ಆ್ಯಪ್ ಬಳಸಬಹುದು, ಆದರೆ 18+ ಎಂದು ಗುರುತಿಸಿದ ಕಥೆಗಳು ಲಾಕ್ ಆಗಿರುತ್ತವೆ.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'ನನಗೆ 18 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ಎಂದು ದೃಢೀಕರಿಸುತ್ತೇನೆ.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'ಇದು 18+ ಕಥೆಗಳನ್ನು ತೆರೆಯುತ್ತದೆ. ನಿಮಗೆ ಇದು ಸತ್ಯವಾಗಿದ್ದರೆ ಮಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'ಈ ಕಥೆಯಲ್ಲಿ 18+ ಗುರುತು ಅಗತ್ಯವಿರುವ ವಯಸ್ಕರ ಭಾಷೆ ಇರಬಹುದು. ಪ್ರಕಟಿಸುವ ಮೊದಲು 18+ ಎಂದು ಗುರುತಿಸಿ ಅಥವಾ ಪಠ್ಯವನ್ನು ತಿದ್ದಿ.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'ವರದಿಯಾದ ಈ ವಿಷಯವನ್ನು ಓದುಗರಿಂದ ಮರೆಮಾಡಬೇಕೇ? ಅಧ್ಯಾಯದ ವರದಿಯು ಸಂಪೂರ್ಣ ಕಥೆಯನ್ನು ಮರೆಮಾಡುತ್ತದೆ. ನಂತರ ಮರುಸ್ಥಾಪಿಸಬಹುದು.';
+
+  @override
+  String get adminModerationRestore => 'ವಿಷಯವನ್ನು ಮರುಸ್ಥಾಪಿಸಿ';
+
+  @override
+  String get minorFollowListPrivateTitle => 'ರಕ್ಷಿತ ಪಟ್ಟಿಯನ್ನು ಅನುಸರಿಸಿ';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13-17 ವಯಸ್ಸಿನ ಬಳಕೆದಾರರ ಸುರಕ್ಷತೆಗಾಗಿ, ಅನುಸರಿಸುವವರು ಮತ್ತು ಕೆಳಗಿನ ಪಟ್ಟಿಗಳು ಖಾಸಗಿ ಮತ್ತು ಖಾತೆಯ ಮಾಲೀಕರಿಗೆ ಮಾತ್ರ ಗೋಚರಿಸುತ್ತವೆ.';
+
+  @override
+  String get updatesAndNews => 'ನವೀಕರಣಗಳು ಮತ್ತು ಸುದ್ದಿ';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಚೇಂಜ್ಲಾಗ್, ಬಿಡುಗಡೆಗಳು ಮತ್ತು ಅಧಿಕೃತ ಪ್ರಕಟಣೆಗಳು';
+
+  @override
+  String get updatesFilterAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get updatesCategoryUpdate => 'ನವೀಕರಿಸಿ';
+
+  @override
+  String get updatesCategoryFeature => 'ಹೊಸ ವೈಶಿಷ್ಟ್ಯ';
+
+  @override
+  String get updatesCategoryNews => 'ಸುದ್ದಿ';
+
+  @override
+  String get updatesCategoryMaintenance => 'ಗಮನಿಸಿ';
+
+  @override
+  String get updatesEmptyTitle => 'ನೀವೆಲ್ಲರೂ ಸಿಕ್ಕಿಬಿದ್ದಿದ್ದೀರಿ';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'ಹೊಸ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ನವೀಕರಣಗಳು, ವೈಶಿಷ್ಟ್ಯಗಳು ಮತ್ತು ಅಧಿಕೃತ ಪ್ರಕಟಣೆಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.';
+
+  @override
+  String get updatesNewBadge => 'ಹೊಸ';
+
+  @override
+  String get updatesPinnedBadge => 'ಪಿನ್ ಮಾಡಲಾಗಿದೆ';
+
+  @override
+  String get updatesAutoTranslatedHint => 'ನಿಮ್ಮ ಭಾಷೆಗೆ ಸ್ವಯಂ ಭಾಷಾಂತರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get updatesMarkAllRead => 'ಎಲ್ಲವನ್ನೂ ಓದಿದೆ ಎಂದು ಗುರುತಿಸಿ';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ ಪುಶ್ ಅಧಿಸೂಚನೆಯನ್ನು ಕಳುಹಿಸಿ';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'ಎಲ್ಲಾ 60 ಭಾಷೆಗಳಲ್ಲಿ ಸ್ಥಳೀಯ ಪುಶ್ ಅಧಿಸೂಚನೆಯನ್ನು ನೀಡುತ್ತದೆ';
+
+  @override
+  String get updatesPublishButton => 'ಪ್ರಕಟಿಸಿ ಮತ್ತು ಅನುವಾದಿಸಿ (60 ಭಾಷೆಗಳು)';
+
+  @override
+  String get updatesTranslatingProgress => '60 ಭಾಷೆಗಳಿಗೆ ಅನುವಾದಿಸಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get updatesAdminTabFeed => 'ಸುದ್ದಿ ಮತ್ತು ನವೀಕರಣಗಳು';
+
+  @override
+  String get updatesAdminTabPopups => 'ಪಾಪ್-ಅಪ್ ಬ್ಯಾನರ್‌ಗಳು';
+
+  @override
+  String get updatesVersionTagHint => 'ಆವೃತ್ತಿ ಟ್ಯಾಗ್ (ಐಚ್ಛಿಕ, ಉದಾ. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'ಮೇಲಕ್ಕೆ ಪಿನ್ ಮಾಡಿ';
+
+  @override
+  String get updatesPushSentLabel => 'ಪುಶ್ ಕಳುಹಿಸಲಾಗಿದೆ';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'ಮಕ್ಕಳ ಸುರಕ್ಷತೆ ನಿಯಮಗಳು ಅಥವಾ ಬಳಕೆದಾರರ ಗೌಪ್ಯತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ನೇರ ಸಂದೇಶ ಕಳುಹಿಸುವಿಕೆಯನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get privacySafetyCenterTitle => 'ಗೌಪ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷತೆ';
+
+  @override
+  String get dmPolicyTitle => 'ಯಾರು ನಿಮಗೆ ನೇರ ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸಬಹುದು?';
+
+  @override
+  String get dmPolicyEveryone => 'ಎಲ್ಲರೂ';
+
+  @override
+  String get dmPolicyFollowing => 'ನಾನು ಅನುಸರಿಸುವ ಜನರು';
+
+  @override
+  String get dmPolicyNone => 'ಯಾರೂ ಇಲ್ಲ';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'ನನ್ನ ಅನುಯಾಯಿಗಳು ಮತ್ತು ಕೆಳಗಿನ ಪಟ್ಟಿಗಳನ್ನು ಮರೆಮಾಡಿ';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'ನಿಮ್ಮ ಅನುಸರಿಸುವ ಪಟ್ಟಿಗಳನ್ನು ನೀವು ಮಾತ್ರ ವೀಕ್ಷಿಸಬಹುದು (ಯಾವಾಗಲೂ 13-17 ವಯಸ್ಸಿನವರಿಗೆ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತದೆ).';
+
+  @override
+  String get mutedTagsTitle => 'ಮ್ಯೂಟ್ ಮಾಡಿದ ಟ್ಯಾಗ್‌ಗಳು';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'ನಿಮ್ಮ ಅನ್ವೇಷಣೆ ಫೀಡ್‌ಗಳಿಂದ ಈ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಹೊಂದಿರುವ ಕಥೆಗಳನ್ನು ಮರೆಮಾಡಿ.';
+
+  @override
+  String get mutedTagsInputHint => 'ಟ್ಯಾಗ್ ಸೇರಿಸಿ (ಉದಾ. ಭಯಾನಕ, ಸ್ಪಾಯ್ಲರ್)';
+
+  @override
+  String get adminModerationArchiveTitle => 'ಮಾಡರೇಶನ್ ಆರ್ಕೈವ್';
+
+  @override
+  String get adminAutoQuarantineBadge => 'ಆಟೋ-ಕ್ವಾರಂಟೈನ್';
+
+  @override
+  String get adminHideAndArchiveBtn => 'ಮರೆಮಾಡಿ ಮತ್ತು ಆರ್ಕೈವ್ ಮಾಡಿ';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'ಕ್ವಾರಂಟೈನ್ ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'ವಿಷಯವನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ ಮತ್ತು ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get adminContentRestored =>
+      'ಕ್ವಾರಂಟೈನ್‌ನಿಂದ ವಿಷಯವನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'ಲೀಡರ್‌ಬೋರ್ಡ್‌ಗಳನ್ನು ಮರುನಿರ್ಮಿಸಿ';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'ಲೀಡರ್‌ಬೋರ್ಡ್‌ಗಳನ್ನು ಸ್ವಚ್ಛವಾಗಿ ರಿಫ್ರೆಶ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'ನೇರ ಬಳಕೆದಾರ ಅಧಿಸೂಚನೆ ಮತ್ತು ಪ್ರೊಫೈಲ್ ದುರಸ್ತಿ';
+
+  @override
+  String get adminRepairProfilesBtn => 'ಕಾಣೆಯಾದ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಸರಿಪಡಿಸಿ';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'ಅಮಾನ್ಯ ವೈಶಿಷ್ಟ್ಯಗೊಳಿಸಿದ ಐಡಿಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ';
+
+  @override
+  String get adminFeaturedCleanupDone =>
+      'ವೈಶಿಷ್ಟ್ಯಗೊಳಿಸಿದ ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ ಪೂರ್ಣಗೊಂಡಿದೆ';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'ಮುಖಪುಟದಲ್ಲಿ ಸಂಪಾದಕರ ಆಯ್ಕೆಗಳ ವಿಭಾಗವನ್ನು ತೋರಿಸಿ';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'ಬಳಕೆದಾರರ ಓದುವಿಕೆ ಪಟ್ಟಿಗಳಿಂದ ಆಮದು ಮಾಡಿಕೊಳ್ಳಿ';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'ಅಪ್ಲಿಕೇಶನ್ ಆವೃತ್ತಿ, ಸ್ಟೋರ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಬ್ರ್ಯಾಂಡಿಂಗ್';
+
+  @override
+  String get adminEconomySettingsTitle => 'ಆರ್ಥಿಕ ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'ಡೀಫಾಲ್ಟ್ ಪ್ಯಾಕೇಜುಗಳನ್ನು ಹೊಂದಿಸಿ';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'ಪಾವತಿಸಿದ ಅಧ್ಯಾಯಗಳನ್ನು ಸ್ಥಳಾಂತರಿಸಿ';
+
+  @override
+  String get accountSuspendedTitle => 'ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'ಕೋಡೆಕ್ಸ್ ಸಮುದಾಯ ಮಾರ್ಗಸೂಚಿಗಳ ಉಲ್ಲಂಘನೆಯಿಂದಾಗಿ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get adminCmdCenterTitle => 'ಕಮಾಂಡ್ ಸೆಂಟರ್';
+
+  @override
+  String get adminCmdStories => 'ಕಥೆಗಳು';
+
+  @override
+  String get adminCmdCommunity => 'ಸಮುದಾಯ';
+
+  @override
+  String get adminCmdRegistries => 'ಬಳಕೆದಾರಹೆಸರುಗಳು ಮತ್ತು ಟ್ಯಾಗ್ಗಳು';
+
+  @override
+  String get adminCmdLedger => 'ನಾಣ್ಯ ಲೆಡ್ಜರ್';
+
+  @override
+  String get adminCmdAuditLogs => 'ಆಡಿಟ್ ದಾಖಲೆಗಳು';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'ಬಳಕೆದಾರರ ನಿರ್ಬಂಧಗಳು ಮತ್ತು ವಯಸ್ಸಿನ ಸುರಕ್ಷತೆ';
+
+  @override
+  String get adminDeletedUsersTab => 'ಅಳಿಸಿದ ಬಳಕೆದಾರರು';
+
+  @override
+  String get adminManageUserBtn => 'ನಿರ್ವಹಿಸಿ';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ದೃಢೀಕರಣವನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'ಅಮಾನತು ತೆಗೆದುಹಾಕಲಾಗಿದೆ ಮತ್ತು ದೃಢೀಕರಣವನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get storePackDesc50 =>
+      'ನಿಮ್ಮ ಮೊದಲ ಪಾವತಿಸಿದ ಅಧ್ಯಾಯಗಳನ್ನು ಅನ್ಲಾಕ್ ಮಾಡಿ ಮತ್ತು ನೆಚ್ಚಿನ ಲೇಖಕರನ್ನು ಬೆಂಬಲಿಸಿ.';
+
+  @override
+  String get storePackDesc100 =>
+      'ಪ್ರತಿ ನಾಣ್ಯಕ್ಕೆ 5% ಉಳಿತಾಯದೊಂದಿಗೆ ನಡೆಯುತ್ತಿರುವ ಧಾರಾವಾಹಿಗಳನ್ನು ಸರಾಗವಾಗಿ ಓದಿ.';
+
+  @override
+  String get storePackDesc500 =>
+      '10% ಉಳಿತಾಯದೊಂದಿಗೆ ಪೂರ್ಣ ಕಾದಂಬರಿಗಳು ಮತ್ತು ಬರಹಗಾರ ಚಂದಾದಾರಿಕೆಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ.';
+
+  @override
+  String get storePackDesc1000 =>
+      '15% ಉಳಿತಾಯದೊಂದಿಗೆ ಅತ್ಯಾಸಕ್ತಿಯ ಓದುಗರಿಗೆ ಉತ್ತಮ ಮೌಲ್ಯ ಸಂಗ್ರಾಹಕ ಪ್ಯಾಕ್.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'ಜಾಹೀರಾತು-ಮುಕ್ತ ಓದುವಿಕೆ, +45 ಮಾಸಿಕ ಬೋನಸ್ ನಾಣ್ಯಗಳು ಮತ್ತು ವಿಶೇಷ PRO ಪರ್ಕ್‌ಗಳು.';
+
+  @override
+  String get storePerMonth => '/ ತಿಂಗಳು';
+
+  @override
+  String get chatV2PrimaryTab => 'ಪ್ರಾಥಮಿಕ';
+
+  @override
+  String get chatV2RequestsTab => 'ವಿನಂತಿಗಳು';
+
+  @override
+  String get chatV2UnreadFilter => 'ಓದದಿರುವುದು';
+
+  @override
+  String get chatV2ArchivedFilter => 'ಆರ್ಕೈವ್ ಮಾಡಿದವು';
+
+  @override
+  String get chatV2SearchChatsHint => 'ಚಾಟ್‌ಗಳು ಅಥವಾ ಜನರನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get chatV2SearchInChatHint => 'ಸಂಭಾಷಣೆಯಲ್ಲಿ ಹುಡುಕಿ...';
+
+  @override
+  String get chatV2Online => 'ಈಗ ಸಕ್ರಿಯವಾಗಿದೆ';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'ಕೊನೆಯದಾಗಿ ನೋಡಿದ್ದು $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'ಚಾಟ್ ಪಿನ್ ಮಾಡಿ';
+
+  @override
+  String get chatV2UnpinChat => 'ಚಾಟ್ ಅನ್‌ಪಿನ್ ಮಾಡಿ';
+
+  @override
+  String get chatV2MuteChat => 'ಮ್ಯೂಟ್ ಮಾಡಿ';
+
+  @override
+  String get chatV2UnmuteChat => 'ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಿ';
+
+  @override
+  String get chatV2ArchiveChat => 'ಆರ್ಕೈವ್ ಮಾಡಿ';
+
+  @override
+  String get chatV2UnarchiveChat => 'ಆರ್ಕೈವ್‌ನಿಂದ ತೆಗೆಯಿರಿ';
+
+  @override
+  String get chatV2MarkRead => 'ಓದಿದೆ ಎಂದು ಗುರುತಿಸಿ';
+
+  @override
+  String get chatV2RequestBannerTitle => 'ಸಂದೇಶ ವಿನಂತಿ';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'ಈ ಚಾಟ್ ಅನ್ನು ಪ್ರಾಥಮಿಕಕ್ಕೆ ಸರಿಸಲು ಮತ್ತು ಓದಿದ ರಸೀದಿಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಸ್ವೀಕರಿಸಿ.';
+
+  @override
+  String get chatV2AcceptRequest => 'ಸ್ವೀಕರಿಸಿ';
+
+  @override
+  String get chatV2DeclineRequest => 'ನಿರಾಕರಿಸಿ';
+
+  @override
+  String get chatV2DeleteForMe => 'ನನಗಾಗಿ ಅಳಿಸಿ';
+
+  @override
+  String get chatV2DeleteForEveryone => 'ಎಲ್ಲರಿಗಾಗಿ ಅಳಿಸಿ';
+
+  @override
+  String get chatV2ShareStory => 'ಕಥೆ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get chatV2ShareQuote => 'ಉಲ್ಲೇಖ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get chatV2PickStoryTitle => 'ಹಂಚಿಕೊಳ್ಳಲು ಕಥೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get chatV2QuoteHint => 'ನೆಚ್ಚಿನ ಸಾಲು ಅಥವಾ ಉಲ್ಲೇಖವನ್ನು ಬರೆಯಿರಿ...';
+
+  @override
+  String get chatV2CaptionHint => 'ಶೀರ್ಷಿಕೆ ಸೇರಿಸಿ...';
+
+  @override
+  String get chatV2RecordingVoice => 'ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'ಧ್ವನಿ ಸಂದೇಶಗಳಿಗಾಗಿ ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.';
+
+  @override
+  String get chatV2ChatInfo => 'ಚಾಟ್ ಮಾಹಿತಿ';
+
+  @override
+  String get chatV2SharedMedia => 'ಹಂಚಿಕೊಂಡ ಮಾಧ್ಯಮ ಮತ್ತು ಕಥೆಗಳು';
+
+  @override
+  String get chatV2NoSharedMedia => 'ಇನ್ನೂ ಯಾವುದೇ ಮಾಧ್ಯಮವನ್ನು ಹಂಚಿಕೊಂಡಿಲ್ಲ.';
+
+  @override
+  String get chatV2Copied => 'ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count ಹೊಸದು';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'ಖಾತೆಯ ಸುರಕ್ಷತೆ ಅಥವಾ ಗೌಪ್ಯತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದಾಗಿ ನೇರ ಸಂದೇಶ ಕಳುಹಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ, ಫೋನ್ ಸಂಖ್ಯೆಗಳು ಅಥವಾ ಬಾಹ್ಯ ಚಾಟ್ ಲಿಂಕ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಅನುಮತಿಯಿಲ್ಲ.';
+
+  @override
+  String get chatV2LoadOlder => 'ಹಳೆಯ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get audioV2StudioTitle => 'ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get audioV2StepRecord => 'ರೆಕಾರ್ಡ್';
+
+  @override
+  String get audioV2StepMaster => 'ಸ್ಟುಡಿಯೋ ಮಿಕ್ಸ್';
+
+  @override
+  String get audioV2StepPublish => 'ಪ್ರಕಟಿಸಿ';
+
+  @override
+  String get audioV2ImportAudio => 'ಆಡಿಯೋ ಆಮದು ಮಾಡಿ';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — ಪ್ರಕಟಿಸುವ ಮೊದಲು ಎಡಿಟ್ ಮತ್ತು ಮಾಸ್ಟರ್ ಮಾಡಿ';
+
+  @override
+  String get audioV2PresetsTitle => 'ಒನ್-ಟ್ಯಾಪ್ ಸ್ಟುಡಿಯೋ ಪ್ರಿಸೆಟ್‌ಗಳು';
+
+  @override
+  String get audioV2PresetOriginal => 'ಮೂಲ';
+
+  @override
+  String get audioV2PresetBroadcast => 'ಬ್ರಾಡ್‌ಕಾಸ್ಟ್ ಪ್ರೊ';
+
+  @override
+  String get audioV2PresetWarmBook => 'ವಾರ್ಮ್ ಆಡಿಯೋಬುಕ್';
+
+  @override
+  String get audioV2PresetDeepClean => 'ಡೀಪ್ ಕ್ಲೀನ್';
+
+  @override
+  String get audioV2PresetCinematic => 'ಸಿನಿಮ್ಯಾಟಿಕ್';
+
+  @override
+  String get audioV2CompareOriginal => 'ಮೂಲ';
+
+  @override
+  String get audioV2CompareMastered => 'ಮಾಸ್ಟರ್ ಮಾಡಿದ';
+
+  @override
+  String get audioV2NoiseLevel => 'ಹಿನ್ನೆಲೆ ಗದ್ದಲ ಸ್ವಚ್ಛತೆ';
+
+  @override
+  String get audioV2NoiseOff => 'ಆಫ್';
+
+  @override
+  String get audioV2NoiseLight => 'ಲಘು';
+
+  @override
+  String get audioV2NoiseStudio => 'ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get audioV2NoiseMax => 'ಗರಿಷ್ಠ';
+
+  @override
+  String get audioV2LoudnessNorm => 'ಆಟೋ ವಾಲ್ಯೂಮ್ (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'ಬ್ರಾಡ್‌ಕಾಸ್ಟ್ ಲೌಡ್‌ನೆಸ್ ಲೆವೆಲಿಂಗ್ ಮತ್ತು ಆಂಟಿ-ಕ್ಲಿಪಿಂಗ್ ಲಿಮಿಟರ್';
+
+  @override
+  String get audioV2TrimSection => 'ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತ್ಯವನ್ನು ಟ್ರಿಮ್ ಮಾಡಿ';
+
+  @override
+  String get audioV2TrimStart => 'ಪ್ರಾರಂಭ';
+
+  @override
+  String get audioV2TrimEnd => 'ಅಂತ್ಯ';
+
+  @override
+  String get audioV2ClipWarning => 'ಕ್ಲಿಪ್';
+
+  @override
+  String get audioV2InputLevel => 'ಇನ್‌ಪುಟ್ ಮಟ್ಟ';
+
+  @override
+  String get audioV2SelectMic => 'ಮೈಕ್ರೋಫೋನ್';
+
+  @override
+  String get audioV2MasteringApplied => 'ಸ್ಟುಡಿಯೋ ಮಾಸ್ಟರಿಂಗ್ ಅನ್ವಯಿಸಲಾಗಿದೆ';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'ಆಡಿಯೋ ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'ಆಡಿಯೋ';
+
+  @override
+  String get audioV2ReadAlongMode => 'ಜೊತೆಯಾಗಿ ಓದಿ';
+
+  @override
+  String get audioV2SleepTimer => 'ಸ್ಲೀಪ್ ಟೈಮರ್';
+
+  @override
+  String get audioV2NarratorSelect => 'ನಿರೂಪಕರು';
+
+  @override
+  String get audioV2OpenAudioStudio => 'ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get audioV2ResetEffects => 'ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get audioV2RenderPreview => 'ಪ್ರಕ್ರಿಯೆ ಮತ್ತು ಪೂರ್ವವೀಕ್ಷಣೆ';
+
+  @override
+  String get commentV2Title => 'ಕಾಮೆಂಟ್‌ಗಳು';
+
+  @override
+  String get commentV2FilterAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get commentV2FilterQuoted => 'ಉಲ್ಲೇಖಿಸಿದ';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'ಪ್ಯಾರಾಗ್ರಾಫ್ $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'ಉಲ್ಲೇಖಿಸಲು ಅಧ್ಯಾಯದಲ್ಲಿನ ಪಠ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ...';
+
+  @override
+  String get commentV2WritePlaceholder => 'ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return '$name ಅವರಿಗೆ ಉತ್ತರಿಸಿ...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return '$name ಅವರಿಗೆ ಉತ್ತರಿಸಲಾಗುತ್ತಿದೆ';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'ಆಯ್ದ ಭಾಗ';
+
+  @override
+  String get commentV2ActionQuoteComment => 'ಕಾಮೆಂಟ್';
+
+  @override
+  String get commentV2ActionLike => 'ಇಷ್ಟ';
+
+  @override
+  String get commentV2ActionReply => 'ಉತ್ತರಿಸಿ';
+
+  @override
+  String get commentV2ActionReport => 'ವರದಿ ಮಾಡಿ';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'ಉತ್ತರಗಳನ್ನು ವೀಕ್ಷಿಸಿ ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'ಉತ್ತರಗಳನ್ನು ಮರೆಮಾಡಿ';
+
+  @override
+  String get commentV2LoadMore => 'ಹಳೆಯ ಕಾಮೆಂಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get commentV2AuthorBadge => 'ಲೇಖಕ';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'ಮತ್ತೆ ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯ ಕಾಯಿರಿ.';
+
+  @override
+  String get commentV2ReportTitle => 'ಕಾಮೆಂಟ್ ವರದಿ ಮಾಡಿ';
+
+  @override
+  String get commentV2ReportReasonSpam => 'ಸ್ಪ್ಯಾಮ್ ಅಥವಾ ಜಾಹೀರಾತು';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'ಕಿರುಕುಳ ಅಥವಾ ದ್ವೇಷದ ಮಾತು';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'ಎಚ್ಚರಿಕೆಯಿಲ್ಲದ ಸ್ಪಾಯ್ಲರ್';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'ಸೂಕ್ತವಲ್ಲದ ವಿಷಯ';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'ಧನ್ಯವಾದಗಳು. ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಮೆಂಟ್ ಅನ್ನು ವರದಿ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get clubV2TabTitle => 'ಪುಸ್ತಕ ಕ್ಲಬ್';
+
+  @override
+  String get clubV2MyClubs => 'ಸೇರಲಾಗಿದೆ';
+
+  @override
+  String get clubV2Discover => 'ಅನ್ವೇಷಿಸಿ';
+
+  @override
+  String get clubV2CatAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get clubV2CatGeneral => 'ಸಾಮಾನ್ಯ';
+
+  @override
+  String get clubV2CatFantasy => 'ಫ್ಯಾಂಟಸಿ';
+
+  @override
+  String get clubV2CatRomance => 'ಪ್ರಣಯ';
+
+  @override
+  String get clubV2CatSciFi => 'ವಿಜ್ಞಾನ ಕಥೆ';
+
+  @override
+  String get clubV2CatMystery => 'ರಹಸ್ಯ';
+
+  @override
+  String get clubV2CatWriters => 'ಬರಹಗಾರರು';
+
+  @override
+  String get clubV2CategoryLabel => 'ಕ್ಲಬ್ ವರ್ಗ';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '\"$query\" ಗೆ ಯಾವುದೇ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'ಸೇರಲಾಗಿದೆ';
+
+  @override
+  String get clubV2LoadMore => 'ಇನ್ನಷ್ಟು ಕ್ಲಬ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get clubV2CurrentBook => 'ಪ್ರಸ್ತುತ ಓದುತ್ತಿರುವುದು';
+
+  @override
+  String get clubV2SetBook => 'ಕ್ಲಬ್ ಪುಸ್ತಕವನ್ನು ಪಿನ್ ಮಾಡಿ';
+
+  @override
+  String get clubV2ClearBook => 'ಪುಸ್ತಕ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get clubV2BookPlaceholder => 'ಕಥೆಯ ಶೀರ್ಷಿಕೆ ಹುಡುಕಿ...';
+
+  @override
+  String get clubV2RoomsTitle => 'ಕೊಠಡಿಗಳು';
+
+  @override
+  String get clubV2CreateRoom => 'ಹೊಸ ಕೊಠಡಿ';
+
+  @override
+  String get clubV2RoomGeneral => 'ಸಾಮಾನ್ಯ';
+
+  @override
+  String get clubV2FloodCooldown => 'ದಯವಿಟ್ಟು ಸಂದೇಶಗಳ ನಡುವೆ 2 ಸೆಕೆಂಡು ಕಾಯಿರಿ.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ, ಕ್ಲಬ್ ಚಾಟ್‌ನಲ್ಲಿ ಬಾಹ್ಯ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'ಹಳೆಯ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get audioV2SilentMicError =>
+      'ಮೈಕ್ರೊಫೋನ್‌ನಿಂದ ಯಾವುದೇ ಶಬ್ದ ರೆಕಾರ್ಡ್ ಆಗಿಲ್ಲ (ನಿಶ್ಶಬ್ದ ರೆಕಾರ್ಡಿಂಗ್). ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಿಸ್ಟಮ್ ಮೈಕ್ರೊಫೋನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಆಡಿಯೋ ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಬೇರೆ ಮೈಕ್ ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'ಈ ಮೈಕ್ರೊಫೋನ್‌ನಿಂದ ಯಾವುದೇ ಶಬ್ದ ಪತ್ತೆಯಾಗಿಲ್ಲ. ಮೇಲೆ ಬೇರೆ ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಬದಲಾಯಿಸಲು ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಸಿಸ್ಟಮ್ ಮೈಕ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get interactiveV2ScenesTab => 'ದೃಶ್ಯಗಳು';
+
+  @override
+  String get interactiveV2MapTab => 'ಫ್ಲೋ ನಕ್ಷೆ';
+
+  @override
+  String get interactiveV2PlaytestTab => 'ಪ್ಲೇಟೆಸ್ಟ್';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'ನಿಮ್ಮ ಸಂವಾದಾತ್ಮಕ ಕಥೆಯನ್ನು ನಿರ್ಮಿಸಿ';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'ದೃಶ್ಯಗಳನ್ನು ಬರೆಯಿರಿ, 4 ವರೆಗೆ ಓದುಗರ ಆಯ್ಕೆಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ಪ್ರತಿ ಆಯ್ಕೆಯನ್ನು ಮುಂದಿನ ದೃಶ್ಯ ಅಥವಾ ಅಂತ್ಯಕ್ಕೆ ಲಿಂಕ್ ಮಾಡಿ.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'ತ್ವರಿತ 3-ದೃಶ್ಯ ಸ್ಟಾರ್ಟರ್';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'ನೀವು ತಕ್ಷಣ ಸಂಪಾದಿಸಬಹುದಾದ 2 ಆಯ್ಕೆಗಳು ಮತ್ತು 2 ಅಂತ್ಯಗಳೊಂದಿಗೆ ಸಿದ್ಧ ಆರಂಭಿಕ ದೃಶ್ಯವನ್ನು ರಚಿಸುತ್ತದೆ.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'ಮೊದಲ ದೃಶ್ಯವನ್ನು ಬರೆಯಿರಿ';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'ಹೊಸ ದೃಶ್ಯ';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'ಪ್ರಕಟಿಸಲು ಸಿದ್ಧವಾಗಿದೆ';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count ಲಿಂಕ್ ಆಗದ ಆಯ್ಕೆ(ಗಳು)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'ಕನಿಷ್ಠ 1 ಅಂತ್ಯದ ದೃಶ್ಯವನ್ನು ಸೇರಿಸಿ';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'ದೃಶ್ಯದ ಪಾತ್ರ';
+
+  @override
+  String get interactiveV2RoleStart => 'ಪ್ರಾರಂಭ';
+
+  @override
+  String get interactiveV2RoleScene => 'ದೃಶ್ಯ';
+
+  @override
+  String get interactiveV2RoleEnding => 'ಅಂತ್ಯ';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'ಅಂತ್ಯದ ಪ್ರಕಾರ';
+
+  @override
+  String get interactiveV2EndingGood => 'ಶುಭ ಅಂತ್ಯ';
+
+  @override
+  String get interactiveV2EndingBad => 'ಕತ್ತಲೆಯ ಅಂತ್ಯ';
+
+  @override
+  String get interactiveV2EndingSecret => 'ರಹಸ್ಯ ಅಂತ್ಯ';
+
+  @override
+  String get interactiveV2EndingNeutral => 'ಕ್ಲಾಸಿಕ್ ಅಂತ್ಯ';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'ರಚಿಸಿ ಮತ್ತು ಮುಂದಿನ ದೃಶ್ಯವನ್ನು ಬರೆಯಿರಿ';
+
+  @override
+  String get interactiveV2LinkExistingScene =>
+      'ಅಸ್ತಿತ್ವದಲ್ಲಿರುವುದನ್ನು ಲಿಂಕ್ ಮಾಡಿ';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'ದೃಶ್ಯವನ್ನು ತೆರೆಯಿರಿ';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total ಅಂತ್ಯಗಳನ್ನು ಕಂಡುಹಿಡಿಯಲಾಗಿದೆ';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'ಹಂತ $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'ಸಂಪರ್ಕವಿಲ್ಲದ ದೃಶ್ಯಗಳು';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'ಪ್ರತಿ ದೃಶ್ಯಕ್ಕೆ ಗರಿಷ್ಠ 4 ಆಯ್ಕೆಗಳು';
+
+  @override
+  String get settingsV2SearchHint => 'ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get settingsV2SectionAccount => 'ಖಾತೆ ಮತ್ತು ಪ್ರೊಫೈಲ್';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'ಭಾಷೆ ಮತ್ತು ವಿಷಯ';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'ನೋಟ ಮತ್ತು ಓದುವಿಕೆ';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'ಗೌಪ್ಯತೆ, ಸುರಕ್ಷತೆ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'ಸಂಗ್ರಹಣೆ, ಸಹಾಯ ಮತ್ತು ಕಾನೂನು';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'ಆ್ಯಪ್ ಭಾಷೆ';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'ಸಾಧನದ ಭಾಷೆ (ಸ್ವಯಂ)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'ಕಥೆಯ ವಿಷಯದ ಭಾಷೆ';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'ಎಲ್ಲಾ ಭಾಷೆಗಳು';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '13–17 ವಯಸ್ಸಿನವರಿಗೆ ಸುರಕ್ಷಿತವಾಗಿದೆ. ವಯಸ್ಕ (+18) ವಿಷಯವನ್ನು ಶಾಶ್ವತವಾಗಿ ಮರೆಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳು';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'ನೀವು ಯಾವ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಡೆಯಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get settingsV2NotifNewChapters => 'ಹೊಸ ಅಧ್ಯಾಯಗಳು ಮತ್ತು ನವೀಕರಣಗಳು';
+
+  @override
+  String get settingsV2NotifComments => 'ಕಾಮೆಂಟ್‌ಗಳು ಮತ್ತು ಪ್ರತ್ಯುತ್ತರಗಳು';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'ನೇರ ಸಂದೇಶಗಳು';
+
+  @override
+  String get settingsV2NotifBookClubs => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು';
+
+  @override
+  String get settingsV2NotifFollowers => 'ಹೊಸ ಅನುಯಾಯಿಗಳು ಮತ್ತು ಇಷ್ಟಗಳು';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'ವೇದಿಕೆ ಸುದ್ದಿ ಮತ್ತು ನವೀಕರಣಗಳು';
+
+  @override
+  String get settingsV2NotifStreak => 'ಓದುವ ಮತ್ತು ಬರೆಯುವ ಜ್ಞಾಪನೆಗಳು';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'ಡೀಫಾಲ್ಟ್ ಓದುವ ಫಾಂಟ್ ಗಾತ್ರ';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'ಪ್ರತಿಯೊಂದು ಕಥೆಯೂ ಹೊಸ ಬ್ರಹ್ಮಾಂಡವನ್ನು ತೆರೆಯುತ್ತದೆ.';
+
+  @override
+  String get settingsV2CacheTitle => 'ಸಂಗ್ರಹಣೆ ಮತ್ತು ಕ್ಯಾಶ್';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'ಕ್ಯಾಶ್ ಮಾಡಿದ ಚಿತ್ರಗಳು ಮತ್ತು ತಾತ್ಕಾಲಿಕ ಫೈಲ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ';
+
+  @override
+  String get settingsV2CacheClearBtn => 'ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'ಕ್ಯಾಶ್ ಯಶಸ್ವಿಯಾಗಿ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get settingsV2ExportDataTitle =>
+      'ನನ್ನ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಆದ್ಯತೆಗಳನ್ನು JSON ಆಗಿ ರಫ್ತು ಮಾಡಿ';
+
+  @override
+  String get settingsV2ExportDataDone => 'ನಿಮ್ಮ ಖಾತೆ ಡೇಟಾ ರಫ್ತು ಸಿದ್ಧವಾಗಿದೆ.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'ಬೆಂಬಲ ವಿನಂತಿ ಅಥವಾ ಬಗ್ ವರದಿಯನ್ನು ಕಳುಹಿಸಿ';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'ವಿಷಯ (ಉದಾ. ಆಡಿಯೋ ಪ್ಲೇಬ್ಯಾಕ್, ಖಾತೆ)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'ನಿಮ್ಮ ಸಮಸ್ಯೆ ಅಥವಾ ಸಲಹೆಯನ್ನು ವಿವರವಾಗಿ ತಿಳಿಸಿ...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'ನಿಮ್ಮ ಬೆಂಬಲ ಟಿಕೆಟ್ ಕಳುಹಿಸಲಾಗಿದೆ. ನಾವು ಶೀಘ್ರದಲ್ಲೇ ಉತ್ತರಿಸುತ್ತೇವೆ!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'ಪದೇ ಪದೇ ಕೇಳಲಾಗುವ 30 ಪ್ರಶ್ನೆಗಳನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'ಇಮೇಲ್ ನಕಲಿಸಿ';
+
+  @override
+  String get settingsV2PasswordUpdated =>
+      'ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'ಓದುಗರ ಮೇಜು';
+
+  @override
+  String get libraryV2ResumeReading => 'ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ';
+
+  @override
+  String get libraryV2ResumeAudio => 'ಆಡಿಯೋ ಮುಂದುವರಿಸಿ';
+
+  @override
+  String get libraryV2StatSaved => 'ಉಳಿಸಿದವು';
+
+  @override
+  String get libraryV2StatInProgress => 'ಓದುತ್ತಿರುವವು';
+
+  @override
+  String get libraryV2StatCompleted => 'ಪೂರ್ಣಗೊಂಡವು';
+
+  @override
+  String get libraryV2TabSaved => 'ಉಳಿಸಿದವು';
+
+  @override
+  String get libraryV2TabHistory => 'ಇತಿಹಾಸ';
+
+  @override
+  String get libraryV2TabLists => 'ಪಟ್ಟಿಗಳು';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'ಆಫ್‌ಲೈನ್';
+
+  @override
+  String get libraryV2FilterAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get libraryV2FilterAudio => 'ಆಡಿಯೋ';
+
+  @override
+  String get libraryV2FilterInteractive => 'ಸಂವಾದಾತ್ಮಕ';
+
+  @override
+  String get libraryV2SortRecent => 'ಇತ್ತೀಚೆಗೆ ಓದಿದವು';
+
+  @override
+  String get libraryV2SortAdded => 'ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದವು';
+
+  @override
+  String get libraryV2SortTitle => 'ಶೀರ್ಷಿಕೆ A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'ಇಂದು';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ಈ ವಾರ';
+
+  @override
+  String get libraryV2GroupEarlier => 'ಹಿಂದಿನವು';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'ಇತಿಹಾಸದಿಂದ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'ಓದುವ ಇತಿಹಾಸವನ್ನು ಅಳಿಸಿ';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'ಇದು ನಿಮ್ಮ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಉಳಿಸಿದ ಪುಸ್ತಕಗಳನ್ನು ಹಾಗೆಯೇ ಇರಿಸಿ ನಿಮ್ಮ ಓದುವ ಇತಿಹಾಸವನ್ನು ಅಳಿಸುತ್ತದೆ.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'ನಿಮ್ಮ ಗ್ರಂಥಾಲಯದಲ್ಲಿ ಹೊಂದಾಣಿಕೆಯಾಗುವ ಕಥೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get libraryV2ResetFilters => 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಅಧ್ಯಾಯಗಳು';
+
+  @override
+  String get helpV2Badge => 'ಸಹಾಯ ಕೇಂದ್ರ';
+
+  @override
+  String get helpV2Headline => 'ಇಂದು ನಾವು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'ಮಾರ್ಗದರ್ಶಿಗಳು, ವೈಶಿಷ್ಟ್ಯಗಳು ಅಥವಾ ಪ್ರಶ್ನೆಗಳನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get helpV2CatAll => 'ಎಲ್ಲಾ ವಿಷಯಗಳು';
+
+  @override
+  String get helpV2CatReading => 'ಓದುವಿಕೆ ಮತ್ತು ಗ್ರಂಥಾಲಯ';
+
+  @override
+  String get helpV2CatWriting => 'ಬರವಣಿಗೆ ಮತ್ತು ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get helpV2CatAudioInteractive => 'ಆಡಿಯೋ ಮತ್ತು ಸಂವಾದಾತ್ಮಕ';
+
+  @override
+  String get helpV2CatMonetization => 'ನಾಣ್ಯಗಳು ಮತ್ತು ಪಾವತಿಗಳು';
+
+  @override
+  String get helpV2CatAccountSafety => 'ಖಾತೆ ಮತ್ತು 13–17 ಸುರಕ್ಷತೆ';
+
+  @override
+  String get helpV2CatCommunity => 'ಕ್ಲಬ್‌ಗಳು ಮತ್ತು ಸಮುದಾಯ';
+
+  @override
+  String get helpV2CatTechnical => 'ತಾಂತ್ರಿಕ ಮತ್ತು ನಿಯಂತ್ರಣ';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'ಸಂವಾದಾತ್ಮಕ ಕವಲೊಡೆಯುವ ಕಥೆಗಳು ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'ಸ್ಟುಡಿಯೋದಲ್ಲಿ, ಆಯ್ಕೆಗಳು, ಲೈವ್ ಫ್ಲೋ ಮ್ಯಾಪ್, ಪ್ಲೇಟೆಸ್ಟ್ ಪೂರ್ವವೀಕ್ಷಣೆ ಮತ್ತು ಬಹು ಅಂತ್ಯಗಳೊಂದಿಗೆ (ಒಳ್ಳೆಯದು, ಕತ್ತಲೆ, ರಹಸ್ಯ ಅಥವಾ ಕ್ಲಾಸಿಕ್) ಕವಲೊಡೆಯುವ ದೃಶ್ಯಗಳನ್ನು ನಿರ್ಮಿಸಲು ಸಂವಾದಾತ್ಮಕ ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'ಬುಕ್ ಕ್ಲಬ್‌ಗಳು ಎಂದರೇನು ಮತ್ತು ನಾನು ಹೇಗೆ ಸೇರಬಹುದು?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'ಬುಕ್ ಕ್ಲಬ್‌ಗಳು ಓದುಗರಿಗೆ ವಾರದ ಪುಸ್ತಕಕ್ಕೆ ಮತ ಚಲಾಯಿಸಲು, ಅಧ್ಯಾಯಗಳನ್ನು ಒಟ್ಟಿಗೆ ಚರ್ಚಿಸಲು ಮತ್ತು ಬುಕ್ ಕ್ಲಬ್‌ಗಳ ಮೆನುವಿನಿಂದ ಕ್ಲಬ್ ಪ್ರಕಟಣೆಗಳನ್ನು ಅನುಸರಿಸಲು ಅವಕಾಶ ನೀಡುತ್ತವೆ.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex 13–17 ವಯಸ್ಸಿನ ಬಳಕೆದಾರರನ್ನು ಹೇಗೆ ರಕ್ಷಿಸುತ್ತದೆ?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 ವಯಸ್ಸಿನವರಿಗೆ, ವಯಸ್ಕರ (+18) ವಿಷಯವನ್ನು ಶಾಶ್ವತವಾಗಿ ಲಾಕ್ ಮಾಡಲಾಗುತ್ತದೆ, ಅನುಯಾಯಿಗಳು ಮತ್ತು ಅನುಸರಿಸುವ ಪಟ್ಟಿಗಳು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ಖಾಸಗಿಯಾಗಿರುತ್ತವೆ ಮತ್ತು 18+ ಖಾತೆಗಳೊಂದಿಗೆ ನೇರ ಸಂದೇಶಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'ಬರಹಗಾರರ ಚಂದಾದಾರಿಕೆಗಳು ಮತ್ತು ಕಸ್ಟಮ್ ಅಧ್ಯಾಯ ಬೆಲೆ ನಿಗದಿ ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'ಅರ್ಹ ಲೇಖಕರು ಕಥೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬಲ್ಕ್-ಅನ್‌ಲಾಕ್ ರಿಯಾಯಿತಿಗಳೊಂದಿಗೆ ಪಾವತಿಸಿದ ಅಧ್ಯಾಯಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಬಹುದು ಮತ್ತು ಕಸ್ಟಮ್ ನಾಣ್ಯ ಬೆಲೆ ಹಾಗೂ ಮುಂಚಿತ ಪ್ರವೇಶ ಸೌಲಭ್ಯಗಳೊಂದಿಗೆ ಮಾಸಿಕ ಬರಹಗಾರರ ಚಂದಾದಾರಿಕೆಗಳಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'ನಾನು ಆಡಿಯೋ ನಿರೂಪಣೆಗಳನ್ನು ಹೇಗೆ ರೆಕಾರ್ಡ್ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದು?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'ಸ್ಟುಡಿಯೋ ಶಬ್ದ-ಶುದ್ಧೀಕರಣ ಮತ್ತು ಲೈವ್ ತರಂಗರೂಪ ಪ್ರತಿಕ್ರಿಯೆಯೊಂದಿಗೆ ರೆಕಾರ್ಡ್ ಮಾಡಲು ನಿಮ್ಮ ಅಧ್ಯಾಯ ಸಂಪಾದಕದ ಒಳಗಿರುವ ಆಡಿಯೋ ಸ್ಟುಡಿಯೋವನ್ನು ತೆರೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮದೇ ಆದ MP3/WAV/M4A ನಿರೂಪಣೆ ಫೈಲ್ ಅನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'ಬಹು ಲೇಖಕರು ಸೇರಿ ಒಂದು ಕಥೆಯನ್ನು ಸಹ-ರಚಿಸಬಹುದೇ?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'ಹೌದು! ನೀವು ಮಾಲೀಕತ್ವ ಮತ್ತು ಆವೃತ್ತಿ ಇತಿಹಾಸದ ನಿಯಂತ್ರಣವನ್ನು ಉಳಿಸಿಕೊಂಡಿರುವಾಗಲೇ, ಆಹ್ವಾನಿತ ಲೇಖಕರು ಅಧ್ಯಾಯಗಳ ಕರಡು ರಚಿಸಲು ಸಹಾಯ ಮಾಡಲು ಸ್ಟುಡಿಯೋದ ಸಹ-ಲೇಖಕರ ಟ್ಯಾಬ್‌ನಿಂದ ಅವರನ್ನು ಆಹ್ವಾನಿಸಿ.';
+
+  @override
+  String get liveSupportTitle => 'ಲೈವ್ ಬೆಂಬಲ';
+
+  @override
+  String get liveSupportSubtitle =>
+      'ಸರಿಯಾದ ತಜ್ಞರ ತಂಡದೊಂದಿಗೆ ನೇರವಾಗಿ ಸಂಪರ್ಕ ಸಾಧಿಸಿ';
+
+  @override
+  String get liveSupportStartBtn => 'ಲೈವ್ ಬೆಂಬಲ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'ನೀವು ಸಕ್ರಿಯ ಲೈವ್ ಬೆಂಬಲ ಸಂಭಾಷಣೆಯನ್ನು ಹೊಂದಿದ್ದೀರಿ';
+
+  @override
+  String get liveSupportOpenChatBtn => 'ಲೈವ್ ಚಾಟ್ ತೆರೆಯಿರಿ';
+
+  @override
+  String get liveSupportSelectCategory => 'ಬೆಂಬಲ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get liveSupportCatAccount => 'ಖಾತೆ, ಲಾಗಿನ್ ಮತ್ತು ಸುರಕ್ಷತೆ';
+
+  @override
+  String get liveSupportCatBilling => 'ನಾಣ್ಯಗಳು, ಚಂದಾದಾರಿಕೆಗಳು ಮತ್ತು ಪಾವತಿಗಳು';
+
+  @override
+  String get liveSupportCatModeration =>
+      'ವರದಿಗಳು, ಹಕ್ಕುಸ್ವಾಮ್ಯ (DMCA) ಮತ್ತು ಮೇಲ್ಮನವಿಗಳು';
+
+  @override
+  String get liveSupportCatTechnical => 'ತಾಂತ್ರಿಕ ದೋಷ ಮತ್ತು ಆಡಿಯೋ ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'ಬುಕ್ ಕ್ಲಬ್‌ಗಳು, ಚರ್ಚೆಗಳು ಮತ್ತು ಬ್ಯಾಡ್ಜ್‌ಗಳು';
+
+  @override
+  String get liveSupportCatGeneral => 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆ ಮತ್ತು ಸಲಹೆ';
+
+  @override
+  String get liveSupportStatusWaiting => 'ತಜ್ಞರಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get liveSupportStatusInProgress => 'ಏಜೆಂಟ್ ಸಂಪರ್ಕಗೊಂಡಿದ್ದಾರೆ';
+
+  @override
+  String get liveSupportStatusWaitingUser =>
+      'ಪ್ರತ್ಯುತ್ತರಿಸಲಾಗಿದೆ — ನಿಮಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get liveSupportStatusClosed => 'ಮುಚ್ಚಲಾಗಿದೆ';
+
+  @override
+  String get liveSupportStatusResolved => 'ಪರಿಹರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get liveSupportMessageHint =>
+      'ಬೆಂಬಲ ತಂಡಕ್ಕೆ ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಬರೆಯಿರಿ...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'ಚಾಟ್ ಕೊನೆಗೊಳಿಸಿ';
+
+  @override
+  String get liveSupportRatePrompt => 'ನಿಮ್ಮ ಬೆಂಬಲ ಅನುಭವ ಹೇಗಿತ್ತು?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'ನನ್ನ ಟಿಕೆಟ್‌ಗಳು';
+
+  @override
+  String get liveSupportFaqTab => 'ಜ್ಞಾನ ಕೋಶ';
+
+  @override
+  String get liveSupportEmptyTickets =>
+      'ನಿಮ್ಮಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಬೆಂಬಲ ಟಿಕೆಟ್‌ಗಳಿಲ್ಲ.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex ಕಮಾಂಡ್ ಸ್ಟುಡಿಯೋ';
+
+  @override
+  String get adminV2ModOverview => 'ಅವಲೋಕನ ಮತ್ತು ಆರೋಗ್ಯ';
+
+  @override
+  String get adminV2ModLiveSupport => 'ಲೈವ್ ಬೆಂಬಲ ಮೇಜು';
+
+  @override
+  String get adminV2ModModeration => 'ವಿಶ್ವಾಸ ಮತ್ತು ನಿಯಂತ್ರಣ';
+
+  @override
+  String get adminV2ModFinance => 'ಹಣಕಾಸು ಮತ್ತು ಅಂಗಡಿ';
+
+  @override
+  String get adminV2ModEditorial => 'ಸಂಪಾದಕೀಯ ಮತ್ತು ಅನುಮೋದನೆಗಳು';
+
+  @override
+  String get adminV2ModCommunity => 'ಸಮುದಾಯ ಮತ್ತು ಕ್ಲಬ್‌ಗಳು';
+
+  @override
+  String get adminV2ModUsers => 'ಬಳಕೆದಾರರು ಮತ್ತು ವಿಶ್ಲೇಷಣೆ';
+
+  @override
+  String get adminV2ModSystemRbac => 'ಸಿಸ್ಟಮ್, ಪಾತ್ರಗಳು ಮತ್ತು ಆಡಿಟ್';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'ಸೂಪರ್ ಅಡ್ಮಿನ್';
+
+  @override
+  String get adminV2RoleSupport => 'ಬೆಂಬಲ ತಜ್ಞ';
+
+  @override
+  String get adminV2RoleModeration => 'ನಿಯಂತ್ರಣ ಅಡ್ಮಿನ್';
+
+  @override
+  String get adminV2RoleFinance => 'ಹಣಕಾಸು ಮತ್ತು ಪಾವತಿ ಅಡ್ಮಿನ್';
+
+  @override
+  String get adminV2RoleEditorial => 'ಸಂಪಾದಕೀಯ ಅಡ್ಮಿನ್';
+
+  @override
+  String get adminV2RoleCommunity => 'ಸಮುದಾಯ ಅಡ್ಮಿನ್';
+
+  @override
+  String get adminV2ClaimTicket => 'ಟಿಕೆಟ್ ಪಡೆಯಿರಿ';
+
+  @override
+  String get adminV2TransferTicket => 'ವರ್ಗವನ್ನು ವರ್ಗಾಯಿಸಿ';
+
+  @override
+  String get adminV2ResolveTicket => 'ಪರಿಹರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ';
+
+  @override
+  String get adminV2InspectRequester => 'ವಿನಂತಿದಾರರ ರೋಗನಿರ್ಣಯ';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'ಸೀಮಿತ ಪ್ರವೇಶ: ನೀವು ಈ ಸಕ್ರಿಯ ಟಿಕೆಟ್ ಅನ್ನು ನಿರ್ವಹಿಸುವಾಗ ಮಾತ್ರ ಗೋಚರಿಸುತ್ತದೆ. ಪ್ರತಿ ವೀಕ್ಷಣೆಯನ್ನು ದಾಖಲಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get adminV2WaitingQueue => 'ಕಾಯುವ ಸಾಲು';
+
+  @override
+  String get adminV2MyActiveTickets => 'ನನ್ನ ಸಕ್ರಿಯ ಟಿಕೆಟ್‌ಗಳು';
+
+  @override
+  String get adminV2ClosedTickets => 'ಪರಿಹರಿಸಲಾಗಿದೆ / ಮುಚ್ಚಲಾಗಿದೆ';
+
+  @override
+  String get adminV2AssignRolesTitle => 'ಸಿಬ್ಬಂದಿ ಪಾತ್ರಗಳು ಮತ್ತು ಬೆಂಬಲ ವರ್ಗಗಳು';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'ಪ್ರತಿ ಅಡ್ಮಿನ್ ತಮಗೆ ಅಧಿಕೃತಗೊಳಿಸಿದ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಮಾತ್ರ ನೋಡುವಂತೆ ಕನಿಷ್ಠ-ಸವಲತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿಯೋಜಿಸಿ.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'ಸಿಬ್ಬಂದಿ ಪಾತ್ರಗಳನ್ನು ಉಳಿಸಿ';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'ಸಿಬ್ಬಂದಿ ಪಾತ್ರಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಭದ್ರತಾ ಟೋಕನ್‌ಗಳನ್ನು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'ಈ ಮಾಡ್ಯೂಲ್ ಅನ್ನು ಪ್ರವೇಶಿಸಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'ಒಟ್ಟು ಅಂಕಿಅಂಶಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV ರಫ್ತು ಮಾಡಿ';
+
+  @override
+  String get ecoV2WrappedMonthly => 'ಮಾಸಿಕ';
+
+  @override
+  String get ecoV2WrappedAnnual => 'ವಾರ್ಷಿಕ';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'ಓದುಗರ ಪ್ರಕಾರ';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'ಮಧ್ಯರಾತ್ರಿಯ ಪುಟ ತಿರುವುವವರು';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'ಅಧ್ಯಾಯ ಮ್ಯಾರಥಾನರ್';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'ಲೋಕ ಶಿಲ್ಪಿ';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'ಜ್ಯೋತಿ ರಕ್ಷಕ';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'ಪ್ರಕಾರ ಪಂಡಿತ';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'ಕಥಾ ಅನ್ವೇಷಕ';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count ಪೂರ್ಣ ಕಾದಂಬರಿಗಳಿಗೆ ಸಮ';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'ಬೆಂಬಲಿಸಿದ ರಚನೆಕಾರರು';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'ನೀವು $authors ರಚನೆಕಾರರನ್ನು $coins Codex Coin ಗಳಿಂದ ಬೆಂಬಲಿಸಿದ್ದೀರಿ';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn =>
+      'ಹಂಚಿ ಮತ್ತು +5 ಬೋನಸ್ ನಾಣ್ಯಗಳನ್ನು ಪಡೆಯಿರಿ';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped ಹಂಚಿಕೆ ಬೋನಸ್ ಪಡೆಯಲಾಗಿದೆ';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'ನೆಚ್ಚಿನ ಲೇಖಕ';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'ಕಥೆ DNA';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'ನಿಮಿಷ';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'ಗಂ';
+
+  @override
+  String get ecoV2LbWeekly => 'ಈ ವಾರ';
+
+  @override
+  String get ecoV2LbMonthly => 'ಈ ತಿಂಗಳು';
+
+  @override
+  String get ecoV2LbAllTime => 'ಸಾರ್ವಕಾಲಿಕ';
+
+  @override
+  String get ecoV2LbTabXp => 'XP ಮತ್ತು ಹಂತ';
+
+  @override
+  String get ecoV2LbTabStreaks => 'ಉತ್ತಮ ಸರಣಿಗಳು';
+
+  @override
+  String get ecoV2LbTabPatrons => 'ಪ್ರಮುಖ ಪೋಷಕರು';
+
+  @override
+  String get ecoV2LbYourRank => 'ನಿಮ್ಮ ಶ್ರೇಣಿ';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'ಪ್ರತಿ ಭಾನುವಾರ ವಾರದ ಟಾಪ್ 10 ಬೋನಸ್ ನಾಣ್ಯಗಳು ಮತ್ತು 7-ದಿನದ ಲಾರೆಲ್ ಫ್ರೇಮ್ ಗಳಿಸುತ್ತಾರೆ';
+
+  @override
+  String get ecoV2LbNewBadge => 'ಹೊಸದು';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'ಬೆಳವಣಿಗೆ ಮತ್ತು ಪ್ರೇರಣೆ';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'ದೈನಂದಿನ ಗುರಿಗಳು';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'ದೈನಂದಿನ ಪೆಟ್ಟಿಗೆ ತೆರೆಯಿರಿ (+2 ಬೋನಸ್ ನಾಣ್ಯಗಳು)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'ಇಂದು 10 ನಿಮಿಷ ಓದಿ';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'ಇಂದು 1 ಅಧ್ಯಾಯ ಮುಗಿಸಿ';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      '150 ಪದಗಳನ್ನು ಬರೆಯಿರಿ ಅಥವಾ 1 ಕಾಮೆಂಟ್ ಮಾಡಿ';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'ಓದುವ ಸರಣಿ';
+
+  @override
+  String get ecoV2WritingStreakTab => 'ಬರೆಯುವ ಸರಣಿ';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'ಉಚಿತ ಸರಣಿ ಫ್ರೀಜ್ ಬಳಸಿ ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 ಗಂಟೆ 2x XP ಬೂಸ್ಟ್ (15 ನಾಣ್ಯಗಳು)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'ದೈನಂದಿನ ಗುರಿ';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'ಮ್ಯಾರಥಾನ್ ಕಾರ್ಯಕ್ರಮ ರಚಿಸಿ';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'ಲೈವ್ ಓದುವ ಸ್ಪ್ರಿಂಟ್';
+
+  @override
+  String get ecoV2ClubSprintStart => 'ಸ್ಪ್ರಿಂಟ್ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'ಚೆಕ್ ಇನ್ (+1 ಬೋನಸ್ ನಾಣ್ಯ)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'ಕ್ಲಬ್ ಮತದಾನಗಳು';
+
+  @override
+  String get ecoV2ClubPollCreate => 'ಮತದಾನ ರಚಿಸಿ';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'ತಿಂಗಳ ಪುಸ್ತಕ ಮತದಾನ';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'ಸ್ಪಾಯ್ಲರ್ ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಕೋಣೆಯ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'ತಪ್ಪು ಕೋಣೆಯ ಪಾಸ್‌ವರ್ಡ್';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'ಪ್ರಮುಖ ಲೇಖಕರಿಗೆ ಟಿಪ್ ನೀಡಿ';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Cody\'s ನಲ್ಲಿ ಪ್ರಕಟಿಸಿ';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'ಫೋಟೋಗಳಲ್ಲಿ ಉಳಿಸಿ';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'ಪುಸ್ತಕದ ಮುಖಪುಟ ಹಿನ್ನೆಲೆ';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 ಸ್ಟೋರಿ';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 ಫೀಡ್';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 ಚೌಕ';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody ಬೂಸ್ಟ್ ಮಾಡಿ';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'ಪ್ರಮುಖ';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody ವರದಿ ಮಾಡಿ';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'ಲೇಖಕರಿಗೆ ಟಿಪ್';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'ಅನುಸರಿಸುತ್ತಿರುವುದು';
+
+  @override
+  String get ecoV2CodysForYouTab => 'ನಿಮಗಾಗಿ';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'ಆಡಿಯೋ ಮತ್ತು ಧ್ವನಿ ಟಿಪ್ಪಣಿಗಳು';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'ಅಧ್ಯಾಯಗಳನ್ನು ಮರುಕ್ರಮಗೊಳಿಸಿ';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'ಪ್ರಕಟಣೆ ವೇಳಾಪಟ್ಟಿ';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'ಸಹ-ಲೇಖಕ ಆದಾಯ ಹಂಚಿಕೆ (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'ಬೋನಸ್ ಕಥಾಲೋಕ (PRO / ಪಾಸ್)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'ಅಧ್ಯಾಯ # ನಲ್ಲಿ ಅನ್‌ಲಾಕ್';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'ಸಂಬಂಧ ಜಾಲ';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'ನಕ್ಷೆ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1-ಓದು ನೈಜ ವಿಶ್ಲೇಷಣೆ';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'ಹಳೆಯ ಡೇಟಾ ಸಿಂಕ್ ಮಾಡಿ';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ ದರ';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'ಸರಾಸರಿ ಓದುವ ಸಮಯ';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'ನಿವ್ವಳ ನಾಣ್ಯ ಆದಾಯ';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => 'ಅಧ್ಯಾಯ ಧಾರಣೆ ಮತ್ತು ಪೇವಾಲ್ ಫನೆಲ್';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'ಪಾವತಿಸಿದ ನಾಣ್ಯಗಳು (70%) vs ಬೋನಸ್ ನಾಣ್ಯಗಳು (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'ವೇದಿಕೆಗಳು ಮತ್ತು ಓದುವ ವಿಧಾನಗಳು';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'ಹೆಚ್ಚು ಓದುವ ಸಮಯ (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'ವಾಲೆಟ್ ತೆರೆಯಿರಿ';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle => 'ಲೈವ್ ಬೆಂಬಲ ವಿನಂತಿ ಕಾಯುತ್ತಿದೆ!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'ಲೈವ್ ಬೆಂಬಲ ಏಜೆಂಟ್ ಸೇರಿದ್ದಾರೆ';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName ಈಗ ನಿಮ್ಮ ವಿನಂತಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತಿದ್ದಾರೆ.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'ಲೈವ್ ಬೆಂಬಲ ಪ್ರತ್ಯುತ್ತರ';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'ಲೈವ್ ಬೆಂಬಲ ಸಂದೇಶ';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => 'ವರ್ಗಾಯಿಸಲಾದ ಲೈವ್ ಬೆಂಬಲ ಟಿಕೆಟ್';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'ಪರಿಶೀಲಿಸಿದ ಬರಹಗಾರ ಬ್ಯಾಡ್ಜ್ ಅನುಮೋದಿಸಲಾಗಿದೆ!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'ಬರಹಗಾರ ಚಂದಾದಾರಿಕೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'ಅಭಿನಂದನೆಗಳು! ನಿಮ್ಮ ಅರ್ಜಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ ಮತ್ತು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'ಅರ್ಜಿ ನವೀಕರಣ';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'ಈ ಸಮಯದಲ್ಲಿ ನಿಮ್ಮ ಅರ್ಜಿಯನ್ನು ಅನುಮೋದಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 ಸಾಪ್ತಾಹಿಕ ಲೀಡರ್‌ಬೋರ್ಡ್ #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'ಅಭಿನಂದನೆಗಳು! ನೀವು +$coins ಬೋನಸ್ ನಾಣ್ಯಗಳು ಮತ್ತು 7-ದಿನದ ಲಾರೆಲ್ ಫ್ರೇಮ್ ಗೆದ್ದಿದ್ದೀರಿ.';
+  }
+
+  @override
+  String get active => 'ಸಕ್ರಿಯ';
+
+  @override
+  String get adminV2CannedChecking =>
+      'ನಾವು ಈಗ ನಿಮ್ಮ ಖಾತೆಯ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'ದಯವಿಟ್ಟು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಥವಾ ಸಮಸ್ಯೆಯನ್ನು ಪುನರುತ್ಪಾದಿಸುವ ನಿಖರ ಹಂತಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬಹುದೇ?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'ಇದನ್ನು ನಮ್ಮ ಕಡೆಯಿಂದ ಸರಿಪಡಿಸಲಾಗಿದೆ — ದಯವಿಟ್ಟು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get adminV2KpiCommunity => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು ಮತ್ತು ಚರ್ಚೆಗಳು';
+
+  @override
+  String get adminV2KpiPendingReports => 'ಬಾಕಿ ಇರುವ ವರದಿಗಳು';
+
+  @override
+  String get adminV2KpiTotalUsers => 'ಒಟ್ಟು ಬಳಕೆದಾರರು';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ಕಾಯುತ್ತಿರುವ ಲೈವ್ ಬೆಂಬಲ';
+
+  @override
+  String get adultContentLabel => 'ಪೂರ್ಣ ಪ್ರವೇಶ';
+
+  @override
+  String get audioEqMid => 'ಮಧ್ಯಮ';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 ಕೌಂಟ್‌ಡೌನ್';
+
+  @override
+  String get audioV2DefaultMic => 'ಡೀಫಾಲ್ಟ್ ಮೈಕ್ರೋಫೋನ್';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'ಮೈಕ್ರೋಫೋನ್ $n';
+  }
+
+  @override
+  String get audioVolume => 'ಧ್ವನಿ ಪ್ರಮಾಣ';
+
+  @override
+  String get block => 'ನಿರ್ಬಂಧಿಸಿ';
+
+  @override
+  String get codexWrappedTitle => 'ನಿಮ್ಮ ಸಾಹಿತ್ಯ ವರ್ಷದ ಹಿನ್ನೋಟ';
+
+  @override
+  String get commentV2LoadMoreReplies => 'ಹೆಚ್ಚಿನ ಪ್ರತ್ಯುತ್ತರಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get contents => 'ವಿಷಯಸೂಚಿ';
+
+  @override
+  String get currentBalance => 'ಪ್ರಸ್ತುತ ಬ್ಯಾಲೆನ್ಸ್';
+
+  @override
+  String get deletedAccount => 'ಅಳಿಸಲಾದ ಖಾತೆ';
+
+  @override
+  String get dismissed => 'ವರದಿಯನ್ನು ತಿರಸ್ಕರಿಸಿ ಲೆಕ್ಕಪರಿಶೋಧನೆಗೆ ದಾಖಲಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get followersRequirement => 'ಅನುಯಾಯಿಗಳು';
+
+  @override
+  String get free => 'ಉಚಿತ';
+
+  @override
+  String get girisYap => 'ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'ವರ್ಗದ ಪ್ರಕಾರ ತಜ್ಞ ಬೆಂಬಲ ಏಜೆಂಟ್‌ಗಳೊಂದಿಗೆ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಟಿಕೆಟ್‌ಗಳನ್ನು ನೈಜ ಸಮಯದಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex ಸಹಾಯ ಮತ್ತು ಲೈವ್ ಬೆಂಬಲ ಕೇಂದ್ರ';
+
+  @override
+  String get helpCenterLiveBadge => 'ಲೈವ್ ಬೆಂಬಲ';
+
+  @override
+  String get helpCenterStartLiveBtn => 'ಲೈವ್ ಬೆಂಬಲ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get hidePassword => 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ';
+
+  @override
+  String get leaderboardKeepReading => 'ಟಾಪ್ 25 ತಲುಪಲು ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ!';
+
+  @override
+  String get libraryV2SavedTab => 'ಉಳಿಸಿದವು';
+
+  @override
+  String get liveSupport => 'ಲೈವ್ ಬೆಂಬಲ ಕೇಂದ್ರ';
+
+  @override
+  String get minorFollowListProtectedTitle => 'ಸುರಕ್ಷಿತ ಮೋಡ್';
+
+  @override
+  String get myFeedback => 'ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಸಂದೇಶಗಳು';
+
+  @override
+  String get noReadingHistory => 'ಇನ್ನೂ ಯಾವುದೇ ಓದುವ ಇತಿಹಾಸವಿಲ್ಲ';
+
+  @override
+  String get optional => 'ಐಚ್ಛಿಕ';
+
+  @override
+  String get paid => 'ಪಾವತಿಸಿದ';
+
+  @override
+  String get pending => 'ಬಾಕಿ ಇದೆ';
+
+  @override
+  String get profileUnavailable => 'ಪ್ರೊಫೈಲ್ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get refresh => 'ರಿಫ್ರೆಶ್';
+
+  @override
+  String get resolved => 'ವರದಿಯನ್ನು ಪರಿಹರಿಸಿ ಲೆಕ್ಕಪರಿಶೋಧನೆಗೆ ದಾಖಲಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get retry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get showPassword => 'ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ';
+
+  @override
+  String get storyRequirement => 'ಪ್ರಕಟಿತ ಕಥೆಗಳು';
+
+  @override
+  String get topUp => 'ಟಾಪ್ ಅಪ್';
+
+  @override
+  String get updatesSubtitle =>
+      '60 ಭಾಷೆಗಳಲ್ಲಿ ಅಧಿಕೃತ Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ನವೀಕರಣಗಳು, ಹೊಸ ವೈಶಿಷ್ಟ್ಯಗಳು, ಬಿಡುಗಡೆ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸಮುದಾಯದ ಪ್ರಕಟಣೆಗಳು.';
+
+  @override
+  String get updatesTitle => 'ನವೀಕರಣಗಳು ಮತ್ತು ಸುದ್ದಿಗಳು';
+
+  @override
+  String get viewsRequirement => 'ಒಟ್ಟು ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get webAddedLabel => 'ಸೇರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'ಈ ಕಥೆ ಈಗಾಗಲೇ ಈ ಭಾಷೆಯ ಸಂಪಾದಕರ ಆಯ್ಕೆಯಲ್ಲಿದೆ.';
+
+  @override
+  String get webAdminAppVersionTab => 'ಆ್ಯಪ್ ಆವೃತ್ತಿ ಮತ್ತು ಕಾರ್ಯಾಚರಣೆ';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'ಅರ್ಜಿ ಅನುಮೋದಿಸಲಾಗಿದೆ, ಬಳಕೆದಾರರಿಗೆ ತಿಳಿಸಿ ದಾಖಲಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'ಅರ್ಜಿ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ, ಬಳಕೆದಾರರಿಗೆ ತಿಳಿಸಿ ದಾಖಲಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'ಸರ್ವರ್ ಮರುಸ್ಥಾಪನೆಗಾಗಿ ಈ ಹಳೆಯ ಆರ್ಕೈವ್ ನಮೂದುಗೆ ಲಿಂಕ್ ಮಾಡಿದ reportId ಇಲ್ಲ.';
+
+  @override
+  String get webAdminBanAppealTag => 'ನಿಷೇಧ ಮೇಲ್ಮನವಿ';
+
+  @override
+  String get webAdminBanUserBtn => 'ಬಳಕೆದಾರರನ್ನು ನಿಷೇಧಿಸಿ';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'ವರದಿಯಾದ ಬಳಕೆದಾರರನ್ನು ನಿಷೇಧಿಸಿ / ಅಮಾನತುಗೊಳಿಸಿ';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'ಸರ್ವರ್-ಬದಿಯ migrateBookClubsToChannels ಚಲಾಯಿಸುವುದೇ? ಒಂದೇ ಐಡಿ ಇರುವ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಕ್ಲಬ್‌ಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಬಿಟ್ಟುಬಿಡಲಾಗುತ್ತದೆ.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'ಸ್ಥಳಾಂತರಗೊಂಡ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳು: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'ಹಳೆಯ ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳನ್ನು ಸ್ಥಳಾಂತರಿಸಿ';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ: ನಿಮ್ಮ ಸ್ವಂತ ಖಾತೆ ಅಥವಾ ಯಾವುದೇ ಸಿಬ್ಬಂದಿ/ನಿರ್ವಾಹಕ ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'ನಾಣ್ಯ ವ್ಯತ್ಯಾಸ (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'ಈ ಮಾಡರೇಶನ್ ಆರ್ಕೈವ್ ದಾಖಲೆಯನ್ನು ಅಳಿಸುವುದೇ?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'ಈ ವರದಿಯನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುವುದೇ (ಸರ್ವರ್-ಬದಿಯಲ್ಲಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'ಬರವಣಿಗೆ ಮ್ಯಾರಥಾನ್ ಕಾರ್ಯಕ್ರಮ ರಚಿಸಿ';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'ಈ ಸ್ಟೋರ್ ಪ್ಯಾಕೇಜ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ತೆಗೆದುಹಾಕಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'ಮರುಪ್ರಯತ್ನ ಸರದಿಯ ಐಟಂ ಅಳಿಸಿ';
+
+  @override
+  String get webAdminEditorPickAdded => 'ಕಥೆಯನ್ನು ಸಂಪಾದಕರ ಆಯ್ಕೆಗೆ ಸೇರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'ಕಥೆಯನ್ನು ಸಂಪಾದಕರ ಆಯ್ಕೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'ಸಂಪಾದಕರ ಆಯ್ಕೆಯ ಕ್ರಮವನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'ಭಾಷಾವಾರು ಸಂಪಾದಕರ ಆಯ್ಕೆಗಳು';
+
+  @override
+  String get webAdminForceUpdateToggle => 'ಕಡ್ಡಾಯ ನವೀಕರಣ (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'ಸರದಿಯನ್ನು ಪರಿಶೀಲಿಸಿ';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'ಮ್ಯಾರಥಾನ್ ಕಾರ್ಯಕ್ರಮ ರಚಿಸಿ';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'ಓದುವ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'ಬರವಣಿಗೆ ಮ್ಯಾರಥಾನ್ ಕಾರ್ಯಕ್ರಮ ರಚಿಸಲಾಗಿದೆ ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'ಮ್ಯಾರಥಾನ್‌ಗಳು';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'ಪುಸ್ತಕ ಕ್ಲಬ್‌ಗಳನ್ನು ಸ್ಥಳಾಂತರಿಸಿ';
+
+  @override
+  String get webAdminModerationNote => 'ಟಿಪ್ಪಣಿ';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'ಐಚ್ಛಿಕ ಮಾಡರೇಶನ್ ಟಿಪ್ಪಣಿ / ಎಚ್ಚರಿಕೆಯ ಕಾರಣ...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'ಈ ಭಾಷೆಗೆ ಇನ್ನೂ ಯಾವುದೇ ಸಂಪಾದಕರ ಆಯ್ಕೆಯ ಕಥೆ ಐಡಿಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'ಈ ವರದಿಯಲ್ಲಿ ಗುರಿ ಬಳಕೆದಾರರ UID ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get webAdminPackageUpdated => 'ನಾಣ್ಯ ಪ್ಯಾಕೇಜ್ ನವೀಕರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'ಸೇರಿಸಲು ಕಥೆಯ ಐಡಿಯನ್ನು ಅಂಟಿಸಿ...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'ಸರ್ವರ್-ಬದಿಯ migratePrivateProfileData callable ಅನ್ನು ಪ್ರಾರಂಭಿಸುವುದೇ?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'ಖಾಸಗಿ PII ಸ್ಥಳಾಂತರ ಸರ್ವರ್-ಬದಿಯಲ್ಲಿ ಪೂರ್ಣಗೊಂಡಿದೆ.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'ಖಾಸಗಿ ಪ್ರೊಫೈಲ್ PII ಸ್ಥಳಾಂತರಿಸಿ';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'ಪುಶ್ ಮರುಪ್ರಯತ್ನ ಸರದಿ';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'ಪಾವತಿಗಳನ್ನು ಅನುಮೋದಿಸಿ, ಸ್ಟೋರ್ ಮಾರಾಟ ಮತ್ತು ಆರ್ಥಿಕತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'ಬರುವ ಓದುಗರ ಮತ್ತು ಬರಹಗಾರರ ಬೆಂಬಲ ಟಿಕೆಟ್‌ಗಳನ್ನು ಪಡೆದು ಪರಿಹರಿಸಿ';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'ದಾಖಲಾದ ಒಟ್ಟು ಆದಾಯ (ಸ್ಟೋರ್ ಮಾರಾಟ + ಖರೀದಿಗಳು) ಕಳೆದ ಪಾವತಿಸಿದ ಮತ್ತು ಬಾಕಿ ಪಾವತಿಗಳು:';
+
+  @override
+  String get webAdminReconciliationTab => 'ಹಣಕಾಸು ಸಮನ್ವಯ';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => 'ತಿರಸ್ಕರಣೆಯ ಕಾರಣ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'ಆ್ಯಪ್ ಆವೃತ್ತಿ ಮತ್ತು ಕಡ್ಡಾಯ ನವೀಕರಣ ಸ್ವಿಚ್';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'notification_retry_queue ನಲ್ಲಿ ನೇರ ಅಳಿಸುವಿಕೆಯನ್ನು Firestore ನಿಯಮಗಳು ಲಾಕ್ ಮಾಡಿವೆ (ಸರ್ವರ್-ನಿರ್ವಹಿತ ಸರದಿ).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'ನೇರ ಸರದಿ ಬರವಣಿಗೆ ಸರ್ವರ್-ಲಾಕ್ ಆಗಿದೆ; ಬಳಕೆದಾರರಿಗೆ ಹೊಸ ಪುಶ್ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'ಮರುಪ್ರಯತ್ನ ಸರದಿಯನ್ನು ಸರ್ವರ್ ನಿರ್ವಹಿಸುತ್ತದೆ (ಪ್ರತಿ 30 ನಿಮಿಷಗಳಿಗೊಮ್ಮೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರಕ್ರಿಯೆಗೊಳ್ಳುತ್ತದೆ).';
+
+  @override
+  String get webAdminRetryQueueTab => 'ಪುಶ್ ಮರುಪ್ರಯತ್ನ ಸರದಿ (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'ಸರದಿಯ ಐಟಂ ಅನ್ನು ಮರುಪ್ರಯತ್ನಕ್ಕೆ ನಿಗದಿಪಡಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'ಸ್ಥಳಾಂತರ ಚಲಾಯಿಸಿ';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'ಶೀರ್ಷಿಕೆ ಅಥವಾ ಐಡಿ ಮೂಲಕ ಸರ್ವರ್‌ನಲ್ಲಿ ಕಥೆಗಳನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'ನಿಮ್ಮ ಸ್ವಂತ ಖಾತೆಯನ್ನು ನೀವು ನಿಷೇಧಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'ಸರ್ವರ್-ಆಧಾರಿತ ಸ್ಥಳಾಂತರ ಕಾರ್ಯಗಳು (ಸೂಪರ್ ಅಡ್ಮಿನ್)';
+
+  @override
+  String get webAdminSuspendDuration => 'ಅಮಾನತು ಅವಧಿ';
+
+  @override
+  String get webAdminSystemLogsTab => 'ಸಿಸ್ಟಮ್ ಲಾಗ್‌ಗಳು (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'ವರ್ಗಾವಣೆ / ರಸೀದಿ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'ಬಳಕೆದಾರರನ್ನು ಶಾಶ್ವತವಾಗಿ ನಿಷೇಧಿಸಲಾಗಿದೆ ಮತ್ತು ವರದಿ ಪರಿಹರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'ಬಳಕೆದಾರರಿಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ ದಾಖಲಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'ಆ್ಯಪ್ ಆವೃತ್ತಿ ಮತ್ತು mustUpdate ಕಾನ್ಫಿಗರೇಶನ್ ಉಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webAdminWarnUserBtn => 'ಬಳಕೆದಾರರಿಗೆ ಎಚ್ಚರಿಕೆ ನೀಡಿ';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'ಈ ಸಮಯದಲ್ಲಿ ನೀವು ಈ ಪ್ರೊಫೈಲ್ ಅನ್ನು ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get webCoinStoreTab => 'ನಾಣ್ಯ ಅಂಗಡಿ';
+
+  @override
+  String get webDailyViewsTitle => '30-ದಿನಗಳ ಕಾರ್ಯಕ್ಷಮತೆ ಪ್ರವೃತ್ತಿ';
+
+  @override
+  String get webDeletedAccountDesc => 'ಈ Codex ಖಾತೆ ಇನ್ನು ಮುಂದೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲ.';
+
+  @override
+  String get webExploreStoriesCta => 'ಕಥೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'ನಿಮ್ಮ ಉಳಿಸಿದ ಕಥೆಗಳು, ಓದುವ ಪಟ್ಟಿಗಳು ಮತ್ತು ಓದುವ ಪ್ರಗತಿಯನ್ನು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get webLoadError =>
+      'ನಿಮ್ಮ ಗ್ರಂಥಾಲಯವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get webLockedRoomBadge => 'ಲಾಕ್ ಮಾಡಿದ ಕೊಠಡಿ';
+
+  @override
+  String get webNoChaptersYet => 'ಇನ್ನೂ ಯಾವುದೇ ಅಧ್ಯಾಯ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ.';
+
+  @override
+  String get webPrivateListNotice =>
+      'ಈ ಓದುವ ಪಟ್ಟಿ ಖಾಸಗಿಯಾಗಿದೆ ಅಥವಾ ಇನ್ನು ಮುಂದೆ ಲಭ್ಯವಿಲ್ಲ. ಖಾಸಗಿ ಪಟ್ಟಿಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಮಾಲೀಕರಾಗಿ ಲಾಗ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get webResetSearchBtn => 'ಹುಡುಕಾಟ ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get webRoomAccessDenied =>
+      'ಪ್ರವೇಶ ನಿರಾಕರಿಸಲಾಗಿದೆ ಅಥವಾ ಈ ಕ್ಲಬ್‌ನಿಂದ ನಿಮ್ಮನ್ನು ನಿಷೇಧಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webRoomNotFound => 'ಈ ಕೊಠಡಿ ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get webRoomUnlocked => 'ಕೊಠಡಿ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'ಪಾಸ್‌ವರ್ಡ್ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'ಕಾಮೆಂಟ್‌ಗಳು ಮತ್ತು ಕ್ಲಬ್‌ಗಳಲ್ಲಿ ವಿಶೇಷ ಚಂದಾದಾರರ ಬೆಂಬಲಿಗ ಬ್ಯಾಡ್ಜ್.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'ಚಂದಾದಾರರಿಗೆ ಮಾತ್ರ ಮತ್ತು ಮುಂಚಿತ ಪ್ರವೇಶದ ಅಧ್ಯಾಯಗಳಿಗೆ ತಕ್ಷಣದ ಪ್ರವೇಶ.';
+
+  @override
+  String get webSubBenefitSupport => 'ಲೇಖಕರನ್ನು ನೇರವಾಗಿ ಬೆಂಬಲಿಸಿ';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'ನಿಮ್ಮ Codex Wrapped ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಒಂದು ಕಥೆಯನ್ನು ಓದಿ!';
+
+  @override
+  String get writeYourScript =>
+      'ನಿಮ್ಮ ಅಧ್ಯಾಯದ ಬರಹವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ ಅಥವಾ ಅಂಟಿಸಿ...';
+
+  @override
+  String get writer => 'ಬರೆಯಲಾಗಿದೆ';
+
+  @override
+  String get yourRank => 'ನಿಮ್ಮ ಶ್ರೇಣಿ';
+
+  @override
+  String get getCoins => 'ನಾಣ್ಯಗಳನ್ನು ಪಡೆಯಿರಿ';
+
+  @override
+  String get webAudioPlaybackError => 'ಆಡಿಯೋ ಕ್ಲಿಪ್ ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'ಡಿಸ್ಕವರಿ ರೀಲ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಉಲ್ಲೇಖವನ್ನು ಮೇಲಕ್ಕೆ ಪ್ರಚಾರ ಮಾಡಿ.';
+
+  @override
+  String get webBoostShort => 'ಬೂಸ್ಟ್';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'ನಿಮ್ಮ Cody ಈಗ $duration ಅವಧಿಗೆ ಬೂಸ್ಟ್ ಆಗಿದೆ!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody ಅಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'ಕಥೆ: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed =>
+      'ಹೆಚ್ಚಿನ Cody ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'ಈ ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುವ Cody ಗಳು ಇನ್ನೂ ಇಲ್ಲ.';
+
+  @override
+  String get webPauseAudioCody => 'ಆಡಿಯೋ ವಿರಾಮಗೊಳಿಸಿ';
+
+  @override
+  String get webPlayAudioCody => 'ಆಡಿಯೋ Cody ಕೇಳಿ';
+
+  @override
+  String get webTipShort => 'ಟಿಪ್';
+
+  @override
+  String get worldAddBonusLoreBtn => 'ಬೋನಸ್ ಲೋರ್ ಸೇರಿಸಿ';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'ವಿಶೇಷ ತೆರೆಮರೆಯ ಟಿಪ್ಪಣಿಗಳು, ಅಳಿಸಿದ ದೃಶ್ಯಗಳು ಅಥವಾ ರಹಸ್ಯ ಲೋರ್ *';
+
+  @override
+  String get worldBonusLoreDeleted => 'ಬೋನಸ್ ಲೋರ್ ನಮೂದು ಅಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'ಲೇಖಕರ ತೆರೆಮರೆಯ ಟಿಪ್ಪಣಿಗಳು, ಅಳಿಸಿದ ದೃಶ್ಯಗಳು ಮತ್ತು ರಹಸ್ಯ ಜಗತ್ತಿನ ವಿವರಗಳು ಬರಹಗಾರರ ಚಂದಾದಾರರು, Codex PRO ಸದಸ್ಯರು ಮತ್ತು Lore Pass ಹೊಂದಿರುವವರಿಗೆ ಮಾತ್ರ ಮೀಸಲಾಗಿವೆ.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'ವಿಶೇಷ ಬೋನಸ್ ಲೋರ್';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass ಬೆಲೆ (5–25 ನಾಣ್ಯಗಳು)';
+
+  @override
+  String get worldBonusLoreSaved => 'ಬೋನಸ್ ಲೋರ್ ನಮೂದು ಉಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ಚಂದಾದಾರ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'ಶೀರ್ಷಿಕೆ *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'ಅಧ್ಯಾಯ $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'ಪಾತ್ರ ಅಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'ಬೋನಸ್ ಲೋರ್ ಸಂಪಾದಿಸಿ';
+
+  @override
+  String get worldHideSpoilerBtn => 'ಸ್ಪಾಯ್ಲರ್ ಮರೆಮಾಡಿ';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price ನಾಣ್ಯಗಳು';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed =>
+      'Lore Pass ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass ಅನ್‌ಲಾಕ್ ಆಗಿದೆ! ಈಗ ನಿಮಗೆ ವಿಶೇಷ ಲೋರ್‌ಗೆ ಪ್ರವೇಶವಿದೆ.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'ಹೊಸ ಬೋನಸ್ ಲೋರ್';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'ಇನ್ನೂ ಬೋನಸ್ ಲೋರ್ ಇಲ್ಲ. ಚಂದಾದಾರರು ಮತ್ತು Lore Pass ಹೊಂದಿರುವವರಿಗಾಗಿ ತೆರೆಮರೆಯ ಟಿಪ್ಪಣಿಗಳನ್ನು ಪ್ರಕಟಿಸಿ!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'ಲೇಖಕರು ಇನ್ನೂ ಬೋನಸ್ ಲೋರ್ ಪ್ರಕಟಿಸಿಲ್ಲ.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'ಅಧ್ಯಾಯ $chapter ಪ್ರಗತಿ';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'ಪ್ರವೇಶ ರಿಫ್ರೆಶ್ ಮಾಡಿ';
+
+  @override
+  String get worldRevealSpoilerBtn => 'ಸ್ಪಾಯ್ಲರ್ ತೋರಿಸಿ';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Lore Pass ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'ಎಲ್ಲಾ ಓದುಗರಿಗೆ ತಕ್ಷಣ ತೋರಿಸಲು 0 ಅಥವಾ ಖಾಲಿ ಬಿಡಿ.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'ಸ್ಪಾಯ್ಲರ್ ರಕ್ಷಣೆ · ಅಧ್ಯಾಯ $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass ಅನ್‌ಲಾಕ್ ಮಾಡಿ ($price ನಾಣ್ಯಗಳು)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'ಅನ್‌ಲಾಕ್ ಆಗುತ್ತಿದೆ...';
+
+  @override
+  String get foundingAuthorBadge => 'ಪರಿಶೀಲಿಸಿದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕ';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'ಸಂಸ್ಥಾಪಕ ಲೇಖಕ #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'ಸ್ಥಾಪಕ ಲೇಖಕರ ಅಪ್ಲಿಕೇಶನ್';
+
+  @override
+  String get foundingAuthorMenuSub => 'ಮೊದಲ 100 · 0% ಕಮಿಷನ್';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'ಮೊದಲ 100 ಲೇಖಕರ ಕಾರ್ಯಕ್ರಮ';
+
+  @override
+  String get foundingAuthorHeroTitle => 'ಪರಿಶೀಲಿಸಿದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕರಾಗಿ';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Codex ನ ಮೊದಲ 100 ಪರಿಶೀಲಿಸಿದ ಲೇಖಕರನ್ನು ಸೇರಿ. 0% Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಮಿಷನ್‌ನೊಂದಿಗೆ ಪೋಸ್ಟ್-ಸ್ಟೋರ್ ಮತ್ತು ತೆರಿಗೆ ನಿವ್ವಳ ಆದಾಯದ 100% ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳಿ, ಜಾಹೀರಾತು-ಮುಕ್ತ ಅನುಭವವನ್ನು ಆನಂದಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಶಾಶ್ವತ ಸ್ಥಾಪಕ ಲೇಖಕರ ಮುದ್ರೆಯನ್ನು ಒಯ್ಯಿರಿ.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$max ನ $remaining ಸ್ಲಾಟ್‌ಗಳು ಉಳಿದಿವೆ';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max ಪರಿಶೀಲಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'ಎಲ್ಲಾ 100 ಸ್ಥಾಪಕ ಲೇಖಕರ ಸ್ಲಾಟ್‌ಗಳು ತುಂಬಿವೆ';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'ನಿಮ್ಮ ಆಸಕ್ತಿಗೆ ಧನ್ಯವಾದಗಳು. ಎಲ್ಲಾ 100 ಸ್ಥಾಪಕ ಲೇಖಕರ ತಾಣಗಳನ್ನು ಕ್ಲೈಮ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'ಕಡ್ಡಾಯ ಅಂಗಡಿ (Apple/Google) ಮತ್ತು ಶಾಸನಬದ್ಧ ತೆರಿಗೆಗಳ ನಂತರ, ಉಳಿದಿರುವ ನಿವ್ವಳ ಆದಾಯದ 100% ನಿಮ್ಮದಾಗಿದೆ.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'ಜಾಹೀರಾತು-ಮುಕ್ತ ಅನುಭವ';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'ಜಾಹೀರಾತುಗಳಿಂದ ಸಂಪೂರ್ಣವಾಗಿ ಮುಕ್ತವಾಗಿ ಮೊಬೈಲ್ ಮತ್ತು ವೆಬ್‌ನಾದ್ಯಂತ ಓದಿ ಮತ್ತು ಬರೆಯಿರಿ.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'ಪರಿಶೀಲಿಸಿದ ಸ್ಥಾಪನಾ ಮುದ್ರೆ (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಕಥೆಗಳಲ್ಲಿ ಸಂಖ್ಯೆಯ ಚಿನ್ನದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕರ ಬ್ಯಾಡ್ಜ್‌ನೊಂದಿಗೆ ಎದ್ದು ಕಾಣಿ.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'ಸ್ಥಾಪಕ ಲೇಖಕರಾಗಲು ಅರ್ಜಿ ಸಲ್ಲಿಸಿ (ಮೊದಲ 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'ಅಂಗಡಿ/ತೆರಿಗೆಗಳ ನಂತರ 0% ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಮಿಷನ್, ಜಾಹೀರಾತು-ಮುಕ್ತ ಅನುಭವ ಮತ್ತು ಪರಿಶೀಲಿಸಿದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕರ ಬ್ಯಾಡ್ಜ್.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'ಹಿಂದೆ ಬರೆದ ಪುಸ್ತಕ(ಗಳು) / ಕಥೆಗಳು *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'ನಿಮ್ಮ ಪ್ರಕಟಿತ ಅಥವಾ ನಡೆಯುತ್ತಿರುವ ಪುಸ್ತಕಗಳು/ಕಾದಂಬರಿಗಳ ಶೀರ್ಷಿಕೆಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿ...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ ಖಾತೆಗಳು *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube ಅಥವಾ ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್‌ಗಳು (ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ಅಥವಾ ಅಲ್ಪವಿರಾಮದಿಂದ ಪ್ರತ್ಯೇಕಿಸಲಾಗಿದೆ)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'ನಿಮ್ಮ ಪುಸ್ತಕಗಳನ್ನು ಪ್ರಕಟಿಸುವ ವೇದಿಕೆಗಳು *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'ಇತರ ವೇದಿಕೆ ಅಥವಾ ಪ್ರಕಾಶಕರ ಹೆಸರು (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'ಮುದ್ರಿತ ಪುಸ್ತಕ ಮಾರಾಟದ ಲಿಂಕ್ (ಮುದ್ರಣದಲ್ಲಿ ಪ್ರಕಟಿಸಿದರೆ)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, ಇತ್ಯಾದಿ)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'ಕಿರು ಲೇಖಕರ ಬಯೋ / ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'ನಿಮ್ಮ ಬರವಣಿಗೆಯ ಪಯಣದ ಬಗ್ಗೆ ಸಂಕ್ಷಿಪ್ತವಾಗಿ ಸಂಪಾದಕೀಯ ತಂಡಕ್ಕೆ ತಿಳಿಸಿ...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'ಸ್ಥಾಪಕ ಲೇಖಕರ ಅರ್ಜಿಯನ್ನು ಸಲ್ಲಿಸಿ';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ನವೀಕರಿಸಿ ಮತ್ತು ಮರು-ಸಲ್ಲಿಸಿ';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'ನಿಮ್ಮ ಸ್ಥಾಪಕ ಲೇಖಕರ ಅರ್ಜಿಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ! ನಮ್ಮ ಸಂಪಾದಕೀಯ ತಂಡವು ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ ಮತ್ತು ಪರಿಶೀಲಿಸುತ್ತದೆ.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'ಅಪ್ಲಿಕೇಶನ್ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'ನಮ್ಮ ಸಂಪಾದಕೀಯ ತಂಡವು ನಿಮ್ಮ ಪುಸ್ತಕಗಳು, ಸಾಮಾಜಿಕ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಪ್ರಕಾಶನ ಇತಿಹಾಸವನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದೆ. ಒಮ್ಮೆ ಪರಿಶೀಲಿಸಿದ ನಂತರ ನಿಮಗೆ ತಿಳಿಸಲಾಗುವುದು.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'ನೀವು ಪರಿಶೀಲಿಸಿದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕರು!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'ಫೌಂಡಿಂಗ್ 100 (#$num) ಗೆ ಸುಸ್ವಾಗತ. ನಿಮ್ಮ 0% Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಮಿಷನ್, ಜಾಹೀರಾತು-ಮುಕ್ತ ಪ್ರವೇಶ ಮತ್ತು ಸಂಸ್ಥಾಪಕ ಲೇಖಕರ ಬ್ಯಾಡ್ಜ್ ಸಕ್ರಿಯವಾಗಿವೆ.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'ಅರ್ಜಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿಲ್ಲ';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'ನಿಮ್ಮ ಪರಿಶೀಲನೆ ಲಿಂಕ್‌ಗಳನ್ನು ನೀವು ನವೀಕರಿಸಬಹುದು ಮತ್ತು ಸ್ಲಾಟ್‌ಗಳು ತೆರೆದಿರುವಾಗ ಮತ್ತೊಮ್ಮೆ ಅನ್ವಯಿಸಬಹುದು.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಪುಸ್ತಕ ಅಥವಾ ಕಥೆಯ ಶೀರ್ಷಿಕೆಯನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ ಖಾತೆಯನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಪ್ರಕಾಶನ ವೇದಿಕೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ನಮೂದಿಸಿ.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'ಮಾರಾಟದ ಲಿಂಕ್ https:// ಅಥವಾ http:// ನೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗಬೇಕು';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'ಸ್ಥಾಪಕ ಲೇಖಕರು';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'ಈ ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸ್ಥಾಪಕ ಲೇಖಕ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಲ್ಲ.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅನುಮೋದಿಸಿ';
+
+  @override
+  String get foundingAuthorAdminReject => 'ತಿರಸ್ಕರಿಸಿ';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'ಸ್ಥಿತಿಯನ್ನು ಹಿಂತೆಗೆದುಕೊಳ್ಳಿ';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'ಐಚ್ಛಿಕ ಕಾರಣವನ್ನು ಅರ್ಜಿದಾರರಿಗೆ ತೋರಿಸಲಾಗಿದೆ...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'ಮೂಲ: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'ಈ ಲೇಖಕರನ್ನು ಪರಿಶೀಲಿಸಿದ ಸ್ಥಾಪಕ ಲೇಖಕರಾಗಿ ಅನುಮೋದಿಸುವುದೇ? ಅವರು ಶಾಶ್ವತ ಸ್ಲಾಟ್ (100 ರಲ್ಲಿ), 0% Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಮಿಷನ್ ಮತ್ತು ಜಾಹೀರಾತು-ಮುಕ್ತ ಪ್ರವೇಶವನ್ನು ಸ್ವೀಕರಿಸುತ್ತಾರೆ.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'ಈ ಬಳಕೆದಾರರಿಂದ ಸಂಸ್ಥಾಪಕ ಲೇಖಕರ ಸ್ಥಿತಿಯನ್ನು ಹಿಂತೆಗೆದುಕೊಳ್ಳುವುದೇ ಮತ್ತು ಅವರ ಸ್ಲಾಟ್ ಅನ್ನು ಮುಕ್ತಗೊಳಿಸುವುದೇ?';
+
+  @override
+  String get walletV3Eyebrow => 'ಲೇಖಕ ಖಜಾನೆ ಮತ್ತು ಗಳಿಕೆ';
+
+  @override
+  String get walletV3Title => 'ಲೇಖಕ ವಾಲೆಟ್';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'ಫೌಂಡಿಂಗ್ #$num · 0% ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'ಸ್ಟ್ಯಾಂಡರ್ಡ್ · 70% ಲೇಖಕರ ಪಾಲು';
+
+  @override
+  String get walletV3WithdrawableLabel =>
+      'ಹಿಂತೆಗೆದುಕೊಳ್ಳಬಹುದಾದ ನೆಟ್ ಬ್ಯಾಲೆನ್ಸ್';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'ಕನಿಷ್ಠ ಪಾವತಿ ಗುರಿ: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'ಹಿಂಪಡೆಯಲು ಸಿದ್ಧವಾಗಿದೆ';
+
+  @override
+  String get walletV3WithdrawCta => 'ಪಾವತಿಯನ್ನು ವಿನಂತಿಸಿ';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'ಸ್ಥಾಪಕ ಲೇಖಕರ ಅನುಕೂಲ: ನೀವು Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕದಲ್ಲಿ $amount ಅನ್ನು ಉಳಿಸಿದ್ದೀರಿ!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'ಜೀವಮಾನದ ನಿವ್ವಳ ಗಳಿಕೆ';
+
+  @override
+  String get walletV3StatPendingEscrow => 'ಬಾಕಿ ಪಾವತಿ';
+
+  @override
+  String get walletV3StatPaidOut => 'ಒಟ್ಟು ಪಾವತಿಸಲಾಗಿದೆ';
+
+  @override
+  String get walletV3StatReaderCoins => 'ರೀಡರ್ ಕಾಯಿನ್ ವಾಲೆಟ್';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid ಪಾವತಿಸಲಾಗಿದೆ · $bonus ಬೋನಸ್';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'ಪಾರದರ್ಶಕ ಘಟಕ ಅರ್ಥಶಾಸ್ತ್ರ';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR ಅಂಗಡಿ: 1 ನಾಣ್ಯ = 3.00 → ನಂತರದ ಅಂಗಡಿ/ತೆರಿಗೆ ನಿವ್ವಳ 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'ಜಾಗತಿಕ ಅಂಗಡಿ: 1 ನಾಣ್ಯ = \$0.25 → ನಂತರದ ಅಂಗಡಿ/ತೆರಿಗೆ ನಿವ್ವಳ \$0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'ಪರಿಶೀಲಿಸಿದ ಸ್ಥಾಪಕ ಲೇಖಕರಾಗಿ, Codex 0% ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕವನ್ನು ವಿಧಿಸುತ್ತದೆ. ಕಡ್ಡಾಯ Apple/Google ಸ್ಟೋರ್ ಕಮಿಷನ್ ಮತ್ತು ಶಾಸನಬದ್ಧ ತೆರಿಗೆಗಳ ನಂತರ, ನಿವ್ವಳ ಆದಾಯದ 100% ನಿಮಗೆ ಹೋಗುತ್ತದೆ.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'ಕಡ್ಡಾಯ Apple/Google ಸ್ಟೋರ್ ಕಮಿಷನ್ ಮತ್ತು ಶಾಸನಬದ್ಧ ತೆರಿಗೆಗಳ ನಂತರ, ನಿವ್ವಳ ಆದಾಯದ 70% ಲೇಖಕರಿಗೆ ಹೋಗುತ್ತದೆ ಮತ್ತು 30% Codex ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕವನ್ನು ಒಳಗೊಂಡಿದೆ. 0% ಹೆಚ್ಚುವರಿ ವಾಪಸಾತಿ ಶುಲ್ಕ.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'ಜೀವಮಾನದ ಆದಾಯ ವಿಭಜನೆ';
+
+  @override
+  String get walletV3CatSales => 'ಅಧ್ಯಾಯ ಮತ್ತು ಕಥೆ ಮಾರಾಟ';
+
+  @override
+  String get walletV3CatSubs => 'ಬರಹಗಾರ ಚಂದಾದಾರಿಕೆಗಳು';
+
+  @override
+  String get walletV3CatTips => 'ಸಲಹೆಗಳು ಮತ್ತು ಪ್ರೋತ್ಸಾಹ';
+
+  @override
+  String get walletV3CatCoAuthor => 'ಸಹ-ಲೇಖಕರ ಹಂಚಿಕೆಗಳು';
+
+  @override
+  String get walletV3CatLegacy => 'ಪ್ರಿ-ವಿ3 ಲಾಕ್ಡ್ ಬ್ಯಾಲೆನ್ಸ್';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'ರೀಡರ್ ಮೂಲ ಮಿಶ್ರಣ: TR $trAmt · ಜಾಗತಿಕ USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'ಪಾವತಿ ವಿನಂತಿಗಳು';
+
+  @override
+  String get walletV3LedgerTitle => 'ವಹಿವಾಟು ಲೆಡ್ಜರ್';
+
+  @override
+  String get walletV3FilterAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get walletV3FilterSales => 'ಮಾರಾಟ';
+
+  @override
+  String get walletV3FilterSubs => 'ಚಂದಾದಾರಿಕೆಗಳು';
+
+  @override
+  String get walletV3FilterTips => 'ಸಲಹೆಗಳು';
+
+  @override
+  String get walletV3FilterPayouts => 'ಪಾವತಿಗಳು';
+
+  @override
+  String get walletV3OriginTr => 'ಟಿಆರ್ ಪೂಲ್';
+
+  @override
+  String get walletV3OriginUsd => 'ಜಾಗತಿಕ USD';
+
+  @override
+  String get walletV3OriginBonus => 'ಬೋನಸ್';
+
+  @override
+  String get walletV3OriginMixed => 'ಮಿಶ್ರಿತ';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex ಶುಲ್ಕ';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex ಶುಲ್ಕ ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'ಗರಿಷ್ಠ';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise ಇಮೇಲ್, PayPal ಇಮೇಲ್, ಅಥವಾ SWIFT / IBAN ವಿವರಗಳು';
+
+  @override
+  String get walletV3CancelRequest => 'ವಿನಂತಿಯನ್ನು ರದ್ದುಮಾಡಿ';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'ವರ್ಗಾವಣೆ ಉಲ್ಲೇಖ: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'ಈ ಫಿಲ್ಟರ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ ಹಣಕಾಸಿನ ವಹಿವಾಟುಗಳು ಹೊಂದಾಣಿಕೆಯಾಗುವುದಿಲ್ಲ.';
 }

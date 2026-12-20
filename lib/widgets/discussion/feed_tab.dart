@@ -296,7 +296,7 @@ class _FeedTabState extends ConsumerState<FeedTab> with AutomaticKeepAliveClient
     final bool showAds = !kIsWeb &&
         AppConfig.adsEnabled &&
         !premiumState.isLoading &&
-        !premiumState.isActive;
+        !premiumState.isAdFree;
 
     final listView = ListView.builder(
       controller: (widget.shrinkWrap || widget.isNested) ? null : _scrollController,
@@ -601,12 +601,12 @@ class _FeedTabState extends ConsumerState<FeedTab> with AutomaticKeepAliveClient
               ],
             ),
             const SizedBox(height: 14),
-            StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .orderBy('followersCount', descending: true)
+            FutureBuilder<QuerySnapshot>(
+              future: FirebaseFirestore.instance
+                  .collection('user_stats')
+                  .orderBy('followerCount', descending: true)
                   .limit(4)
-                  .snapshots(),
+                  .get(),
               builder: (context, snap) {
                 if (!snap.hasData || snap.data!.docs.isEmpty) {
                   return Padding(

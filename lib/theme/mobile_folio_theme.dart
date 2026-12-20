@@ -41,39 +41,39 @@ class FolioTokens extends ThemeExtension<FolioTokens> {
     required this.statusDanger,
   });
 
-  /// Light mode: Gallery Limestone (`#F2F2EE`) & Signal Coral (`#E84A27`).
+  /// Light mode: Warm Ivory Parchment (`#FAF7F2`) & Burnt Amber (`#EA580C`).
   static const light = FolioTokens(
-    bgCanvas: Color(0xFFF2F2EE),
+    bgCanvas: Color(0xFFFAF7F2),
     surfaceCard: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFE6E6DF),
-    borderSubtle: Color(0xFFD4D4CB),
-    inkPrimary: Color(0xFF111110),
-    inkSecondary: Color(0xFF52524E),
-    inkMuted: Color(0xFF8A8A83),
-    signalCoral: Color(0xFFE84A27),
+    surfaceElevated: Color(0xFFF2ECE2),
+    borderSubtle: Color(0xFFE2D9C9),
+    inkPrimary: Color(0xFF0E1017),
+    inkSecondary: Color(0xFF4B4E59),
+    inkMuted: Color(0xFF7E818C),
+    signalCoral: Color(0xFFEA580C),
     petrolTeal: Color(0xFF0E4D64),
-    contrastBlock: Color(0xFF111110),
-    contrastInk: Color(0xFFF5F5F0),
+    contrastBlock: Color(0xFF0E1017),
+    contrastInk: Color(0xFFFAF7F2),
     statusSuccess: Color(0xFF1F7A4D),
-    statusWarning: Color(0xFFC9820B),
+    statusWarning: Color(0xFFD97706),
     statusDanger: Color(0xFFD12C2C),
   );
 
-  /// Dark mode: Obsidian Block (`#0A0B0D`) & Vivid Signal Coral (`#FF623D`).
+  /// Dark mode: Midnight Charcoal (`#0E1017`) & Luminous Codex Orange (`#F97316`).
   static const dark = FolioTokens(
-    bgCanvas: Color(0xFF0A0B0D),
-    surfaceCard: Color(0xFF141619),
-    surfaceElevated: Color(0xFF1E2126),
-    borderSubtle: Color(0xFF2B2F37),
-    inkPrimary: Color(0xFFF5F5F0),
-    inkSecondary: Color(0xFFA8ABB2),
-    inkMuted: Color(0xFF686C73),
-    signalCoral: Color(0xFFFF623D),
+    bgCanvas: Color(0xFF0E1017),
+    surfaceCard: Color(0xFF161923),
+    surfaceElevated: Color(0xFF202433),
+    borderSubtle: Color(0xFF2C3245),
+    inkPrimary: Color(0xFFFAF7F2),
+    inkSecondary: Color(0xFFB2B7C4),
+    inkMuted: Color(0xFF72788A),
+    signalCoral: Color(0xFFF97316),
     petrolTeal: Color(0xFF3FA7B8),
-    contrastBlock: Color(0xFFF5F5F0),
-    contrastInk: Color(0xFF0A0B0D),
+    contrastBlock: Color(0xFFFAF7F2),
+    contrastInk: Color(0xFF0E1017),
     statusSuccess: Color(0xFF34C77B),
-    statusWarning: Color(0xFFF2A93B),
+    statusWarning: Color(0xFFF59E0B),
     statusDanger: Color(0xFFF05252),
   );
 
@@ -173,9 +173,9 @@ class FolioMetrics {
   static const double horizontalMargin = 16.0;
 }
 
-/// Expressive typographic helpers pairing Neo-Swiss display headings
-/// (`Space Grotesk`), readable editorial body (`Outfit`), and technical tabular
-/// numbers (`JetBrains Mono`).
+/// Expressive literary typography pairing bold editorial serif headings
+/// (`Playfair Display` 700), crisp sans-serif body (`Inter` 500), and
+/// technical tabular numbers (`JetBrains Mono`).
 class FolioTypography {
   const FolioTypography._();
 
@@ -183,10 +183,10 @@ class FolioTypography {
     required Color color,
     double fontSize = 22,
     FontWeight fontWeight = FontWeight.w700,
-    double letterSpacing = -0.6,
-    double height = 1.15,
+    double letterSpacing = -0.3,
+    double height = 1.18,
   }) {
-    return GoogleFonts.spaceGrotesk(
+    return GoogleFonts.playfairDisplay(
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -198,10 +198,10 @@ class FolioTypography {
   static TextStyle body({
     required Color color,
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.w400,
-    double height = 1.45,
+    FontWeight fontWeight = FontWeight.w500,
+    double height = 1.48,
   }) {
-    return GoogleFonts.outfit(
+    return GoogleFonts.inter(
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -237,22 +237,22 @@ class MobileFolioTheme {
   const MobileFolioTheme._();
 
   static TextTheme _buildTextTheme(FolioTokens t) {
-    return GoogleFonts.outfitTextTheme(
+    return GoogleFonts.interTextTheme(
       TextTheme(
-        displayLarge: FolioTypography.display(color: t.inkPrimary, fontSize: 34, letterSpacing: -1.1),
-        displayMedium: FolioTypography.display(color: t.inkPrimary, fontSize: 28, letterSpacing: -0.9),
-        displaySmall: FolioTypography.display(color: t.inkPrimary, fontSize: 24, letterSpacing: -0.7),
+        displayLarge: FolioTypography.display(color: t.inkPrimary, fontSize: 34, letterSpacing: -0.6),
+        displayMedium: FolioTypography.display(color: t.inkPrimary, fontSize: 28, letterSpacing: -0.5),
+        displaySmall: FolioTypography.display(color: t.inkPrimary, fontSize: 24, letterSpacing: -0.4),
         headlineLarge: FolioTypography.display(color: t.inkPrimary, fontSize: 22),
         headlineMedium: FolioTypography.display(color: t.inkPrimary, fontSize: 19),
-        headlineSmall: FolioTypography.display(color: t.inkPrimary, fontSize: 17, fontWeight: FontWeight.w600),
-        titleLarge: FolioTypography.display(color: t.inkPrimary, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.35),
-        titleMedium: GoogleFonts.outfit(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 15),
-        titleSmall: GoogleFonts.outfit(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 13.5),
-        bodyLarge: GoogleFonts.outfit(color: t.inkPrimary, fontWeight: FontWeight.w400, fontSize: 15.5),
-        bodyMedium: GoogleFonts.outfit(color: t.inkPrimary, fontWeight: FontWeight.w400, fontSize: 14),
-        bodySmall: GoogleFonts.outfit(color: t.inkSecondary, fontWeight: FontWeight.w400, fontSize: 12.5),
-        labelLarge: GoogleFonts.outfit(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 14),
-        labelMedium: GoogleFonts.outfit(color: t.inkSecondary, fontWeight: FontWeight.w500, fontSize: 12),
+        headlineSmall: FolioTypography.display(color: t.inkPrimary, fontSize: 17, fontWeight: FontWeight.w700),
+        titleLarge: FolioTypography.display(color: t.inkPrimary, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2),
+        titleMedium: GoogleFonts.inter(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 15),
+        titleSmall: GoogleFonts.inter(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 13.5),
+        bodyLarge: GoogleFonts.inter(color: t.inkPrimary, fontWeight: FontWeight.w500, fontSize: 15.5),
+        bodyMedium: GoogleFonts.inter(color: t.inkPrimary, fontWeight: FontWeight.w500, fontSize: 14),
+        bodySmall: GoogleFonts.inter(color: t.inkSecondary, fontWeight: FontWeight.w400, fontSize: 12.5),
+        labelLarge: GoogleFonts.inter(color: t.inkPrimary, fontWeight: FontWeight.w600, fontSize: 14),
+        labelMedium: GoogleFonts.inter(color: t.inkSecondary, fontWeight: FontWeight.w500, fontSize: 12),
         labelSmall: FolioTypography.mono(color: t.inkMuted, fontSize: 10.5),
       ),
     );
@@ -283,8 +283,8 @@ class MobileFolioTheme {
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
         borderSide: BorderSide(color: t.statusDanger, width: 1.8),
       ),
-      hintStyle: GoogleFonts.outfit(color: t.inkMuted),
-      labelStyle: GoogleFonts.outfit(color: t.inkSecondary),
+      hintStyle: GoogleFonts.inter(color: t.inkMuted),
+      labelStyle: GoogleFonts.inter(color: t.inkSecondary),
     );
   }
 

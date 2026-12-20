@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
@@ -353,7 +352,7 @@ class _ChapterVersionHistorySheetState
                             if (isLatest) ...[
                               const SizedBox(width: 8),
                               FolioMonoBadge(
-                                label: l10n.versionLatest.toUpperCase(),
+                                label: folioUpper(context, l10n.versionLatest),
                                 backgroundColor:
                                     t.signalCoral.withValues(alpha: 0.14),
                                 textColor: t.signalCoral,
@@ -454,7 +453,7 @@ class _ChapterVersionHistorySheetState
                         diffWords >= 0 ? t.statusSuccess : t.statusDanger,
                   ),
                   FolioMonoBadge(
-                    label: l10n.differingParagraphs(differing).toUpperCase(),
+                    label: folioUpper(context, l10n.differingParagraphs(differing)),
                     backgroundColor: t.signalCoral.withValues(alpha: 0.14),
                     textColor: t.signalCoral,
                   ),
@@ -558,9 +557,9 @@ class _ChapterVersionHistorySheetState
           Expanded(
             child: Text(
               inPreview ? l10n.versionPreview : l10n.versionHistory,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.display(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
@@ -658,7 +657,7 @@ class _ChapterVersionHistorySheetState
                       Flexible(
                         child: Text(
                           _dateFormat.format(v.createdAt),
-                          style: GoogleFonts.outfit(
+                          style: FolioTypography.body(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
                             color: isDark ? Colors.white : Colors.black87,
@@ -676,7 +675,7 @@ class _ChapterVersionHistorySheetState
                           ),
                           child: Text(
                             l10n.versionLatest,
-                            style: GoogleFonts.outfit(
+                            style: FolioTypography.mono(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 color: _accent),
@@ -694,7 +693,7 @@ class _ChapterVersionHistorySheetState
                     ].join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
+                    style: FolioTypography.body(
                       fontSize: 12,
                       color: isDark ? Colors.white54 : Colors.black54,
                     ),
@@ -705,7 +704,7 @@ class _ChapterVersionHistorySheetState
             if (delta != null && delta != 0)
               Text(
                 '${delta > 0 ? '+' : ''}$delta',
-                style: GoogleFonts.robotoMono(
+                style: FolioTypography.mono(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                   color: deltaColor,
@@ -737,16 +736,16 @@ class _ChapterVersionHistorySheetState
             children: [
               Text(
                 v.title.isEmpty ? l10n.untitledChapter : v.title,
-                style: GoogleFonts.merriweather(
+                style: FolioTypography.display(
                   fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '${_dateFormat.format(v.createdAt)} • ${_sourceLabel(v.source, l10n)}',
-                style: GoogleFonts.outfit(
+                style: FolioTypography.body(
                     fontSize: 12,
                     color: isDark ? Colors.white54 : Colors.black54),
               ),
@@ -757,7 +756,7 @@ class _ChapterVersionHistorySheetState
                 children: [
                   _chip(
                     '${v.wordCount} ${l10n.wordsUnit}',
-                    Colors.blueGrey,
+                    context.folio.petrolTeal,
                   ),
                   _chip(
                     '${diffWords >= 0 ? '+' : ''}$diffWords ${l10n.vsCurrentText}',
@@ -802,9 +801,9 @@ class _ChapterVersionHistorySheetState
                           : null,
                       child: Text(
                         p,
-                        style: GoogleFonts.merriweather(
+                        style: FolioTypography.body(
                           fontSize: 14,
-                          height: 1.6,
+                          height: 1.65,
                           color: isDark ? Colors.white70 : Colors.black87,
                         ),
                       ),
@@ -822,8 +821,8 @@ class _ChapterVersionHistorySheetState
               icon: const Icon(Icons.restore_rounded),
               label: Text(
                 l10n.restoreThisVersion,
-                style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold, fontSize: 15),
+                style: FolioTypography.body(
+                    fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
@@ -848,8 +847,8 @@ class _ChapterVersionHistorySheetState
       ),
       child: Text(
         text,
-        style: GoogleFonts.outfit(
-            fontSize: 11, fontWeight: FontWeight.w600, color: color),
+        style: FolioTypography.mono(
+            fontSize: 10.5, fontWeight: FontWeight.w700, color: color),
       ),
     );
   }
@@ -867,7 +866,7 @@ class _ChapterVersionHistorySheetState
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.body(
                 fontSize: 14,
                 color: isDark ? Colors.white54 : Colors.black54,
               ),

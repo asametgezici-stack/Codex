@@ -52,7 +52,7 @@ export function DiscussionComposerClient({
 }) {
   const router = useRouter();
   const { user, profile } = useAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(
@@ -148,7 +148,7 @@ export function DiscussionComposerClient({
         title: title.trim(),
         content: content.trim(),
         category,
-        language: "tr",
+        language: locale || "tr",
         ...(imageUrl ? { imageUrl } : {}),
         ...(finalLink ? { linkUrl: finalLink } : {}),
         ...(pickedStory
@@ -357,6 +357,7 @@ export function DiscussionComposerClient({
 
               <div className="flex items-center justify-between pt-2">
                 <Link
+                  prefetch={false}
                   href="/discussions"
                   onClick={() => setOpen(false)}
                   className="text-xs text-ink-muted hover:text-ink-primary"

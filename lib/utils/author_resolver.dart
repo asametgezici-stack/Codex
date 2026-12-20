@@ -18,6 +18,8 @@ class AuthorResolver {
     String? fallbackImage,
     bool? isVerified,
     bool? isFounder,
+    bool? isFoundingAuthor,
+    int? foundingAuthorNumber,
     bool? isPremium,
   }) async {
     final String cleanFallbackName = (fallbackName ?? '').trim();
@@ -39,6 +41,9 @@ class AuthorResolver {
         'image': cleanFallbackImg,
         'isVerified': isVerified ?? false,
         'isFounder': isFounder ?? false,
+        if (isFoundingAuthor == true) 'isFoundingAuthor': true,
+        if (foundingAuthorNumber != null)
+          'foundingAuthorNumber': foundingAuthorNumber,
         'isPremium': isPremium ?? false,
       };
     }
@@ -62,6 +67,9 @@ class AuthorResolver {
         'image': cleanFallbackImg,
         'isVerified': isVerified ?? false,
         'isFounder': isFounder ?? false,
+        if (isFoundingAuthor == true) 'isFoundingAuthor': true,
+        if (foundingAuthorNumber != null)
+          'foundingAuthorNumber': foundingAuthorNumber,
         'isPremium': isPremium ?? false,
       };
       _cache[authorId] = res;
@@ -113,6 +121,9 @@ class AuthorResolver {
           'image': resolvedImg,
           'isVerified': u['isVerified'] ?? isVerified ?? false,
           'isFounder': u['isFounder'] ?? isFounder ?? false,
+          if (u['isFoundingAuthor'] == true) 'isFoundingAuthor': true,
+          if (u['foundingAuthorNumber'] != null)
+            'foundingAuthorNumber': u['foundingAuthorNumber'],
           'isPremium': UserBadgeWidget.isActivePremium(u),
           if (u['premiumExpiryDate'] != null)
             'premiumExpiryDate': u['premiumExpiryDate'],

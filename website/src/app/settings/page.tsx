@@ -1,8 +1,13 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  calculateAgeFromBirthDate,
+  isMinorFromDocs,
+  WebPrivacySafetyCard,
+} from "@/components/WebPrivacySafetyCard";
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -16,6 +21,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -29,27 +35,35 @@ import { httpsCallable } from "firebase/functions";
 import {
   Award,
   BadgeCheck,
+  Bell,
   BookOpen,
   Check,
   Clock,
+  Copy,
   DollarSign,
+  Download,
   Edit3,
   Eye,
+  EyeOff,
   Flame,
   Gavel,
   Globe,
+  HelpCircle,
   ImagePlus,
   KeyRound,
+  Lock,
   LogOut,
   MailCheck,
   Monitor,
   Palette,
   Search,
+  Send,
   Shield,
   ShieldAlert,
   Sparkles,
   Trash2,
   Trophy,
+  Type,
   User as UserIcon,
   Users,
   UserX,
@@ -71,6 +85,7 @@ import {
   DEFAULT_ECONOMY_CONFIG,
   EconomyConfig,
   fetchEconomyConfig,
+  getAuthorNetPerPaidCoin,
   getEffectiveWriterSubBounds,
   parseSubscriptionBenefits,
 } from "@/lib/economy-config";
@@ -86,12 +101,34 @@ import { ALL_CATEGORIES } from "@/lib/types";
 
 type SettingsTab =
   | "account"
+  | "privacy"
+  | "notifications"
   | "language"
   | "appearance"
   | "income"
   | "features"
-  | "legal"
+  | "support"
   | "admin";
+
+type NotifPrefs = {
+  newChapters: boolean;
+  comments: boolean;
+  directMessages: boolean;
+  bookClubs: boolean;
+  followers: boolean;
+  announcements: boolean;
+  streak: boolean;
+};
+
+const DEFAULT_NOTIF_PREFS: NotifPrefs = {
+  newChapters: true,
+  comments: true,
+  directMessages: true,
+  bookClubs: true,
+  followers: true,
+  announcements: true,
+  streak: true,
+};
 
 interface BlockedEntry {
   id: string;
@@ -99,29 +136,80 @@ interface BlockedEntry {
   profilePic?: string;
 }
 
+interface AuthorEligibilityStats {
+  works: number;
+  views: number;
+  followers: number;
+  loaded: boolean;
+}
+
+const VALID_TABS: SettingsTab[] = [
+  "account",
+  "privacy",
+  "notifications",
+  "language",
+  "appearance",
+  "income",
+  "features",
+  "support",
+  "admin",
+];
+
+function normalizeTabParam(raw: string | null): SettingsTab {
+  if (raw === "legal") return "support";
+  if (raw && (VALID_TABS as string[]).includes(raw)) {
+    return raw as SettingsTab;
+  }
+  return "account";
+}
+
 function SettingsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialTabParam = (searchParams.get("tab") || "account") as SettingsTab;
+  const initialTab = normalizeTabParam(searchParams.get("tab"));
 
-  const { user, profile, isAdmin, loading, signOutUser } = useAuth();
+  const { user, profile, isStaff, loading, signOutUser } = useAuth();
   const { locale, setLocale, t } = useI18n();
   const { preference, setTheme } = useFolioTheme();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>(
-    ["account", "language", "appearance", "income", "features", "legal", "admin"].includes(
-      initialTabParam
-    )
-      ? initialTabParam
-      : "account"
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [langSearch, setLangSearch] = useState("");
   const [feedbackBanner, setFeedbackBanner] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
 
-  // Profile Edit State (Mobildeki EditProfileScreen tam karşılığı)
+  // Authoritative private/account minor & birthdate state (1 read on mount)
+  const [privateAccountDoc, setPrivateAccountDoc] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getDoc(doc(db, "users", user.uid, "private", "account"))
+      .then((snap) => {
+        if (active && snap.exists()) {
+          setPrivateAccountDoc(snap.data() as Record<string, unknown>);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const isMinorAccount = useMemo(
+    () =>
+      isMinorFromDocs(
+        profile as unknown as Record<string, unknown> | null,
+        privateAccountDoc
+      ),
+    [profile, privateAccountDoc]
+  );
+
+  // Profile Edit State
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [editBio, setEditBio] = useState("");
@@ -140,12 +228,65 @@ function SettingsContent() {
   const [editCustomUrlTitle, setEditCustomUrlTitle] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Mobile parity: Content preferences, Writer subscription & Legal disclosure
-  const [contentLangOverride, setContentLangOverride] = useState<string | null>(null);
-  const [adultModeOverride, setAdultModeOverride] = useState<boolean | null>(null);
+  // Content preferences, Reading size, Notification prefs, Cache & Export
+  const [contentLangOverride, setContentLangOverride] = useState<string | null>(
+    null
+  );
+  const [adultModeOverride, setAdultModeOverride] = useState<boolean | null>(
+    null
+  );
+  const [readerFontSize, setReaderFontSize] = useState<number>(() => {
+    if (typeof window === "undefined") return 18;
+    try {
+      const saved = Number(localStorage.getItem("codex_reader_size"));
+      return Number.isFinite(saved) && saved >= 14 && saved <= 26 ? saved : 18;
+    } catch {
+      return 18;
+    }
+  });
+  const [readerFontFamily, setReaderFontFamily] = useState<string>(() => {
+    if (typeof window === "undefined") return "Inter";
+    try {
+      return localStorage.getItem("codex_reader_font") || "Inter";
+    } catch {
+      return "Inter";
+    }
+  });
+  const [readerSurface, setReaderSurface] = useState<string>(() => {
+    if (typeof window === "undefined") return "parchment";
+    try {
+      return localStorage.getItem("codex_reader_surface") || "parchment";
+    } catch {
+      return "parchment";
+    }
+  });
+  const [cacheKb, setCacheKb] = useState<number>(0);
+  const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
+  const [notifLoaded, setNotifLoaded] = useState(false);
+  const [savingNotifKey, setSavingNotifKey] = useState<string | null>(null);
+  const [exportingData, setExportingData] = useState(false);
+  const [clearingCache, setClearingCache] = useState(false);
+
+  // Writer monetization & eligibility
   const [subPriceOverride, setSubPriceOverride] = useState<string | null>(null);
-  const [subBenefitsOverride, setSubBenefitsOverride] = useState<string | null>(null);
+  const [subBenefitsOverride, setSubBenefitsOverride] = useState<string | null>(
+    null
+  );
   const [savingSubPrice, setSavingSubPrice] = useState(false);
+  const [eligibility, setEligibility] = useState<AuthorEligibilityStats>({
+    works: 0,
+    views: 0,
+    followers: 0,
+    loaded: false,
+  });
+  const [submittingVerif, setSubmittingVerif] = useState(false);
+  const [submittingSubReq, setSubmittingSubReq] = useState(false);
+
+  // Support ticket & FAQ search
+  const [supportSubject, setSupportSubject] = useState("");
+  const [supportMessage, setSupportMessage] = useState("");
+  const [sendingSupport, setSendingSupport] = useState(false);
+  const [faqQuery, setFaqQuery] = useState("");
 
   const contentLang =
     contentLangOverride ??
@@ -160,19 +301,21 @@ function SettingsContent() {
         })()
       : "all");
 
-  const adultMode =
-    adultModeOverride ??
-    (typeof profile?.isAdultMode === "boolean"
-      ? profile.isAdultMode
-      : typeof window !== "undefined"
-        ? (() => {
-            try {
-              return localStorage.getItem("codex_adult_mode") === "1";
-            } catch {
-              return false;
-            }
-          })()
-        : false);
+  // Child safety: minors (13-17) are ALWAYS locked out of +18 adult content
+  const adultMode = isMinorAccount
+    ? false
+    : (adultModeOverride ??
+      (typeof profile?.isAdultMode === "boolean"
+        ? profile.isAdultMode
+        : typeof window !== "undefined"
+          ? (() => {
+              try {
+                return localStorage.getItem("codex_adult_mode") === "1";
+              } catch {
+                return false;
+              }
+            })()
+          : false));
 
   const [economy, setEconomy] = useState<EconomyConfig>(DEFAULT_ECONOMY_CONFIG);
   useEffect(() => {
@@ -188,10 +331,10 @@ function SettingsContent() {
   }, []);
 
   const subBounds = getEffectiveWriterSubBounds(economy);
-  const rawSubPrice = profile?.subscriptionPriceCoins ?? profile?.subscriptionPrice;
+  const rawSubPrice =
+    profile?.subscriptionPriceCoins ?? profile?.subscriptionPrice;
   const subPriceInput =
-    subPriceOverride ??
-    String(clampWriterSubPrice(rawSubPrice, economy));
+    subPriceOverride ?? String(clampWriterSubPrice(rawSubPrice, economy));
   const subBenefitsInput =
     subBenefitsOverride ??
     parseSubscriptionBenefits(profile?.subscriptionBenefits).join("\n");
@@ -206,11 +349,15 @@ function SettingsContent() {
   const [pwdOpen, setPwdOpen] = useState(false);
   const [curPwd, setCurPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [showCurPwd, setShowCurPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
   const [savingPwd, setSavingPwd] = useState(false);
 
-  // Blocked Users State
-  const [blockedOpen, setBlockedOpen] = useState(false);
+  // Blocked Users State (loaded automatically on Privacy tab)
   const [blockedList, setBlockedList] = useState<BlockedEntry[]>([]);
+  const [blockedSearch, setBlockedSearch] = useState("");
+  const [blockedLoading, setBlockedLoading] = useState(false);
 
   // Delete Account Modal
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -223,10 +370,14 @@ function SettingsContent() {
     router.replace(`/settings?tab=${tab}`, { scroll: false });
   };
 
+  // Load blocked users once when Privacy tab opens
   useEffect(() => {
-    if (!blockedOpen || !user) return;
+    if (activeTab !== "privacy" || !user) return;
+    let active = true;
+    setBlockedLoading(true);
     getDocs(collection(db, "users", user.uid, "blocked_users"))
       .then((snap) => {
+        if (!active) return;
         setBlockedList(
           snap.docs.map((d) => ({
             id: d.id,
@@ -235,15 +386,78 @@ function SettingsContent() {
           }))
         );
       })
-      .catch(() => {});
-  }, [blockedOpen, user]);
+      .catch(() => {})
+      .finally(() => {
+        if (active) setBlockedLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeTab, user]);
+
+  // Load notification prefs once when Notifications tab opens
+  useEffect(() => {
+    if (activeTab !== "notifications" || !user || notifLoaded) return;
+    let active = true;
+    getDoc(doc(db, "users", user.uid))
+      .then((snap) => {
+        if (!active) return;
+        const raw = snap.data()?.notificationPrefs;
+        if (raw && typeof raw === "object") {
+          setNotifPrefs({
+            newChapters: raw.newChapters !== false,
+            comments: raw.comments !== false,
+            directMessages: raw.directMessages !== false,
+            bookClubs: raw.bookClubs !== false,
+            followers: raw.followers !== false,
+            announcements: raw.announcements !== false,
+            streak: raw.streak !== false,
+          });
+        }
+        setNotifLoaded(true);
+      })
+      .catch(() => {
+        if (active) setNotifLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeTab, user, notifLoaded]);
+
+  // Load author stats ONCE when Income tab opens (enforces Mobile verification & subscription criteria)
+  useEffect(() => {
+    if (activeTab !== "income" || !user || eligibility.loaded) return;
+    let active = true;
+    getDoc(doc(db, "user_stats", user.uid))
+      .then((snap) => {
+        if (!active) return;
+        const s = snap.data() || {};
+        const pRecord = (profile || {}) as Record<string, unknown>;
+        const pStats = (pRecord.stats as Record<string, unknown> | undefined) || {};
+        const works =
+          Number(s.published_stories ?? s.works ?? pStats.published_stories ?? pStats.stories ?? 0) || 0;
+        const views =
+          Number(s.views ?? s.totalViews ?? pStats.total_views ?? pStats.views ?? 0) || 0;
+        const followers =
+          Number(pRecord.followerCount ?? s.followers ?? pStats.followers ?? 0) || 0;
+        setEligibility({ works, views, followers, loaded: true });
+      })
+      .catch(() => {
+        if (active) setEligibility((prev) => ({ ...prev, loaded: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeTab, user, eligibility.loaded, profile]);
 
   const openSubscribersModal = async () => {
     if (!user) return;
     setSubscribersOpen(true);
     setSubscribersLoading(true);
     try {
-      const snap = await getDocs(collection(db, "users", user.uid, "subscribers"));
+      const snap = await getDocs(
+        collection(db, "users", user.uid, "subscribers")
+      );
       const nowMs = Date.now();
       setSubscribersList(
         snap.docs
@@ -254,7 +468,10 @@ function SettingsContent() {
           .map((d) => ({
             id: d.id,
             name: String(
-              d.data().name || d.data().readerName || d.data().subscriberName || ""
+              d.data().name ||
+                d.data().readerName ||
+                d.data().subscriberName ||
+                ""
             ),
             username: String(d.data().username || ""),
             profilePic: String(d.data().readerPic || d.data().profilePic || ""),
@@ -268,28 +485,48 @@ function SettingsContent() {
   };
 
   const handleSaveContentLang = async (nextLang: string) => {
+    const normalized = nextLang === "all" ? "" : nextLang;
     setContentLangOverride(nextLang);
     try {
       localStorage.setItem("codex_content_language", nextLang);
     } catch {}
     if (!user) return;
-    await updateDoc(doc(db, "users", user.uid), {
-      contentLanguage: nextLang,
-    }).catch(() => {});
+    await setDoc(
+      doc(db, "users", user.uid),
+      { contentLanguage: normalized },
+      { merge: true }
+    ).catch(() => {});
     setFeedbackBanner({
       type: "ok",
-      text: t("webContentLanguageSaved", "Your story content language preference has been saved."),
+      text: t(
+        "webContentLanguageSaved",
+        "Your story content language preference has been saved."
+      ),
     });
   };
 
   const handleToggleAdultMode = async () => {
+    if (isMinorAccount) {
+      setFeedbackBanner({
+        type: "err",
+        text: t(
+          "settingsV2AdultFilterMinorLocked",
+          "Protected for ages 13–17. Mature (+18) content is permanently hidden."
+        ),
+      });
+      return;
+    }
     const next = !adultMode;
     setAdultModeOverride(next);
     try {
       localStorage.setItem("codex_adult_mode", next ? "1" : "0");
     } catch {}
     if (!user) return;
-    await updateDoc(doc(db, "users", user.uid), { isAdultMode: next }).catch(() => {});
+    await setDoc(
+      doc(db, "users", user.uid),
+      { isAdultMode: next },
+      { merge: true }
+    ).catch(() => {});
     setFeedbackBanner({
       type: "ok",
       text: next
@@ -298,10 +535,184 @@ function SettingsContent() {
     });
   };
 
+  const refreshCacheEstimate = () => {
+    if (typeof window === "undefined") return;
+    try {
+      let bytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        const v = localStorage.getItem(k) || "";
+        bytes += (k.length + v.length) * 2;
+      }
+      setCacheKb(Math.max(1, Math.round(bytes / 1024)));
+    } catch {
+      setCacheKb(0);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "appearance") {
+      refreshCacheEstimate();
+    }
+  }, [activeTab]);
+
+  const handleUpdateReaderFontSize = (nextSize: number) => {
+    const clamped = Math.min(26, Math.max(14, Math.round(nextSize)));
+    setReaderFontSize(clamped);
+    try {
+      localStorage.setItem("codex_reader_size", String(clamped));
+    } catch {}
+    if (user) {
+      setDoc(
+        doc(db, "users", user.uid),
+        { readingPrefs: { fontSize: clamped } },
+        { merge: true }
+      ).catch(() => {});
+    }
+  };
+
+  const handleUpdateReaderFontFamily = (family: string) => {
+    setReaderFontFamily(family);
+    try {
+      localStorage.setItem("codex_reader_font", family);
+    } catch {}
+    if (user) {
+      setDoc(
+        doc(db, "users", user.uid),
+        { readingPrefs: { fontFamily: family } },
+        { merge: true }
+      ).catch(() => {});
+    }
+  };
+
+  const handleUpdateReaderSurface = (surface: string) => {
+    setReaderSurface(surface);
+    try {
+      localStorage.setItem("codex_reader_surface", surface);
+    } catch {}
+    if (user) {
+      setDoc(
+        doc(db, "users", user.uid),
+        { readingPrefs: { surface } },
+        { merge: true }
+      ).catch(() => {});
+    }
+  };
+
+  const handleToggleNotifPref = async (key: keyof NotifPrefs) => {
+    if (!user || savingNotifKey) return;
+    const prev = notifPrefs[key];
+    const next = !prev;
+    const updated = { ...notifPrefs, [key]: next };
+    setNotifPrefs(updated);
+    setSavingNotifKey(key);
+    try {
+      await setDoc(
+        doc(db, "users", user.uid),
+        { notificationPrefs: updated },
+        { merge: true }
+      );
+    } catch {
+      setNotifPrefs((p) => ({ ...p, [key]: prev }));
+    } finally {
+      setSavingNotifKey(null);
+    }
+  };
+
+  const handleExportAccountData = async () => {
+    if (!user || exportingData) return;
+    setExportingData(true);
+    try {
+      const [uSnap, pSnap] = await Promise.all([
+        getDoc(doc(db, "users", user.uid)),
+        getDoc(doc(db, "users", user.uid, "private", "account")).catch(
+          () => null
+        ),
+      ]);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        auth: {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          emailVerified: user.emailVerified,
+          providers: user.providerData.map((p) => p.providerId),
+        },
+        profile: uSnap.data() || {},
+        privateAccount: pSnap?.data() || {},
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `codex_account_data_${user.uid.slice(0, 8)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setFeedbackBanner({
+        type: "ok",
+        text: t("settingsV2ExportDataDone", "Your account data export is ready."),
+      });
+    } catch {
+      setFeedbackBanner({
+        type: "err",
+        text: t("webRequestSendFailed", "Request could not be sent."),
+      });
+    } finally {
+      setExportingData(false);
+    }
+  };
+
+  const handleClearLocalCache = async () => {
+    if (clearingCache) return;
+    setClearingCache(true);
+    try {
+      if (typeof window !== "undefined") {
+        const keepKeys = new Set([
+          "codex_locale",
+          "codex_theme",
+          "codex_reader_size",
+          "codex_reader_surface",
+          "codex_reader_font",
+          "codex_reader_warmth",
+          "codex_content_language",
+          "codex_adult_mode",
+        ]);
+        try {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && !keepKeys.has(k) && !k.startsWith("firebase:")) {
+              localStorage.removeItem(k);
+            }
+          }
+          sessionStorage.clear();
+        } catch {}
+        if ("caches" in window) {
+          const names = await caches.keys().catch(() => []);
+          await Promise.all(names.map((n) => caches.delete(n).catch(() => {})));
+        }
+      }
+      setFeedbackBanner({
+        type: "ok",
+        text: t("settingsV2CacheClearedMsg", "Cache cleared successfully."),
+      });
+      refreshCacheEstimate();
+    } finally {
+      setClearingCache(false);
+    }
+  };
+
   const handleSaveSubPrice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || savingSubPrice || !profile?.isSubscribedAuthor) return;
-    const price = clampWriterSubPrice(Number.parseInt(subPriceInput, 10), economy);
+    const price = clampWriterSubPrice(
+      Number.parseInt(subPriceInput, 10),
+      economy
+    );
     const benefitsList = parseSubscriptionBenefits(subBenefitsInput);
     setSavingSubPrice(true);
     try {
@@ -309,7 +720,11 @@ function SettingsContent() {
         { coinPrice: number; benefits: string[]; locale?: string },
         { success: boolean; coinPrice: number; benefits: string[] }
       >(functions, "updateWriterSubscriptionSettings");
-      const res = await fn({ coinPrice: price, benefits: benefitsList, locale });
+      const res = await fn({
+        coinPrice: price,
+        benefits: benefitsList,
+        locale,
+      });
       const savedPrice = res.data?.coinPrice ?? price;
       const savedBenefits = Array.isArray(res.data?.benefits)
         ? res.data.benefits
@@ -318,19 +733,18 @@ function SettingsContent() {
       setSubBenefitsOverride(savedBenefits.join("\n"));
       setFeedbackBanner({
         type: "ok",
-        text: t("webSubPriceUpdated", "Monthly subscription fee updated to {price} Coins.", {
-          price: savedPrice,
-        }),
+        text: t(
+          "webSubPriceUpdated",
+          "Monthly subscription fee updated to {price} Coins.",
+          { price: savedPrice }
+        ),
       });
     } catch (err) {
       const errText =
         err instanceof Error && err.message
           ? err.message
           : t("webSubPriceSaveFailed", "Subscription fee could not be saved.");
-      setFeedbackBanner({
-        type: "err",
-        text: errText,
-      });
+      setFeedbackBanner({ type: "err", text: errText });
     } finally {
       setSavingSubPrice(false);
     }
@@ -344,7 +758,14 @@ function SettingsContent() {
     setEditTitle(profile?.title || "");
     setEditLocation(profile?.location || "");
     setEditWritingStyle(profile?.writingStyle || "");
-    setEditBirthDate(profile?.birthDate ? String(profile.birthDate).slice(0, 10) : "");
+    const privBirth = String(privateAccountDoc?.birthDate || "").trim();
+    setEditBirthDate(
+      privBirth
+        ? privBirth.slice(0, 10)
+        : profile?.birthDate
+          ? String(profile.birthDate).slice(0, 10)
+          : ""
+    );
     setEditGenres(Array.isArray(profile?.genres) ? profile.genres : []);
     setEditInstagram(profile?.instagram || "");
     setEditTwitter(profile?.twitter || "");
@@ -352,20 +773,6 @@ function SettingsContent() {
     setEditCustomUrl(profile?.customUrl || "");
     setEditCustomUrlTitle(profile?.customUrlTitle || "");
     setEditOpen(true);
-
-    // Load authoritative birthDate from private/account subdocument
-    if (user) {
-      getDoc(doc(db, "users", user.uid, "private", "account"))
-        .then((privSnap) => {
-          const privBirth = privSnap.exists()
-            ? String(privSnap.data()?.birthDate || "").trim()
-            : "";
-          if (privBirth) {
-            setEditBirthDate(privBirth.slice(0, 10));
-          }
-        })
-        .catch(() => {});
-    }
   };
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -381,7 +788,10 @@ function SettingsContent() {
       });
       setEditCoverPic(url);
     } catch {
-      setFeedbackBanner({ type: "err", text: t("webCoverUploadFailed", "Cover image could not be uploaded.") });
+      setFeedbackBanner({
+        type: "err",
+        text: t("webCoverUploadFailed", "Cover image could not be uploaded."),
+      });
     } finally {
       setUploadingCover(false);
     }
@@ -398,7 +808,6 @@ function SettingsContent() {
       );
       const requestedSlug = normalizeCanonicalUsernameSlug(editUsername);
 
-      // 1. If username changed, claim it atomically (enforces uniqueness + reserved list + 14-day cooldown)
       let finalSlug = currentSlug;
       if (requestedSlug && requestedSlug !== currentSlug) {
         const claimRes = await claimUniqueUsername(user.uid, requestedSlug);
@@ -407,7 +816,10 @@ function SettingsContent() {
             claimRes.reason === "taken"
               ? t("usernameTaken", "This username is already taken.")
               : claimRes.reason === "reserved"
-                ? t("usernameReserved", "This username is reserved and cannot be used.")
+                ? t(
+                    "usernameReserved",
+                    "This username is reserved and cannot be used."
+                  )
                 : claimRes.reason === "cooldown"
                   ? t(
                       "usernameCooldownError",
@@ -424,8 +836,15 @@ function SettingsContent() {
         finalSlug = claimRes.slug;
       }
 
-      // 2. Write non-PII public profile fields to users/{uid} (NEVER write birthDate here!)
-      const extraFields = {
+      let minorByBirth: boolean | undefined = undefined;
+      if (editBirthDate.trim()) {
+        const age = calculateAgeFromBirthDate(editBirthDate.trim());
+        if (age !== null) {
+          minorByBirth = age < 18;
+        }
+      }
+
+      const extraFields: Record<string, unknown> = {
         name: cleanName,
         name_lowercase: cleanName.toLowerCase(),
         bio: editBio.trim(),
@@ -440,19 +859,25 @@ function SettingsContent() {
         customUrl: editCustomUrl.trim(),
         customUrlTitle: editCustomUrlTitle.trim(),
       };
+      if (minorByBirth === true) {
+        extraFields.hideFollowLists = true;
+        extraFields.isAdultMode = false;
+      }
       await updateDoc(doc(db, "users", user.uid), extraFields);
       await updateProfile(user, { displayName: cleanName }).catch(() => {});
 
-      // 3. Persist birthDate safely in private/account (matches firestore.rules)
       if (editBirthDate.trim()) {
         await setDoc(
           doc(db, "users", user.uid, "private", "account"),
           { birthDate: editBirthDate.trim(), updatedAt: serverTimestamp() },
           { merge: true }
         ).catch(() => {});
+        setPrivateAccountDoc((prev) => ({
+          ...(prev || {}),
+          birthDate: editBirthDate.trim(),
+        }));
       }
 
-      // 4. Mirror public stats doc cleanly (canonical slug without @)
       await setDoc(
         doc(db, "user_stats", user.uid),
         {
@@ -475,9 +900,15 @@ function SettingsContent() {
         { merge: true }
       ).catch(() => {});
       setEditOpen(false);
-      setFeedbackBanner({ type: "ok", text: t("profileUpdated", "Profile updated!") });
+      setFeedbackBanner({
+        type: "ok",
+        text: t("profileUpdated", "Profile updated!"),
+      });
     } catch {
-      setFeedbackBanner({ type: "err", text: t("webProfileUpdateFailed", "Profile could not be updated.") });
+      setFeedbackBanner({
+        type: "err",
+        text: t("webProfileUpdateFailed", "Profile could not be updated."),
+      });
     } finally {
       setSavingProfile(false);
     }
@@ -502,10 +933,16 @@ function SettingsContent() {
       ).catch(() => {});
       setFeedbackBanner({
         type: "ok",
-        text: t("webAvatarUploadedSuccess", "Profile photo compressed and uploaded!"),
+        text: t(
+          "webAvatarUploadedSuccess",
+          "Profile photo compressed and uploaded!"
+        ),
       });
     } catch {
-      setFeedbackBanner({ type: "err", text: t("webPhotoUploadFailed", "Photo could not be uploaded.") });
+      setFeedbackBanner({
+        type: "err",
+        text: t("webPhotoUploadFailed", "Photo could not be uploaded."),
+      });
     }
   };
 
@@ -514,32 +951,58 @@ function SettingsContent() {
     if (!user || !user.email || savingPwd) return;
     setSavingPwd(true);
     try {
+      if (newPwd !== confirmPwd) {
+        setFeedbackBanner({
+          type: "err",
+          text: t("passwordsDoNotMatch", "Passwords do not match."),
+        });
+        setSavingPwd(false);
+        return;
+      }
       if (isPasswordAccount) {
         const cred = EmailAuthProvider.credential(user.email, curPwd);
         await reauthenticateWithCredential(user, cred);
         await updatePassword(user, newPwd);
         setFeedbackBanner({
           type: "ok",
-          text: t("webPasswordUpdatedSuccess", "Your password has been updated."),
+          text: t(
+            "settingsV2PasswordUpdated",
+            "Your password has been updated."
+          ),
         });
       } else {
         const cred = EmailAuthProvider.credential(user.email, newPwd);
         await linkWithCredential(user, cred);
         setFeedbackBanner({
           type: "ok",
-          text: t("settingsAddPasswordSuccess", "Password linked to your account."),
+          text: t(
+            "settingsAddPasswordSuccess",
+            "Password linked to your account."
+          ),
         });
       }
       setPwdOpen(false);
       setCurPwd("");
       setNewPwd("");
-    } catch {
+      setConfirmPwd("");
+    } catch (err) {
+      const code = (err as { code?: string })?.code || "";
       setFeedbackBanner({
         type: "err",
-        text: t(
-          "webPasswordChangeFailed",
-          "Current password could not be verified or new password is invalid."
-        ),
+        text: !isPasswordAccount
+          ? code === "auth/requires-recent-login"
+            ? t(
+                "webDeleteAccountReauthFailed",
+                "Please sign in again to complete this security action."
+              )
+            : t(
+                "webRequestSendFailed",
+                "Could not link a password to your account."
+              )
+          : t(
+              "webPasswordChangeFailed",
+              "Current password could not be verified or new password is invalid."
+            ),
       });
     } finally {
       setSavingPwd(false);
@@ -551,7 +1014,16 @@ function SettingsContent() {
     try {
       await deleteDoc(doc(db, "users", user.uid, "blocked_users", blockedId));
       setBlockedList((prev) => prev.filter((x) => x.id !== blockedId));
-    } catch {}
+      setFeedbackBanner({
+        type: "ok",
+        text: t("unblockSuccess", "User unblocked."),
+      });
+    } catch {
+      setFeedbackBanner({
+        type: "err",
+        text: t("webRequestSendFailed", "Action failed. Please try again."),
+      });
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -577,12 +1049,24 @@ function SettingsContent() {
 
       const uid = user.uid;
       const oldSlug = normalizeCanonicalUsernameSlug(profile?.username || "");
-      await deleteDoc(doc(db, "users", uid, "private", "account")).catch(() => {});
+      await deleteDoc(doc(db, "users", uid, "private", "account")).catch(
+        () => {}
+      );
       await updateDoc(doc(db, "users", uid), {
         isDeleted: true,
         deletedAt: serverTimestamp(),
-        name: "Silinmiş Kullanıcı",
+        name: "Deleted User",
+        name_lowercase: "deleted user",
         username: "@deleted",
+        username_lowercase: "",
+        profilePic: "",
+        coverPic: "",
+        photoUrl: "",
+        bio: "",
+        location: "",
+        fcmToken: "",
+        email: "",
+        birthDate: "",
       }).catch(() => {});
       if (oldSlug) {
         await deleteDoc(doc(db, "usernames", oldSlug)).catch(() => {});
@@ -603,102 +1087,345 @@ function SettingsContent() {
     }
   };
 
-  const handleRequestVerification = async () => {
-    if (!user) return;
-    try {
-      await updateDoc(doc(db, "users", user.uid), { verificationRequested: true });
-      setFeedbackBanner({
-        type: "ok",
-        text: t("verificationPending", "Your verified writer badge request has been received."),
-      });
-    } catch {
-      setFeedbackBanner({ type: "err", text: t("webRequestSendFailed", "Request could not be sent.") });
-    }
-  };
+  const isEligibleForVerification =
+    eligibility.works >= 1 &&
+    eligibility.views >= 10000 &&
+    eligibility.followers >= 1000;
+  const isEligibleForSubscription = eligibility.works >= 1;
 
-  const handleRequestSubscription = async () => {
-    if (!user) return;
+  const handleRequestVerification = async () => {
+    if (!user || submittingVerif || !isEligibleForVerification) return;
+    setSubmittingVerif(true);
     try {
-      await updateDoc(doc(db, "users", user.uid), { subscriptionRequested: true });
+      await updateDoc(doc(db, "users", user.uid), {
+        verificationRequested: true,
+        verificationRequestDate: serverTimestamp(),
+      });
       setFeedbackBanner({
         type: "ok",
-        text: t("subscriptionPending", "Writer subscription application submitted."),
+        text: t(
+          "verificationPending",
+          "Your verified writer badge request has been received."
+        ),
       });
     } catch {
       setFeedbackBanner({
         type: "err",
-        text: t("webApplicationSendFailed", "Application could not be submitted."),
+        text: t("webRequestSendFailed", "Request could not be sent."),
       });
+    } finally {
+      setSubmittingVerif(false);
+    }
+  };
+
+  const handleRequestSubscription = async () => {
+    if (!user || submittingSubReq || !isEligibleForSubscription) return;
+    setSubmittingSubReq(true);
+    try {
+      await updateDoc(doc(db, "users", user.uid), {
+        subscriptionRequested: true,
+        subscriptionRequestDate: serverTimestamp(),
+      });
+      setFeedbackBanner({
+        type: "ok",
+        text: t(
+          "subscriptionPending",
+          "Writer subscription application submitted."
+        ),
+      });
+    } catch {
+      setFeedbackBanner({
+        type: "err",
+        text: t(
+          "webApplicationSendFailed",
+          "Application could not be submitted."
+        ),
+      });
+    } finally {
+      setSubmittingSubReq(false);
+    }
+  };
+
+  const handleSendSupportTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || sendingSupport) return;
+    const cleanMsg = supportMessage.trim();
+    const cleanSubj = supportSubject.trim();
+    if (cleanMsg.length < 3) return;
+    setSendingSupport(true);
+    try {
+      await addDoc(collection(db, "user_feedback"), {
+        userId: user.uid,
+        userName: (profile?.name || user.displayName || "Codex User").slice(
+          0,
+          120
+        ),
+        userEmail: (user.email || "").slice(0, 320),
+        userProfilePic: (profile?.profilePic || user.photoURL || "").slice(
+          0,
+          2048
+        ),
+        subject: cleanSubj.slice(0, 200) || "Web Support",
+        message: cleanMsg.slice(0, 5000),
+        status: "open",
+        isRead: false,
+        source: "web_settings",
+        createdAt: serverTimestamp(),
+      });
+      setSupportSubject("");
+      setSupportMessage("");
+      setFeedbackBanner({
+        type: "ok",
+        text: t(
+          "settingsV2SupportSentSuccess",
+          "Your support ticket has been sent. We will reply shortly!"
+        ),
+      });
+    } catch {
+      setFeedbackBanner({
+        type: "err",
+        text: t("webRequestSendFailed", "Request could not be sent."),
+      });
+    } finally {
+      setSendingSupport(false);
     }
   };
 
   const filteredLanguages = SUPPORTED_LANGUAGE_CODES.filter((code) => {
     const q = langSearch.toLowerCase().trim();
     if (!q) return true;
-    return code.toLowerCase().includes(q) || LANGUAGE_NAMES[code].toLowerCase().includes(q);
+    return (
+      code.toLowerCase().includes(q) ||
+      LANGUAGE_NAMES[code].toLowerCase().includes(q)
+    );
   });
 
-  const tabs: Array<{ id: SettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: "account", label: t("account", "Hesap"), icon: Shield },
-    { id: "language", label: t("webSelectLanguage", "Language & Region"), icon: Globe },
-    { id: "appearance", label: t("appearance", "Appearance"), icon: Palette },
-    { id: "income", label: t("incomeSection", "Yazar & Gelir"), icon: DollarSign },
-    { id: "features", label: t("featuresSection", "FEATURES"), icon: Sparkles },
-    { id: "legal", label: t("legalSection", "Yasal & Destek"), icon: Gavel },
-    ...(isAdmin ? [{ id: "admin" as const, label: t("adminPanel", "ADMIN PANEL"), icon: ShieldAlert }] : []),
+  const supportFaqs = useMemo(() => {
+    const raw = [
+      {
+        q: t("webHelpFaq1Q", "How can I start writing a story?"),
+        a: t(
+          "webHelpFaq1A",
+          "Open Studio (/studio) from the menu to create a new story, add chapters, and publish."
+        ),
+      },
+      {
+        q: t(
+          "webHelpFaq2Q",
+          "Are my mobile app account and library visible on the web?"
+        ),
+        a: t(
+          "webHelpFaq2A",
+          "Yes. Both platforms share the same Firebase account and library."
+        ),
+      },
+      {
+        q: t("webHelpFaq3Q", "How do I change the site language?"),
+        a: t(
+          "webHelpFaq3A",
+          "Choose any of the 60 supported languages under Language & Region."
+        ),
+      },
+      {
+        q: t("webHelpFaq4Q", "How can I withdraw my earnings to my bank account?"),
+        a: t(
+          "webHelpFaq4A",
+          "Visit Author Wallet (/wallet) once your balance reaches the minimum payout threshold."
+        ),
+      },
+      {
+        q: t("webHelpFaq5Q", "Can I use Quote Studio and Scheduled Publishing?"),
+        a: t(
+          "webHelpFaq5A",
+          "Yes! Open Quote Studio from Explore or schedule chapters directly in Studio."
+        ),
+      },
+    ];
+    const q = faqQuery.trim().toLowerCase();
+    if (!q) return raw;
+    return raw.filter(
+      (f) => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
+    );
+  }, [faqQuery, t]);
+
+  const tabs: Array<{
+    id: SettingsTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      id: "account",
+      label: t("settingsV2SectionAccount", "Account & Profile"),
+      icon: UserIcon,
+    },
+    {
+      id: "privacy",
+      label: t("privacySafetyCenterTitle", "Privacy & Safety"),
+      icon: Shield,
+    },
+    {
+      id: "notifications",
+      label: t("settingsV2NotificationsTitle", "Notification Preferences"),
+      icon: Bell,
+    },
+    {
+      id: "language",
+      label: t("settingsV2SectionLanguageContent", "Language & Content"),
+      icon: Globe,
+    },
+    {
+      id: "appearance",
+      label: t("settingsV2SectionAppearanceReading", "Appearance & Reading"),
+      icon: Palette,
+    },
+    {
+      id: "income",
+      label: t("incomeSection", "Writer & Income"),
+      icon: DollarSign,
+    },
+    {
+      id: "features",
+      label: t("featuresSection", "Features"),
+      icon: Sparkles,
+    },
+    {
+      id: "support",
+      label: t("settingsV2SectionStorageSupport", "Storage, Help & Legal"),
+      icon: HelpCircle,
+    },
+    ...(isStaff
+      ? [
+          {
+            id: "admin" as const,
+            label: t("adminPanel", "Admin Panel"),
+            icon: ShieldAlert,
+          },
+        ]
+      : []),
   ];
 
-  const isPasswordAccount =
-    !!user?.providerData.some((p) => p.providerId === "password");
+  const isPasswordAccount = !!user?.providerData.some(
+    (p) => p.providerId === "password"
+  );
+
+  const displayUsername = useMemo(() => {
+    const raw = (profile?.username || "").trim();
+    if (!raw) return "";
+    return raw.startsWith("@") ? raw : `@${raw}`;
+  }, [profile?.username]);
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-      {/* Header Banner */}
-      <div className="folio-bento p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <span className="folio-badge folio-badge-coral">
-            {t("webPreferencesBadge", "PREFERENCES")}
-          </span>
-          <h1 className="folio-display text-2xl sm:text-3xl font-bold">
-            {t("settings", "Ayarlar")}
-          </h1>
-        </div>
-
-        {user && (
-          <div className="flex items-center gap-3">
-            <span className="folio-mono text-xs text-ink-secondary">
-              {profile?.name || user.displayName || user.email}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                signOutUser();
-                router.push("/");
-              }}
-              className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs text-[var(--status-danger)]"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>{t("logout", "LOGOUT")}</span>
-            </button>
+      {/* Nocturnal Literary Profile Header */}
+      <div className="rounded-[22px] border border-[#F97316]/30 bg-gradient-to-br from-[#0E1017] via-[#131722] to-[#1D1514] p-6 text-[#FAF7F2] shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            {user ? (
+              <label className="relative h-16 w-16 shrink-0 rounded-full border-2 border-[#F97316] overflow-hidden bg-white/10 flex items-center justify-center cursor-pointer group">
+                <SafeImg
+                  src={profile?.profilePic || user.photoURL || ""}
+                  alt={t("webAvatarAlt", "Avatar")}
+                  loading="eager"
+                  className="h-full w-full object-cover"
+                  fallback={<UserIcon className="h-7 w-7 text-[#FAF7F2]/70" />}
+                />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  className="sr-only"
+                />
+                <span className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 text-[10px] font-bold text-white flex items-center justify-center transition-opacity">
+                  {t("webChange", "Change")}
+                </span>
+              </label>
+            ) : (
+              <div className="h-14 w-14 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/35 flex items-center justify-center">
+                <Shield className="h-6 w-6 text-[#F97316]" />
+              </div>
+            )}
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-[#F97316]/40 bg-[#F97316]/15 px-2.5 py-0.5 folio-mono text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
+                  {t("settings", "SETTINGS")}
+                </span>
+                {profile?.isVerified && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F97316]/35 bg-[#F97316]/15 px-2 py-0.5 folio-mono text-[10px] font-bold text-[#F97316]">
+                    <BadgeCheck className="h-3 w-3" /> VERIFIED
+                  </span>
+                )}
+                {profile?.isPremium && (
+                  <span className="inline-flex items-center rounded-full border border-amber-400/35 bg-amber-400/15 px-2 py-0.5 folio-mono text-[10px] font-bold text-amber-300">
+                    PRO
+                  </span>
+                )}
+                {isStaff && (
+                  <span className="inline-flex items-center rounded-full border border-rose-400/35 bg-rose-500/15 px-2 py-0.5 folio-mono text-[10px] font-bold text-rose-300">
+                    {t("admin", "Admin")}
+                  </span>
+                )}
+              </div>
+              <h1 className="folio-display text-xl sm:text-2xl font-bold truncate">
+                {user
+                  ? profile?.name || user.displayName || t("okur", "Reader")
+                  : t("settings", "Settings")}
+              </h1>
+              {user && (
+                <p className="folio-mono text-xs text-[#FAF7F2]/65 truncate">
+                  {[displayUsername, user.email].filter(Boolean).join(" · ")}
+                </p>
+              )}
+            </div>
           </div>
-        )}
+
+          {user && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={openEditProfile}
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-[#FAF7F2] hover:bg-white/15 transition-colors cursor-pointer"
+              >
+                <Edit3 className="h-3.5 w-3.5 text-[#F97316]" />
+                <span>{t("editProfileTitle", "Edit Profile")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  signOutUser();
+                  router.push("/");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-rose-500/35 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{t("logout", "Logout")}</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {feedbackBanner && (
         <div
-          className={`folio-bento p-4 text-sm font-semibold ${
+          className={`folio-bento p-4 text-sm font-semibold flex items-center justify-between gap-3 ${
             feedbackBanner.type === "ok"
               ? "border-[var(--status-success)] text-[var(--status-success)]"
               : "border-[var(--status-danger)] text-[var(--status-danger)]"
           }`}
         >
-          {feedbackBanner.text}
+          <span>{feedbackBanner.text}</span>
+          <button
+            type="button"
+            onClick={() => setFeedbackBanner(null)}
+            className="opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Sidebar Tabs */}
-        <aside className="lg:col-span-3 folio-bento p-3 space-y-1">
+        {/* Sidebar Navigation (horizontal scroll pills on mobile, sticky rail on lg+) */}
+        <aside className="lg:col-span-3 folio-bento p-2 flex overflow-x-auto gap-1.5 lg:flex-col lg:space-y-1 lg:gap-0 lg:sticky lg:top-20 no-scrollbar">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -707,14 +1434,14 @@ function SettingsContent() {
                 key={tab.id}
                 type="button"
                 onClick={() => selectTab(tab.id)}
-                className={`w-full flex items-center gap-3 rounded-[12px] px-3.5 py-2.5 text-sm font-semibold transition-colors cursor-pointer text-left ${
+                className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 rounded-[12px] px-3.5 py-2 lg:py-2.5 text-xs lg:text-sm font-semibold transition-colors cursor-pointer text-left ${
                   active
                     ? "bg-[var(--signal-coral)]/12 text-coral border border-[var(--signal-coral)]/30"
                     : "text-ink-secondary hover:bg-elevated hover:text-ink-primary border border-transparent"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{tab.label}</span>
+                <span className="whitespace-nowrap lg:truncate">{tab.label}</span>
               </button>
             );
           })}
@@ -722,7 +1449,7 @@ function SettingsContent() {
 
         {/* Main Panel Content */}
         <section className="lg:col-span-9 space-y-5">
-          {/* TAB 1: ACCOUNT */}
+          {/* TAB 1: ACCOUNT & PROFILE */}
           {activeTab === "account" && (
             <div className="space-y-4">
               {!loading && !user ? (
@@ -733,56 +1460,20 @@ function SettingsContent() {
                       "Sign in to manage your account settings, edit your profile, and view your subscriptions."
                     )}
                   </p>
-                  <Link href="/login?next=%2Fsettings" className="folio-btn folio-btn-coral">
+                  <Link
+                    prefetch={false}
+                    href="/login?next=%2Fsettings"
+                    className="folio-btn folio-btn-coral"
+                  >
                     {t("login", "Login")}
                   </Link>
                 </div>
               ) : (
                 <>
-                  <div className="folio-bento p-6 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <label className="relative h-16 w-16 rounded-full border-2 border-coral overflow-hidden bg-elevated flex items-center justify-center cursor-pointer group">
-                        <SafeImg
-                          src={profile?.profilePic || user?.photoURL || ""}
-                          alt={t("webAvatarAlt", "Avatar")}
-                          loading="eager"
-                          className="h-full w-full object-cover"
-                          fallback={<UserIcon className="h-7 w-7 text-ink-secondary" />}
-                        />
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleAvatarUpload}
-                          className="sr-only"
-                        />
-                        <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 text-[10px] font-bold text-white flex items-center justify-center transition-opacity">
-                          {t("webChange", "Change")}
-                        </span>
-                      </label>
-                      <div>
-                        <h2 className="folio-display text-xl font-bold">
-                          {profile?.name || user?.displayName || t("okur", "Reader")}
-                        </h2>
-                        <p className="folio-mono text-xs text-ink-muted">
-                          {profile?.username || "@okur"} · {user?.email || ""}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={openEditProfile}
-                      className="folio-btn folio-btn-outline"
-                    >
-                      <Edit3 className="h-4 w-4 text-coral" />
-                      <span>{t("editProfile", "EDIT PROFILE")}</span>
-                    </button>
-                  </div>
-
                   {user && !user.emailVerified && isPasswordAccount && (
-                    <div className="folio-bento p-4 flex flex-wrap items-center justify-between gap-3 border-coral/50">
-                      <div className="flex items-center gap-2 text-sm">
-                        <MailCheck className="h-4 w-4 text-coral" />
+                    <div className="folio-bento p-4 flex flex-wrap items-center justify-between gap-3 border-amber-500/45 bg-amber-500/5">
+                      <div className="flex items-center gap-2.5 text-sm">
+                        <MailCheck className="h-4 w-4 text-amber-500 shrink-0" />
                         <span>
                           {t(
                             "webEmailNotVerifiedNotice",
@@ -797,7 +1488,10 @@ function SettingsContent() {
                             .then(() =>
                               setFeedbackBanner({
                                 type: "ok",
-                                text: t("webVerificationEmailSent", "Verification email sent."),
+                                text: t(
+                                  "webVerificationEmailSent",
+                                  "Verification email sent."
+                                ),
                               })
                             )
                             .catch(() => {})
@@ -809,15 +1503,35 @@ function SettingsContent() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <button
+                      type="button"
+                      onClick={openEditProfile}
+                      className="folio-bento folio-bento-interactive p-5 flex items-center gap-3.5 text-left cursor-pointer"
+                    >
+                      <Edit3 className="h-5 w-5 text-coral shrink-0" />
+                      <div>
+                        <div className="font-bold text-sm">
+                          {t("editProfileTitle", "Edit Profile")}
+                        </div>
+                        <div className="text-xs text-ink-secondary">
+                          {t(
+                            "bioLabel",
+                            "Update your avatar, cover, bio, genres, and links"
+                          )}
+                        </div>
+                      </div>
+                    </button>
+
                     <Link
+                      prefetch={false}
                       href="/wallet?tab=subscriptions"
                       className="folio-bento folio-bento-interactive p-5 flex items-center gap-3.5"
                     >
-                      <Sparkles className="h-5 w-5 text-coral shrink-0" />
+                      <Sparkles className="h-5 w-5 text-amber-500 shrink-0" />
                       <div>
                         <div className="font-bold text-sm">
-                          {t("mySubscriptionsTitle", "Aboneliklerim")}
+                          {t("mySubscriptionsTitle", "My Subscriptions")}
                         </div>
                         <div className="text-xs text-ink-secondary">
                           {t(
@@ -828,7 +1542,11 @@ function SettingsContent() {
                       </div>
                     </Link>
 
-                    {(isPasswordAccount || (user?.email && !user.email.toLowerCase().endsWith("@privaterelay.appleid.com"))) && (
+                    {(isPasswordAccount ||
+                      (user?.email &&
+                        !user.email
+                          .toLowerCase()
+                          .endsWith("@privaterelay.appleid.com"))) && (
                       <button
                         type="button"
                         onClick={() => setPwdOpen(true)}
@@ -839,11 +1557,17 @@ function SettingsContent() {
                           <div className="font-bold text-sm">
                             {isPasswordAccount
                               ? t("changePassword", "Change Password")
-                              : t("settingsAddPasswordTitle", "Create a Login Password")}
+                              : t(
+                                  "settingsAddPasswordTitle",
+                                  "Create a Login Password"
+                                )}
                           </div>
                           <div className="text-xs text-ink-secondary">
                             {isPasswordAccount
-                              ? t("webChangePasswordDesc", "Securely update your account password")
+                              ? t(
+                                  "webChangePasswordDesc",
+                                  "Securely update your account password"
+                                )
                               : t(
                                   "settingsAddPasswordDesc",
                                   "Link a password to your social account so you can also sign in with email."
@@ -855,16 +1579,25 @@ function SettingsContent() {
 
                     <button
                       type="button"
-                      onClick={() => setBlockedOpen((prev) => !prev)}
-                      className="folio-bento folio-bento-interactive p-5 flex items-center gap-3.5 text-left cursor-pointer"
+                      disabled={exportingData}
+                      onClick={handleExportAccountData}
+                      className="folio-bento folio-bento-interactive p-5 flex items-center gap-3.5 text-left cursor-pointer disabled:opacity-60"
                     >
-                      <UserX className="h-5 w-5 text-coral shrink-0" />
+                      <Download className="h-5 w-5 text-teal-500 shrink-0" />
                       <div>
                         <div className="font-bold text-sm">
-                          {t("webBlockedUsersTitle", "Blocked Users")}
+                          {t(
+                            "settingsV2ExportDataTitle",
+                            "Download My Data (GDPR)"
+                          )}
                         </div>
                         <div className="text-xs text-ink-secondary">
-                          {t("webBlockedUsersDesc", "View and unblock users on your block list")}
+                          {exportingData
+                            ? t("loading", "Loading...")
+                            : t(
+                                "settingsV2ExportDataSubtitle",
+                                "Export your profile and preferences as JSON"
+                              )}
                         </div>
                       </div>
                     </button>
@@ -872,7 +1605,7 @@ function SettingsContent() {
                     <button
                       type="button"
                       onClick={() => setDeleteOpen(true)}
-                      className="folio-bento p-5 flex items-center gap-3.5 text-left border-[var(--status-danger)]/40 hover:border-[var(--status-danger)] cursor-pointer"
+                      className="folio-bento p-5 flex items-center gap-3.5 text-left border-[var(--status-danger)]/40 hover:border-[var(--status-danger)] cursor-pointer sm:col-span-2"
                     >
                       <Trash2 className="h-5 w-5 text-[var(--status-danger)] shrink-0" />
                       <div>
@@ -888,106 +1621,416 @@ function SettingsContent() {
                       </div>
                     </button>
                   </div>
-
-                  {blockedOpen && (
-                    <div className="folio-bento p-5 space-y-3">
-                      <h3 className="folio-display text-base font-bold">
-                        {t("webBlockedUsersTitle", "Blocked Users")} ({blockedList.length})
-                      </h3>
-                      {blockedList.length === 0 ? (
-                        <p className="text-xs text-ink-muted">
-                          {t("noBlockedUsers", "You have not blocked any users.")}
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-border-subtle">
-                          {blockedList.map((b) => (
-                            <div
-                              key={b.id}
-                              className="py-2.5 flex items-center justify-between"
-                            >
-                              <span className="text-sm font-semibold">
-                                {b.userName || t("webUserDefault", "User")}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleUnblock(b.id)}
-                                className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
-                              >
-                                {t("unblock", "Unblock")}
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </>
               )}
             </div>
           )}
 
-          {/* TAB 2: 60 LANGUAGES */}
-          {activeTab === "language" && (
-            <div className="folio-bento p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="folio-display text-xl font-bold">
-                    {t("webSelectLanguage", "Language & Region")}
-                  </h2>
+          {/* TAB 2: PRIVACY, SAFETY & BLOCKED USERS */}
+          {activeTab === "privacy" && (
+            <div className="space-y-5">
+              {!loading && !user ? (
+                <div className="folio-bento p-8 text-center space-y-4">
                   <p className="text-sm text-ink-secondary">
                     {t(
-                      "webLanguageSectionDesc",
-                      "The website opens in your browser language; you can select any language below."
+                      "webSettingsLoginPrompt",
+                      "Sign in to manage your privacy and safety settings."
                     )}
                   </p>
+                  <Link
+                    prefetch={false}
+                    href="/login?next=%2Fsettings%3Ftab%3Dprivacy"
+                    className="folio-btn folio-btn-coral"
+                  >
+                    {t("login", "Login")}
+                  </Link>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setLocale("auto")}
-                  className="folio-btn folio-btn-outline !py-2 !px-3 !text-xs"
-                >
-                  {t("webBrowserLanguageAuto", "Browser Language (Auto)")}
-                </button>
-              </div>
+              ) : (
+                <>
+                  <WebPrivacySafetyCard />
 
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-muted" />
-                <input
-                  type="search"
-                  value={langSearch}
-                  onChange={(e) => setLangSearch(e.target.value)}
-                  placeholder={t(
-                    "webSearchLanguagePlaceholder",
-                    "Search language or code (tr, en, de, ja, ar...)"
+                  <div className="folio-bento p-5 sm:p-6 space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/12 text-rose-500">
+                          <UserX className="h-4.5 w-4.5" />
+                        </div>
+                        <div>
+                          <h3 className="folio-display text-base font-bold">
+                            {t("webBlockedUsersTitle", "Blocked Users")} (
+                            {blockedList.length})
+                          </h3>
+                          <p className="text-xs text-ink-secondary">
+                            {t(
+                              "webBlockedUsersDesc",
+                              "View and unblock users on your block list"
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {blockedList.length > 0 && (
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
+                        <input
+                          type="search"
+                          value={blockedSearch}
+                          onChange={(e) => setBlockedSearch(e.target.value)}
+                          placeholder={t("search", "Search")}
+                          className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas pl-9 pr-3 text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {blockedLoading ? (
+                      <p className="text-xs text-ink-muted py-4">
+                        {t("loading", "Loading...")}
+                      </p>
+                    ) : blockedList.length === 0 ? (
+                      <p className="text-xs text-ink-muted py-2">
+                        {t("noBlockedUsers", "You have not blocked any users.")}
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-border-subtle">
+                        {blockedList
+                          .filter((b) =>
+                            !blockedSearch.trim()
+                              ? true
+                              : (b.userName || "")
+                                  .toLowerCase()
+                                  .includes(blockedSearch.trim().toLowerCase())
+                          )
+                          .map((b) => (
+                          <div
+                            key={b.id}
+                            className="py-3 flex items-center justify-between gap-3"
+                          >
+                            <Link
+                              prefetch={false}
+                              href={`/user/${b.id}`}
+                              className="flex items-center gap-3 min-w-0 hover:text-coral transition-colors"
+                            >
+                              <div className="h-9 w-9 rounded-full bg-elevated overflow-hidden shrink-0 border border-border-subtle">
+                                <SafeImg
+                                  src={b.profilePic || ""}
+                                  alt={b.userName || t("unknown", "Unknown")}
+                                  className="h-full w-full object-cover"
+                                  fallback={
+                                    <div className="h-full w-full flex items-center justify-center">
+                                      <UserIcon className="h-4 w-4 text-ink-muted" />
+                                    </div>
+                                  }
+                                />
+                              </div>
+                              <span className="text-sm font-semibold truncate">
+                                {b.userName && b.userName !== "Unknown User"
+                                  ? b.userName
+                                  : t("unknown", "Unknown")}
+                              </span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleUnblock(b.id)}
+                              className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs shrink-0"
+                            >
+                              {t("unblock", "Unblock")}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* TAB 3: GRANULAR NOTIFICATION PREFERENCES (MOBILE PARITY) */}
+          {activeTab === "notifications" && (
+            <div className="folio-bento p-6 space-y-5">
+              {!loading && !user ? (
+                <div className="py-6 text-center space-y-4">
+                  <p className="text-sm text-ink-secondary">
+                    {t(
+                      "webSettingsLoginPrompt",
+                      "Sign in to manage notification preferences."
+                    )}
+                  </p>
+                  <Link
+                    prefetch={false}
+                    href="/login?next=%2Fsettings%3Ftab%3Dnotifications"
+                    className="folio-btn folio-btn-coral"
+                  >
+                    {t("login", "Login")}
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-coral/12 text-coral">
+                      <Bell className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="folio-display text-xl font-bold">
+                        {t(
+                          "settingsV2NotificationsTitle",
+                          "Notification Preferences"
+                        )}
+                      </h2>
+                      <p className="text-xs text-ink-secondary">
+                        {t(
+                          "settingsV2NotificationsSubtitle",
+                          "Choose which alerts you receive"
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-border-subtle">
+                    {(
+                      [
+                        [
+                          "newChapters",
+                          t(
+                            "settingsV2NotifNewChapters",
+                            "New Chapters & Updates"
+                          ),
+                        ],
+                        [
+                          "comments",
+                          t("settingsV2NotifComments", "Comments & Replies"),
+                        ],
+                        [
+                          "directMessages",
+                          t("settingsV2NotifDirectMessages", "Direct Messages"),
+                        ],
+                        [
+                          "bookClubs",
+                          t("settingsV2NotifBookClubs", "Book Clubs"),
+                        ],
+                        [
+                          "followers",
+                          t(
+                            "settingsV2NotifFollowers",
+                            "New Followers & Likes"
+                          ),
+                        ],
+                        [
+                          "announcements",
+                          t(
+                            "settingsV2NotifAnnouncements",
+                            "Platform News & Updates"
+                          ),
+                        ],
+                        [
+                          "streak",
+                          t(
+                            "settingsV2NotifStreak",
+                            "Reading & Writing Reminders"
+                          ),
+                        ],
+                      ] as Array<[keyof NotifPrefs, string]>
+                    ).map(([key, label]) => {
+                      const enabled = notifPrefs[key];
+                      return (
+                        <div
+                          key={key}
+                          className="py-3.5 flex items-center justify-between gap-4"
+                        >
+                          <span className="text-sm font-semibold text-ink-primary">
+                            {label}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={savingNotifKey === key}
+                            onClick={() => handleToggleNotifPref(key)}
+                            className={`h-7 w-12 rounded-full transition-colors p-1 cursor-pointer shrink-0 ${
+                              enabled
+                                ? "bg-[var(--signal-coral)]"
+                                : "bg-border-subtle"
+                            }`}
+                            aria-label={label}
+                          >
+                            <span
+                              className={`block h-5 w-5 rounded-full bg-white transition-transform ${
+                                enabled ? "translate-x-5" : "translate-x-0"
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: 60 LANGUAGES + 60 CONTENT LANGUAGES + CHILD-SAFE +18 */}
+          {activeTab === "language" && (
+            <div className="space-y-5">
+              {/* Story Content Language (All 60 Languages) & Child-Safe +18 */}
+              <div className="folio-bento p-6 space-y-4">
+                <h2 className="folio-display text-lg font-bold">
+                  {t(
+                    "webReadingContentPrefsTitle",
+                    "Reading & Content Preferences"
                   )}
-                  className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-                />
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-ink-secondary">
+                      {t(
+                        "settingsV2ContentLanguageTitle",
+                        "Story Content Language"
+                      )}
+                    </label>
+                    <select
+                      value={contentLang || "all"}
+                      onChange={(e) => handleSaveContentLang(e.target.value)}
+                      className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+                    >
+                      <option value="all">
+                        {t("settingsV2ContentLanguageAll", "All Languages")}
+                      </option>
+                      {SUPPORTED_LANGUAGE_CODES.map((code) => (
+                        <option key={code} value={code}>
+                          {LANGUAGE_NAMES[code]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div
+                    className={`folio-bento-elevated p-4 flex items-center justify-between gap-3 ${
+                      isMinorAccount
+                        ? "border-amber-500/40 bg-amber-500/5"
+                        : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="text-sm font-bold flex items-center gap-1.5">
+                        {isMinorAccount ? (
+                          <Lock className="h-4 w-4 text-amber-500 shrink-0" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-coral shrink-0" />
+                        )}
+                        <span>
+                          {t(
+                            "webShowAdultContentToggle",
+                            "Show +18 Adult Content"
+                          )}
+                        </span>
+                      </div>
+                      <p
+                        className={`text-xs mt-0.5 ${
+                          isMinorAccount
+                            ? "text-amber-600 dark:text-amber-400 font-medium"
+                            : "text-ink-muted"
+                        }`}
+                      >
+                        {isMinorAccount
+                          ? t(
+                              "settingsV2AdultFilterMinorLocked",
+                              "Protected for ages 13–17. Mature (+18) content is permanently hidden."
+                            )
+                          : t(
+                              "webShowAdultContentDesc",
+                              "Include mature-rated works in Discover and search"
+                            )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isMinorAccount}
+                      onClick={handleToggleAdultMode}
+                      className={`h-7 w-12 rounded-full transition-colors p-1 shrink-0 ${
+                        isMinorAccount
+                          ? "bg-border-subtle opacity-50 cursor-not-allowed"
+                          : adultMode
+                            ? "bg-[var(--signal-coral)] cursor-pointer"
+                            : "bg-border-subtle cursor-pointer"
+                      }`}
+                      aria-label={t(
+                        "webShowAdultContentToggle",
+                        "Show +18 Adult Content"
+                      )}
+                    >
+                      <span
+                        className={`block h-5 w-5 rounded-full bg-white transition-transform ${
+                          adultMode && !isMinorAccount
+                            ? "translate-x-5"
+                            : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                {filteredLanguages.map((code) => {
-                  const selected = code === locale;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => setLocale(code as SupportedLocale)}
-                      className={`flex items-center justify-between rounded-[14px] border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
-                        selected
-                          ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
-                          : "border-border-subtle bg-canvas text-ink-primary hover:border-coral/60"
-                      }`}
-                    >
-                      <span className="truncate">{LANGUAGE_NAMES[code]}</span>
-                      {selected && <Check className="h-4 w-4 shrink-0" />}
-                    </button>
-                  );
-                })}
+              {/* 60 App Languages */}
+              <div className="folio-bento p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="folio-display text-xl font-bold">
+                      {t("settingsV2AppLanguageTitle", "App Language")}
+                    </h2>
+                    <p className="text-sm text-ink-secondary">
+                      {t(
+                        "webLanguageSectionDesc",
+                        "The website opens in your browser language; you can select any language below."
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLocale("auto")}
+                    className="folio-btn folio-btn-outline !py-2 !px-3 !text-xs"
+                  >
+                    {t("settingsV2AppLanguageAuto", "Device Language (Auto)")}
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-muted" />
+                  <input
+                    type="search"
+                    value={langSearch}
+                    onChange={(e) => setLangSearch(e.target.value)}
+                    placeholder={t(
+                      "webSearchLanguagePlaceholder",
+                      "Search language or code (tr, en, de, ja, ar...)"
+                    )}
+                    className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  {filteredLanguages.map((code) => {
+                    const selected = code === locale;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setLocale(code as SupportedLocale)}
+                        className={`flex items-center justify-between rounded-[14px] border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+                          selected
+                            ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                            : "border-border-subtle bg-canvas text-ink-primary hover:border-coral/60"
+                        }`}
+                      >
+                        <span className="truncate">{LANGUAGE_NAMES[code]}</span>
+                        {selected && <Check className="h-4 w-4 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
 
-          {/* TAB 3: APPEARANCE & READING PREFERENCES */}
+          {/* TAB 5: APPEARANCE, READING FONT SIZE & CACHE */}
           {activeTab === "appearance" && (
             <div className="space-y-4">
               <div className="folio-bento p-6 space-y-5">
@@ -1007,7 +2050,9 @@ function SettingsContent() {
                     type="button"
                     onClick={() => setTheme("light")}
                     className={`folio-bento p-5 text-left space-y-2 cursor-pointer ${
-                      preference === "light" ? "!border-coral bg-[#F2F2EE] text-[#111110]" : ""
+                      preference === "light"
+                        ? "!border-coral bg-[#F2F2EE] text-[#111110]"
+                        : ""
                     }`}
                   >
                     <span className="folio-badge folio-badge-coral">
@@ -1017,14 +2062,19 @@ function SettingsContent() {
                       {t("themeLight", "Gallery Limestone")}
                     </div>
                     <p className="text-xs opacity-75">
-                      {t("webLightThemeDesc", "Warm paper surface with high readability.")}
+                      {t(
+                        "webLightThemeDesc",
+                        "Warm paper surface with high readability."
+                      )}
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTheme("dark")}
                     className={`folio-bento p-5 text-left space-y-2 cursor-pointer ${
-                      preference === "dark" ? "!border-coral bg-[#141619] text-[#F5F5F0]" : ""
+                      preference === "dark"
+                        ? "!border-coral bg-[#141619] text-[#F5F5F0]"
+                        : ""
                     }`}
                   >
                     <span className="folio-badge folio-badge-petrol">
@@ -1034,18 +2084,24 @@ function SettingsContent() {
                       {t("themeDark", "Obsidian Block")}
                     </div>
                     <p className="text-xs opacity-75">
-                      {t("webDarkThemeDesc", "Low-glare dark mode for night reading.")}
+                      {t(
+                        "webDarkThemeDesc",
+                        "Low-glare dark mode for night reading."
+                      )}
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTheme("system")}
                     className={`folio-bento p-5 text-left space-y-2 cursor-pointer ${
-                      preference === "system" ? "!border-coral bg-[var(--signal-coral)]/10" : ""
+                      preference === "system"
+                        ? "!border-coral bg-[var(--signal-coral)]/10"
+                        : ""
                     }`}
                   >
                     <span className="folio-badge inline-flex items-center gap-1">
-                      <Monitor className="h-3 w-3" /> {t("webSystemBadge", "SYSTEM")}
+                      <Monitor className="h-3 w-3" />{" "}
+                      {t("webSystemBadge", "SYSTEM")}
                     </span>
                     <div className="folio-display text-base font-bold">
                       {t("themeSystem", "Auto (System)")}
@@ -1060,77 +2116,168 @@ function SettingsContent() {
                 </div>
               </div>
 
-              {/* Content Language & +18 Filter */}
+              {/* Default Reading Font Size (Synced with ChapterReaderClient) */}
               <div className="folio-bento p-6 space-y-4">
-                <h3 className="folio-display text-lg font-bold">
-                  {t("webReadingContentPrefsTitle", "Reading & Content Preferences")}
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-ink-secondary">
-                      {t("webStoryContentLangPrefLabel", "Story Content Language Preference")}
-                    </label>
-                    <select
-                      value={contentLang}
-                      onChange={(e) => handleSaveContentLang(e.target.value)}
-                      className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                    >
-                      <option value="all">{t("webAllLanguagesOption", "All Languages")}</option>
-                      <option value="tr">{LANGUAGE_NAMES.tr}</option>
-                      <option value="en">{LANGUAGE_NAMES.en}</option>
-                      <option value="de">{LANGUAGE_NAMES.de}</option>
-                      <option value="fr">{LANGUAGE_NAMES.fr}</option>
-                      <option value="es">{LANGUAGE_NAMES.es}</option>
-                      <option value="ar">{LANGUAGE_NAMES.ar}</option>
-                      <option value="ru">{LANGUAGE_NAMES.ru}</option>
-                    </select>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Type className="h-5 w-5 text-coral" />
+                    <h3 className="folio-display text-lg font-bold">
+                      {t(
+                        "settingsV2ReadingDefaultsTitle",
+                        "Default Reading Font Size"
+                      )}
+                    </h3>
                   </div>
-
-                  <div className="folio-bento-elevated p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-sm font-bold flex items-center gap-1.5">
-                        <Eye className="h-4 w-4 text-coral" />
-                        <span>{t("webShowAdultContentToggle", "Show +18 Adult Content")}</span>
-                      </div>
-                      <p className="text-xs text-ink-muted mt-0.5">
-                        {t(
-                          "webShowAdultContentDesc",
-                          "Include mature-rated works in Discover and search"
-                        )}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleToggleAdultMode}
-                      className={`h-7 w-12 rounded-full transition-colors p-1 cursor-pointer shrink-0 ${
-                        adultMode ? "bg-[var(--signal-coral)]" : "bg-border-subtle"
-                      }`}
-                      aria-label={t("webShowAdultContentToggle", "Show +18 Adult Content")}
-                    >
-                      <span
-                        className={`block h-5 w-5 rounded-full bg-white transition-transform ${
-                          adultMode ? "translate-x-5" : "translate-x-0"
+                  <span className="folio-badge folio-badge-coral folio-mono">
+                    {readerFontSize} PX
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={14}
+                  max={26}
+                  step={1}
+                  value={readerFontSize}
+                  onChange={(e) =>
+                    handleUpdateReaderFontSize(Number(e.target.value))
+                  }
+                  className="w-full accent-[var(--signal-coral)]"
+                />
+                <div
+                  className="rounded-[14px] border border-border-subtle p-4 transition-colors"
+                  style={{
+                    backgroundColor:
+                      readerSurface === "nocturnal"
+                        ? "#0E1017"
+                        : readerSurface === "sepia"
+                          ? "#F3E7D3"
+                          : readerSurface === "paper"
+                            ? "#FFFFFF"
+                            : "#FDFBF7",
+                    color:
+                      readerSurface === "nocturnal"
+                        ? "#FAF7F2"
+                        : readerSurface === "sepia"
+                          ? "#3E2C1C"
+                          : "#1F2937",
+                  }}
+                >
+                  <p
+                    className={`leading-relaxed ${
+                      readerFontFamily === "Playfair Display"
+                        ? "folio-display"
+                        : readerFontFamily === "JetBrains Mono"
+                          ? "folio-mono"
+                          : ""
+                    }`}
+                    style={{ fontSize: `${readerFontSize}px` }}
+                  >
+                    {t(
+                      "settingsV2ReadingSampleText",
+                      "Every story opens a new universe."
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        ["Inter", "Sans"],
+                        ["Playfair Display", "Serif"],
+                        ["JetBrains Mono", "Mono"],
+                      ] as const
+                    ).map(([fontId, label]) => (
+                      <button
+                        key={fontId}
+                        type="button"
+                        onClick={() => handleUpdateReaderFontFamily(fontId)}
+                        className={`rounded-lg border px-3 py-1 text-xs font-bold cursor-pointer ${
+                          readerFontFamily === fontId
+                            ? "border-coral bg-[var(--signal-coral)]/15 text-coral"
+                            : "border-border-subtle bg-elevated text-ink-secondary"
                         }`}
-                      />
-                    </button>
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {(
+                      [
+                        ["parchment", "#FDFBF7", "#1F2937"],
+                        ["paper", "#FFFFFF", "#111827"],
+                        ["sepia", "#F3E7D3", "#3E2C1C"],
+                        ["nocturnal", "#0E1017", "#FAF7F2"],
+                      ] as const
+                    ).map(([sid, bg, fg]) => (
+                      <button
+                        key={sid}
+                        type="button"
+                        onClick={() => handleUpdateReaderSurface(sid)}
+                        className={`h-8 w-8 rounded-full text-[11px] font-bold flex items-center justify-center cursor-pointer transition-transform hover:scale-105 ${
+                          readerSurface === sid
+                            ? "ring-2 ring-[var(--signal-coral)] ring-offset-2 ring-offset-[var(--surface-card)]"
+                            : "border border-border-subtle"
+                        }`}
+                        style={{ backgroundColor: bg, color: fg }}
+                      >
+                        Aa
+                      </button>
+                    ))}
                   </div>
                 </div>
+              </div>
+
+              {/* Storage & Cache */}
+              <div className="folio-bento p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="font-bold text-sm flex items-center gap-2">
+                    <span>{t("settingsV2CacheTitle", "Storage & Cache")}</span>
+                    {cacheKb > 0 && (
+                      <span className="folio-badge folio-mono text-[10px]">
+                        {cacheKb >= 1024
+                          ? `${(cacheKb / 1024).toFixed(1)} MB`
+                          : `${cacheKb} KB`}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-ink-secondary">
+                    {t(
+                      "settingsV2CacheSubtitle",
+                      "Clear cached images and temporary files"
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={clearingCache}
+                  onClick={handleClearLocalCache}
+                  className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+                >
+                  {clearingCache
+                    ? t("loading", "Loading...")
+                    : t("settingsV2CacheClearBtn", "Clear Cache")}
+                </button>
               </div>
             </div>
           )}
 
-          {/* TAB 4: MONETIZATION & CREATOR */}
+          {/* TAB 6: MONETIZATION & CREATOR (NO DUPLICATE CARDS + REAL ELIGIBILITY) */}
           {activeTab === "income" && (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <Link
+                prefetch={false}
                 href="/wallet"
                 className="folio-bento folio-bento-interactive p-5 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5">
-                  <Wallet className="h-5 w-5 text-coral" />
+                  <Wallet className="h-5 w-5 text-coral shrink-0" />
                   <div>
                     <div className="font-bold text-sm">
-                      {t("webWriterWalletCoinsStore", "Writer Wallet & Coin Store")}
+                      {t(
+                        "webWriterWalletCoinsStore",
+                        "Writer Wallet & Coin Store"
+                      )}
                     </div>
                     <div className="text-xs text-ink-secondary">
                       {t(
@@ -1140,60 +2287,19 @@ function SettingsContent() {
                     </div>
                   </div>
                 </div>
-                <span className="folio-badge">{t("webOpenBadgeArrow", "OPEN →")}</span>
+                <span className="folio-badge">
+                  {t("webOpenBadgeArrow", "OPEN →")}
+                </span>
               </Link>
 
-              <Link
-                href="/studio"
-                className="folio-bento folio-bento-interactive p-5 flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3.5">
-                  <BookOpen className="h-5 w-5 text-petrol" />
-                  <div>
-                    <div className="font-bold text-sm">
-                      {t("webPricingAndWritingTitle", "Story Pricing & Writing")}
-                    </div>
-                    <div className="text-xs text-ink-secondary">
-                      {t(
-                        "webPricingAndWritingDesc",
-                        "Manage chapter prices and free chapter count for your stories"
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <span className="folio-badge">{t("webOpenBadgeArrow", "OPEN →")}</span>
-              </Link>
-
-              {/* My Subscribers (Only for approved writers) */}
-              {user && profile?.isSubscribedAuthor && (
-                <div className="folio-bento p-5 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <Users className="h-5 w-5 text-coral" />
-                    <div>
-                      <div className="font-bold text-sm">{t("mySubscribers", "My Subscribers")}</div>
-                      <div className="text-xs text-ink-secondary">
-                        {t("webMySubscribersDesc", "View readers subscribed to you monthly.")}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={openSubscribersModal}
-                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-                  >
-                    {t("webViewSubscribersBtn", "View Subscribers")}
-                  </button>
-                </div>
-              )}
-
-              {/* Story Pricing Quick Access (Mobile parity with StoryPricingSettingsScreen) */}
               {user && (
                 <Link
+                  prefetch={false}
                   href="/studio"
-                  className="folio-bento p-5 flex items-center justify-between gap-4 hover:border-coral/50 transition-colors"
+                  className="folio-bento folio-bento-interactive p-5 flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3.5">
-                    <DollarSign className="h-5 w-5 text-coral" />
+                    <DollarSign className="h-5 w-5 text-petrol shrink-0" />
                     <div>
                       <div className="font-bold text-sm">
                         {t("storyPricingSettings", "Story Pricing Settings")}
@@ -1214,11 +2320,38 @@ function SettingsContent() {
                       </div>
                     </div>
                   </div>
-                  <span className="folio-badge">{t("webOpenBadgeArrow", "OPEN →")}</span>
+                  <span className="folio-badge">
+                    {t("webOpenBadgeArrow", "OPEN →")}
+                  </span>
                 </Link>
               )}
 
-              {/* Monthly Subscription Price & Perks (Only for approved writers; capped at 150 TL / 75 Coins) */}
+              {user && profile?.isSubscribedAuthor && (
+                <div className="folio-bento p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <Users className="h-5 w-5 text-coral shrink-0" />
+                    <div>
+                      <div className="font-bold text-sm">
+                        {t("mySubscribers", "My Subscribers")}
+                      </div>
+                      <div className="text-xs text-ink-secondary">
+                        {t(
+                          "webMySubscribersDesc",
+                          "View readers subscribed to you monthly."
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openSubscribersModal}
+                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+                  >
+                    {t("webViewSubscribersBtn", "View Subscribers")}
+                  </button>
+                </div>
+              )}
+
               {user && profile?.isSubscribedAuthor && (
                 <form
                   onSubmit={handleSaveSubPrice}
@@ -1229,7 +2362,10 @@ function SettingsContent() {
                       <DollarSign className="h-5 w-5 text-petrol" />
                       <div>
                         <div className="font-bold text-sm">
-                          {t("webMonthlyWriterSubFeeLabel", "Monthly Writer Subscription Fee (Coin)")}
+                          {t(
+                            "webMonthlyWriterSubFeeLabel",
+                            "Monthly Writer Subscription Fee (Coin)"
+                          )}
                         </div>
                         <div className="text-xs text-ink-secondary">
                           {t(
@@ -1256,7 +2392,10 @@ function SettingsContent() {
                         onChange={(e) => {
                           const raw = e.target.value;
                           const parsed = Number.parseInt(raw, 10);
-                          if (Number.isFinite(parsed) && parsed > subBounds.maxCoins) {
+                          if (
+                            Number.isFinite(parsed) &&
+                            parsed > subBounds.maxCoins
+                          ) {
                             setSubPriceOverride(String(subBounds.maxCoins));
                           } else {
                             setSubPriceOverride(raw);
@@ -1279,12 +2418,18 @@ function SettingsContent() {
                       Number.parseInt(subPriceInput, 10),
                       economy
                     );
+                    const isFounding = profile?.isFoundingAuthor === true;
+                    const authorRates = getAuthorNetPerPaidCoin(economy, isFounding);
                     const earnedCoins =
-                      Math.round(previewCoins * economy.authorShare * 100) / 100;
+                      Math.round(previewCoins * authorRates.share * 100) / 100;
                     const netTL =
-                      earnedCoins * economy.coinPayoutTL * (1 - economy.withdrawalTaxRate);
+                      previewCoins *
+                      authorRates.tl *
+                      (1 - economy.withdrawalTaxRate);
                     const netUSD =
-                      earnedCoins * economy.coinPayoutUSD * (1 - economy.withdrawalTaxRate);
+                      previewCoins *
+                      authorRates.usd *
+                      (1 - economy.withdrawalTaxRate);
                     return (
                       <div className="space-y-2">
                         <input
@@ -1301,7 +2446,7 @@ function SettingsContent() {
                               "subNetPayoutWithCoins",
                               "Net writer payout per subscriber ({share}% · {coins} Coins):",
                               {
-                                share: Math.round(economy.authorShare * 100),
+                                share: authorRates.sharePct,
                                 coins: previewCoins,
                               }
                             )}
@@ -1313,8 +2458,8 @@ function SettingsContent() {
                               {
                                 earned: earnedCoins.toFixed(2),
                                 netCurrency: isTrCurrency
-                                  ? `${netTL.toFixed(2)} ₺`
-                                  : `$${netUSD.toFixed(3)}`,
+                                  ? `${netTL.toFixed(2)} ₺ (Global: $${netUSD.toFixed(2)})`
+                                  : `$${netUSD.toFixed(2)} (TR: ${netTL.toFixed(2)} ₺)`,
                               }
                             )}
                           </span>
@@ -1330,117 +2475,228 @@ function SettingsContent() {
                       rows={2}
                       value={subBenefitsInput}
                       onChange={(e) => setSubBenefitsOverride(e.target.value)}
-                      placeholder={t("subscribeBenefit", "Access exclusive content and support your author.")}
+                      placeholder={t(
+                        "subscribeBenefit",
+                        "Access exclusive content and support your author."
+                      )}
                       className="w-full rounded-[10px] border border-border-subtle bg-canvas p-2.5 text-xs"
                     />
                   </div>
                 </form>
               )}
 
-              <div className="folio-bento p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <BadgeCheck className="h-5 w-5 text-coral" />
-                  <div>
-                    <div className="font-bold text-sm">
-                      {profile?.isVerified
-                        ? t("verificationActive", "Verified Writer Badge Active")
-                        : t("webVerifiedBadgeApplicationTitle", "Verified Writer Badge Application")}
-                    </div>
-                    <div className="text-xs text-ink-secondary">
-                      {t("webVerifiedBadgeApplyDesc", "Display a verified writer badge on your profile.")}
+              {/* Verified Writer Badge with Mobile-Parity Eligibility Checklist */}
+              <div className="folio-bento p-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <BadgeCheck className="h-5 w-5 text-coral shrink-0" />
+                    <div>
+                      <div className="font-bold text-sm">
+                        {profile?.isVerified
+                          ? t(
+                              "verificationActive",
+                              "Verified Writer Badge Active"
+                            )
+                          : t(
+                              "webVerifiedBadgeApplicationTitle",
+                              "Verified Writer Badge Application"
+                            )}
+                      </div>
+                      <div className="text-xs text-ink-secondary">
+                        {t(
+                          "webVerifiedBadgeApplyDesc",
+                          "Display a verified writer badge on your profile."
+                        )}
+                      </div>
                     </div>
                   </div>
+                  {user &&
+                    !profile?.isVerified &&
+                    (profile?.verificationRequested ? (
+                      <span className="folio-badge inline-flex items-center gap-1 text-amber-600">
+                        <Clock className="h-3.5 w-3.5" />{" "}
+                        {t("webUnderReviewBadge", "Under Review")}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={
+                          submittingVerif ||
+                          !eligibility.loaded ||
+                          !isEligibleForVerification
+                        }
+                        onClick={handleRequestVerification}
+                        className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        {submittingVerif
+                          ? "..."
+                          : t("webApplyBtn", "Apply")}
+                      </button>
+                    ))}
                 </div>
-                {user && !profile?.isVerified && (
-                  profile?.verificationRequested ? (
-                    <span className="folio-badge inline-flex items-center gap-1 text-amber-600">
-                      <Clock className="h-3.5 w-3.5" /> {t("webUnderReviewBadge", "Under Review")}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleRequestVerification}
-                      className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
-                    >
-                      {t("webApplyBtn", "Apply")}
-                    </button>
-                  )
+
+                {user && !profile?.isVerified && !profile?.verificationRequested && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    {[
+                      {
+                        label: t("storyRequirement", "Published Stories"),
+                        val: eligibility.works,
+                        target: 1,
+                        met: eligibility.works >= 1,
+                      },
+                      {
+                        label: t("viewsRequirement", "Total Views"),
+                        val: eligibility.views,
+                        target: 10000,
+                        met: eligibility.views >= 10000,
+                      },
+                      {
+                        label: t("followersRequirement", "Followers"),
+                        val: eligibility.followers,
+                        target: 1000,
+                        met: eligibility.followers >= 1000,
+                      },
+                    ].map((req) => (
+                      <div
+                        key={req.label}
+                        className={`rounded-[12px] border p-2.5 text-xs ${
+                          req.met
+                            ? "border-emerald-500/35 bg-emerald-500/5"
+                            : "border-border-subtle bg-elevated/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 font-semibold">
+                          <span className="truncate">{req.label}</span>
+                          {req.met && (
+                            <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                          )}
+                        </div>
+                        <div className="folio-mono text-[11px] text-ink-muted mt-1">
+                          {req.val.toLocaleString()} /{" "}
+                          {req.target.toLocaleString()}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
 
-              <div className="folio-bento p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <Sparkles className="h-5 w-5 text-petrol" />
-                  <div>
-                    <div className="font-bold text-sm">
-                      {t("webWriterSubSystemApplyTitle", "Writer Subscription System Application")}
-                    </div>
-                    <div className="text-xs text-ink-secondary">
-                      {t("webWriterSubSystemApplyDesc", "Offer exclusive monthly subscription perks to your readers.")}
+              {/* Writer Subscription System Application */}
+              <div className="folio-bento p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <Sparkles className="h-5 w-5 text-petrol shrink-0" />
+                    <div>
+                      <div className="font-bold text-sm">
+                        {t(
+                          "webWriterSubSystemApplyTitle",
+                          "Writer Subscription System Application"
+                        )}
+                      </div>
+                      <div className="text-xs text-ink-secondary">
+                        {t(
+                          "webWriterSubSystemApplyDesc",
+                          "Offer exclusive monthly subscription perks to your readers."
+                        )}
+                      </div>
                     </div>
                   </div>
+                  {user &&
+                    (profile?.isSubscribedAuthor ? (
+                      <span className="folio-badge inline-flex items-center gap-1 text-emerald-600 border-emerald-500/40 bg-emerald-500/10">
+                        <Check className="h-3.5 w-3.5" />{" "}
+                        {t("subscriptionActive", "Subscription Active")}
+                      </span>
+                    ) : profile?.subscriptionRequested ? (
+                      <span className="folio-badge inline-flex items-center gap-1 text-amber-600">
+                        <Clock className="h-3.5 w-3.5" />{" "}
+                        {t("webApplicationSentBadge", "Application Sent")}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={
+                          submittingSubReq ||
+                          !eligibility.loaded ||
+                          !isEligibleForSubscription
+                        }
+                        onClick={handleRequestSubscription}
+                        className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        {submittingSubReq
+                          ? "..."
+                          : t("webApplyBtn", "Apply")}
+                      </button>
+                    ))}
                 </div>
-                {user && (
-                  profile?.isSubscribedAuthor ? (
-                    <span className="folio-badge inline-flex items-center gap-1 text-emerald-600 border-emerald-500/40 bg-emerald-500/10">
-                      <Check className="h-3.5 w-3.5" /> {t("subscriptionActive", "Subscription Active")}
-                    </span>
-                  ) : profile?.subscriptionRequested ? (
-                    <span className="folio-badge inline-flex items-center gap-1 text-amber-600">
-                      <Clock className="h-3.5 w-3.5" /> {t("webApplicationSentBadge", "Application Sent")}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleRequestSubscription}
-                      className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-                    >
-                      {t("webApplyBtn", "Apply")}
-                    </button>
-                  )
-                )}
+                {user &&
+                  !profile?.isSubscribedAuthor &&
+                  !profile?.subscriptionRequested && (
+                    <div className="text-xs text-ink-muted folio-mono">
+                      {t("storyRequirement", "Published Stories")}:{" "}
+                      {eligibility.works} / 1
+                    </div>
+                  )}
               </div>
             </div>
           )}
 
-          {/* TAB 5: COMMUNITY FEATURES */}
+          {/* TAB 7: COMMUNITY FEATURES */}
           {activeTab === "features" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 {
                   href: "/clubs",
                   title: t("bookClubsTitle", "Book Clubs"),
-                  desc: t("webBookClubsCardDesc", "Vote for the book of the week, join clubs, and discuss."),
+                  desc: t(
+                    "webBookClubsCardDesc",
+                    "Vote for the book of the week, join clubs, and discuss."
+                  ),
                   icon: BookOpen,
                 },
                 {
                   href: "/challenges",
-                  title: t("webChallengesTitle", "Reading Goals & Writing Streak"),
-                  desc: t("webChallengesCardDesc", "Track your daily writing streak, marathons, and annual reading goal."),
+                  title: t(
+                    "webChallengesTitle",
+                    "Reading Goals & Writing Streak"
+                  ),
+                  desc: t(
+                    "webChallengesCardDesc",
+                    "Track your daily writing streak, marathons, and annual reading goal."
+                  ),
                   icon: Flame,
                 },
                 {
                   href: "/wrapped",
                   title: t("webWrappedCardTitle", "Codex Summary (Wrapped)"),
-                  desc: t("webWrappedCardDesc", "View your reading/writing stats and achievements recap."),
+                  desc: t(
+                    "webWrappedCardDesc",
+                    "View your reading/writing stats and achievements recap."
+                  ),
                   icon: Award,
                 },
                 {
                   href: "/leaderboard",
                   title: t("leaderboard", "Leaderboard"),
-                  desc: t("webLeaderboardCardDesc", "Discover the most active readers, writers, and top-read stories."),
+                  desc: t(
+                    "webLeaderboardCardDesc",
+                    "Discover the most active readers, writers, and top-read stories."
+                  ),
                   icon: Trophy,
                 },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
+                    prefetch={false}
                     key={item.href}
                     href={item.href}
                     className="folio-bento folio-bento-interactive p-5 space-y-2"
                   >
                     <Icon className="h-5 w-5 text-coral" />
-                    <div className="folio-display text-base font-bold">{item.title}</div>
+                    <div className="folio-display text-base font-bold">
+                      {item.title}
+                    </div>
                     <p className="text-xs text-ink-secondary">{item.desc}</p>
                   </Link>
                 );
@@ -1448,41 +2704,209 @@ function SettingsContent() {
             </div>
           )}
 
-          {/* TAB 6: LEGAL & SUPPORT */}
-          {activeTab === "legal" && (
-            <div className="space-y-3">
-              {[
-                { href: "/about", title: t("about", "About") },
-                { href: "/help", title: t("helpSupport", "Help & Support") },
-                { href: "/rules", title: t("communityRules", "Community Rules") },
-                { href: "/privacy", title: t("privacyPolicy", "Privacy Policy") },
-                { href: "/terms", title: t("webTermsLegalLinkTitle", "Terms of Service & Legal Notice") },
-                { href: "/contact", title: t("webContact", "Contact & Support") },
-              ].map((item) => (
+          {/* TAB 8: SUPPORT, FAQ & LEGAL */}
+          {activeTab === "support" && (
+            <div className="space-y-5">
+              {/* Live Support Center Bridge */}
+              <div className="rounded-[20px] border border-[#F97316]/35 bg-gradient-to-br from-[#0E1017] via-[#151822] to-[#231510] p-6 text-[#FAF7F2] flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1 max-w-xl">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/40 bg-[#F97316]/15 px-2.5 py-0.5 folio-mono text-[10px] font-bold uppercase text-[#F97316]">
+                    {t("helpCenterLiveBadge", "LIVE SUPPORT")}
+                  </span>
+                  <h2 className="folio-display text-lg font-bold">
+                    {t("helpCenterHeroTitle", "Codex Help & Live Support Center")}
+                  </h2>
+                  <p className="text-xs text-[#FAF7F2]/75">
+                    {t(
+                      "helpCenterHeroSubtitle",
+                      "Connect directly with specialist support agents by category and track your tickets in real time."
+                    )}
+                  </p>
+                </div>
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className="folio-bento folio-bento-interactive p-5 flex items-center justify-between"
+                  prefetch={false}
+                  href="/help"
+                  className="folio-btn folio-btn-coral !py-2.5 !px-5 !text-xs shrink-0"
                 >
-                  <span className="font-bold text-sm">{item.title}</span>
-                  <span className="folio-mono text-xs text-coral">{t("webOpenBadgeArrow", "OPEN →")}</span>
+                  {t("helpCenterStartLiveBtn", "Start Live Support")}
                 </Link>
-              ))}
-              <button
-                type="button"
-                onClick={() => setLegalModalOpen(true)}
-                className="w-full folio-bento folio-bento-interactive p-5 flex items-center justify-between cursor-pointer text-left"
-              >
-                <span className="font-bold text-sm">
-                  {t("legalDisclosure", "Legal Disclosure & Copyright / DMCA")}
-                </span>
-                <span className="folio-mono text-xs text-coral">{t("webReadBadgeArrow", "READ →")}</span>
-              </button>
+              </div>
+
+              {/* In-App Support Ticket Form (writes to user_feedback) */}
+              {user && (
+                <form
+                  onSubmit={handleSendSupportTicket}
+                  className="folio-bento p-6 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Send className="h-4.5 w-4.5 text-coral" />
+                      <h2 className="folio-display text-lg font-bold">
+                        {t(
+                          "settingsV2SupportFormTitle",
+                          "Send Support Request or Bug Report"
+                        )}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard
+                          ?.writeText("hello@codexstories.com")
+                          .then(() =>
+                            setFeedbackBanner({
+                              type: "ok",
+                              text: `${t("copied", "Copied")}: hello@codexstories.com`,
+                            })
+                          )
+                          .catch(() => {});
+                      }}
+                      className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs inline-flex items-center gap-1.5"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>
+                        {t("settingsV2CopyEmailBtn", "Copy Email")}
+                      </span>
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    maxLength={200}
+                    value={supportSubject}
+                    onChange={(e) => setSupportSubject(e.target.value)}
+                    placeholder={t(
+                      "settingsV2SupportSubjectHint",
+                      "Subject (e.g. Audio playback, Account)"
+                    )}
+                    className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3.5 text-sm"
+                  />
+                  <textarea
+                    rows={3}
+                    required
+                    minLength={3}
+                    maxLength={5000}
+                    value={supportMessage}
+                    onChange={(e) => setSupportMessage(e.target.value)}
+                    placeholder={t(
+                      "settingsV2SupportMessageHint",
+                      "Describe your issue or suggestion in detail..."
+                    )}
+                    className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3.5 text-sm"
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={sendingSupport || supportMessage.trim().length < 3}
+                      className="folio-btn folio-btn-coral !py-2 !px-5 !text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>
+                        {sendingSupport
+                          ? t("loading", "Loading...")
+                          : t("send", "Send")}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Quick Searchable FAQ */}
+              <div className="folio-bento p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="folio-display text-base font-bold">
+                    {t("helpSupport", "Help & Support")}
+                  </h3>
+                  <Link
+                    prefetch={false}
+                    href="/help"
+                    className="folio-mono text-xs text-coral hover:underline"
+                  >
+                    {t("webOpenBadgeArrow", "OPEN →")}
+                  </Link>
+                </div>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-muted" />
+                  <input
+                    type="search"
+                    value={faqQuery}
+                    onChange={(e) => setFaqQuery(e.target.value)}
+                    placeholder={t(
+                      "settingsV2FaqSearchHint",
+                      "Search frequently asked questions..."
+                    )}
+                    className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm"
+                  />
+                </div>
+                <div className="space-y-2">
+                  {supportFaqs.map((faq) => (
+                    <details
+                      key={faq.q}
+                      className="rounded-[12px] border border-border-subtle bg-elevated/50 px-4 py-3"
+                    >
+                      <summary className="text-sm font-semibold cursor-pointer">
+                        {faq.q}
+                      </summary>
+                      <p className="mt-2 text-xs text-ink-secondary leading-relaxed">
+                        {faq.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+
+              {/* Legal Links */}
+              <div className="space-y-2.5">
+                {[
+                  { href: "/about", title: t("about", "About") },
+                  { href: "/rules", title: t("communityRules", "Community Rules") },
+                  { href: "/privacy", title: t("privacyPolicy", "Privacy Policy") },
+                  {
+                    href: "/terms",
+                    title: t(
+                      "webTermsLegalLinkTitle",
+                      "Terms of Service & Legal Notice"
+                    ),
+                  },
+                  { href: "/contact", title: t("webContact", "Contact & Support") },
+                ].map((item) => (
+                  <Link
+                    prefetch={false}
+                    key={item.href}
+                    href={item.href}
+                    className="folio-bento folio-bento-interactive p-4 flex items-center justify-between"
+                  >
+                    <span className="font-bold text-sm flex items-center gap-2.5">
+                      <Gavel className="h-4 w-4 text-ink-muted" />
+                      {item.title}
+                    </span>
+                    <span className="folio-mono text-xs text-coral">
+                      {t("webOpenBadgeArrow", "OPEN →")}
+                    </span>
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setLegalModalOpen(true)}
+                  className="w-full folio-bento folio-bento-interactive p-4 flex items-center justify-between cursor-pointer text-left"
+                >
+                  <span className="font-bold text-sm flex items-center gap-2.5">
+                    <Gavel className="h-4 w-4 text-coral" />
+                    {t(
+                      "legalDisclosure",
+                      "Legal Disclosure & Copyright / DMCA"
+                    )}
+                  </span>
+                  <span className="folio-mono text-xs text-coral">
+                    {t("webReadBadgeArrow", "READ →")}
+                  </span>
+                </button>
+              </div>
             </div>
           )}
 
-          {/* TAB 7: ADMIN */}
-          {activeTab === "admin" && isAdmin && (
+          {/* TAB 9: ADMIN */}
+          {activeTab === "admin" && isStaff && (
             <div className="folio-bento p-8 space-y-4">
               <span className="folio-badge folio-badge-coral">
                 {t("webAdminConsoleBadge", "ADMIN CONSOLE")}
@@ -1496,7 +2920,11 @@ function SettingsContent() {
                   "Manage user moderation, financial reports, withdrawal approvals, badges, featured stories, announcements, daily quotes, and notifications."
                 )}
               </p>
-              <Link href="/admin" className="folio-btn folio-btn-coral">
+              <Link
+                prefetch={false}
+                href="/admin"
+                className="folio-btn folio-btn-coral"
+              >
                 <ShieldAlert className="h-4 w-4" />
                 <span>{t("webOpenAdminPanel", "Open Admin Panel")}</span>
               </Link>
@@ -1516,13 +2944,16 @@ function SettingsContent() {
               <h3 className="folio-display text-lg font-bold">
                 {t("editProfileTitle", "Edit Profile")}
               </h3>
-              <button type="button" onClick={() => setEditOpen(false)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setEditOpen(false)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="p-6 space-y-5 overflow-y-auto flex-1">
-              {/* Cover Image */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-ink-secondary">
                   {t("coverPhotoLabel", "Cover Photo")}
@@ -1542,7 +2973,9 @@ function SettingsContent() {
                   <label className="absolute bottom-2 right-2 folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs cursor-pointer">
                     <ImagePlus className="h-3.5 w-3.5" />
                     <span>
-                      {uploadingCover ? t("loading", "Uploading...") : t("webSelectCover", "Choose Cover")}
+                      {uploadingCover
+                        ? t("loading", "Uploading...")
+                        : t("webSelectCover", "Choose Cover")}
                     </span>
                     <input
                       type="file"
@@ -1586,7 +3019,10 @@ function SettingsContent() {
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    placeholder={t("webProfileTitlePlaceholder", "e.g., Fantasy Fiction Writer")}
+                    placeholder={t(
+                      "webProfileTitlePlaceholder",
+                      "e.g., Fantasy Fiction Writer"
+                    )}
                     className="mt-1 h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                 </div>
@@ -1598,7 +3034,10 @@ function SettingsContent() {
                     type="text"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
-                    placeholder={t("webLocationPlaceholder", "e.g., Istanbul, Turkey")}
+                    placeholder={t(
+                      "webLocationPlaceholder",
+                      "e.g., Istanbul, Turkey"
+                    )}
                     className="mt-1 h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                 </div>
@@ -1610,7 +3049,10 @@ function SettingsContent() {
                     type="text"
                     value={editWritingStyle}
                     onChange={(e) => setEditWritingStyle(e.target.value)}
-                    placeholder={t("webWritingStylePlaceholder", "e.g., Epic, Fluent, Descriptive")}
+                    placeholder={t(
+                      "webWritingStylePlaceholder",
+                      "e.g., Epic, Fluent, Descriptive"
+                    )}
                     className="mt-1 h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                 </div>
@@ -1639,10 +3081,10 @@ function SettingsContent() {
                 />
               </div>
 
-              {/* Favorite Genres */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-ink-secondary">
-                  {t("webFavoriteGenresLabel", "Favorite Genres")} ({editGenres.length})
+                  {t("webFavoriteGenresLabel", "Favorite Genres")} (
+                  {editGenres.length})
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {ALL_CATEGORIES.map((genre) => {
@@ -1671,7 +3113,6 @@ function SettingsContent() {
                 </div>
               </div>
 
-              {/* Social Links */}
               <div className="space-y-3 pt-1">
                 <div className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   {t("webSocialMediaLinksTitle", "Social Media & Links")}
@@ -1681,21 +3122,30 @@ function SettingsContent() {
                     type="text"
                     value={editInstagram}
                     onChange={(e) => setEditInstagram(e.target.value)}
-                    placeholder={t("webInstagramPlaceholder", "Instagram (@username)")}
+                    placeholder={t(
+                      "webInstagramPlaceholder",
+                      "Instagram (@username)"
+                    )}
                     className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                   <input
                     type="text"
                     value={editTwitter}
                     onChange={(e) => setEditTwitter(e.target.value)}
-                    placeholder={t("webTwitterPlaceholder", "X / Twitter (@username)")}
+                    placeholder={t(
+                      "webTwitterPlaceholder",
+                      "X / Twitter (@username)"
+                    )}
                     className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                   <input
                     type="text"
                     value={editTiktok}
                     onChange={(e) => setEditTiktok(e.target.value)}
-                    placeholder={t("webTiktokPlaceholder", "TikTok (@username)")}
+                    placeholder={t(
+                      "webTiktokPlaceholder",
+                      "TikTok (@username)"
+                    )}
                     className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                 </div>
@@ -1704,14 +3154,20 @@ function SettingsContent() {
                     type="text"
                     value={editCustomUrlTitle}
                     onChange={(e) => setEditCustomUrlTitle(e.target.value)}
-                    placeholder={t("webCustomLinkTitlePlaceholder", "Custom Link Title (e.g., Personal Blog)")}
+                    placeholder={t(
+                      "webCustomLinkTitlePlaceholder",
+                      "Custom Link Title (e.g., Personal Blog)"
+                    )}
                     className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                   <input
                     type="text"
                     value={editCustomUrl}
                     onChange={(e) => setEditCustomUrl(e.target.value)}
-                    placeholder={t("webCustomWebUrlPlaceholder", "Custom Web URL (https://...)")}
+                    placeholder={t(
+                      "webCustomWebUrlPlaceholder",
+                      "Custom Web URL (https://...)"
+                    )}
                     className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                 </div>
@@ -1728,10 +3184,12 @@ function SettingsContent() {
               </button>
               <button
                 type="submit"
-                disabled={savingPwd || savingProfile || uploadingCover}
+                disabled={savingProfile || uploadingCover}
                 className="folio-btn folio-btn-coral"
               >
-                {savingProfile ? t("saving", "Saving...") : t("save", "Save")}
+                {savingProfile
+                  ? t("saving", "Saving...")
+                  : t("save", "Save")}
               </button>
             </div>
           </form>
@@ -1743,21 +3201,33 @@ function SettingsContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="folio-bento w-full max-w-md p-6 space-y-4 max-h-[75vh] flex flex-col">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">{t("mySubscribers", "My Subscribers")}</h3>
-              <button type="button" onClick={() => setSubscribersOpen(false)} className="cursor-pointer">
+              <h3 className="folio-display text-lg font-bold">
+                {t("mySubscribers", "My Subscribers")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSubscribersOpen(false)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
               {subscribersLoading ? (
-                <p className="py-6 text-center text-xs text-ink-muted">{t("loading", "Loading...")}</p>
+                <p className="py-6 text-center text-xs text-ink-muted">
+                  {t("loading", "Loading...")}
+                </p>
               ) : subscribersList.length === 0 ? (
                 <p className="py-6 text-center text-xs text-ink-muted">
-                  {t("webNoActiveSubscribersYet", "You have no active subscribers yet.")}
+                  {t(
+                    "webNoActiveSubscribersYet",
+                    "You have no active subscribers yet."
+                  )}
                 </p>
               ) : (
                 subscribersList.map((sub) => (
                   <Link
+                    prefetch={false}
                     key={sub.id}
                     href={`/user/${sub.id}`}
                     onClick={() => setSubscribersOpen(false)}
@@ -1766,15 +3236,23 @@ function SettingsContent() {
                     <div className="h-9 w-9 rounded-full bg-elevated overflow-hidden shrink-0">
                       <SafeImg
                         src={sub.profilePic}
-                        alt={sub.name || t("webCodexSubscriberDefault", "Codex Subscriber")}
+                        alt={
+                          sub.name ||
+                          t("webCodexSubscriberDefault", "Codex Subscriber")
+                        }
                         className="h-full w-full object-cover"
                       />
                     </div>
                     <div className="min-w-0">
                       <div className="text-sm font-bold truncate">
-                        {sub.name || t("webCodexSubscriberDefault", "Codex Subscriber")}
+                        {sub.name ||
+                          t("webCodexSubscriberDefault", "Codex Subscriber")}
                       </div>
-                      {sub.username && <div className="text-[11px] text-ink-muted truncate">{sub.username}</div>}
+                      {sub.username && (
+                        <div className="text-[11px] text-ink-muted truncate">
+                          {sub.username}
+                        </div>
+                      )}
                     </div>
                   </Link>
                 ))
@@ -1784,34 +3262,66 @@ function SettingsContent() {
         </div>
       )}
 
-      {/* Legal Disclosure Modal */}
+      {/* Legal Disclosure Modal (9-Section Interactive TOC — Parity with Mobile LegalDisclosureScreen) */}
       {legalModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="folio-bento w-full max-w-lg p-6 space-y-4 max-h-[80vh] flex flex-col">
+          <div className="folio-bento w-full max-w-2xl p-6 space-y-4 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between">
               <h3 className="folio-display text-lg font-bold">
-                {t("legalDisclosure", "Legal Notice & Copyright")}
+                {t("legalDisclosureTitle", "Legal Information and Disclaimer")}
               </h3>
-              <button type="button" onClick={() => setLegalModalOpen(false)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setLegalModalOpen(false)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="overflow-y-auto space-y-3 text-sm text-ink-secondary leading-relaxed">
-              <p>{t("webLegalModalPara1", "Codex is a hosting and publishing platform for user-generated (UGC) literary works, chapters, and discussions. Unless stated otherwise, intellectual property rights of all stories belong to their respective authors.")}</p>
-              <p>
-                {t("webLegalModalPara2BeforeEmail", "For copyright infringement or DMCA takedown notices, you can contact")}{" "}
-                <a href="mailto:hello@codexstories.com" className="text-coral underline">
-                  hello@codexstories.com
-                </a>{" "}
-                {t("webLegalModalPara2AfterEmail", "with [DMCA Notice] in the subject line.")}
-              </p>
-              <p>
-                {t(
-                  "webLegalModalPara3",
-                  "In-app purchases and coin balances are subject to the terms of the respective digital store. Account deletion requests are executed permanently and irreversibly from the Settings tab."
-                )}
-              </p>
-            </div>
+            {(() => {
+              const legalSections = [
+                { id: "leg-1", num: "01", title: t("legalEarningMechTitle", "Earning Mechanism"), body: t("legalEarningMechContent", "") },
+                { id: "leg-2", num: "02", title: t("legalGiftSystemTitle", "Gift & Tipping"), body: t("legalGiftSystemContent", "") },
+                { id: "leg-3", num: "03", title: t("legalLockedContentTitle", "Locked Content"), body: t("legalLockedContentContent", "") },
+                { id: "leg-4", num: "04", title: t("legalSubscriptionTitle", "Subscriptions & Coins"), body: t("legalSubscriptionContent", "") },
+                { id: "leg-5", num: "05", title: t("legalCommissionTitle", "Platform Commission"), body: t("legalCommissionContent", "") },
+                { id: "leg-6", num: "06", title: t("legalDisclaimerTitle", "Disclaimer"), body: t("legalDisclaimerContent", "") },
+                { id: "leg-7", num: "07", title: t("legalTaxTitle", "Tax Responsibility"), body: t("legalTaxContent", "") },
+                { id: "leg-8", num: "08", title: t("legalRefundTitle", "Refund Policy"), body: t("legalRefundContent", "") },
+                { id: "leg-9", num: "09", title: t("legalUserRightsTitle", "User Rights"), body: t("legalUserRightsContent", "") },
+              ];
+              return (
+                <div className="overflow-y-auto space-y-4 pr-1 text-sm text-ink-secondary leading-relaxed">
+                  <div className="rounded-[14px] border border-border-subtle bg-elevated/60 p-3 flex flex-wrap gap-1.5">
+                    {legalSections.map((s) => (
+                      <a
+                        key={s.id}
+                        href={`#${s.id}`}
+                        className="rounded-lg border border-border-subtle bg-canvas px-2.5 py-1 text-[11px] font-semibold hover:border-coral hover:text-coral transition-colors"
+                      >
+                        <span className="folio-mono text-coral mr-1">{s.num}</span>
+                        {s.title}
+                      </a>
+                    ))}
+                  </div>
+                  {legalSections.map((s) => (
+                    <section
+                      key={s.id}
+                      id={s.id}
+                      className="rounded-[14px] border border-border-subtle bg-canvas/70 p-4 space-y-1.5"
+                    >
+                      <h4 className="folio-display text-sm font-bold text-ink-primary">
+                        <span className="folio-mono text-coral mr-2">{s.num}</span>
+                        {s.title}
+                      </h4>
+                      <p className="text-xs whitespace-pre-line leading-relaxed">
+                        {s.body}
+                      </p>
+                    </section>
+                  ))}
+                </div>
+              );
+            })()}
             <div className="flex justify-end">
               <button
                 type="button"
@@ -1833,36 +3343,88 @@ function SettingsContent() {
             if (e.target === e.currentTarget) setPwdOpen(false);
           }}
         >
-          <form onSubmit={handleChangePassword} className="folio-bento w-full max-w-md p-6 space-y-4">
+          <form
+            onSubmit={handleChangePassword}
+            className="folio-bento w-full max-w-md p-6 space-y-4"
+          >
             <h3 className="folio-display text-lg font-bold">
               {isPasswordAccount
                 ? t("changePassword", "Change Password")
                 : t("settingsAddPasswordTitle", "Create a Login Password")}
             </h3>
             {isPasswordAccount && (
-              <input
-                type="password"
-                required
-                value={curPwd}
-                onChange={(e) => setCurPwd(e.target.value)}
-                placeholder={t("webCurrentPasswordPlaceholder", "Current Password")}
-                className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-              />
+              <div className="relative">
+                <input
+                  type={showCurPwd ? "text" : "password"}
+                  required
+                  value={curPwd}
+                  onChange={(e) => setCurPwd(e.target.value)}
+                  placeholder={t(
+                    "webCurrentPasswordPlaceholder",
+                    "Current Password"
+                  )}
+                  className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-3 pr-10 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurPwd((v) => !v)}
+                  className="absolute right-3 top-2.5 text-ink-muted hover:text-ink-primary cursor-pointer"
+                >
+                  {showCurPwd ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             )}
+            <div className="relative">
+              <input
+                type={showNewPwd ? "text" : "password"}
+                required
+                minLength={6}
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+                placeholder={t(
+                  "webNewPasswordPlaceholder",
+                  "New Password (min 6 chars)"
+                )}
+                className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-3 pr-10 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPwd((v) => !v)}
+                className="absolute right-3 top-2.5 text-ink-muted hover:text-ink-primary cursor-pointer"
+              >
+                {showNewPwd ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
             <input
-              type="password"
+              type={showNewPwd ? "text" : "password"}
               required
               minLength={6}
-              value={newPwd}
-              onChange={(e) => setNewPwd(e.target.value)}
-              placeholder={t("webNewPasswordPlaceholder", "New Password (min 6 chars)")}
+              value={confirmPwd}
+              onChange={(e) => setConfirmPwd(e.target.value)}
+              placeholder={t("confirmPassword", "Confirm New Password")}
               className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setPwdOpen(false)} className="folio-btn folio-btn-outline">
+              <button
+                type="button"
+                onClick={() => setPwdOpen(false)}
+                className="folio-btn folio-btn-outline"
+              >
                 {t("cancel", "Cancel")}
               </button>
-              <button type="submit" disabled={savingPwd} className="folio-btn folio-btn-coral">
+              <button
+                type="submit"
+                disabled={savingPwd}
+                className="folio-btn folio-btn-coral"
+              >
                 {t("update", "Update")}
               </button>
             </div>
@@ -1888,12 +3450,19 @@ function SettingsContent() {
                 type="password"
                 value={deletePwd}
                 onChange={(e) => setDeletePwd(e.target.value)}
-                placeholder={t("webEnterPasswordToConfirm", "Enter your password to confirm")}
+                placeholder={t(
+                  "webEnterPasswordToConfirm",
+                  "Enter your password to confirm"
+                )}
                 className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
               />
             )}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setDeleteOpen(false)} className="folio-btn folio-btn-outline">
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(false)}
+                className="folio-btn folio-btn-outline"
+              >
                 {t("cancel", "Cancel")}
               </button>
               <button
@@ -1904,13 +3473,17 @@ function SettingsContent() {
               >
                 {deletingAcc
                   ? t("webDeletingBtn", "Deleting...")
-                  : t("webDeleteAccountPermanently", "Permanently Delete Account")}
+                  : t(
+                      "webDeleteAccountPermanently",
+                      "Permanently Delete Account"
+                    )}
               </button>
             </div>
           </div>
         </div>
       )}
-      <div className="flex justify-center pt-6">
+
+      <div className="flex justify-center pt-4">
         <AppVersionBadge />
       </div>
     </div>

@@ -28,11 +28,95 @@ class _ResolvedQuoteDisplay {
   });
 }
 
-/// Editorial Kinetic Folio Daily Quote card connected to real-time Firestore
+class _DailyQuoteCacheEntry {
+  final Map<String, dynamic>? configData;
+  final List<QueryDocumentSnapshot> poolDocs;
+  final bool hasConfigError;
+
+  const _DailyQuoteCacheEntry({
+    required this.configData,
+    required this.poolDocs,
+    required this.hasConfigError,
+  });
+}
+
+/// Editorial Kinetic Folio Daily Quote card backed by cached Firestore reads
 /// (`app_config/daily_quote` and `daily_quotes`), supporting admin overrides and
 /// automatic daily rotation across 7 literary quotes in all 60 app languages.
-class CommunityQuoteCard extends StatelessWidget {
+class CommunityQuoteCard extends StatefulWidget {
   const CommunityQuoteCard({super.key});
+
+  @override
+  State<CommunityQuoteCard> createState() => _CommunityQuoteCardState();
+}
+
+class _CommunityQuoteCardState extends State<CommunityQuoteCard> {
+  static const Duration _cacheTtl = Duration(minutes: 30);
+  static final Map<String, _DailyQuoteCacheEntry> _cacheByLang = {};
+  static final Map<String, DateTime> _cacheAtByLang = {};
+  static final Map<String, Future<_DailyQuoteCacheEntry>> _inFlightByLang = {};
+
+  String? _loadedLang;
+  Future<_DailyQuoteCacheEntry>? _quoteFuture;
+
+  static Future<_DailyQuoteCacheEntry> _loadQuoteBundle(String lang) {
+    final now = DateTime.now();
+    final cached = _cacheByLang[lang];
+    final cachedAt = _cacheAtByLang[lang];
+    if (cached != null &&
+        cachedAt != null &&
+        now.difference(cachedAt) < _cacheTtl) {
+      return Future.value(cached);
+    }
+    final existing = _inFlightByLang[lang];
+    if (existing != null) return existing;
+
+    final future = () async {
+      Map<String, dynamic>? configData;
+      bool hasConfigError = false;
+      List<QueryDocumentSnapshot> poolDocs = const [];
+
+      try {
+        final results = await Future.wait([
+          FirebaseFirestore.instance
+              .collection('app_config')
+              .doc('daily_quote')
+              .get()
+              .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+              .catchError((_) {
+                hasConfigError = true;
+                return null;
+              }),
+          FirebaseFirestore.instance
+              .collection('daily_quotes')
+              .where('language', isEqualTo: lang)
+              .limit(30)
+              .get()
+              .then<QuerySnapshot<Map<String, dynamic>>?>((q) => q)
+              .catchError((_) => null),
+        ]);
+
+        final configDoc = results[0] as DocumentSnapshot<Map<String, dynamic>>?;
+        final poolSnap = results[1] as QuerySnapshot<Map<String, dynamic>>?;
+        configData = configDoc?.data();
+        poolDocs = poolSnap?.docs ?? const [];
+
+        final entry = _DailyQuoteCacheEntry(
+          configData: configData,
+          poolDocs: poolDocs,
+          hasConfigError: hasConfigError,
+        );
+        _cacheByLang[lang] = entry;
+        _cacheAtByLang[lang] = DateTime.now();
+        return entry;
+      } finally {
+        _inFlightByLang.remove(lang);
+      }
+    }();
+
+    _inFlightByLang[lang] = future;
+    return future;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,36 +124,31 @@ class CommunityQuoteCard extends StatelessWidget {
     final String currentLang =
         Localizations.localeOf(context).languageCode.toLowerCase();
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('app_config')
-          .doc('daily_quote')
-          .snapshots(),
-      builder: (context, configSnap) {
-        return StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('daily_quotes')
-              .where('language', isEqualTo: currentLang)
-              .snapshots(),
-          builder: (context, poolSnap) {
-            final resolved = _resolveQuote(
-              l10n: l10n,
-              currentLang: currentLang,
-              configData: configSnap.data?.data() as Map<String, dynamic>?,
-              poolDocs: poolSnap.data?.docs ?? const [],
-              hasConfigError: configSnap.hasError,
-            );
+    if (_loadedLang != currentLang || _quoteFuture == null) {
+      _loadedLang = currentLang;
+      _quoteFuture = _loadQuoteBundle(currentLang);
+    }
 
-            if (resolved == null) {
-              return const SizedBox.shrink();
-            }
+    return FutureBuilder<_DailyQuoteCacheEntry>(
+      future: _quoteFuture,
+      builder: (context, snapshot) {
+        final entry = snapshot.data;
+        final resolved = _resolveQuote(
+          l10n: l10n,
+          currentLang: currentLang,
+          configData: entry?.configData,
+          poolDocs: entry?.poolDocs ?? const [],
+          hasConfigError: entry?.hasConfigError ?? snapshot.hasError,
+        );
 
-            return _buildCardContent(
-              context: context,
-              l10n: l10n,
-              resolved: resolved,
-            );
-          },
+        if (resolved == null) {
+          return const SizedBox.shrink();
+        }
+
+        return _buildCardContent(
+          context: context,
+          l10n: l10n,
+          resolved: resolved,
         );
       },
     );
@@ -257,7 +336,7 @@ class CommunityQuoteCard extends StatelessWidget {
             Row(
               children: [
                 FolioMonoBadge(
-                  label: l10n.dailyQuoteTitle.toUpperCase(),
+                  label: folioUpper(context, l10n.dailyQuoteTitle),
                   icon: Icons.format_quote_rounded,
                   backgroundColor: t.signalCoral.withValues(alpha: 0.14),
                   textColor: t.signalCoral,
@@ -266,7 +345,7 @@ class CommunityQuoteCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 FolioMonoBadge(
-                  label: l10n.editorsChoice.toUpperCase(),
+                  label: folioUpper(context, l10n.editorsChoice),
                   fontSize: 9,
                 ),
               ],

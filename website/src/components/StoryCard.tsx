@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +14,16 @@ import {
   Star,
   Users,
 } from "lucide-react";
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  increment,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 import { db } from "@/lib/firebase-client";
 import { useAuth } from "./AuthProvider";
 import { SafeImg } from "./SafeImg";
@@ -36,9 +45,9 @@ interface StoryCardProps {
 
 export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { user, savedStoryIds, setSavedStoryLocal } = useAuth();
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
+  const saved = Boolean(user?.uid && savedStoryIds.has(story.id));
   const [saving, setSaving] = useState(false);
 
   const rankStr =
@@ -60,19 +69,6 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
       ? story.stats.rating
       : 0;
 
-  useEffect(() => {
-    if (!user?.uid) return;
-    let active = true;
-    getDoc(doc(db, "users", user.uid, "library", story.id))
-      .then((snap) => {
-        if (active) setSaved(snap.exists());
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [user?.uid, story.id]);
-
   const handleToggleSave = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -84,7 +80,7 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
     setSaving(true);
     const ref = doc(db, "users", user.uid, "library", story.id);
     const nextState = !saved;
-    setSaved(nextState);
+    setSavedStoryLocal(story.id, nextState);
     try {
       if (nextState) {
         await setDoc(
@@ -94,16 +90,33 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
             title: story.title,
             coverUrl: story.coverUrl || "",
             authorName: story.authorName || "",
+            storyFormat: story.storyFormat || "standard",
+            totalChapters: Math.max(1, Number(story.stats?.chapters || 1)),
+            isSaved: true,
             addedAt: serverTimestamp(),
-            lastReadAt: serverTimestamp(),
           },
           { merge: true }
         );
       } else {
-        await deleteDoc(ref);
+        const snap = await getDoc(ref);
+        const cur = snap.exists() ? (snap.data() as Record<string, unknown>) : null;
+        const hasHistory = Boolean(
+          cur &&
+            (cur.lastChapterId ||
+              cur.lastReadAt ||
+              (Array.isArray(cur.readChapters) && cur.readChapters.length > 0))
+        );
+        if (hasHistory) {
+          await updateDoc(ref, { isSaved: false, addedAt: deleteField() });
+        } else {
+          await deleteDoc(ref);
+        }
       }
+      updateDoc(doc(db, "users", user.uid), {
+        "stats.library_count": increment(nextState ? 1 : -1),
+      }).catch(() => {});
     } catch {
-      setSaved(!nextState);
+      setSavedStoryLocal(story.id, !nextState);
     } finally {
       setSaving(false);
     }
@@ -119,6 +132,7 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
     >
       {/* Book Cover Link */}
       <Link
+        prefetch={false}
         href={getStoryHref(story)}
         className="folio-cover-wrap relative aspect-[2/3] w-full block !border-black/10"
       >
@@ -248,6 +262,7 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
         <div className="space-y-1.5">
           {mainCategory && (
             <Link
+              prefetch={false}
               href={`/explore?category=${encodeURIComponent(mainCategory)}`}
               className={`inline-flex items-center rounded-[6px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider folio-mono border transition-colors ${
                 dark
@@ -264,6 +279,7 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
             }`}
           >
             <Link
+              prefetch={false}
               href={getStoryHref(story)}
               className="hover:text-coral transition-colors"
             >
@@ -277,6 +293,7 @@ export function StoryCard({ story, rank, dark = false }: StoryCardProps) {
               }`}
             >
               <Link
+                prefetch={false}
                 href={`/user/${story.authorId}`}
                 className={`truncate transition-colors ${
                   dark ? "hover:text-white" : "hover:text-ink-primary"

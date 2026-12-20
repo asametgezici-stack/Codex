@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'coin_store_screen.dart';
@@ -42,7 +43,10 @@ class _InteractiveStoryReaderScreenState
     extends ConsumerState<InteractiveStoryReaderScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   DocumentSnapshot? _currentNode;
+  final Map<String, DocumentSnapshot> _nodeCache = {};
   final List<String> _nodeHistory = [];
+  final Set<String> _discoveredEndings = {};
+  int _totalEndingsCount = 0;
   bool _isLoading = true;
   String? _errorMsg;
   int _nodeTransitionCount = 0;
@@ -66,7 +70,7 @@ class _InteractiveStoryReaderScreenState
       premiumProvider,
       (previous, next) {
         if (!mounted) return;
-        if (next.isActive) {
+        if (next.isAdFree) {
           _cancelAdSdkListener?.call();
           _cancelAdSdkListener = null;
           _interstitialAd?.dispose();
@@ -93,7 +97,7 @@ class _InteractiveStoryReaderScreenState
   bool get _canServeAds {
     if (kIsWeb || !AppConfig.adsEnabled) return false;
     final premiumState = ref.read(premiumProvider);
-    return !premiumState.isLoading && !premiumState.isActive;
+    return !premiumState.isLoading && !premiumState.isAdFree;
   }
 
   // ==================== REKLAM ====================
@@ -366,7 +370,21 @@ class _InteractiveStoryReaderScreenState
     );
   }
 
-  // ==================== DÜĞÜM YÜKLEME ====================
+  Future<void> _recordDiscoveredEnding(DocumentSnapshot doc) async {
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    if (data['isEndNode'] != true) return;
+    if (_discoveredEndings.add(doc.id)) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList(
+          'codex_inter_endings_${widget.storyId}',
+          _discoveredEndings.toList(),
+        );
+      } catch (_) {}
+    }
+  }
+
+  // ==================== DÜĞÜM YÜKLEME (1-READ CACHE BILLING SHIELD) ====================
   Future<void> _loadRootNode() async {
     setState(() {
       _isLoading = true;
@@ -374,31 +392,54 @@ class _InteractiveStoryReaderScreenState
     });
 
     try {
-      final qs = await FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .collection('chapters')
-          .orderBy('createdAt', descending: false)
-          .get();
+      // Load saved discovered endings locally (0 Firestore cost)
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final saved = prefs.getStringList('codex_inter_endings_${widget.storyId}');
+        if (saved != null) {
+          _discoveredEndings
+            ..clear()
+            ..addAll(saved);
+        }
+      } catch (_) {}
 
-      if (qs.docs.isEmpty) {
-        setState(() {
-          _errorMsg = AppLocalizations.of(context)!.noContentYet;
-          _isLoading = false;
-        });
-        return;
+      // Fetch ALL nodes ONCE if cache is empty; reuse memory cache on Restart!
+      if (_nodeCache.isEmpty) {
+        final qs = await FirebaseFirestore.instance
+            .collection('stories')
+            .doc(widget.storyId)
+            .collection('chapters')
+            .orderBy('createdAt', descending: false)
+            .get();
+
+        if (qs.docs.isEmpty) {
+          setState(() {
+            _errorMsg = AppLocalizations.of(context)!.noContentYet;
+            _isLoading = false;
+          });
+          return;
+        }
+
+        int endings = 0;
+        for (final d in qs.docs) {
+          _nodeCache[d.id] = d;
+          if ((d.data())['isEndNode'] == true) endings++;
+        }
+        _totalEndingsCount = endings;
       }
 
       DocumentSnapshot? rootNode;
-      try {
-        rootNode = qs.docs.firstWhere((doc) {
-          final Map<String, dynamic> data = doc.data();
-          return data['isRoot'] == true;
-        });
-      } catch (_) {
-        rootNode = qs.docs.first;
+      for (final doc in _nodeCache.values) {
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+        if (data['isRoot'] == true) {
+          rootNode = doc;
+          break;
+        }
       }
+      rootNode ??= _nodeCache.values.first;
 
+      await _recordDiscoveredEnding(rootNode);
+      if (!mounted) return;
       setState(() {
         _currentNode = rootNode;
         _nodeHistory.clear();
@@ -406,6 +447,7 @@ class _InteractiveStoryReaderScreenState
         _nodeTransitionCount = 0;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMsg = AppLocalizations.of(context)!.errorOccurred(e.toString());
         _isLoading = false;
@@ -414,6 +456,17 @@ class _InteractiveStoryReaderScreenState
   }
 
   Future<void> _loadNodeById(String nodeId) async {
+    final cached = _nodeCache[nodeId];
+    if (cached != null) {
+      await _recordDiscoveredEnding(cached);
+      if (!mounted) return;
+      setState(() {
+        _currentNode = cached;
+        _isLoading = false;
+      });
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -425,17 +478,22 @@ class _InteractiveStoryReaderScreenState
           .get();
 
       if (doc.exists) {
+        _nodeCache[doc.id] = doc;
+        await _recordDiscoveredEnding(doc);
+        if (!mounted) return;
         setState(() {
           _currentNode = doc;
           _isLoading = false;
         });
       } else {
+        if (!mounted) return;
         setState(() {
           _errorMsg = AppLocalizations.of(context)!.targetNodeNotFound;
           _isLoading = false;
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMsg = AppLocalizations.of(context)!.errorOccurred(e.toString());
         _isLoading = false;
@@ -501,12 +559,12 @@ class _InteractiveStoryReaderScreenState
                     child: Row(
                       children: [
                         FolioMonoBadge(
-                          label: '#${_nodeTransitionCount + 1}',
+                          label: l10n.interactiveV2StepCounter(_nodeTransitionCount + 1),
                           backgroundColor:
                               t.signalCoral.withValues(alpha: 0.14),
                           textColor: t.signalCoral,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             widget.storyData['title'] ?? l10n.formatInteractive,
@@ -519,6 +577,15 @@ class _InteractiveStoryReaderScreenState
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (_totalEndingsCount > 0) ...[
+                          const SizedBox(width: 6),
+                          FolioMonoBadge(
+                            label: '🏆 ${_discoveredEndings.length}/$_totalEndingsCount',
+                            backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                            textColor: t.petrolTeal,
+                            fontSize: 10,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -773,7 +840,7 @@ class _InteractiveStoryReaderScreenState
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      l10n.kaderiniSec.toUpperCase(),
+                      folioUpper(context, l10n.kaderiniSec),
                       style: FolioTypography.mono(
                         letterSpacing: 1.6,
                         color: t.inkMuted,
@@ -879,25 +946,60 @@ class _InteractiveStoryReaderScreenState
 
   Widget _buildEndNodeUI(bool isDark) {
     final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
+    final data = _currentNode?.data() as Map<String, dynamic>? ?? {};
+    final tone = (data['endingType'] ?? 'neutral').toString();
+
+    final ({String emoji, String label, Color color}) endingMeta = switch (tone) {
+      'good' => (
+          emoji: '✨',
+          label: l10n.interactiveV2EndingGood,
+          color: t.statusSuccess,
+        ),
+      'bad' => (
+          emoji: '💀',
+          label: l10n.interactiveV2EndingBad,
+          color: t.statusDanger,
+        ),
+      'secret' => (
+          emoji: '🔮',
+          label: l10n.interactiveV2EndingSecret,
+          color: const Color(0xFFD97706),
+        ),
+      _ => (
+          emoji: '🏁',
+          label: l10n.interactiveV2EndingNeutral,
+          color: t.signalCoral,
+        ),
+    };
+
     return FolioBentoCard(
       borderRadius: FolioMetrics.outerRadius,
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(26),
       backgroundColor: t.surfaceCard,
-      borderColor: t.signalCoral,
+      borderColor: endingMeta.color,
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: t.signalCoral.withValues(alpha: 0.14),
+              color: endingMeta.color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             ),
-            child: Icon(Icons.auto_awesome_rounded,
-                size: 40, color: t.signalCoral),
+            child: Text(
+              endingMeta.emoji,
+              style: const TextStyle(fontSize: 34),
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
+          FolioMonoBadge(
+            label: endingMeta.label.toUpperCase(),
+            backgroundColor: endingMeta.color.withValues(alpha: 0.14),
+            textColor: endingMeta.color,
+          ),
+          const SizedBox(height: 10),
           Text(
-            AppLocalizations.of(context)!.storyEnd.toUpperCase(),
+            folioUpper(context, l10n.storyEnd),
             style: FolioTypography.display(
               fontSize: 22,
               letterSpacing: 1.5,
@@ -905,15 +1007,24 @@ class _InteractiveStoryReaderScreenState
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
-            AppLocalizations.of(context)!.storyEndSteps(_nodeTransitionCount),
+            l10n.storyEndSteps(_nodeTransitionCount),
             textAlign: TextAlign.center,
             style: FolioTypography.body(color: t.inkSecondary),
           ),
-          const SizedBox(height: 24),
+          if (_totalEndingsCount > 0) ...[
+            const SizedBox(height: 10),
+            FolioMonoBadge(
+              label:
+                  '🏆 ${l10n.interactiveV2EndingsDiscovered(_discoveredEndings.length, _totalEndingsCount)}',
+              backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+              textColor: t.petrolTeal,
+            ),
+          ],
+          const SizedBox(height: 22),
           FolioTactileButton(
-            label: AppLocalizations.of(context)!.playAgainDiff,
+            label: l10n.playAgainDiff,
             leadingIcon: Icons.refresh_rounded,
             variant: FolioButtonVariant.primaryCoral,
             expanded: true,

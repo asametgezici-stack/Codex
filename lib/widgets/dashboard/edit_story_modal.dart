@@ -1137,7 +1137,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
         ),
         const SizedBox(height: 10),
         Text(
-          l10n.editStoryPopularTagsColon.toUpperCase(),
+          folioUpper(context, l10n.editStoryPopularTagsColon),
           style: FolioTypography.mono(
             fontSize: 10,
             color: t.inkMuted,
@@ -1429,7 +1429,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                   ),
                   const SizedBox(width: 8),
                   FolioMonoBadge(
-                    label: l10n.proLabel.toUpperCase(),
+                    label: folioUpper(context, l10n.proLabel),
                     backgroundColor: t.signalCoral.withValues(alpha: 0.14),
                     textColor: t.signalCoral,
                   ),

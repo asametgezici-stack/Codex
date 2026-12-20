@@ -61,18 +61,104 @@ class HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<HomeView> {
+  static const Duration _homeSectionsTtl = Duration(minutes: 15);
+  static Map<String, dynamic>? _cachedHomeSections;
+  static DateTime? _cachedHomeSectionsAt;
+  static Future<Map<String, dynamic>?>? _homeSectionsInFlight;
+
+  static const Duration _continueStoriesTtl = Duration(minutes: 5);
+  static final Map<String, Map<String, Map<String, dynamic>>>
+      _continueStoriesCache = {};
+  static final Map<String, DateTime> _continueStoriesCacheAt = {};
+
   String _selectedCategory = 'all';
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _showScrollToTop = ValueNotifier<bool>(false);
   final GlobalKey _trendingSectionKey = GlobalKey();
 
+  late Future<Map<String, dynamic>?> _homeSectionsFuture;
+  String? _libraryStreamUid;
+  Stream<QuerySnapshot>? _libraryStream;
+  String? _continueStoriesKey;
+  Future<Map<String, Map<String, dynamic>>>? _continueStoriesFuture;
+
   String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? '';
+
+  static Future<Map<String, dynamic>?> _loadHomeSections({
+    bool forceRefresh = false,
+  }) {
+    final now = DateTime.now();
+    if (!forceRefresh &&
+        _cachedHomeSectionsAt != null &&
+        now.difference(_cachedHomeSectionsAt!) < _homeSectionsTtl) {
+      return Future.value(_cachedHomeSections);
+    }
+    if (!forceRefresh && _homeSectionsInFlight != null) {
+      return _homeSectionsInFlight!;
+    }
+
+    final future = () async {
+      try {
+        final snap = await FirebaseFirestore.instance
+            .collection('app_config')
+            .doc('home_sections')
+            .get();
+        _cachedHomeSections = snap.exists ? snap.data() : null;
+        _cachedHomeSectionsAt = DateTime.now();
+        return _cachedHomeSections;
+      } catch (_) {
+        return _cachedHomeSections;
+      } finally {
+        _homeSectionsInFlight = null;
+      }
+    }();
+
+    _homeSectionsInFlight = future;
+    return future;
+  }
+
+  static Future<Map<String, Map<String, dynamic>>> _loadContinueStories(
+    List<String> storyIds,
+  ) async {
+    final key = storyIds.join(',');
+    final now = DateTime.now();
+    final cached = _continueStoriesCache[key];
+    final cachedAt = _continueStoriesCacheAt[key];
+    if (cached != null &&
+        cachedAt != null &&
+        now.difference(cachedAt) < _continueStoriesTtl) {
+      return cached;
+    }
+
+    final docs = await Future.wait(
+      storyIds.take(10).map(
+            (id) => FirebaseFirestore.instance
+                .collection('stories')
+                .doc(id)
+                .get()
+                .then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d)
+                .catchError((_) => null),
+          ),
+    );
+
+    final result = <String, Map<String, dynamic>>{};
+    for (final doc in docs) {
+      if (doc != null && doc.exists && doc.data() != null) {
+        result[doc.id] = doc.data()!;
+      }
+    }
+
+    _continueStoriesCache[key] = result;
+    _continueStoriesCacheAt[key] = DateTime.now();
+    return result;
+  }
 
   @override
   void initState() {
     super.initState();
     HomeView._instance = this;
     _scrollController.addListener(_onScroll);
+    _homeSectionsFuture = _loadHomeSections();
   }
 
   @override
@@ -167,13 +253,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
       ref.watch(originalStoriesProvider.future),
     );
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('app_config')
-          .doc('home_sections')
-          .snapshots(),
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: _homeSectionsFuture,
       builder: (context, sectionsSnap) {
-        final sectionsMap = sectionsSnap.data?.data() as Map<String, dynamic>?;
+        final sectionsMap = sectionsSnap.data;
         bool isSecVisible(String key) =>
             sectionsMap == null ? true : ((sectionsMap[key] as bool?) ?? true);
 
@@ -185,6 +268,18 @@ class _HomeViewState extends ConsumerState<HomeView> {
               onRefresh: () async {
                 await HiveCacheService.deleteByPrefix(HiveCacheService.keyHome);
                 FirestoreHelper.requestNextServerRefresh();
+                CinematicHomeSlider.clearCache();
+                _cachedHomeSections = null;
+                _cachedHomeSectionsAt = null;
+                _continueStoriesCache.clear();
+                _continueStoriesCacheAt.clear();
+                if (mounted) {
+                  setState(() {
+                    _homeSectionsFuture = _loadHomeSections(forceRefresh: true);
+                    _continueStoriesKey = null;
+                    _continueStoriesFuture = null;
+                  });
+                }
                 ref.invalidate(popularStoriesProvider);
                 ref.invalidate(writersOfTheDayProvider);
                 ref.invalidate(smartRecommendationsProvider);
@@ -307,6 +402,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => SearchScreen(
+                            initialQuery: 'collection:freshly_updated',
                             initialFilterTitle: l10n.homeFreshlyUpdated,
                           ),
                         ),
@@ -736,14 +832,19 @@ class _HomeViewState extends ConsumerState<HomeView> {
     if (currentUserId.isEmpty) return const SizedBox.shrink();
     final t = context.folio;
 
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
+    if (_libraryStream == null || _libraryStreamUid != currentUserId) {
+      _libraryStreamUid = currentUserId;
+      _libraryStream = FirebaseFirestore.instance
           .collection('users')
           .doc(currentUserId)
           .collection('library')
           .orderBy('lastReadAt', descending: true)
           .limit(10)
-          .snapshots(),
+          .snapshots();
+    }
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: _libraryStream,
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return Padding(
@@ -811,21 +912,20 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 (doc.data() as Map<String, dynamic>)['storyId'] as String? ??
                 doc.id)
             .toList();
+        final idsKey = storyIds.join(',');
+        if (_continueStoriesKey != idsKey || _continueStoriesFuture == null) {
+          _continueStoriesKey = idsKey;
+          _continueStoriesFuture = _loadContinueStories(storyIds);
+        }
 
-        return FutureBuilder<QuerySnapshot>(
-          future: FirebaseFirestore.instance
-              .collection('stories')
-              .where(FieldPath.documentId, whereIn: storyIds)
-              .get(const GetOptions(source: Source.serverAndCache)),
+        return FutureBuilder<Map<String, Map<String, dynamic>>>(
+          future: _continueStoriesFuture,
           builder: (context, storiesSnap) {
             if (!storiesSnap.hasData) {
               return const SizedBox(height: 122);
             }
 
-            final storyMap = {
-              for (var doc in storiesSnap.data!.docs)
-                doc.id: doc.data() as Map<String, dynamic>
-            };
+            final storyMap = storiesSnap.data!;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1085,6 +1185,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       ),
     );
 
+    bool loadingDialogOpen = true;
     try {
       final storyDoc = await FirebaseFirestore.instance
           .collection('stories')
@@ -1095,18 +1196,53 @@ class _HomeViewState extends ConsumerState<HomeView> {
           .doc(storyId)
           .collection('chapters')
           .orderBy('publishedDate')
+          .limit(300)
           .get();
 
       if (!context.mounted) return;
-      Navigator.pop(context);
+      if (loadingDialogOpen) {
+        loadingDialogOpen = false;
+        Navigator.pop(context);
+      }
 
       if (!storyDoc.exists || chaptersSnap.docs.isEmpty) return;
 
       final storyData = storyDoc.data() as Map<String, dynamic>;
-      final index = chaptersSnap.docs.indexWhere((d) => d.id == chapterId);
+      final publishedDocs = chaptersSnap.docs
+          .where((d) => d.data()['isPublished'] != false)
+          .toList();
+      if (publishedDocs.isEmpty) return;
+
+      final index = publishedDocs.indexWhere((d) => d.id == chapterId);
       final chapterDoc =
-          index != -1 ? chaptersSnap.docs[index] : chaptersSnap.docs.first;
+          index != -1 ? publishedDocs[index] : publishedDocs.first;
+      final effectiveIndex = index != -1 ? index : 0;
       final cData = chapterDoc.data();
+
+      // Guard paywalled / private chapters cleanly by routing to StoryDetailScreen
+      final bool isOriginal = storyData['isOriginal'] == true;
+      final bool isPaid = storyData['isPaid'] != false;
+      final int freeChapters = ((storyData['freeChapters'] as num?)?.toInt() ?? 3).clamp(0, 50);
+      final String uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+      final bool isAuthor = uid.isNotEmpty &&
+          (storyData['authorId'] == uid ||
+              ((storyData['coAuthorIds'] as List?)?.contains(uid) ?? false));
+      final bool needsPrivateBody = (cData['content'] ?? '').toString().trim().isEmpty &&
+          (cData['hasPrivateContent'] == true || cData['isPaidLocked'] == true);
+      if (!isAuthor && ((isOriginal && isPaid && effectiveIndex >= freeChapters) || needsPrivateBody)) {
+        if (!context.mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => StoryDetailScreen(
+              storyId: storyId,
+              storyTitle: (storyData['title'] ?? '').toString(),
+              imageUrl: (storyData['coverUrl'] ?? '').toString(),
+            ),
+          ),
+        );
+        return;
+      }
 
       if (isAudio) {
         final narrationSnap = await chapterDoc.reference
@@ -1134,9 +1270,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               );
 
           if (!context.mounted) return;
-
-          if (!context.mounted) return;
-      Navigator.push(
+          Navigator.push(
             context,
             PageRouteBuilder(
               opaque: false,
@@ -1179,13 +1313,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
             imageUrl: storyData['coverUrl'] ?? '',
             authorId: storyData['authorId'] ?? '',
             authorName: storyData['authorName'] ?? '',
-            chapterIndex: index != -1 ? index : 0,
+            chapterIndex: effectiveIndex,
             authorNoteAudioUrl: cData['authorNoteAudioUrl'],
           ),
         ),
       );
     } catch (e) {
-      if (context.mounted) Navigator.pop(context);
+      if (loadingDialogOpen && context.mounted) {
+        loadingDialogOpen = false;
+        Navigator.pop(context);
+      }
       debugPrint('Error continue reading: $e');
     }
   }

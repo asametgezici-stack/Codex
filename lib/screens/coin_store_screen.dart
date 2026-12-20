@@ -37,6 +37,23 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
   String get currencySym => isLocalUser ? "₺" : "\$";
   bool get isApplePlatform => !kIsWeb && (Platform.isIOS || Platform.isMacOS);
 
+  /// Keep store billing copy strictly platform-specific (App Store Guideline 2.3.10).
+  String _platformSecurityDescription(String raw) {
+    if (isApplePlatform) {
+      return raw.replaceAll(
+        RegExp(r'Google\s+Play\s*/\s*', caseSensitive: false),
+        '',
+      );
+    }
+    return raw.replaceAll(
+      RegExp(
+        r'\s*/\s*(?:Apple(?:\s+App)?\s*(?:Store|스토어)|ಆಪಲ್\s*ಸ್ಟೋರ್|ਐਪਲ\s*ਸਟੋਰ|ایپل\s*اسٹور)',
+        caseSensitive: false,
+      ),
+      '',
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +99,11 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
               backgroundColor: Colors.red,
             ),
           );
+        } else if (purchaseDetails.status == PurchaseStatus.canceled) {
+          ref.read(storeProvider.notifier).resetPurchasingState();
+          if (purchaseDetails.pendingCompletePurchase) {
+            await InAppPurchase.instance.completePurchase(purchaseDetails);
+          }
         } else if (purchaseDetails.status == PurchaseStatus.purchased ||
             purchaseDetails.status == PurchaseStatus.restored) {
           final delivered = await _deliverProduct(purchaseDetails);
@@ -104,7 +126,9 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
         String? token = await user.getIdToken(true);
         if (token == null) throw Exception(l10n.tokenError);
 
-        await FirebaseFunctions.instance.httpsCallable('verifySubscription').call({
+        await FirebaseFunctions.instanceFor(region: 'us-central1')
+            .httpsCallable('verifySubscription')
+            .call({
           'purchaseToken': purchaseDetails.verificationData.serverVerificationData,
           'productId': purchaseDetails.productID,
           'platform': isApplePlatform ? 'ios' : 'android',
@@ -151,7 +175,9 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
       String? token = await user.getIdToken(true);
       if (token == null) throw Exception(l10n.tokenError);
 
-      final result = await FirebaseFunctions.instance.httpsCallable('buyCoins').call({
+      final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('buyCoins')
+          .call({
         'purchaseToken': purchaseDetails.verificationData.serverVerificationData,
         'productId': purchaseDetails.productID,
         'platform': isApplePlatform ? 'ios' : 'android',
@@ -279,10 +305,10 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     final isDesktop = kIsWeb || screenWidth >= 900;
 
     final defaultPackages = [
-      {'amount': 50, 'price': isLocalUser ? "₺99,99" : "\$2.49", 'id': 'coin_50'},
-      {'amount': 100, 'price': isLocalUser ? "₺189,99" : "\$4.79", 'id': 'coin_100'},
-      {'amount': 500, 'price': isLocalUser ? "₺899,99" : "\$22.49", 'id': 'coin_500'},
-      {'amount': 1000, 'price': isLocalUser ? "₺1.699,99" : "\$42.49", 'id': 'coin_1000'},
+      {'amount': 50, 'price': isLocalUser ? "₺149,99" : "\$12.49", 'id': 'coin_50'},
+      {'amount': 100, 'price': isLocalUser ? "₺284,99" : "\$23.99", 'id': 'coin_100'},
+      {'amount': 500, 'price': isLocalUser ? "₺1.349,99" : "\$112.49", 'id': 'coin_500'},
+      {'amount': 1000, 'price': isLocalUser ? "₺2.549,99" : "\$209.99", 'id': 'coin_1000'},
     ];
 
     final t = context.folio;
@@ -417,7 +443,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 crossAxisCount: isDesktop ? 4 : 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: isDesktop ? 0.85 : 0.70,
+                childAspectRatio: isDesktop ? 0.72 : 0.61,
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
@@ -456,13 +482,22 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                       isDark: isDark,
                       amount: amount,
                       priceLabel: priceStr,
-                      onBuy: () {
-                        final found = storeState.products
+                      onBuy: () async {
+                        var found = storeState.products
                             .where((p) => p.id == productId)
                             .firstOrNull;
+                        if (found == null) {
+                          await storeNotifier.reloadProducts();
+                          if (!context.mounted) return;
+                          found = ref
+                              .read(storeProvider)
+                              .products
+                              .where((p) => p.id == productId)
+                              .firstOrNull;
+                        }
                         if (found != null) {
                           storeNotifier.buyProduct(found);
-                        } else {
+                        } else if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(l10n.storeConnectionFailed),
@@ -535,20 +570,20 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
             child: Row(
               children: [
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
-                    color: t.signalCoral.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    color: const Color(0xFF0E1017),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: t.signalCoral.withValues(alpha: 0.3),
-                      width: FolioMetrics.hairline,
+                      color: const Color(0xFFF97316).withValues(alpha: 0.45),
+                      width: 1.2,
                     ),
                   ),
-                  child: Icon(
-                    Icons.diamond_rounded,
-                    color: t.signalCoral,
-                    size: 22,
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    'assets/images/store/codex_balance.png',
+                    fit: BoxFit.cover,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -657,21 +692,20 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 60,
+                      height: 60,
                       decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.16),
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
+                        color: const Color(0xFF0E1017),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: accent.withValues(alpha: 0.4),
-                          width: FolioMetrics.hairline,
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.5),
+                          width: 1.2,
                         ),
                       ),
-                      child: Icon(
-                        isPremium ? Icons.verified_rounded : Icons.workspace_premium,
-                        color: accent,
-                        size: 24,
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/images/store/codex_premium.png',
+                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -696,7 +730,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                               const SizedBox(width: 8),
                               if (isPremium)
                                 FolioMonoBadge(
-                                  label: l10n.premiumActive.toUpperCase(),
+                                  label: folioUpper(context, l10n.premiumActive),
                                   backgroundColor:
                                       t.statusSuccess.withValues(alpha: 0.2),
                                   textColor: t.statusSuccess,
@@ -793,8 +827,17 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                               : FolioButtonPhase.idle,
                           onPressed: storeState.isPurchasing
                               ? null
-                              : () {
+                              : () async {
                                   if (subscription != null) {
+                                    storeNotifier.purchaseSubscription();
+                                    return;
+                                  }
+                                  await storeNotifier.reloadProducts();
+                                  if (!context.mounted) return;
+                                  final refreshedSub = ref
+                                      .read(storeProvider)
+                                      .subscriptionProduct;
+                                  if (refreshedSub != null) {
                                     storeNotifier.purchaseSubscription();
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -876,24 +919,29 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     final t = context.folio;
     final Color tierColor;
     final String tierBadge;
-    final IconData tierIcon;
+    final String tierAsset;
+    final String tierDesc;
 
     if (amount >= 1000) {
       tierColor = t.signalCoral;
-      tierBadge = l10n.coinStoreBonus40Badge;
-      tierIcon = Icons.auto_awesome_rounded;
+      tierBadge = 'VIP • -15%';
+      tierAsset = 'assets/images/store/coin_1000.png';
+      tierDesc = l10n.storePackDesc1000;
     } else if (amount >= 500) {
-      tierColor = t.petrolTeal;
-      tierBadge = l10n.bestSeller;
-      tierIcon = Icons.stars_rounded;
+      tierColor = const Color(0xFFD97706);
+      tierBadge = '${folioUpper(context, l10n.bestSeller)} • -10%';
+      tierAsset = 'assets/images/store/coin_500.png';
+      tierDesc = l10n.storePackDesc500;
     } else if (amount >= 100) {
       tierColor = t.statusSuccess;
-      tierBadge = l10n.populer;
-      tierIcon = Icons.diamond_rounded;
+      tierBadge = '${folioUpper(context, l10n.populer)} • -5%';
+      tierAsset = 'assets/images/store/coin_100.png';
+      tierDesc = l10n.storePackDesc100;
     } else {
-      tierColor = t.inkPrimary;
+      tierColor = t.inkSecondary;
       tierBadge = l10n.coinStoreStarterBadge;
-      tierIcon = Icons.diamond_outlined;
+      tierAsset = 'assets/images/store/coin_50.png';
+      tierDesc = l10n.storePackDesc50;
     }
 
     return Container(
@@ -942,23 +990,24 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 78,
+                    height: 78,
                     decoration: BoxDecoration(
-                      color: tierColor.withValues(alpha: 0.12),
-                      borderRadius:
-                          BorderRadius.circular(FolioMetrics.midRadius),
+                      color: const Color(0xFF0E1017),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: tierColor.withValues(alpha: 0.25),
-                        width: FolioMetrics.hairline,
+                        color: tierColor.withValues(alpha: 0.48),
+                        width: 1.2,
                       ),
                     ),
-                    child: Center(
-                      child: Icon(tierIcon, color: tierColor, size: 24),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      tierAsset,
+                      fit: BoxFit.cover,
                     ),
                   ),
 
-                  // Coin amount
+                  // Coin amount + localized pack description
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -967,17 +1016,30 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                         style: FolioTypography.display(
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
+                          letterSpacing: -0.4,
                           color: t.inkPrimary,
                         ),
                       ),
                       Text(
                         l10n.coinStoreUnitLabel,
                         style: FolioTypography.mono(
-                          fontSize: 10,
+                          fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.7,
-                          color: t.inkMuted,
+                          color: t.signalCoral,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        tierDesc,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.3,
+                          color: t.inkSecondary,
                         ),
                       ),
                     ],
@@ -1035,7 +1097,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.coinStoreSecurityDesc,
+            _platformSecurityDescription(l10n.coinStoreSecurityDesc),
             style: FolioTypography.body(
               fontSize: 11.5,
               height: 1.45,

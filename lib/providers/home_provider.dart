@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/firestore_helper.dart';
 import 'locale_provider.dart';
 
@@ -117,26 +118,22 @@ Future<List<Map<String, dynamic>>> _executeThrottled(
   }
 }
 
-/// Maps device locale to supported content language code
+/// Maps device locale / user Settings content language preference to all 60 supported Codex languages.
 String _getDeviceLanguageCode([String? overrideCode]) {
   const supportedLanguages = [
-    'tr',
-    'en',
-    'de',
-    'fr',
-    'es',
-    'it',
-    'pt',
-    'ru',
-    'zh',
-    'hi',
-    'ja',
-    'ko',
-    'ar'
+    'tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'hi', 'ja', 'ko', 'ar',
+    'af', 'am', 'az', 'bg', 'bn', 'bs', 'cs', 'da', 'el', 'fa', 'fi', 'fil', 'gu',
+    'ha', 'he', 'hr', 'hu', 'id', 'ka', 'kk', 'km', 'kn', 'ky', 'ml', 'mr', 'ms',
+    'my', 'ne', 'nl', 'no', 'pa', 'pl', 'ro', 'si', 'sk', 'sl', 'sq', 'sr', 'sv',
+    'sw', 'ta', 'te', 'th', 'uk', 'ur', 'uz', 'vi',
   ];
 
-  if (overrideCode != null && supportedLanguages.contains(overrideCode)) {
-    return overrideCode;
+  if (overrideCode != null) {
+    final clean = overrideCode.toLowerCase().trim();
+    if (clean == 'all') return 'all';
+    if (supportedLanguages.contains(clean)) {
+      return clean;
+    }
   }
 
   try {
@@ -159,6 +156,16 @@ String _getDeviceLanguageCode([String? overrideCode]) {
 @Riverpod(keepAlive: true)
 Future<String> contentLanguage(Ref ref) async {
   final currentLocale = ref.watch(localeProvider);
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('codex_content_language')?.trim().toLowerCase();
+    if (saved != null && saved.isNotEmpty && saved != 'auto') {
+      if (saved == 'all') {
+        return _getDeviceLanguageCode(currentLocale?.languageCode);
+      }
+      return _getDeviceLanguageCode(saved);
+    }
+  } catch (_) {}
   return _getDeviceLanguageCode(currentLocale?.languageCode);
 }
 
@@ -1142,6 +1149,22 @@ double _calculateEngagementScore(Map<String, dynamic> data) {
 Future<List<Map<String, dynamic>>?> adultStories(Ref ref) async {
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) return Future.value(null); // Or empty snapshot
+
+  final cachedUser = UserSessionStream.instance.latestData;
+  if (cachedUser != null && cachedUser['isAdultMode'] == false) {
+    return Future.value(null);
+  }
+  if (cachedUser == null) {
+    try {
+      final userDoc = await FirestoreHelper.getSmartDoc(
+        FirebaseFirestore.instance.collection('users').doc(user.uid),
+        refreshInterval: const Duration(hours: 6),
+      );
+      if ((userDoc.data() as Map<String, dynamic>?)?['isAdultMode'] == false) {
+        return Future.value(null);
+      }
+    } catch (_) {}
+  }
 
   String? birthDateStr;
   try {

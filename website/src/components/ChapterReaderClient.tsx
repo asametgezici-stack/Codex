@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { httpsCallable } from "firebase/functions";
@@ -27,6 +27,7 @@ import {
   BarChart3,
   BookOpen,
   Coins,
+  Copy,
   Crown,
   Gift,
   Headphones,
@@ -36,6 +37,7 @@ import {
   Mic,
   Pause,
   Play,
+  RotateCcw,
   ScrollText,
   Send,
   SlidersHorizontal,
@@ -53,6 +55,13 @@ import { AdSenseSlot } from "./AdSenseSlot";
 import { useAuth } from "./AuthProvider";
 import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
+import { WebAudiobookPlayer } from "./WebAudiobookPlayer";
+import {
+  computeParagraphCommentCounts,
+  fetchUnifiedChapterComments,
+  UnifiedChapterComment,
+  WebChapterCommentsDrawer,
+} from "./WebChapterCommentsDrawer";
 import { WriterSubscriberBadge } from "./WriterSubscriberBadge";
 import { isActivePremiumUser, parseTimestampMs } from "@/lib/auth-helpers";
 import { getStoryAuthorsRoster, hexToRgba } from "@/lib/co-author";
@@ -163,6 +172,7 @@ function getSizeSnapshot(): number {
 interface ChapterReaderClientProps {
   storyId: string;
   storyTitle: string;
+  storyCover?: string;
   storySummary?: string;
   authorId: string;
   authorName: string;
@@ -187,6 +197,9 @@ interface ChapterReaderClientProps {
   isPremiumOnly?: boolean;
   authorNoteAudioUrl?: string;
   isEndNode?: boolean;
+  endingType?: "good" | "bad" | "secret" | "neutral";
+  rootChapterId?: string;
+  totalEndingsCount?: number;
   options?: ChapterOption[];
   chaptersList: Array<
     Pick<Chapter, "id" | "title" | "index"> & {
@@ -198,11 +211,14 @@ interface ChapterReaderClientProps {
   nextChapter: Pick<Chapter, "id" | "title"> | null;
   initialLikes: number;
   initialComments: StoryComment[];
+  initialUnifiedComments?: UnifiedChapterComment[];
+  initialParagraphCounts?: Record<number, number>;
 }
 
 export function ChapterReaderClient({
   storyId,
   storyTitle,
+  storyCover,
   storySummary = "",
   authorId,
   authorName,
@@ -227,18 +243,43 @@ export function ChapterReaderClient({
   isPremiumOnly = false,
   authorNoteAudioUrl,
   isEndNode = false,
+  endingType,
+  rootChapterId,
+  totalEndingsCount = 0,
   options = [],
   chaptersList,
   prevChapter,
   nextChapter,
   initialLikes,
   initialComments,
+  initialUnifiedComments,
+  initialParagraphCounts,
 }: ChapterReaderClientProps) {
   const router = useRouter();
   const { user, profile, loading: authLoading } = useAuth();
   const { t, locale } = useI18n();
+  const savedProgressKeyRef = useRef<string>("");
 
   const unlockKey = `${storyId}_${chapterId}`;
+  const isInteractiveStory = storyFormat === "interactive";
+  const [discoveredEndingsCount, setDiscoveredEndingsCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInteractiveStory && !isEndNode) return;
+    try {
+      const storageKey = `codex_inter_endings_${storyId}`;
+      const raw = localStorage.getItem(storageKey);
+      const parsed: string[] = raw ? JSON.parse(raw) : [];
+      const set = new Set<string>(Array.isArray(parsed) ? parsed : []);
+      if (isEndNode) {
+        set.add(chapterId);
+        localStorage.setItem(storageKey, JSON.stringify(Array.from(set)));
+      }
+      setDiscoveredEndingsCount(set.size);
+    } catch {
+      // ignore storage errors
+    }
+  }, [storyId, chapterId, isEndNode, isInteractiveStory]);
   const isOwnerOrStaff = Boolean(
     user &&
       (user.uid === authorId ||
@@ -358,11 +399,50 @@ export function ChapterReaderClient({
   const [showSettings, setShowSettings] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
+  const resolvedInitialComments = useMemo<UnifiedChapterComment[]>(() => {
+    if (initialUnifiedComments && initialUnifiedComments.length > 0) {
+      return initialUnifiedComments;
+    }
+    return initialComments.map((c) => {
+      const parsedMs = c.createdAt ? Date.parse(c.createdAt) : NaN;
+      return {
+        id: c.id,
+        userId: c.userId,
+        userName: c.userName,
+        userPic: c.userPic,
+        text: c.text,
+        quote: "",
+        paragraphIndex: null,
+        createdAt: c.createdAt,
+        createdAtMs: Number.isFinite(parsedMs) ? parsedMs : Date.now(),
+        isEdited: false,
+        isLegacyInline: false,
+        likes: [],
+        likesCount: 0,
+        repliesCount: 0,
+      };
+    });
+  }, [initialUnifiedComments, initialComments]);
+
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(initialLikes);
-  const [comments, setComments] = useState<StoryComment[]>(initialComments);
-  const [commentDraft, setCommentDraft] = useState("");
-  const [sendingComment, setSendingComment] = useState(false);
+  const [commentsDrawerOpen, setCommentsDrawerOpen] = useState(false);
+  const [commentsTotalCount, setCommentsTotalCount] = useState(() =>
+    Math.max(initialComments.length, initialUnifiedComments?.length ?? 0)
+  );
+  const [paraCommentCounts, setParaCommentCounts] = useState<Record<number, number>>(
+    () => initialParagraphCounts ?? computeParagraphCommentCounts(resolvedInitialComments)
+  );
+  const [drawerQuote, setDrawerQuote] = useState<string | null>(null);
+  const [drawerQuoteParaIdx, setDrawerQuoteParaIdx] = useState<number | null>(null);
+  const [drawerFilterParaIdx, setDrawerFilterParaIdx] = useState<number | null>(null);
+  const [highlightedParaIdx, setHighlightedParaIdx] = useState<number | null>(null);
+  const [selectionBar, setSelectionBar] = useState<{
+    text: string;
+    paragraphIndex: number;
+    top: number;
+    left: number;
+  } | null>(null);
 
   // Audio Narration & Poll & Paragraph Interactions & Gift
   const [narrations, setNarrations] = useState<
@@ -379,14 +459,7 @@ export function ChapterReaderClient({
     Record<number, Record<string, number>>
   >({});
   const [myReactions, setMyReactions] = useState<Record<number, string>>({});
-  const [inlineComments, setInlineComments] = useState<
-    Record<
-      number,
-      Array<{ id: string; userId: string; userName: string; userPic: string; text: string }>
-    >
-  >({});
   const [activeParaIdx, setActiveParaIdx] = useState<number | null>(null);
-  const [inlineDraft, setInlineDraft] = useState("");
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftQuery, setGiftQuery] = useState("");
   const [giftUsers, setGiftUsers] = useState<Array<{ uid: string; name: string; username: string }>>([]);
@@ -401,6 +474,31 @@ export function ChapterReaderClient({
   const lockedNotice =
     !authLoading &&
     (!user || !hasReadAccess || (privateDenied && blocks.length === 0));
+
+  // Preload paragraph comment counts immediately on chapter mount (1 lightweight batched query, cached for drawer!)
+  useEffect(() => {
+    let active = true;
+    fetchUnifiedChapterComments(storyId, chapterId, false, 100)
+      .then((feed) => {
+        if (!active) return;
+        if (feed.items.length > 0) {
+          setParaCommentCounts(computeParagraphCommentCounts(feed.items));
+          setCommentsTotalCount((prev) => Math.max(prev, feed.items.length));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [storyId, chapterId, user?.uid]);
+
+  const handleDrawerCountsChanged = useCallback(
+    (countsByPara: Record<number, number>, total: number) => {
+      setParaCommentCounts(countsByPara);
+      setCommentsTotalCount(total);
+    },
+    []
+  );
 
   // Scroll reading progress indicator
   useEffect(() => {
@@ -474,13 +572,21 @@ export function ChapterReaderClient({
     if (!user) return;
     let cancelled = false;
 
-    // 1. Update user's reading progress (WITHOUT marking as saved in Library)
-    if (hasReadAccess) {
+    // 1. Update user's reading progress ONCE per opened chapter (avoids duplicate write when blocks load)
+    const progressKey = `${user.uid}|${storyId}|${chapterId}`;
+    if (hasReadAccess && savedProgressKeyRef.current !== progressKey) {
+      savedProgressKeyRef.current = progressKey;
       setDoc(
         doc(db, "users", user.uid, "library", storyId),
         {
           storyId,
+          title: storyTitle,
+          ...(storyCover ? { coverUrl: storyCover } : {}),
+          ...(authorName ? { authorName } : {}),
           ...(authorId ? { authorId } : {}),
+          storyFormat: storyFormat || "standard",
+          totalChapters: Math.max(1, chaptersList.length),
+          hasAudio: Boolean(hasAudio),
           ...(storyCategories[0] ? { category: storyCategories[0] } : {}),
           lastChapterId: chapterId,
           lastChapterIndex: chapterIndex,
@@ -518,31 +624,42 @@ export function ChapterReaderClient({
         getDocs(
           query(
             collection(db, "stories", storyId, "chapters", chapterId, "reactions"),
-            limit(120)
+            limit(50)
           )
         ).catch(() => null),
-        getDocs(
-          query(
-            collection(db, "stories", storyId, "chapters", chapterId, "inline_comments"),
-            limit(80)
-          )
-        ).catch(() => null),
-      ]).then(([chapSnap, narSnap, pollSnap, reactSnap, inlineSnap]) => {
+      ]).then(([chapSnap, narSnap, pollSnap, reactSnap]) => {
         if (cancelled) return;
+        let fallbackChapterAudioUrl = "";
         if (chapSnap && chapSnap.exists()) {
           const rawUrl = String(chapSnap.data()?.authorNoteAudioUrl || "").trim();
           setLiveAuthorNoteAudioUrl(rawUrl);
+          fallbackChapterAudioUrl = String(chapSnap.data()?.audioUrl || "").trim();
+          const liveCount = Number(chapSnap.data()?.comments ?? 0);
+          if (Number.isFinite(liveCount) && liveCount > 0) {
+            setCommentsTotalCount((prev) => Math.max(prev, liveCount));
+          }
         }
-        if (narSnap) {
-          setNarrations(
-            narSnap.docs
+        const loadedNarrations = narSnap
+          ? narSnap.docs
               .map((d) => ({
                 id: d.id,
                 narratorName: String(d.data().narratorName || t("voiceMappingNarrator", "Narrator")),
                 audioUrl: String(d.data().audioUrl || ""),
               }))
               .filter((n) => n.audioUrl.startsWith("http"))
-          );
+          : [];
+        if (loadedNarrations.length > 0) {
+          setNarrations(loadedNarrations);
+        } else if (fallbackChapterAudioUrl.startsWith("http")) {
+          setNarrations([
+            {
+              id: chapterId,
+              narratorName: authorName || t("voiceMappingNarrator", "Narrator"),
+              audioUrl: fallbackChapterAudioUrl,
+            },
+          ]);
+        } else {
+          setNarrations([]);
         }
         if (pollSnap && pollSnap.exists()) {
           const pd = pollSnap.data();
@@ -589,26 +706,6 @@ export function ChapterReaderClient({
           }
           setReactionsMap(rMap);
           setMyReactions(mine);
-        }
-        if (inlineSnap) {
-          const iMap: Record<
-            number,
-            Array<{ id: string; userId: string; userName: string; userPic: string; text: string }>
-          > = {};
-          for (const d of inlineSnap.docs) {
-            const idata = d.data();
-            const pIdx = Number(idata.paragraphIndex ?? -1);
-            if (pIdx < 0) continue;
-            if (!iMap[pIdx]) iMap[pIdx] = [];
-            iMap[pIdx].push({
-              id: d.id,
-              userId: String(idata.userId || ""),
-              userName: String(idata.userName || "Okur"),
-              userPic: String(idata.userPic || ""),
-              text: String(idata.text || ""),
-            });
-          }
-          setInlineComments(iMap);
         }
       });
     }
@@ -686,105 +783,119 @@ export function ChapterReaderClient({
     };
   }, [subCheckKey, user, authorId]);
 
+  // Real Dwell + Scroll Depth + Server-Validated Reader Telemetry (replaces fake 0s heatmap & client XP tampering!)
   useEffect(() => {
-    if (!user || !hasReadAccess || blocks.length === 0) return;
-    const readTrackKey = `codex_read_tracked_${user.uid}_${storyId}_${chapterId}`;
-    try {
-      if (sessionStorage.getItem(readTrackKey)) return;
-    } catch {
-      // Ignore storage failures
-    }
+    if (!hasReadAccess || blocks.length === 0) return;
     const readWords = blocks.reduce((acc, b) => {
       if (!b.text) return acc;
       return acc + b.text.trim().split(/\s+/).filter(Boolean).length;
     }, 0);
     if (readWords <= 0) return;
+
+    const startedAt = Date.now();
+    let maxScrollPct = 0;
+    let flushed = false;
+    const paragraphDwell: Record<string, number> = {};
+    let lastTickMs = Date.now();
+    let activeParaIdx = 0;
+
+    const sessionKey = `codex_session_opened_${storyId}_${chapterId}`;
+    let isFirstOpen = true;
     try {
-      sessionStorage.setItem(readTrackKey, "1");
+      if (sessionStorage.getItem(sessionKey)) isFirstOpen = false;
+      else sessionStorage.setItem(sessionKey, "1");
     } catch {
       // Ignore storage failures
     }
-    const estMins = Math.max(1, Math.round(readWords / 220));
-    const xpGain = Math.max(10, Math.min(120, Math.round(readWords / 25)));
-    const now = new Date();
-    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
 
-    const cleanCats = storyCategories
-      .slice(0, 3)
-      .map((c) => c.trim())
-      .filter(Boolean);
-
-    const payload: Record<string, unknown> = {
-      xp: increment(xpGain),
-      "stats.xp": increment(xpGain),
-      "stats.chapters": increment(1),
-      "stats.words": increment(readWords),
-      "stats.total_read_minutes": increment(estMins),
-    };
-    if (cleanCats.length > 0) {
-      payload.read_genres_list = arrayUnion(...cleanCats);
-      for (const rawCat of cleanCats) {
-        const safeCat = rawCat.replace(/[.~*/[\]]/g, "_").trim();
-        if (safeCat) payload[`stats.genre_affinity.${safeCat}`] = increment(1);
-      }
-    }
-
-    // Sync daily reading streak & days_active
-    const pStats = (profile?.stats || {}) as Record<string, unknown>;
-    const lastReadDate = String(pStats.last_read_date || "").trim();
-    if (lastReadDate !== todayKey) {
-      const prevStreak = Math.max(0, Math.floor(Number(pStats.streak || 0) || 0));
-      const prevMax = Math.max(0, Math.floor(Number(pStats.max_streak || 0) || 0));
-      const nextStreak = lastReadDate === yesterdayKey ? prevStreak + 1 : 1;
-      payload["stats.last_read_date"] = todayKey;
-      payload["stats.days_active"] = increment(1);
-      payload["stats.streak"] = nextStreak;
-      if (nextStreak > prevMax) {
-        payload["stats.max_streak"] = nextStreak;
-      }
-    }
-
-    updateDoc(doc(db, "users", user.uid), payload).catch(() => {});
-
-    // Sync users/{uid}/reading_days/{YYYY-MM-DD} for Reading Heatmap & Streak parity
-    setDoc(
-      doc(db, "users", user.uid, "reading_days", todayKey),
-      {
-        date: todayKey,
-        minutes: increment(estMins),
-      },
-      { merge: true }
-    ).catch(() => {});
-
-    // Report chapter engagement analytics to server for author Drop-off Heatmap parity
-    if (blocks.length > 0) {
-      const totalParagraphs = Math.min(blocks.length, 10000);
-      const sampleCount = Math.min(totalParagraphs, 20);
-      const perParaSec = Math.max(
-        2,
-        Math.min(60, Math.round((estMins * 60) / Math.max(1, sampleCount)))
+    // Track real scroll depth & active paragraph dwell every 2s while tab is visible
+    const handleScroll = () => {
+      const docEl = document.documentElement;
+      const maxScrollable = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScrollable));
+      if (pct > maxScrollPct) maxScrollPct = pct;
+      activeParaIdx = Math.min(
+        Math.max(0, blocks.length - 1),
+        Math.floor(pct * blocks.length)
       );
-      const dwellByParagraph: Record<string, number> = {};
-      for (let i = 0; i < sampleCount; i++) {
-        const idx = Math.min(
-          totalParagraphs - 1,
-          Math.floor((i * totalParagraphs) / sampleCount)
-        );
-        dwellByParagraph[String(idx)] = perParaSec;
+    };
+
+    const tickInterval = window.setInterval(() => {
+      if (document.visibilityState !== "visible") {
+        lastTickMs = Date.now();
+        return;
       }
-      const recordFn = httpsCallable(functions, "recordReaderAnalytics");
+      const now = Date.now();
+      const dtSec = Math.min(5, Math.max(1, Math.round((now - lastTickMs) / 1000)));
+      lastTickMs = now;
+      const key = String(activeParaIdx);
+      paragraphDwell[key] = Math.min(600, (paragraphDwell[key] || 0) + dtSec);
+    }, 2000);
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    const flushTelemetry = () => {
+      if (flushed) return;
+      flushed = true;
+      const dwellSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+      const reachedEnd = maxScrollPct >= 0.85 && dwellSeconds >= 8;
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      const recordFn = httpsCallable(functions, "recordChapterSession");
       recordFn({
         storyId,
         chapterId,
-        dwellByParagraph,
-        reachedEnd: true,
-        lastActiveParagraph: totalParagraphs - 1,
-        totalParagraphs,
+        chapterIndex: chapterIndex >= 0 ? chapterIndex : 0,
+        chapterTitle: chapterTitle || "",
+        dwellSeconds,
+        wordsRead: readWords,
+        reachedEnd,
+        isFirstOpen,
+        platform: "web",
+        mode: hasAudio ? "audio" : "text",
+        locale: locale || "tr",
+        totalParagraphs: blocks.length,
+        lastActiveParagraph: activeParaIdx,
+        paragraphDwell,
+        dateKey: todayKey,
       }).catch(() => {});
-    }
-  }, [user, hasReadAccess, blocks, storyId, chapterId, storyCategories]);
+
+      // Safe non-tamperable genre affinity update for signed-in users
+      if (user && isFirstOpen && storyCategories.length > 0) {
+        const cleanCats = storyCategories.slice(0, 3).map((c) => c.trim()).filter(Boolean);
+        if (cleanCats.length > 0) {
+          const catPayload: Record<string, unknown> = {
+            read_genres_list: arrayUnion(...cleanCats),
+          };
+          for (const rawCat of cleanCats) {
+            const safeCat = rawCat.replace(/[.~*/[\]]/g, "_").trim();
+            if (safeCat) catPayload[`stats.genre_affinity.${safeCat}`] = increment(1);
+          }
+          updateDoc(doc(db, "users", user.uid), catPayload).catch(() => {});
+        }
+      }
+    };
+
+    const handleVisChange = () => {
+      if (document.visibilityState === "hidden") flushTelemetry();
+    };
+    document.addEventListener("visibilitychange", handleVisChange);
+
+    // Also flush after 12s if user is actively reading (captures open views cleanly)
+    const initialFlushTimer = window.setTimeout(() => {
+      if (!flushed && maxScrollPct >= 0.85) flushTelemetry();
+    }, 12000);
+
+    return () => {
+      window.clearInterval(tickInterval);
+      window.clearTimeout(initialFlushTimer);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisChange);
+      flushTelemetry();
+    };
+  }, [user, hasReadAccess, blocks, storyId, chapterId, storyCategories, chapterIndex, chapterTitle, hasAudio, locale]);
 
   const fetchUnlockedChapterBody = async () => {
     const getChapterContent = httpsCallable<
@@ -987,52 +1098,64 @@ export function ChapterReaderClient({
     }
   };
 
-  const handleSendComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = commentDraft.trim();
-    if (!text || !user || sendingComment) return;
-    setSendingComment(true);
+  const openCommentsDrawer = (opts?: {
+    quote?: string | null;
+    paragraphIndex?: number | null;
+    filterParagraphIndex?: number | null;
+  }) => {
+    setSelectionBar(null);
+    if (opts && "quote" in opts) {
+      setDrawerQuote(opts.quote ?? null);
+      setDrawerQuoteParaIdx(opts.paragraphIndex ?? null);
+    } else {
+      setDrawerQuote(null);
+      setDrawerQuoteParaIdx(null);
+    }
+    setDrawerFilterParaIdx(opts?.filterParagraphIndex ?? null);
+    setCommentsDrawerOpen(true);
+  };
+
+  const handleParagraphTextSelect = (pIdx: number) => {
+    if (typeof window === "undefined") return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      setSelectionBar(null);
+      return;
+    }
+    const text = sel.toString().trim().replace(/\s+/g, " ");
+    if (text.length < 2) {
+      setSelectionBar(null);
+      return;
+    }
     try {
-      const userName =
-        profile?.name ||
-        user.displayName ||
-        user.email?.split("@")[0] ||
-        "Okur";
-      const userPic = profile?.profilePic || user.photoURL || "";
-      const ref = await addDoc(
-        collection(db, "stories", storyId, "chapters", chapterId, "comments"),
-        {
-          userId: user.uid,
-          userName,
-          userPic,
-          text,
-          createdAt: serverTimestamp(),
-        }
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (!rect.width && !rect.height) return;
+      const top = Math.max(56, rect.top - 48);
+      const left = Math.min(
+        window.innerWidth - 110,
+        Math.max(110, rect.left + rect.width / 2)
       );
-      setComments((prev) => [
-        {
-          id: ref.id,
-          userId: user.uid,
-          userName,
-          userPic,
-          text,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
-      setCommentDraft("");
-    } finally {
-      setSendingComment(false);
+      setSelectionBar({
+        text: text.slice(0, 240),
+        paragraphIndex: pIdx,
+        top,
+        left,
+      });
+    } catch {
+      setSelectionBar(null);
     }
   };
 
-  const handleDeleteComment = async (cid: string) => {
-    if (!user || !confirm(t("confirmDeleteComment", "Permanently delete this comment?")))
-      return;
-    await deleteDoc(
-      doc(db, "stories", storyId, "chapters", chapterId, "comments", cid)
-    ).catch(() => {});
-    setComments((prev) => prev.filter((x) => x.id !== cid));
+  const handleJumpToParagraph = (pIdx: number) => {
+    const el = document.getElementById(`reader-para-${pIdx}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHighlightedParaIdx(pIdx);
+      setTimeout(() => {
+        setHighlightedParaIdx((prev) => (prev === pIdx ? null : prev));
+      }, 2200);
+    }
   };
 
   const handleVotePoll = async (optionIdx: number) => {
@@ -1105,46 +1228,6 @@ export function ChapterReaderClient({
         return { ...p, [pIdx]: cur };
       });
     }
-  };
-
-  const handleAddInlineComment = async (pIdx: number) => {
-    if (!user || !inlineDraft.trim()) return;
-    const text = inlineDraft.trim();
-    const userName = profile?.name || user.displayName || t("okur", "Reader");
-    const userPic = profile?.profilePic || user.photoURL || "";
-    const ref = await addDoc(
-      collection(db, "stories", storyId, "chapters", chapterId, "inline_comments"),
-      {
-        userId: user.uid,
-        userName,
-        userPic,
-        paragraphIndex: pIdx,
-        text,
-        comment: text,
-        timestamp: serverTimestamp(),
-        createdAt: serverTimestamp(),
-      }
-    );
-    setInlineComments((p) => ({
-      ...p,
-      [pIdx]: [
-        { id: ref.id, userId: user.uid, userName, userPic, text },
-        ...(p[pIdx] || []),
-      ],
-    }));
-    setInlineDraft("");
-  };
-
-  const handleDeleteInlineComment = async (pIdx: number, icId: string) => {
-    if (!user || !confirm(t("webConfirmDeleteInlineComment", "Delete this inline comment?")))
-      return;
-    await deleteDoc(
-      doc(db, "stories", storyId, "chapters", chapterId, "inline_comments", icId)
-    ).catch(() => {});
-    setInlineComments((p) => ({
-      ...p,
-      [pIdx]: (p[pIdx] || []).filter((c) => c.id !== icId),
-    }));
   };
 
   const handleSearchGiftUsers = async (e: React.FormEvent) => {
@@ -1338,6 +1421,7 @@ export function ChapterReaderClient({
         <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
+              prefetch={false}
               href={`/story/${storyId}`}
               className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs shrink-0"
             >
@@ -1350,7 +1434,7 @@ export function ChapterReaderClient({
               </div>
               <div style={{ color: palette.muted }} className="text-xs truncate">
                 {authorId ? (
-                  <Link href={`/user/${authorId}`} className="hover:underline">
+                  <Link prefetch={false} href={`/user/${authorId}`} className="hover:underline">
                     {authorName}
                   </Link>
                 ) : (
@@ -1611,18 +1695,14 @@ export function ChapterReaderClient({
                 </a>
               </div>
             )}
-          {hasReadAccess && isAudiobook && narrations.length > 0 && (
-            <div
-              style={{ backgroundColor: palette.card, borderColor: palette.border }}
-              className="mt-4 rounded-[16px] border p-3.5 space-y-2"
-            >
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <Headphones className="h-4 w-4 text-[var(--signal-coral)]" />
-                <span>
-                  {t("audioStory", "Audio Narration")} · {narrations[0].narratorName}
-                </span>
-              </div>
-              <audio controls src={narrations[0].audioUrl} className="w-full h-9" />
+          {hasReadAccess && (isAudiobook || narrations.length > 0) && narrations.length > 0 && (
+            <div className="mt-5">
+              <WebAudiobookPlayer
+                storyTitle={getStoryTitleDisplay(storyTitle, t)}
+                chapterTitle={getChapterTitleDisplay(chapterTitle, chapterIndex, t)}
+                coverUrl={storyCover}
+                narrations={narrations}
+              />
             </div>
           )}
         </header>
@@ -1655,18 +1735,20 @@ export function ChapterReaderClient({
             </div>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
+                prefetch={false}
                 href={`/login?next=${encodeURIComponent(`/read/${storyId}/${chapterId}`)}`}
                 className="folio-btn folio-btn-coral"
               >
                 {t("login", "Login")}
               </Link>
               <Link
+                prefetch={false}
                 href={`/register?next=${encodeURIComponent(`/read/${storyId}/${chapterId}`)}`}
                 className="folio-btn folio-btn-outline"
               >
                 {t("signup", "Sign Up")}
               </Link>
-              <Link href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
+              <Link prefetch={false} href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
                 {t("chapter", "Chapter")}
               </Link>
             </div>
@@ -1691,16 +1773,16 @@ export function ChapterReaderClient({
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link href="/wallet?tab=store&focus=premium" className="folio-btn folio-btn-coral">
+              <Link prefetch={false} href="/wallet?tab=store&focus=premium" className="folio-btn folio-btn-coral">
                 <Crown className="h-4 w-4" />
                 <span>{t("premiumMembership", "Premium")}</span>
               </Link>
               {authorId && (
-                <Link href={`/user/${authorId}`} className="folio-btn folio-btn-outline">
+                <Link prefetch={false} href={`/user/${authorId}`} className="folio-btn folio-btn-outline">
                   <span>{t("yazaraAboneOl", "Subscribe to Author")}</span>
                 </Link>
               )}
-              <Link href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
+              <Link prefetch={false} href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
                 {t("chapter", "Chapters")}
               </Link>
             </div>
@@ -1757,6 +1839,7 @@ export function ChapterReaderClient({
                   )}
                 </p>
                 <Link
+                  prefetch={false}
                   href="/wallet"
                   className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
                 >
@@ -1775,6 +1858,7 @@ export function ChapterReaderClient({
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               {!user ? (
                 <Link
+                  prefetch={false}
                   href={`/login?next=${encodeURIComponent(`/read/${storyId}/${chapterId}`)}`}
                   className="folio-btn folio-btn-coral"
                 >
@@ -1820,7 +1904,7 @@ export function ChapterReaderClient({
                   </button>
                 </>
               )}
-              <Link href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
+              <Link prefetch={false} href={`/story/${storyId}`} className="folio-btn folio-btn-outline">
                 {t("chapter", "Chapter")}
               </Link>
             </div>
@@ -1843,6 +1927,7 @@ export function ChapterReaderClient({
                   <div className="flex flex-wrap items-center gap-2">
                     {authorsRoster.map((entry) => (
                       <Link
+                        prefetch={false}
                         key={entry.uid}
                         href={`/user/${entry.uid}`}
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold hover:opacity-85 transition-opacity"
@@ -1935,14 +2020,17 @@ export function ChapterReaderClient({
                 }
                 const pReacts = reactionsMap[i] || {};
                 const reactEntries = Object.entries(pReacts).filter(([, cnt]) => cnt > 0);
-                const pInline = inlineComments[i] || [];
+                const pCommentCount = paraCommentCounts[i] || 0;
                 const isExpanded = activeParaIdx === i;
                 const isTtsActive = ttsPlaying && ttsParaIdx === i;
+                const isJumpHighlighted = highlightedParaIdx === i;
                 return (
                   <div
                     key={i}
+                    id={`reader-para-${i}`}
+                    data-paragraph-index={i}
                     style={
-                      !isTtsActive && authorEntry
+                      !isTtsActive && !isJumpHighlighted && authorEntry
                         ? {
                             borderLeft: `3px solid ${authorEntry.color}`,
                             backgroundColor: hexToRgba(authorEntry.color, 0.07),
@@ -1950,7 +2038,7 @@ export function ChapterReaderClient({
                         : undefined
                     }
                     className={`group space-y-1.5 rounded-[10px] transition-colors ${
-                      isTtsActive
+                      isTtsActive || isJumpHighlighted
                         ? "bg-[var(--signal-coral)]/12 px-3 py-2 -mx-3"
                         : authorEntry
                           ? "px-3.5 py-2"
@@ -1972,30 +2060,53 @@ export function ChapterReaderClient({
                       </div>
                     )}
                     <div className="flex items-start gap-2">
-                      <p className="flex-1">{block.text}</p>
-                      <button
-                        type="button"
-                        onClick={() => setActiveParaIdx(isExpanded ? null : i)}
-                        title={t("webInlineCommentTooltip", "Add reaction or inline comment")}
-                        className={`mt-1 shrink-0 rounded-full border px-2 py-0.5 text-[11px] flex items-center gap-1 cursor-pointer transition-opacity ${
-                          isExpanded || reactEntries.length > 0 || pInline.length > 0
-                            ? "opacity-100 border-current/25"
-                            : "opacity-0 group-hover:opacity-80 border-current/15"
-                        }`}
+                      <p
+                        className="flex-1 select-text"
+                        onMouseUp={() => handleParagraphTextSelect(i)}
+                        onTouchEnd={() => handleParagraphTextSelect(i)}
                       >
-                        <SmilePlus className="h-3 w-3 text-[var(--signal-coral)]" />
-                        {(reactEntries.length > 0 || pInline.length > 0) && (
-                          <span className="folio-mono text-[10px]">
-                            {reactEntries.reduce((s, [, c]) => s + c, 0) + pInline.length}
-                          </span>
+                        {block.text}
+                      </p>
+                      <div className="mt-1 flex shrink-0 items-center gap-1">
+                        {pCommentCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openCommentsDrawer({
+                                filterParagraphIndex: i,
+                              })
+                            }
+                            title={t("commentV2Title", "Comments")}
+                            className="rounded-full border border-[var(--signal-coral)]/35 bg-[var(--signal-coral)]/10 px-1.5 py-0.5 text-[10px] text-[var(--signal-coral)] inline-flex items-center gap-0.5 cursor-pointer"
+                          >
+                            <MessageSquare className="h-2.5 w-2.5" />
+                            <span className="folio-mono font-bold">{pCommentCount}</span>
+                          </button>
                         )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveParaIdx(isExpanded ? null : i)}
+                          title={t("webInlineCommentTooltip", "Add reaction or inline comment")}
+                          className={`rounded-full border px-1.5 py-0.5 text-[11px] flex items-center gap-1 cursor-pointer transition-opacity ${
+                            isExpanded || reactEntries.length > 0
+                              ? "opacity-100 border-current/25"
+                              : "opacity-0 group-hover:opacity-75 border-current/15"
+                          }`}
+                        >
+                          <SmilePlus className="h-3 w-3 text-[var(--signal-coral)]" />
+                          {reactEntries.length > 0 && (
+                            <span className="folio-mono text-[10px]">
+                              {reactEntries.reduce((s, [, c]) => s + c, 0)}
+                            </span>
+                          )}
+                        </button>
+                      </div>
                     </div>
 
                   {isExpanded && (
                     <div
                       style={{ backgroundColor: palette.card, borderColor: palette.border }}
-                      className="rounded-[14px] border p-3.5 text-sm space-y-3"
+                      className="rounded-[14px] border p-3 text-sm space-y-2.5"
                     >
                       <div className="flex flex-wrap gap-1.5">
                         {["😍", "🔥", "😢", "😱", "❤️", "😂", "👏", "🤯"].map((em) => (
@@ -2014,55 +2125,30 @@ export function ChapterReaderClient({
                         ))}
                       </div>
 
-                      {pInline.length > 0 && (
-                        <div className="space-y-2 border-t pt-2" style={{ borderColor: palette.border }}>
-                          {pInline.map((ic) => (
-                            <div key={ic.id} className="flex items-start justify-between gap-2 text-xs">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-bold">{ic.userName}</span>
-                                <WriterSubscriberBadge targetUserId={ic.userId} size="xs" />
-                                <span style={{ color: palette.muted }}>{ic.text}</span>
-                              </div>
-                              {user && (ic.userId === user.uid || isOwnerOrStaff) && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteInlineComment(i, ic.id)}
-                                  className="hover:text-[var(--status-danger)] cursor-pointer shrink-0"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {user && (
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={inlineDraft}
-                            onChange={(e) => setInlineDraft(e.target.value)}
-                            placeholder={t("webInlineCommentPlaceholder", "Write an inline comment for this paragraph...")}
-                            style={{ backgroundColor: palette.bg, borderColor: palette.border }}
-                            className="h-9 flex-1 rounded-[10px] border px-3 text-xs"
-                          />
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t" style={{ borderColor: palette.border }}>
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => handleAddInlineComment(i)}
-                            className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
+                            onClick={() => {
+                              setActiveParaIdx(null);
+                              openCommentsDrawer({
+                                filterParagraphIndex: i,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--signal-coral)]/12 px-3 py-1 text-xs font-semibold text-[var(--signal-coral)] hover:bg-[var(--signal-coral)]/20 cursor-pointer"
                           >
-                            {t("add", "Add")}
+                            <MessageSquare className="h-3 w-3" />
+                            <span>
+                              {t("commentV2ActionQuoteComment", "Comment")}
+                              {pCommentCount > 0 ? ` (${pCommentCount})` : ""}
+                            </span>
                           </button>
+                          <QuoteShareAction
+                            quote={block.text}
+                            storyTitle={getStoryTitleDisplay(storyTitle, t)}
+                            authorName={authorName}
+                          />
                         </div>
-                      )}
-
-                      <div className="flex items-center justify-between pt-1 border-t" style={{ borderColor: palette.border }}>
-                        <QuoteShareAction
-                          quote={block.text}
-                          storyTitle={getStoryTitleDisplay(storyTitle, t)}
-                          authorName={authorName}
-                        />
                         <button
                           type="button"
                           onClick={() => speakParagraphFrom(i)}
@@ -2174,64 +2260,163 @@ export function ChapterReaderClient({
           </div>
         )}
 
-        {/* Interactive Story Branching Choices */}
+        {/* Interactive Story Branching Choices & Ending Celebration */}
         {!loadingPrivate &&
           hasReadAccess &&
           !(lockedNotice && blocks.length === 0) &&
-          (options.length > 0 || isEndNode) && (
+          (options.length > 0 || isEndNode || isInteractiveStory) && (
           <div
             style={{ backgroundColor: palette.card, borderColor: palette.border }}
-            className="rounded-[20px] border p-6 space-y-4 mt-8"
+            className="rounded-[22px] border p-6 space-y-5 mt-8 shadow-sm"
           >
-            <div className="flex items-center justify-between">
-              <span className="folio-badge folio-badge-coral">
-                {t("badgeInteractive", "INTERACTIVE")}
-              </span>
-              {options.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="folio-badge folio-badge-coral">
+                  {t("badgeInteractive", "INTERACTIVE")}
+                </span>
+                {totalEndingsCount > 0 && (
+                  <span className="folio-badge folio-badge-petrol !text-[11px]">
+                    🏆{" "}
+                    {t(
+                      "interactiveV2EndingsDiscovered",
+                      "{found}/{total} Endings Discovered",
+                      {
+                        found: discoveredEndingsCount,
+                        total: totalEndingsCount,
+                      }
+                    )}
+                  </span>
+                )}
+              </div>
+              {!isEndNode && options.length > 0 && (
                 <span className="folio-mono text-xs" style={{ color: palette.muted }}>
-                  {options.length} {t("options", "Options")}
+                  {t("kaderiniSec", "Choose Your Path")} · {options.length}
                 </span>
               )}
             </div>
 
-            {options.length > 0 ? (
+            {isEndNode ? (
+              (() => {
+                const em =
+                  endingType === "good"
+                    ? {
+                        emoji: "✨",
+                        label: t("interactiveV2EndingGood", "Good Ending"),
+                        cls: "border-emerald-500/45 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+                      }
+                    : endingType === "bad"
+                      ? {
+                          emoji: "💀",
+                          label: t("interactiveV2EndingBad", "Dark Ending"),
+                          cls: "border-red-500/45 bg-red-500/10 text-red-600 dark:text-red-400",
+                        }
+                      : endingType === "secret"
+                        ? {
+                            emoji: "🔮",
+                            label: t("interactiveV2EndingSecret", "Secret Ending"),
+                            cls: "border-amber-500/45 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                          }
+                        : {
+                            emoji: "🏁",
+                            label: t("interactiveV2EndingNeutral", "Classic Ending"),
+                            cls: "border-[var(--signal-coral)]/45 bg-[var(--signal-coral)]/10 text-coral",
+                          };
+                return (
+                  <div className={`rounded-[18px] border p-6 text-center space-y-3 ${em.cls}`}>
+                    <div className="text-3xl">{em.emoji}</div>
+                    <div className="folio-mono text-xs font-bold uppercase tracking-widest">
+                      {em.label}
+                    </div>
+                    <h3 className="folio-display text-xl font-bold text-ink-primary">
+                      {t("storyEnd", "The End")}
+                    </h3>
+                    <p className="text-sm text-ink-secondary">
+                      {t("storyEndChoices", "Your choices led you to this ending.")}
+                    </p>
+                    {rootChapterId && (
+                      <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                        <Link
+                          prefetch={false}
+                          href={`/read/${storyId}/${rootChapterId}`}
+                          className="folio-btn folio-btn-coral !text-xs"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>
+                            {t("playAgainDiff", "Play Again & Try Other Choices")}
+                          </span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
+            ) : options.length > 0 ? (
               <div className="grid grid-cols-1 gap-3">
-                {options.map((opt) =>
-                  opt.targetNodeId ? (
+                {options.map((opt, idx) => {
+                  const letter = ["A", "B", "C", "D"][idx] || String(idx + 1);
+                  return opt.targetNodeId ? (
                     <Link
+                      prefetch={false}
                       key={opt.id}
                       href={`/read/${storyId}/${opt.targetNodeId}`}
                       onClick={() => pushInteractivePath(opt.targetNodeId)}
-                      className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--signal-coral)]/35 bg-[var(--signal-coral)]/5 px-4 py-3.5 text-sm sm:text-base font-semibold hover:bg-[var(--signal-coral)] hover:text-white transition-colors group"
+                      className="flex items-center gap-3.5 rounded-[14px] border border-[var(--signal-coral)]/35 bg-[var(--signal-coral)]/5 px-4 py-3.5 text-sm sm:text-base font-semibold hover:bg-[var(--signal-coral)] hover:text-white transition-all group"
                     >
-                      <span>{opt.text}</span>
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--contrast-block)] text-[var(--contrast-ink)] group-hover:bg-white group-hover:text-[var(--signal-coral)] font-mono text-xs font-extrabold transition-colors">
+                        {letter}
+                      </span>
+                      <span className="flex-1">{opt.text}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                     </Link>
                   ) : (
                     <div
                       key={opt.id}
-                      className="rounded-[14px] border border-current/15 px-4 py-3 text-sm opacity-60"
+                      className="flex items-center gap-3 rounded-[14px] border border-current/15 px-4 py-3 text-sm opacity-60"
                     >
-                      {opt.text} ({t("unlinkedOptions", "Unlinked")})
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-current/10 font-mono text-xs font-bold">
+                        {letter}
+                      </span>
+                      <span>
+                        {opt.text} ({t("unlinkedOptions", "Unlinked")})
+                      </span>
                     </div>
-                  )
-                )}
+                  );
+                })}
               </div>
             ) : (
-              <p className="text-sm font-medium" style={{ color: palette.muted }}>
-                {t("storyEndChoices", "Your choices led you to this ending.")}
+              <p className="text-sm font-medium text-center py-2" style={{ color: palette.muted }}>
+                {t("yolunSonuBelirsiz", "No choices have been added to this scene yet.")}
               </p>
             )}
 
-            {prevChoiceId && (
-              <div className="pt-2 border-t" style={{ borderColor: palette.border }}>
-                <Link
-                  href={`/read/${storyId}/${prevChoiceId}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-coral hover:underline"
-                >
-                  <Undo2 className="h-3.5 w-3.5" />
-                  <span>{t("webGoBackChoice", "Go Back to Previous Choice")}</span>
-                </Link>
+            {(prevChoiceId || (isInteractiveStory && rootChapterId && rootChapterId !== chapterId)) && (
+              <div
+                className="pt-3 border-t flex flex-wrap items-center justify-between gap-3"
+                style={{ borderColor: palette.border }}
+              >
+                {prevChoiceId ? (
+                  <Link
+                    prefetch={false}
+                    href={`/read/${storyId}/${prevChoiceId}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-coral hover:underline"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{t("webGoBackChoice", "Go Back to Previous Choice")}</span>
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {isInteractiveStory && rootChapterId && rootChapterId !== chapterId && (
+                  <Link
+                    prefetch={false}
+                    href={`/read/${storyId}/${rootChapterId}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-coral"
+                    style={{ color: palette.muted }}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>{t("playAgainDiff", "Restart from Beginning")}</span>
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -2266,127 +2451,66 @@ export function ChapterReaderClient({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {prevChapter && (
-              <Link
-                href={`/read/${storyId}/${prevChapter.id}`}
-                className="folio-btn folio-btn-outline"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>{prevChapter.title}</span>
-              </Link>
-            )}
-            {nextChapter ? (
-              <Link
-                href={`/read/${storyId}/${nextChapter.id}`}
-                className="folio-btn folio-btn-coral"
-              >
-                <span>{nextChapter.title}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <Link href={`/story/${storyId}`} className="folio-btn folio-btn-contrast">
-                <span>{t("chapters", "Chapters")}</span>
-              </Link>
-            )}
-          </div>
+          {!isInteractiveStory && (
+            <div className="flex flex-wrap items-center gap-3">
+              {prevChapter && (
+                <Link
+                  prefetch={false}
+                  href={`/read/${storyId}/${prevChapter.id}`}
+                  className="folio-btn folio-btn-outline"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>{prevChapter.title}</span>
+                </Link>
+              )}
+              {nextChapter ? (
+                <Link
+                  prefetch={false}
+                  href={`/read/${storyId}/${nextChapter.id}`}
+                  className="folio-btn folio-btn-coral"
+                >
+                  <span>{nextChapter.title}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link prefetch={false} href={`/story/${storyId}`} className="folio-btn folio-btn-contrast">
+                  <span>{t("chapters", "Chapters")}</span>
+                </Link>
+              )}
+            </div>
+          )}
         </div>
 
         <AdSenseSlot variant="inline" className="mt-6" />
 
-        {/* Chapter Comments */}
+        {/* Refined Compact Unified Comments Trigger */}
         <section
           style={{ backgroundColor: palette.card, borderColor: palette.border }}
-          className="rounded-[22px] border p-6 space-y-5 mt-8"
+          className="rounded-[18px] border px-5 py-4 mt-8 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="flex items-center justify-between">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-[var(--signal-coral)]" />
-              <h2 className="folio-display text-lg font-bold">
-                {t("chapterComments", "Chapter Comments")} ({comments.length})
+              <h2 className="text-sm font-bold">
+                {t("commentV2Title", "Comments")}
+                {commentsTotalCount > 0 ? ` (${commentsTotalCount})` : ""}
               </h2>
             </div>
+            <p className="text-xs" style={{ color: palette.muted }}>
+              {t(
+                "commentV2SelectHint",
+                "Select text in the chapter to quote, or share a thought..."
+              )}
+            </p>
           </div>
-
-          {user ? (
-            <form onSubmit={handleSendComment} className="space-y-2.5">
-              <textarea
-                value={commentDraft}
-                onChange={(e) => setCommentDraft(e.target.value)}
-                rows={3}
-                placeholder={t("discussionPlaceholder", "Share your thoughts...")}
-                style={{
-                  backgroundColor: palette.bg,
-                  borderColor: palette.border,
-                  color: palette.text,
-                }}
-                className="w-full rounded-[14px] border p-3 text-sm focus:border-[var(--signal-coral)] focus:outline-none"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={!commentDraft.trim() || sendingComment}
-                  className="folio-btn folio-btn-coral disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" />
-                  <span>{t("send", "Send")}</span>
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-current/15 p-4">
-              <span className="text-sm" style={{ color: palette.muted }}>
-                {t("loginNeededSubtitle", "You need to log in to perform this action.")}
-              </span>
-              <Link
-                href={`/login?next=${encodeURIComponent(`/read/${storyId}/${chapterId}`)}`}
-                className="folio-btn folio-btn-coral !py-2 !px-4"
-              >
-                {t("login", "Login")}
-              </Link>
-            </div>
-          )}
-
-          <div className="divide-y" style={{ borderColor: palette.border }}>
-            {comments.map((c) => (
-              <div key={c.id} className="py-3 flex gap-3">
-                <div className="h-8 w-8 rounded-full border border-current/20 overflow-hidden shrink-0 flex items-center justify-center text-xs font-bold">
-                  <SafeImg
-                    src={c.userPic}
-                    alt={c.userName}
-                    className="h-full w-full object-cover"
-                    fallback={c.userName.slice(0, 1).toUpperCase()}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-                      <span>{c.userName}</span>
-                      <WriterSubscriberBadge targetUserId={c.userId} size="xs" />
-                    </span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="folio-mono text-[11px]" style={{ color: palette.muted }}>
-                        {formatRelativeTr(c.createdAt, t, locale)}
-                      </span>
-                      {user && (c.userId === user.uid || isOwnerOrStaff) && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteComment(c.id)}
-                          title={t("webDeleteComment", "Delete Comment")}
-                          className="hover:text-[var(--status-danger)] cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-sm mt-1 whitespace-pre-wrap" style={{ color: palette.muted }}>
-                    {c.text}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => openCommentsDrawer()}
+            className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs cursor-pointer shrink-0"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>{t("commentV2ActionQuoteComment", "Comment")}</span>
+          </button>
         </section>
 
         {/* Gift Chapter Modal */}
@@ -2502,6 +2626,78 @@ export function ChapterReaderClient({
           chapterIndex={chapterIndex}
           totalChapters={chaptersList.length}
           onClose={() => setRecapOpen(false)}
+        />
+
+        {/* Floating Text Selection Toolbar on Web */}
+        {selectionBar && (
+          <div
+            style={{
+              position: "fixed",
+              top: `${selectionBar.top}px`,
+              left: `${selectionBar.left}px`,
+              transform: "translateX(-50%)",
+            }}
+            className="z-40 flex items-center gap-1 rounded-full border border-white/15 bg-[#141722] px-1.5 py-1 text-[#FAF7F2] shadow-xl"
+          >
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const { text, paragraphIndex } = selectionBar;
+                window.getSelection()?.removeAllRanges();
+                openCommentsDrawer({
+                  quote: text,
+                  paragraphIndex,
+                });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--signal-coral)] px-3 py-1 text-xs font-bold text-white hover:opacity-95 cursor-pointer"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>{t("commentV2ActionQuoteComment", "Comment")}</span>
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                navigator.clipboard?.writeText(selectionBar.text).catch(() => {});
+                window.getSelection()?.removeAllRanges();
+                setSelectionBar(null);
+              }}
+              title={t("copy", "Copy")}
+              className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setSelectionBar(null)}
+              className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
+        <WebChapterCommentsDrawer
+          open={commentsDrawerOpen}
+          storyId={storyId}
+          chapterId={chapterId}
+          chapterTitle={getChapterTitleDisplay(chapterTitle, chapterIndex, t)}
+          authorId={authorId}
+          isOwnerOrStaff={isOwnerOrStaff}
+          initialComments={resolvedInitialComments}
+          initialQuote={drawerQuote}
+          initialParagraphIndex={drawerQuoteParaIdx}
+          filterParagraphIndex={drawerFilterParaIdx}
+          onClearInitialQuote={() => {
+            setDrawerQuote(null);
+            setDrawerQuoteParaIdx(null);
+          }}
+          onClearParagraphFilter={() => setDrawerFilterParaIdx(null)}
+          onClose={() => setCommentsDrawerOpen(false)}
+          onJumpToParagraph={handleJumpToParagraph}
+          onCountsChanged={handleDrawerCountsChanged}
         />
       </article>
     </div>

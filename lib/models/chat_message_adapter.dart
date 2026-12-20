@@ -11,6 +11,27 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
+
+    final legacyReactions = (fields[7] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const <String>[];
+
+    final parsedReactionsMap = <String, String>{};
+    if (fields[16] is Map) {
+      (fields[16] as Map).forEach((k, v) {
+        final key = k?.toString() ?? '';
+        final val = v?.toString() ?? '';
+        if (key.isNotEmpty && val.isNotEmpty) {
+          parsedReactionsMap[key] = val;
+        }
+      });
+    } else if (legacyReactions.isNotEmpty) {
+      for (final uid in legacyReactions) {
+        parsedReactionsMap[uid] = '❤️';
+      }
+    }
+
     return ChatMessage(
       id: fields[0]?.toString() ?? '',
       senderId: fields[1]?.toString() ?? '',
@@ -19,19 +40,30 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       timestamp: _parseTimestamp(fields[4]),
       type: fields[5]?.toString() ?? 'text',
       isRead: fields[6] == true,
-      reactions: (fields[7] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+      reactions: legacyReactions,
       replyTo: fields[8] is Map
           ? Map<String, dynamic>.from(fields[8] as Map)
           : null,
       isDeleted: fields[9] == true,
       isEdited: fields[10] == true,
-      // Keep backward compatibility when reading legacy 11-field entries.
+      // Backward compatible with 11-field and 16-field Hive caches.
       teaserId: fields[11]?.toString(),
       storyId: fields[12]?.toString(),
       storyTitle: fields[13]?.toString(),
       storyCover: fields[14]?.toString(),
       storyAuthor: fields[15]?.toString(),
+      reactionsMap: parsedReactionsMap,
+      caption: fields[17]?.toString(),
+      audioUrl: fields[18]?.toString(),
+      audioDurationMs: (fields[19] is num) ? (fields[19] as num).toInt() : null,
+      waveform: (fields[20] as List?)
+              ?.map((e) => (e is num) ? e.toDouble() : 0.3)
+              .toList() ??
+          const [],
+      deletedFor: (fields[21] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      editedAt: fields[22] != null ? _parseTimestamp(fields[22]) : null,
+      quoteText: fields[23]?.toString(),
     );
   }
 
@@ -49,7 +81,7 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
   @override
   void write(BinaryWriter writer, ChatMessage obj) {
     writer
-      ..writeByte(16)
+      ..writeByte(24)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -81,7 +113,23 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       ..writeByte(14)
       ..write(obj.storyCover)
       ..writeByte(15)
-      ..write(obj.storyAuthor);
+      ..write(obj.storyAuthor)
+      ..writeByte(16)
+      ..write(obj.effectiveReactions)
+      ..writeByte(17)
+      ..write(obj.caption)
+      ..writeByte(18)
+      ..write(obj.audioUrl)
+      ..writeByte(19)
+      ..write(obj.audioDurationMs)
+      ..writeByte(20)
+      ..write(obj.waveform)
+      ..writeByte(21)
+      ..write(obj.deletedFor)
+      ..writeByte(22)
+      ..write(obj.editedAt?.millisecondsSinceEpoch)
+      ..writeByte(23)
+      ..write(obj.quoteText);
   }
 
   @override

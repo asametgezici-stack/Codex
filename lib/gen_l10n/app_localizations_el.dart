@@ -2322,7 +2322,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Στην σελίδα λεπτομέρειων μιας ιστορίας';
 
   @override
-  String get birKanalSecin => 'Επιλέξτε ένα κανάλι';
+  String get birKanalSecin => 'Επιλέξτε μια λέσχη βιβλίου';
 
   @override
   String get birKullanici => 'Ένας χρήστης';
@@ -3037,47 +3037,47 @@ class AppLocalizationsEl extends AppLocalizations {
   String get changeProfilePhoto => 'Αλλάξτε φωτογραφία προφίλ';
 
   @override
-  String get channelCreated => 'Το κανάλι δημιουργήθηκε με επιτυχία';
+  String get channelCreated => 'Η λέσχη βιβλίου δημιουργήθηκε με επιτυχία';
 
   @override
-  String get channelDeleted => 'Το κανάλι διαγράφηκε';
+  String get channelDeleted => 'Η λέσχη βιβλίου διαγράφηκε';
 
   @override
   String get channelDesc => 'Περιγραφή';
 
   @override
-  String get channelDescription => 'Περιγραφή του καναλιού';
+  String get channelDescription => 'Περιγραφή λέσχης';
 
   @override
-  String get channelId => 'Το Channel ID';
+  String get channelId => 'Αναγνωριστικό λέσχης βιβλίου';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Το ID του Channel αντιγράφεται στο clipboard';
+      'Το αναγνωριστικό λέσχης βιβλίου αντιγράφηκε στο πρόχειρο';
 
   @override
   String get channelMembers => 'Τα μέλη';
 
   @override
-  String get channelName => 'όνομα του κανάλι';
+  String get channelName => 'Όνομα λέσχης';
 
   @override
   String get channelNameHint => 'Πρώην: σύλλογος βιβλίων';
 
   @override
-  String get channelNameOnProfile => 'όνομα στο προφίλ Το κανάλι';
+  String get channelNameOnProfile => 'Όνομα λέσχης βιβλίου στο προφίλ';
 
   @override
-  String get channelOwner => 'Ο ιδιοκτήτης του κανάλι';
+  String get channelOwner => 'ΙΔΡΥΤΗΣ ΛΕΣΧΗΣ';
 
   @override
-  String get channelTitle => 'Το κανάλι Channel';
+  String get channelTitle => 'Λέσχη Βιβλίου';
 
   @override
-  String get channelType => 'Τύπος κανάλι';
+  String get channelType => 'Τύπος λέσχης βιβλίου';
 
   @override
-  String get channels => 'Τα κανάλια';
+  String get channels => 'Λέσχες Βιβλίου';
 
   @override
   String get chapter => 'Κεφάλαιο';
@@ -3580,7 +3580,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nΑνακαλύψαμε αυτό το μεγάλο Cody στην εφαρμογή Codex! ✨\nΚατεβάστε τώρα: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nΑνακαλύψαμε αυτό το μεγάλο Cody στην εφαρμογή Codex! ✨\nΚατεβάστε τώρα: https://codexstories.com';
   }
 
   @override
@@ -4098,10 +4098,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get createButton => 'Δημιουργήστε και Δημιουργήστε';
 
   @override
-  String get createChannel => 'Δημιουργήστε κανάλι';
+  String get createChannel => 'Δημιουργία λέσχης βιβλίου';
 
   @override
-  String get createChannelTitle => 'Δημιουργήστε κανάλι';
+  String get createChannelTitle => 'Δημιουργία λέσχης βιβλίου';
 
   @override
   String get createCody => 'Δημιουργήστε το cody';
@@ -4141,7 +4141,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get createTestData => 'Δημιουργήστε δεδομένα δοκιμής (50 χρήστες)';
 
   @override
-  String get createTextChannel => 'Δημιουργήστε ένα κανάλι κειμένου';
+  String get createTextChannel => 'Δημιουργία δωματίου κειμένου';
 
   @override
   String get createdBoards => 'Δημιουργήθηκαν πλαίσια';
@@ -4351,14 +4351,14 @@ class AppLocalizationsEl extends AppLocalizations {
   String get deleteAllWarning => 'Όλες οι ειδοποιήσεις θα διαγραφούν.';
 
   @override
-  String get deleteChannel => 'Διαγράψτε το κανάλι';
+  String get deleteChannel => 'Διαγραφή λέσχης βιβλίου';
 
   @override
-  String get deleteChannel1 => 'Να διαγράψεις το κανάλι;';
+  String get deleteChannel1 => 'Διαγραφή λέσχης βιβλίου;';
 
   @override
   String get deleteChannelConfirm =>
-      'Είσαι σίγουρος ότι θέλεις να διαγράψεις αυτό το κανάλι; Δεν μπορεί να ακυρωθεί.';
+      'Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτήν τη λέσχη βιβλίου; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.';
 
   @override
   String get deleteChapter => 'Διαγράψτε το κεφάλαιο';
@@ -4881,10 +4881,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get editAudioChapter => 'Εξετάστε κεφάλαιο';
 
   @override
-  String get editChannel => 'Τροποποιήστε το κανάλι';
+  String get editChannel => 'Επεξεργασία λέσχης βιβλίου';
 
   @override
-  String get editChannel1 => 'Τροποποιήστε το κανάλι';
+  String get editChannel1 => 'Επεξεργασία λέσχης βιβλίου';
 
   @override
   String get editChapter => 'Εξετάστε κεφάλαιο';
@@ -6609,7 +6609,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Μπορείτε να έχετε αλληλεπιδράσεις με άλλους χρήστες χρησιμοποιώντας τη δυνατότητα ενδοεφαρμοστικών μηνυμάτων.Επιπλέον, μπορείτε να συμμετάσχετε σε κοινοτικά κανάλια για ομαδικές συνομιλίες που οργανώνονται γύρω από συγκεκριμένα θέματα.';
+      'Μπορείτε να συνομιλείτε κατ\' ιδίαν με άλλους χρήστες μέσω των μηνυμάτων εντός εφαρμογής. Μπορείτε επίσης να γίνετε μέλος σε Λέσχες Βιβλίου για ομαδικές συζητήσεις γύρω από συγκεκριμένες ιστορίες και θέματα.';
 
   @override
   String get helpFaq21Q => 'Πώς λειτουργεί η συνομιλία/επικοινωνία;';
@@ -7440,7 +7440,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get join => 'Join';
 
   @override
-  String get joinChannel => 'Συμπληρώστε το κανάλι';
+  String get joinChannel => 'Εγγραφή στη λέσχη';
 
   @override
   String get joinRoom => 'Το δωμάτιο συμμετοχής';
@@ -7491,17 +7491,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get kalpCarpintisi => 'Τα καρδιακά παλπάσματα';
 
   @override
-  String get kanalBulunamadi => 'Το κανάλι δεν βρέθηκε.';
+  String get kanalBulunamadi => 'Η λέσχη βιβλίου δεν βρέθηκε.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Δεν έχουν αποσταλεί ακόμα μηνύματα στο κανάλι.';
+      'Δεν έχουν σταλεί ακόμη μηνύματα σε αυτήν τη λέσχη βιβλίου.';
 
   @override
-  String get kanallar => 'Κανάλια';
+  String get kanallar => 'Λέσχες Βιβλίου';
 
   @override
-  String get kanallardaAra => 'Αναζήτηση σε κανάλια...';
+  String get kanallardaAra => 'Αναζήτηση σε λέσχες βιβλίου...';
 
   @override
   String get kapagiDegistir => 'Αντικαταστήστε το κάλυμμα';
@@ -7607,7 +7607,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get kategoriZorunlu => '*Κατηγορία *';
 
   @override
-  String get kategorilerVeKanallar => 'Κατηγορίες και κανάλια';
+  String get kategorilerVeKanallar => 'Κατηγορίες και δωμάτια';
 
   @override
   String get kategorisiz => 'Χωρίς κατηγορία';
@@ -7925,14 +7925,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Κορυφαίοι συγγραφείς, μοντέρνα έργα και πιο ενεργοί αναγνώστες στο Codex';
 
   @override
-  String get leaveChannel => 'Το Leave channel';
+  String get leaveChannel => 'Αποχώρηση από τη λέσχη βιβλίου';
 
   @override
-  String get leaveChannel1 => 'Το κανάλι Leave;';
+  String get leaveChannel1 => 'Αποχώρηση από τη λέσχη βιβλίου;';
 
   @override
   String get leaveChannelConfirm =>
-      'Είσαι σίγουρος ότι θέλεις να φύγεις από αυτό το κανάλι;';
+      'Είστε βέβαιοι ότι θέλετε να αποχωρήσετε από αυτήν τη λέσχη βιβλίου;';
 
   @override
   String get legalAndDisclaimer => 'Νομική και αποκλειστική ευθύνη';
@@ -8206,7 +8206,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get locked => 'Κλειδωμένο';
 
   @override
-  String get lockedChannel => 'Κλειδωμένο κανάλι (κρυπτογραφημένο)';
+  String get lockedChannel => 'Κλειδωμένο δωμάτιο (Με κωδικό πρόσβασης)';
 
   @override
   String get lockedChapter => 'Κλειδωμένο κεφάλαιο';
@@ -9024,7 +9024,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noBookmarks => 'Δεν υπάρχουν σημεία εγγραφής ακόμα.';
 
   @override
-  String get noChannels => 'Δεν υπάρχουν κανάλια ακόμα.';
+  String get noChannels => 'Δεν υπάρχουν ακόμη λέσχες βιβλίου.';
 
   @override
   String get noChapters => 'Δεν υπάρχουν ακόμη κεφάλαια.';
@@ -9574,7 +9574,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onlyAdminsCanPost =>
-      'Μόνο οι διαχειριστές μπορούν να δημοσιεύσουν.';
+      'Μόνο οι διαχειριστές της λέσχης μπορούν να δημοσιεύουν σε αυτό το δωμάτιο.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -10000,7 +10000,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pleaseRecordAudio => 'Παρακαλούμε να καταγράψετε ήχο';
 
   @override
-  String get pleaseSelectAChannel => 'Παρακαλούμε επιλέξτε μια εικόνα κανάλου';
+  String get pleaseSelectAChannel => 'Επιλέξτε μια εικόνα για τη λέσχη βιβλίου';
 
   @override
   String get podcastAudioStudioHeader => 'Το στούντιο ήχου // rec';
@@ -10410,7 +10410,7 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Το όνομα του κανάλι στο προφίλ';
+  String get profildekiKanalAdi => 'Όνομα λέσχης βιβλίου στο προφίλ';
 
   @override
   String get profile => 'Προφίλ';
@@ -11434,7 +11434,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get searchByUsername => 'Αναζήτηση με όνομα χρήστη...';
 
   @override
-  String get searchChannels => 'Τα κανάλια αναζήτησης';
+  String get searchChannels => 'Αναζήτηση λεσχών βιβλίου...';
 
   @override
   String get searchChapterHint => 'Ψάξτε για όνομα ή αριθμό κεφαλαίου...';
@@ -11824,7 +11824,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get shareAtTime => 'Μοιραστείτε ανάλογα με το χρόνο';
 
   @override
-  String get shareChannel => 'Μοιραστείτε το κανάλι';
+  String get shareChannel => 'Κοινοποίηση λέσχης βιβλίου';
 
   @override
   String get shareImage => 'Μοιραστείτε εικόνα';
@@ -11875,7 +11875,7 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Μοιραστείτε στο κανάλι';
+  String get shareToChannel => 'Κοινοποίηση σε λέσχη βιβλίου';
 
   @override
   String get shareVideo => 'Μοιραστείτε το βίντεο';
@@ -13112,10 +13112,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get termsOfUseTitle => 'Όροι χρήσης';
 
   @override
-  String get textChannel => 'Το μήνυμα κανάλι';
+  String get textChannel => 'Δωμάτιο κειμένου';
 
   @override
-  String get textChannels => 'Τα κειμενικά κανάλια';
+  String get textChannels => 'ΔΩΜΑΤΙΑ ΚΕΙΜΕΝΟΥ';
 
   @override
   String get theme => 'Θέμα';
@@ -14053,7 +14053,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Μπορείτε να συνομιλείτε με άλλους χρήστες μέσω των μηνυμάτων εντός της εφαρμογής. Μπορείτε επίσης να συμμετάσχετε σε ομαδικές συνομιλίες συμμετέχοντας σε κοινοτικούς καναλιούς.';
+      'Μπορείτε να συνομιλείτε κατ\' ιδίαν με άλλους χρήστες μέσω μηνυμάτων εντός εφαρμογής. Μπορείτε επίσης να συμμετέχετε σε ομαδικές συνομιλίες μπαίνοντας σε Λέσχες Βιβλίου οργανωμένες γύρω από ιστορίες και θέματα.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14319,7 +14319,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Συνεχίστε να αλληλεπιδράτε μέσω των βιβλιοπωλείων, των καλωδίων συζήτησης, των καναλιών μηνυμάτων και των εβδομαδιαίων ταμείων.';
+      'Μείνετε σε επαφή μέσα από λέσχες βιβλίου, νήματα συζητήσεων, μηνύματα και εβδομαδιαίους πίνακες κατάταξης.';
 
   @override
   String get webAboutCard4Title => 'Το live community';
@@ -15067,10 +15067,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ενημερώστε με ασφάλεια το κωδικό πρόσβασης του λογαριασμού σας';
 
   @override
-  String get webChannelDefault => 'Το κανάλι Channel';
+  String get webChannelDefault => 'Λέσχη Βιβλίου';
 
   @override
-  String get webChannelImageSelected => 'Εικόνα επιλεγμένη στο κανάλι';
+  String get webChannelImageSelected => 'Επιλέχθηκε εικόνα λέσχης βιβλίου';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15232,7 +15232,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get webCommentsUpper => 'ΣΗΜΕΡΙΑ';
 
   @override
-  String get webCommunityChannelsFeature => 'Τα κοινοτικά κανάλια';
+  String get webCommunityChannelsFeature => 'Λέσχες Βιβλίου';
 
   @override
   String get webCommunityUpper => 'ΚΟΙΝΟΤΗΤΑ';
@@ -16070,7 +16070,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Συμπληρώστε για να συνομιλείτε με αναγνώστες και συγγραφείς και να ενταχθείτε στα κανάλια.';
+      'Συνδεθείτε για να συνομιλήσετε με αναγνώστες και συγγραφείς και να συμμετάσχετε σε λέσχες βιβλίου.';
 
   @override
   String get webMicPermissionDenied => 'Αρνηθεί η άδεια για το μικρόφωνο.';
@@ -16603,7 +16603,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Η ομιλία μίσους, η παρενόχληση, οι απειλές και η μη εξουσιοδοτημένη ανταλλαγή προσωπικών πληροφοριών απαγορεύονται αυστηρά στις συζητήσεις, τα σχόλια και τα κανάλια μηνυμάτων.';
+      'Η ρητορική μίσους, η παρενόχληση, οι απειλές και η μη εξουσιοδοτημένη κοινοποίηση προσωπικών δεδομένων απαγορεύονται αυστηρά σε συζητήσεις, σχόλια και λέσχες βιβλίου.';
 
   @override
   String get webRule1Title => '1. σεβαστή επικοινωνία & ασφάλεια';
@@ -16671,7 +16671,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Επιλέξτε μια συνομιλία ή κανάλι από την αριστερή λίστα.';
+      'Επιλέξτε μια συνομιλία ή λέσχη βιβλίου από τη λίστα.';
 
   @override
   String get webSelectCover => 'Επιλέξτε το εξώφυλλο';
@@ -17202,7 +17202,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get webUploadAudioBtn => 'Ανάβασε ήχο';
 
   @override
-  String get webUploadChannelImage => 'Ανεβάστε την εικόνα του καναλιού';
+  String get webUploadChannelImage => 'Μεταφόρτωση εικόνας λέσχης βιβλίου';
 
   @override
   String get webUploadCoverImage => 'Εφορτώστε την εικόνα κάλυψης';
@@ -17566,10 +17566,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Το Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Γράφοντας ημερολόγιο';
+  String get webWritingCalendar => 'Ημερολόγιο συγγραφής';
 
   @override
-  String get webWritingStreak => 'Η γραπτή σειρά';
+  String get webWritingStreak => 'Σερί συγγραφής';
 
   @override
   String get webWritingStyleFieldLabel => 'Στυλ γραφής';
@@ -17800,7 +17800,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wrappedWriterSoul => 'Η ψυχή του συγγραφέα';
 
   @override
-  String get wrappedWriterSoulDesc => 'γραπτά λόγια';
+  String get wrappedWriterSoulDesc => 'λέξεις γραμμένες';
 
   @override
   String wrappedYourYear(int year) {
@@ -18342,7 +18342,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Έχεις ήδη ένα κανάλι, μπορείς να δημιουργήσεις μόνο ένα κανάλι.';
+      'Έχετε ήδη μια λέσχη βιβλίου. Μπορείτε να δημιουργήσετε μόνο μία δωρεάν λέσχη.';
 
   @override
   String get zirveOdakClimax => 'Το κορυφαίο επίκεντρο (κλιμάκιο)';
@@ -18597,7 +18597,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get webManageInApp => 'Διαχειρίστε το σχέδιο';
 
   @override
-  String get webMessages => 'Τα μηνύματα και τα κανάλια';
+  String get webMessages => 'Μηνύματα & Λέσχες Βιβλίου';
 
   @override
   String get webMoodLabel => 'Διαβάζοντας διάθεση';
@@ -19960,7 +19960,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noDescriptionProvided => 'Δεν δόθηκε περιγραφή.';
 
   @override
-  String get unnamedChannel => 'Ανώνυμο κανάλι';
+  String get unnamedChannel => 'Λέσχη βιβλίου χωρίς όνομα';
 
   @override
   String get noDescriptionShort => 'Χωρίς περιγραφή';
@@ -20423,4 +20423,2490 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Προαιρετικό';
+
+  @override
+  String get ageDeclarationTitle => 'Επιβεβαίωσε την ηλικία σου';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Επίλεξε μόνο μία δήλωση που ισχύει για εσένα. Πρέπει να επιλέξεις μία για να συνεχίσεις.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Δηλώνω ότι είμαι 13 ετών ή μεγαλύτερος/η.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Μπορείς να χρησιμοποιείς την εφαρμογή, αλλά οι ιστορίες με σήμανση 18+ θα παραμείνουν κλειδωμένες.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Δηλώνω ότι είμαι 18 ετών ή μεγαλύτερος/η.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Έτσι ξεκλειδώνουν οι ιστορίες με σήμανση 18+. Επίλεξέ το μόνο αν ισχύει για εσένα.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Αυτή η ιστορία μπορεί να περιέχει γλώσσα για ενήλικες και να χρειάζεται σήμανση 18+. Σημειώστε την ως 18+ ή επεξεργαστείτε το κείμενο πριν από τη δημοσίευση.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Να αποκρυφτεί αυτό το αναφερόμενο περιεχόμενο από τους αναγνώστες; Μια αναφορά κεφαλαίου αποκρύπτει ολόκληρη την ιστορία. Μπορείτε να την επαναφέρετε αργότερα.';
+
+  @override
+  String get adminModerationRestore => 'Επαναφορά περιεχομένου';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Ακολουθήστε το List Protected';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Για την ασφάλεια των χρηστών ηλικίας 13-17 ετών, οι λίστες ακολούθων και ακόλουθων είναι ιδιωτικές και ορατές μόνο στον κάτοχο του λογαριασμού.';
+
+  @override
+  String get updatesAndNews => 'Ενημερώσεις & Νέα';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Καταγραφή αλλαγών πλατφόρμας, κυκλοφορίες και επίσημες ανακοινώσεις';
+
+  @override
+  String get updatesFilterAll => 'Όλα';
+
+  @override
+  String get updatesCategoryUpdate => 'Ενημέρωση';
+
+  @override
+  String get updatesCategoryFeature => 'Νέο χαρακτηριστικό';
+
+  @override
+  String get updatesCategoryNews => 'Νέα';
+
+  @override
+  String get updatesCategoryMaintenance => 'Σημείωση';
+
+  @override
+  String get updatesEmptyTitle => 'Είστε όλοι πιασμένοι';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Νέες ενημερώσεις πλατφόρμας, δυνατότητες και επίσημες ανακοινώσεις θα εμφανίζονται εδώ.';
+
+  @override
+  String get updatesNewBadge => 'ΝΕΟ';
+
+  @override
+  String get updatesPinnedBadge => 'ΚΑΦΑΡΤΙΣΜΕΝΟ';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Αυτόματη μετάφραση για τη γλώσσα σας';
+
+  @override
+  String get updatesMarkAllRead => 'Σημειώστε όλα αναγνωσμένα';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Στείλτε ειδοποίηση push σε όλους τους χρήστες';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Παρέχει μια τοπική ειδοποίηση push και στις 60 γλώσσες';
+
+  @override
+  String get updatesPublishButton => 'Δημοσίευση και μετάφραση (60 γλώσσες)';
+
+  @override
+  String get updatesTranslatingProgress => 'Μετάφραση σε 60 γλώσσες...';
+
+  @override
+  String get updatesAdminTabFeed => 'Νέα & Ενημερώσεις';
+
+  @override
+  String get updatesAdminTabPopups => 'Αναδυόμενα πανό';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Ετικέτα έκδοσης (προαιρετικό, π.χ. έκδοση 3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Καρφιτσώστε στην κορυφή';
+
+  @override
+  String get updatesPushSentLabel => 'Η ώθηση εστάλη';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Η αποστολή άμεσων μηνυμάτων περιορίζεται από κανόνες ασφάλειας παιδιών ή ρυθμίσεις απορρήτου χρήστη.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Απόρρητο & Ασφάλεια';
+
+  @override
+  String get dmPolicyTitle => 'Ποιος μπορεί να σας στείλει άμεσα μηνύματα;';
+
+  @override
+  String get dmPolicyEveryone => 'Όλοι';
+
+  @override
+  String get dmPolicyFollowing => 'Άνθρωποι που ακολουθώ';
+
+  @override
+  String get dmPolicyNone => 'Κανείς';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Απόκρυψη των ακολούθων μου και των λιστών που ακολουθούν';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Μόνο εσείς μπορείτε να δείτε τις λίστες ακολουθιών σας (πάντα ενεργοποιημένη για ηλικίες 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Ετικέτες σίγασης';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Απόκρυψη ιστοριών που περιέχουν αυτές τις ετικέτες από τις ροές ανακάλυψης.';
+
+  @override
+  String get mutedTagsInputHint => 'Προσθήκη ετικέτας (π.χ. τρόμου, σπόιλερ)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Αρχείο Συντονισμού';
+
+  @override
+  String get adminAutoQuarantineBadge => 'ΑΥΤΟΜΑΤΗ ΚΑΡΑΝΤΙΝΗ';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Απόκρυψη και αρχειοθέτηση';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Επαναφορά από την καραντίνα';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Το περιεχόμενο είναι κρυφό και αρχειοθετημένο.';
+
+  @override
+  String get adminContentRestored =>
+      'Το περιεχόμενο αποκαταστάθηκε από την καραντίνα.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Ανανεώστε τους πίνακες κατάταξης';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Οι βαθμολογικοί πίνακες ανανεώθηκαν καθαρά.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Άμεση ειδοποίηση χρήστη και επισκευή προφίλ';
+
+  @override
+  String get adminRepairProfilesBtn => 'Επιδιόρθωση προφίλ που λείπουν';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Καθαρίστε τα μη έγκυρα επιλεγμένα αναγνωριστικά';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Η επιλεγμένη εκκαθάριση ολοκληρώθηκε';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Εμφάνιση της ενότητας Επιλογές εκδότη στην Αρχική σελίδα';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Εισαγωγή από λίστες ανάγνωσης χρηστών';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Έκδοση εφαρμογής, Σύνδεσμοι καταστήματος και επωνυμία';
+
+  @override
+  String get adminEconomySettingsTitle => 'Ρυθμίσεις οικονομίας';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Ρύθμιση προεπιλεγμένων πακέτων';
+
+  @override
+  String get adminMigratePaidChaptersBtn =>
+      'Μετανάστευση επί πληρωμή κεφαλαίων';
+
+  @override
+  String get accountSuspendedTitle => 'Λογαριασμός σε αναστολή';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Ο λογαριασμός σας έχει τεθεί σε αναστολή λόγω παραβίασης των οδηγιών της κοινότητας του Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Κέντρο εντολών';
+
+  @override
+  String get adminCmdStories => 'Ιστορίες';
+
+  @override
+  String get adminCmdCommunity => 'Κοινότητα';
+
+  @override
+  String get adminCmdRegistries => 'Ονόματα χρήστη και ετικέτες';
+
+  @override
+  String get adminCmdLedger => 'Καθολικό νομισμάτων';
+
+  @override
+  String get adminCmdAuditLogs => 'Αρχεία καταγραφής ελέγχου';
+
+  @override
+  String get adminUserGovernanceTitle => 'Κυρώσεις χρήστη και ασφάλεια ηλικίας';
+
+  @override
+  String get adminDeletedUsersTab => 'Διαγραμμένοι Χρήστες';
+
+  @override
+  String get adminManageUserBtn => 'Διαχείριση';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Ο λογαριασμός τέθηκε σε αναστολή και η εξουσιοδότηση ανακλήθηκε.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Η αναστολή άρθηκε & αποκαταστάθηκε το Auth.';
+
+  @override
+  String get storePackDesc50 =>
+      'Ξεκλειδώστε τα πρώτα σας πληρωμένα κεφάλαια και υποστηρίξτε αγαπημένους συγγραφείς.';
+
+  @override
+  String get storePackDesc100 =>
+      'Διαβάστε ομαλά τις συνεχιζόμενες σειρές με εξοικονόμηση 5% ανά κέρμα.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ιδανικό για πλήρη μυθιστορήματα και συνδρομές συγγραφέων με 10% εξοικονόμηση.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Συλλεκτικό πακέτο καλύτερης αξίας για μανιώδεις αναγνώστες με εξοικονόμηση 15%.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Ανάγνωση χωρίς διαφημίσεις, +45 μηνιαία νομίσματα μπόνους και αποκλειστικά προνόμια PRO.';
+
+  @override
+  String get storePerMonth => '/ μήνα';
+
+  @override
+  String get chatV2PrimaryTab => 'Κύρια';
+
+  @override
+  String get chatV2RequestsTab => 'Αιτήματα';
+
+  @override
+  String get chatV2UnreadFilter => 'Μη αναγνωσμένα';
+
+  @override
+  String get chatV2ArchivedFilter => 'Αρχειοθετημένα';
+
+  @override
+  String get chatV2SearchChatsHint => 'Αναζήτηση συνομιλιών ή ατόμων...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Αναζήτηση στη συνομιλία...';
+
+  @override
+  String get chatV2Online => 'Ενεργός τώρα';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Τελευταία εμφάνιση $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Καρφίτσωμα συνομιλίας';
+
+  @override
+  String get chatV2UnpinChat => 'Ξεκαρφίτσωμα συνομιλίας';
+
+  @override
+  String get chatV2MuteChat => 'Σίγαση';
+
+  @override
+  String get chatV2UnmuteChat => 'Κατάργηση σίγασης';
+
+  @override
+  String get chatV2ArchiveChat => 'Αρχειοθέτηση';
+
+  @override
+  String get chatV2UnarchiveChat => 'Αναίρεση αρχειοθέτησης';
+
+  @override
+  String get chatV2MarkRead => 'Επισήμανση ως αναγνωσμένο';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Αίτημα μηνύματος';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Αποδεχτείτε για να μετακινήσετε αυτήν τη συνομιλία στα Κύρια και να κοινοποιήσετε αποδεικτικά ανάγνωσης.';
+
+  @override
+  String get chatV2AcceptRequest => 'Αποδοχή';
+
+  @override
+  String get chatV2DeclineRequest => 'Απόρριψη';
+
+  @override
+  String get chatV2DeleteForMe => 'Διαγραφή για εμένα';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Διαγραφή για όλους';
+
+  @override
+  String get chatV2ShareStory => 'Κοινοποίηση ιστορίας';
+
+  @override
+  String get chatV2ShareQuote => 'Κοινοποίηση αποσπάσματος';
+
+  @override
+  String get chatV2PickStoryTitle => 'Επιλέξτε μια ιστορία για κοινοποίηση';
+
+  @override
+  String get chatV2QuoteHint => 'Γράψτε έναν αγαπημένο στίχο ή παράθεμα...';
+
+  @override
+  String get chatV2CaptionHint => 'Προσθέστε μια λεζάντα...';
+
+  @override
+  String get chatV2RecordingVoice => 'Εγγραφή...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Απαιτείται άδεια μικροφώνου για τα φωνητικά μηνύματα.';
+
+  @override
+  String get chatV2ChatInfo => 'Πληροφορίες συνομιλίας';
+
+  @override
+  String get chatV2SharedMedia => 'Κοινόχρηστα πολυμέσα και ιστορίες';
+
+  @override
+  String get chatV2NoSharedMedia => 'Δεν υπάρχουν ακόμη κοινόχρηστα πολυμέσα.';
+
+  @override
+  String get chatV2Copied => 'Αντιγράφηκε στο πρόχειρο';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count νέα';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Τα άμεσα μηνύματα δεν είναι διαθέσιμα λόγω ρυθμίσεων ασφάλειας ή απορρήτου λογαριασμού.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Για την ασφάλειά σας, δεν επιτρέπεται η κοινοποίηση αριθμών τηλεφώνου ή εξωτερικών συνδέσμων συνομιλίας.';
+
+  @override
+  String get chatV2LoadOlder => 'Φόρτωση παλαιότερων μηνυμάτων';
+
+  @override
+  String get audioV2StudioTitle => 'Στούντιο ήχου';
+
+  @override
+  String get audioV2StepRecord => 'Εγγραφή';
+
+  @override
+  String get audioV2StepMaster => 'Μίξη στούντιο';
+
+  @override
+  String get audioV2StepPublish => 'Δημοσίευση';
+
+  @override
+  String get audioV2ImportAudio => 'Εισαγωγή ήχου';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — επεξεργασία & mastering πριν τη δημοσίευση';
+
+  @override
+  String get audioV2PresetsTitle => 'Προεπιλογές στούντιο με ένα πάτημα';
+
+  @override
+  String get audioV2PresetOriginal => 'Αρχικό';
+
+  @override
+  String get audioV2PresetBroadcast => 'Εκπομπή Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Ζεστό ηχητικό βιβλίο';
+
+  @override
+  String get audioV2PresetDeepClean => 'Βαθύς καθαρισμός';
+
+  @override
+  String get audioV2PresetCinematic => 'Κινηματογραφικό';
+
+  @override
+  String get audioV2CompareOriginal => 'Αρχικό';
+
+  @override
+  String get audioV2CompareMastered => 'Με mastering';
+
+  @override
+  String get audioV2NoiseLevel => 'Καθαρισμός θορύβου φόντου';
+
+  @override
+  String get audioV2NoiseOff => 'Ανενεργό';
+
+  @override
+  String get audioV2NoiseLight => 'Ελαφρύ';
+
+  @override
+  String get audioV2NoiseStudio => 'Στούντιο';
+
+  @override
+  String get audioV2NoiseMax => 'Μέγιστο';
+
+  @override
+  String get audioV2LoudnessNorm => 'Αυτόματη ένταση (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Εξισορρόπηση έντασης εκπομπής & περιοριστής παραμόρφωσης';
+
+  @override
+  String get audioV2TrimSection => 'Περικοπή αρχής & τέλους';
+
+  @override
+  String get audioV2TrimStart => 'Αρχή';
+
+  @override
+  String get audioV2TrimEnd => 'Τέλος';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Επίπεδο εισόδου';
+
+  @override
+  String get audioV2SelectMic => 'Μικρόφωνο';
+
+  @override
+  String get audioV2MasteringApplied => 'Εφαρμόστηκε mastering στούντιο';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Η επεξεργασία ήχου απέτυχε: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Ήχος';
+
+  @override
+  String get audioV2ReadAlongMode => 'Ανάγνωση με ήχο';
+
+  @override
+  String get audioV2SleepTimer => 'Χρονοδιακόπτης ύπνου';
+
+  @override
+  String get audioV2NarratorSelect => 'Αφηγητής';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Στούντιο ήχου';
+
+  @override
+  String get audioV2ResetEffects => 'Επαναφορά';
+
+  @override
+  String get audioV2RenderPreview => 'Επεξεργασία & προεπισκόπηση';
+
+  @override
+  String get commentV2Title => 'Σχόλια';
+
+  @override
+  String get commentV2FilterAll => 'Όλα';
+
+  @override
+  String get commentV2FilterQuoted => 'Με παράθεση';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Παράγραφος $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Επιλέξτε κείμενο στο κεφάλαιο για παράθεση ή μοιραστείτε μια σκέψη...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Γράψτε ένα σχόλιο...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Απάντηση στον/στην $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Απάντηση στον/στην $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Επιλεγμένο απόσπασμα';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Σχόλιο';
+
+  @override
+  String get commentV2ActionLike => 'Μου αρέσει';
+
+  @override
+  String get commentV2ActionReply => 'Απάντηση';
+
+  @override
+  String get commentV2ActionReport => 'Αναφορά';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Προβολή απαντήσεων ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Απόκρυψη απαντήσεων';
+
+  @override
+  String get commentV2LoadMore => 'Φόρτωση παλαιότερων σχολίων';
+
+  @override
+  String get commentV2AuthorBadge => 'Συγγραφέας';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Παρακαλούμε περιμένετε λίγο πριν δημοσιεύσετε ξανά.';
+
+  @override
+  String get commentV2ReportTitle => 'Αναφορά σχολίου';
+
+  @override
+  String get commentV2ReportReasonSpam =>
+      'Ανεπιθύμητο περιεχόμενο (spam) ή διαφήμιση';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Παρενόχληση ή ρητορική μίσους';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Μη επισημασμένο spoiler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Ακατάλληλο περιεχόμενο';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Ευχαριστούμε. Το σχόλιο αναφέρθηκε για έλεγχο.';
+
+  @override
+  String get clubV2TabTitle => 'Λέσχη Βιβλίου';
+
+  @override
+  String get clubV2MyClubs => 'Εγγεγραμμένες';
+
+  @override
+  String get clubV2Discover => 'Ανακάλυψη';
+
+  @override
+  String get clubV2CatAll => 'Όλα';
+
+  @override
+  String get clubV2CatGeneral => 'Γενικά';
+
+  @override
+  String get clubV2CatFantasy => 'Φαντασία';
+
+  @override
+  String get clubV2CatRomance => 'Ρομαντικό';
+
+  @override
+  String get clubV2CatSciFi => 'Επιστημονική φαντασία';
+
+  @override
+  String get clubV2CatMystery => 'Μυστήριο';
+
+  @override
+  String get clubV2CatWriters => 'Συγγραφείς';
+
+  @override
+  String get clubV2CategoryLabel => 'Κατηγορία λέσχης';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Δεν βρέθηκαν λέσχες βιβλίου για «$query».';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Μέλος';
+
+  @override
+  String get clubV2LoadMore => 'Φόρτωση περισσότερων λεσχών';
+
+  @override
+  String get clubV2CurrentBook => 'Διαβάζεται τώρα';
+
+  @override
+  String get clubV2SetBook => 'Καρφίτσωμα βιβλίου λέσχης';
+
+  @override
+  String get clubV2ClearBook => 'Αφαίρεση βιβλίου';
+
+  @override
+  String get clubV2BookPlaceholder => 'Αναζήτηση τίτλου ιστορίας...';
+
+  @override
+  String get clubV2RoomsTitle => 'Δωμάτια';
+
+  @override
+  String get clubV2CreateRoom => 'Νέο δωμάτιο';
+
+  @override
+  String get clubV2RoomGeneral => 'γενικά';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Παρακαλούμε περιμένετε 2 δευτερόλεπτα μεταξύ των μηνυμάτων.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Για την ασφάλειά σας, οι εξωτερικοί σύνδεσμοι και οι αριθμοί τηλεφώνου αποκλείονται στη συνομιλία της λέσχης.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Φόρτωση παλαιότερων μηνυμάτων';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Δεν καταγράφηκε ήχος από το μικρόφωνο (σιωπηλή εγγραφή). Ελέγξτε το μικρόφωνο του συστήματός σας ή επιλέξτε άλλο μικρόφωνο στο Στούντιο ήχου.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Δεν ανιχνεύθηκε ήχος από αυτό το μικρόφωνο. Δοκιμάστε να επιλέξετε άλλο μικρόφωνο παραπάνω ή ελέγξτε τις ρυθμίσεις μικροφώνου του συστήματος.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Σκηνές';
+
+  @override
+  String get interactiveV2MapTab => 'Χάρτης ροής';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Δοκιμαστικό παιχνίδι';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Δημιουργήστε τη διαδραστική ιστορία σας';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Γράψτε σκηνές, προσθέστε έως 4 επιλογές αναγνώστη και συνδέστε κάθε επιλογή με την επόμενη σκηνή ή ένα τέλος.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Γρήγορη εκκίνηση 3 σκηνών';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Δημιουργεί μια έτοιμη αρχική σκηνή με 2 επιλογές και 2 τέλη που μπορείτε να επεξεργαστείτε αμέσως.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Γράψτε την πρώτη σκηνή';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Νέα σκηνή';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Έτοιμο για δημοσίευση';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count μη συνδεδεμένη(-ες) επιλογή(-ές)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Προσθέστε τουλάχιστον 1 τελική σκηνή';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Ρόλος σκηνής';
+
+  @override
+  String get interactiveV2RoleStart => 'Αρχή';
+
+  @override
+  String get interactiveV2RoleScene => 'Σκηνή';
+
+  @override
+  String get interactiveV2RoleEnding => 'Τέλος';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Τύπος τέλους';
+
+  @override
+  String get interactiveV2EndingGood => 'Καλό τέλος';
+
+  @override
+  String get interactiveV2EndingBad => 'Σκοτεινό τέλος';
+
+  @override
+  String get interactiveV2EndingSecret => 'Μυστικό τέλος';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Κλασικό τέλος';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Δημιουργία & συγγραφή επόμενης σκηνής';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Σύνδεση υπάρχουσας';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Άνοιγμα σκηνής';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return 'Ανακαλύφθηκαν $found/$total τέλη';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Βήμα $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Μη συνδεδεμένες σκηνές';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Έως 4 επιλογές ανά σκηνή';
+
+  @override
+  String get settingsV2SearchHint => 'Αναζήτηση ρυθμίσεων...';
+
+  @override
+  String get settingsV2SectionAccount => 'Λογαριασμός & Προφίλ';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Γλώσσα & Περιεχόμενο';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Εμφάνιση & Ανάγνωση';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Απόρρητο, Ασφάλεια & Ειδοποιήσεις';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Αποθηκευτικός χώρος, Βοήθεια & Νομικά';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Γλώσσα εφαρμογής';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Γλώσσα συσκευής (Αυτόματα)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Γλώσσα περιεχομένου ιστοριών';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Όλες οι γλώσσες';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Προστασία για ηλικίες 13–17. Το περιεχόμενο για ενήλικες (+18) είναι μόνιμα κρυφό.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Προτιμήσεις ειδοποιήσεων';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Επιλέξτε ποιες ειδοποιήσεις θέλετε να λαμβάνετε';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Νέα κεφάλαια & ενημερώσεις';
+
+  @override
+  String get settingsV2NotifComments => 'Σχόλια & απαντήσεις';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Άμεσα μηνύματα';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Λέσχες ανάγνωσης';
+
+  @override
+  String get settingsV2NotifFollowers =>
+      'Νέοι ακόλουθοι & επισημάνσεις «Μου αρέσει»';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Νέα & ενημερώσεις πλατφόρμας';
+
+  @override
+  String get settingsV2NotifStreak => 'Υπενθυμίσεις ανάγνωσης & γραφής';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Προεπιλεγμένο μέγεθος γραμματοσειράς ανάγνωσης';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Κάθε ιστορία ανοίγει ένα νέο σύμπαν.';
+
+  @override
+  String get settingsV2CacheTitle => 'Αποθηκευτικός χώρος & Προσωρινή μνήμη';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Εκκαθάριση αποθηκευμένων εικόνων και προσωρινών αρχείων';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Εκκαθάριση προσωρινής μνήμης';
+
+  @override
+  String get settingsV2CacheClearedMsg =>
+      'Η προσωρινή μνήμη εκκαθαρίστηκε με επιτυχία.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Λήψη των δεδομένων μου (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Εξαγωγή του προφίλ και των προτιμήσεών σας σε JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Η εξαγωγή των δεδομένων του λογαριασμού σας είναι έτοιμη.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Αποστολή αιτήματος υποστήριξης ή αναφοράς σφάλματος';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Θέμα (π.χ. Αναπαραγωγή ήχου, Λογαριασμός)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Περιγράψτε αναλυτικά το πρόβλημα ή την πρότασή σας...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Το αίτημα υποστήριξής σας εστάλη. Θα απαντήσουμε σύντομα!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Αναζήτηση σε 30 συχνές ερωτήσεις...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Αντιγραφή email';
+
+  @override
+  String get settingsV2PasswordUpdated =>
+      'Ο κωδικός πρόσβασής σας ενημερώθηκε.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'ΓΡΑΦΕΙΟ ΑΝΑΓΝΩΣΤΗ';
+
+  @override
+  String get libraryV2ResumeReading => 'Συνέχεια ανάγνωσης';
+
+  @override
+  String get libraryV2ResumeAudio => 'Συνέχεια ήχου';
+
+  @override
+  String get libraryV2StatSaved => 'Αποθηκευμένα';
+
+  @override
+  String get libraryV2StatInProgress => 'Σε εξέλιξη';
+
+  @override
+  String get libraryV2StatCompleted => 'Ολοκληρωμένα';
+
+  @override
+  String get libraryV2TabSaved => 'Αποθηκευμένα';
+
+  @override
+  String get libraryV2TabHistory => 'Ιστορικό';
+
+  @override
+  String get libraryV2TabLists => 'Λίστες';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Εκτός σύνδεσης';
+
+  @override
+  String get libraryV2FilterAll => 'Όλα';
+
+  @override
+  String get libraryV2FilterAudio => 'Ήχος';
+
+  @override
+  String get libraryV2FilterInteractive => 'Διαδραστικά';
+
+  @override
+  String get libraryV2SortRecent => 'Πρόσφατη ανάγνωση';
+
+  @override
+  String get libraryV2SortAdded => 'Πρόσφατη προσθήκη';
+
+  @override
+  String get libraryV2SortTitle => 'Τίτλος A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'ΣΗΜΕΡΑ';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ΑΥΤΗ ΤΗΝ ΕΒΔΟΜΑΔΑ';
+
+  @override
+  String get libraryV2GroupEarlier => 'ΠΑΛΑΙΟΤΕΡΑ';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Αφαίρεση από το ιστορικό';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Εκκαθάριση ιστορικού ανάγνωσης';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Αυτή η ενέργεια εκκαθαρίζει το ιστορικό ανάγνωσης, διατηρώντας τα αποθηκευμένα βιβλία στη βιβλιοθήκη σας.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Δεν βρέθηκαν αντίστοιχες ιστορίες στη βιβλιοθήκη σας.';
+
+  @override
+  String get libraryV2ResetFilters => 'Επαναφορά φίλτρων';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Ληφθέντα κεφάλαια';
+
+  @override
+  String get helpV2Badge => 'ΚΕΝΤΡΟ ΒΟΗΘΕΙΑΣ';
+
+  @override
+  String get helpV2Headline => 'Πώς μπορούμε να σας βοηθήσουμε σήμερα;';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Αναζήτηση οδηγών, λειτουργιών ή ερωτήσεων...';
+
+  @override
+  String get helpV2CatAll => 'Όλα τα θέματα';
+
+  @override
+  String get helpV2CatReading => 'Ανάγνωση & Βιβλιοθήκη';
+
+  @override
+  String get helpV2CatWriting => 'Συγγραφή & Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Ήχος & Διαδραστικά';
+
+  @override
+  String get helpV2CatMonetization => 'Νομίσματα & Πληρωμές';
+
+  @override
+  String get helpV2CatAccountSafety => 'Λογαριασμός & Ασφάλεια 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Λέσχες & Κοινότητα';
+
+  @override
+  String get helpV2CatTechnical => 'Τεχνικά & Εποπτεία';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Πώς λειτουργούν οι διαδραστικές ιστορίες διακλάδωσης;';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Στο Studio, επιλέξτε τη μορφή Διαδραστικό για να δημιουργήσετε σκηνές διακλάδωσης με επιλογές, ζωντανό χάρτη ροής, προεπισκόπηση Playtest και πολλαπλά τέλη (Καλό, Σκοτεινό, Μυστικό ή Κλασικό).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Τι είναι οι Λέσχες Βιβλίου και πώς συμμετέχω;';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Οι Λέσχες Βιβλίου επιτρέπουν στους αναγνώστες να ψηφίζουν το Βιβλίο της Εβδομάδας, να συζητούν κεφάλαια μαζί και να παρακολουθούν ανακοινώσεις από το μενού Λέσχες Βιβλίου.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Πώς προστατεύει το Codex τους χρήστες ηλικίας 13–17 ετών;';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Για ηλικίες 13–17 ετών, το περιεχόμενο για ενήλικες (+18) είναι μόνιμα κλειδωμένο, οι λίστες ακολούθων και ακολουθούμενων είναι αυστηρά ιδιωτικές και τα άμεσα μηνύματα με λογαριασμούς 18+ είναι αποκλεισμένα.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Πώς λειτουργούν οι συνδρομές συγγραφέα και η προσαρμοσμένη τιμολόγηση κεφαλαίων;';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Οι επιλέξιμοι συγγραφείς μπορούν να ενεργοποιήσουν επί πληρωμή κεφάλαια με εκπτώσεις μαζικού ξεκλειδώματος στις Ρυθμίσεις ιστορίας και να αιτηθούν μηνιαίες συνδρομές συγγραφέα με προσαρμοσμένες τιμές νομισμάτων και πρόωρη πρόσβαση.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Πώς ηχογραφώ ή ανεβάζω ηχητικές αφηγήσεις;';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Ανοίξτε το Audio Studio μέσα στον επεξεργαστή κεφαλαίου για να ηχογραφήσετε με αποθορυβοποίηση στούντιο και ζωντανή κυματομορφή, ή ανεβάστε το δικό σας αρχείο MP3/WAV/M4A.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Μπορούν πολλοί συγγραφείς να συν-γράψουν μια ιστορία;';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ναι! Προσκαλέστε συν-συγγραφείς από την καρτέλα Συν-συγγραφείς στο Studio, ώστε να βοηθούν στη συγγραφή κεφαλαίων ενώ εσείς διατηρείτε την κυριότητα και τον έλεγχο ιστορικού εκδόσεων.';
+
+  @override
+  String get liveSupportTitle => 'Ζωντανή υποστήριξη';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Συνδεθείτε απευθείας με την κατάλληλη ομάδα ειδικών';
+
+  @override
+  String get liveSupportStartBtn => 'Έναρξη ζωντανής υποστήριξης';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Έχετε μια ενεργή συνομιλία ζωντανής υποστήριξης';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Άνοιγμα ζωντανής συνομιλίας';
+
+  @override
+  String get liveSupportSelectCategory => 'Επιλογή κατηγορίας υποστήριξης';
+
+  @override
+  String get liveSupportCatAccount => 'Λογαριασμός, σύνδεση & ασφάλεια';
+
+  @override
+  String get liveSupportCatBilling => 'Νομίσματα, συνδρομές & πληρωμές';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Αναφορές, πνευματικά δικαιώματα (DMCA) & ενστάσεις';
+
+  @override
+  String get liveSupportCatTechnical => 'Τεχνικό σφάλμα & Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Λέσχες Βιβλίου, συζητήσεις & εμβλήματα';
+
+  @override
+  String get liveSupportCatGeneral => 'Γενική ερώτηση & πρόταση';
+
+  @override
+  String get liveSupportStatusWaiting => 'Αναμονή για ειδικό';
+
+  @override
+  String get liveSupportStatusInProgress => 'Εκπρόσωπος συνδεδεμένος';
+
+  @override
+  String get liveSupportStatusWaitingUser =>
+      'Απαντήθηκε — αναμονή δικής σας απάντησης';
+
+  @override
+  String get liveSupportStatusClosed => 'Κλειστό';
+
+  @override
+  String get liveSupportStatusResolved => 'Επιλύθηκε';
+
+  @override
+  String get liveSupportMessageHint =>
+      'Γράψτε το μήνυμά σας στην υποστήριξη...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Τερματισμός συνομιλίας';
+
+  @override
+  String get liveSupportRatePrompt =>
+      'Πώς ήταν η εμπειρία σας με την υποστήριξη;';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Τα αιτήματά μου';
+
+  @override
+  String get liveSupportFaqTab => 'Βάση γνώσεων';
+
+  @override
+  String get liveSupportEmptyTickets => 'Δεν έχετε ακόμη αιτήματα υποστήριξης.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Επισκόπηση & Υγεία';
+
+  @override
+  String get adminV2ModLiveSupport => 'Γραφείο ζωντανής υποστήριξης';
+
+  @override
+  String get adminV2ModModeration => 'Εμπιστοσύνη & Εποπτεία';
+
+  @override
+  String get adminV2ModFinance => 'Οικονομικά & Κατάστημα';
+
+  @override
+  String get adminV2ModEditorial => 'Σύνταξη & Εγκρίσεις';
+
+  @override
+  String get adminV2ModCommunity => 'Κοινότητα & Λέσχες';
+
+  @override
+  String get adminV2ModUsers => 'Χρήστες & Αναλυτικά';
+
+  @override
+  String get adminV2ModSystemRbac => 'Σύστημα, Ρόλοι & Έλεγχος';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Υπερδιαχειριστής';
+
+  @override
+  String get adminV2RoleSupport => 'Ειδικός υποστήριξης';
+
+  @override
+  String get adminV2RoleModeration => 'Διαχειριστής εποπτείας';
+
+  @override
+  String get adminV2RoleFinance => 'Διαχειριστής οικονομικών & πληρωμών';
+
+  @override
+  String get adminV2RoleEditorial => 'Διαχειριστής σύνταξης';
+
+  @override
+  String get adminV2RoleCommunity => 'Διαχειριστής κοινότητας';
+
+  @override
+  String get adminV2ClaimTicket => 'Ανάληψη αιτήματος';
+
+  @override
+  String get adminV2TransferTicket => 'Μεταφορά κατηγορίας';
+
+  @override
+  String get adminV2ResolveTicket => 'Σήμανση ως επιλυμένο';
+
+  @override
+  String get adminV2InspectRequester => 'Διαγνωστικά αιτούντος';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Περιορισμένη πρόσβαση: ορατό μόνο όσο χειρίζεστε αυτό το ενεργό αίτημα. Κάθε προβολή καταγράφεται.';
+
+  @override
+  String get adminV2WaitingQueue => 'Ουρά αναμονής';
+
+  @override
+  String get adminV2MyActiveTickets => 'Τα ενεργά μου';
+
+  @override
+  String get adminV2ClosedTickets => 'Επιλυμένα / Κλειστά';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Ρόλοι προσωπικού & κατηγορίες υποστήριξης';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Αναθέστε ρόλους ελάχιστων προνομίων ώστε κάθε διαχειριστής να βλέπει μόνο τον εξουσιοδοτημένο χώρο του.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Αποθήκευση ρόλων';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Οι ρόλοι προσωπικού ενημερώθηκαν και τα διακριτικά ασφαλείας συγχρονίστηκαν.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Δεν έχετε άδεια πρόσβασης σε αυτήν την ενότητα.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Ανανέωση συγκεντρωτικών στατιστικών';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Εξαγωγή CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Μηνιαίο';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Ετήσιο';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Αρχέτυπο αναγνώστη';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Νυχτερινός αναγνώστης';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Μαραθωνοδρόμος κεφαλαίων';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Αρχιτέκτονας κόσμων';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Φύλακας της φλόγας';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Γνώστης των ειδών';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Εξερευνητής ιστοριών';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Ισοδυναμεί με $count ολόκληρα μυθιστορήματα';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Δημιουργοί που στήριξες';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Στήριξες $authors δημιουργούς με $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn =>
+      'Κοινοποίησε & πάρε +5 μπόνους νομίσματα';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Το μπόνους κοινοποίησης Wrapped διεκδικήθηκε';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Αγαπημένος συγγραφέας';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA ιστοριών';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'λεπ';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'ώ';
+
+  @override
+  String get ecoV2LbWeekly => 'Αυτή την εβδομάδα';
+
+  @override
+  String get ecoV2LbMonthly => 'Αυτόν τον μήνα';
+
+  @override
+  String get ecoV2LbAllTime => 'Όλων των εποχών';
+
+  @override
+  String get ecoV2LbTabXp => 'XP & Επίπεδο';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Κορυφαία σερί';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Κορυφαίοι υποστηρικτές';
+
+  @override
+  String get ecoV2LbYourRank => 'Η κατάταξή σου';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Οι Top 10 της εβδομάδας κερδίζουν μπόνους νομίσματα & δάφνινο πλαίσιο 7 ημερών κάθε Κυριακή';
+
+  @override
+  String get ecoV2LbNewBadge => 'ΝΕΟ';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Ανάπτυξη & κίνητρο';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Ημερήσιες αποστολές';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Άνοιξε το ημερήσιο σεντούκι (+2 μπόνους νομίσματα)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Διάβασε για 10 λεπτά σήμερα';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Ολοκλήρωσε 1 κεφάλαιο σήμερα';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Γράψε 150 λέξεις ή κάνε 1 σχόλιο';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Σερί ανάγνωσης';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Σερί γραφής';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Χρήση δωρεάν παγώματος σερί ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => 'Ενίσχυση 2x XP για 48ώ (15 νομίσματα)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Ημερήσιος στόχος';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Δημιουργία μαραθωνίου';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Ζωντανό σπριντ ανάγνωσης';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Έναρξη σπριντ';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Δήλωση παρουσίας (+1 μπόνους νόμισμα)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Ψηφοφορίες λέσχης';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Δημιουργία ψηφοφορίας';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Ψηφοφορία βιβλίου του μήνα';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Πάτησε για εμφάνιση spoiler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Εισήγαγε τον κωδικό δωματίου για ξεκλείδωμα';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Λάθος κωδικός δωματίου';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Ενίσχυσε τον προτεινόμενο συγγραφέα';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Δημοσίευση στο Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Αποθήκευση στις Φωτογραφίες';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Φόντο εξωφύλλου βιβλίου';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Story';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Ροή';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Τετράγωνο';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Προώθηση Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'ΠΡΟΤΕΙΝΟΜΕΝΟ';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Αναφορά Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Ενίσχυση συγγραφέα';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Ακολουθείς';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Για σένα';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Ήχος & φωνητικές σημειώσεις';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Αναδιάταξη κεφαλαίων';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Προγραμματισμός δημοσίευσης';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Ποσοστό εσόδων συν-συγγραφέα (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Μπόνους Lore (PRO / Πάσο)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Ξεκλείδωμα στο κεφάλαιο #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Δίκτυο σχέσεων';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Αφαίρεση χάρτη';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ΠΡΑΓΜΑΤΙΚΑ ΣΤΑΤΙΣΤΙΚΑ ΑΠΟ 1 ΑΝΑΓΝΩΣΗ';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Συγχρονισμός ιστορικών δεδομένων';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Ποσοστό ολοκλήρωσης';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Μέσος χρόνος ανάγνωσης';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Καθαρά έσοδα νομισμάτων';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Διατήρηση κεφαλαίων & χοάνη paywall';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Αγορασμένα νομίσματα (70%) έναντι μπόνους (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Πλατφόρμες & λειτουργίες ανάγνωσης';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Ώρες αιχμής ανάγνωσης (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Άνοιγμα πορτοφολιού';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Αίτημα ζωντανής υποστήριξης σε αναμονή!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Εκπρόσωπος ζωντανής υποστήριξης συνδέθηκε';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return 'Ο/Η $agentName σας εξυπηρετεί τώρα στο αίτημά σας.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Απάντηση ζωντανής υποστήριξης';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Μήνυμα ζωντανής υποστήριξης';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Μεταφερθέν αίτημα ζωντανής υποστήριξης';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Το σήμα επαληθευμένου συγγραφέα εγκρίθηκε!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Οι συνδρομές συγγραφέα ενεργοποιήθηκαν!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Συγχαρητήρια! Η αίτησή σας εγκρίθηκε και ενεργοποιήθηκε.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Ενημέρωση αίτησης';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Η αίτησή σας δεν μπόρεσε να εγκριθεί αυτή τη στιγμή.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Εβδομαδιαία κατάταξη #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Συγχαρητήρια! Κερδίσατε +$coins μπόνους νομίσματα και ένα δάφνινο πλαίσιο 7 ημερών.';
+  }
+
+  @override
+  String get active => 'Ενεργό';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Εξετάζουμε τα στοιχεία του λογαριασμού σας αυτή τη στιγμή.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Θα μπορούσατε να μοιραστείτε ένα στιγμιότυπο οθόνης ή τα ακριβή βήματα αναπαραγωγής;';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Αυτό διορθώθηκε από την πλευρά μας — ανανεώστε τη σελίδα και επιβεβαιώστε.';
+
+  @override
+  String get adminV2KpiCommunity => 'ΛΕΣΧΕΣ ΒΙΒΛΙΟΥ & ΣΥΖΗΤΗΣΕΙΣ';
+
+  @override
+  String get adminV2KpiPendingReports => 'ΕΚΚΡΕΜΕΙΣ ΑΝΑΦΟΡΕΣ';
+
+  @override
+  String get adminV2KpiTotalUsers => 'ΣΥΝΟΛΟ ΧΡΗΣΤΩΝ';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ΖΩΝΤΑΝΗ ΥΠΟΣΤΗΡΙΞΗ ΣΕ ΑΝΑΜΟΝΗ';
+
+  @override
+  String get adultContentLabel => 'Πλήρης πρόσβαση';
+
+  @override
+  String get audioEqMid => 'Μεσαίες';
+
+  @override
+  String get audioV2CountdownToggle => 'Αντίστροφη μέτρηση 3-2-1';
+
+  @override
+  String get audioV2DefaultMic => 'Προεπιλεγμένο μικρόφωνο';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Μικρόφωνο $n';
+  }
+
+  @override
+  String get audioVolume => 'Ένταση ήχου';
+
+  @override
+  String get block => 'Αποκλεισμός';
+
+  @override
+  String get codexWrappedTitle => 'Η λογοτεχνική σας χρονιά σε ανασκόπηση';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Φόρτωση περισσότερων απαντήσεων';
+
+  @override
+  String get contents => 'Περιεχόμενα';
+
+  @override
+  String get currentBalance => 'Τρέχον υπόλοιπο';
+
+  @override
+  String get deletedAccount => 'Διαγραμμένος λογαριασμός';
+
+  @override
+  String get dismissed => 'Η αναφορά απορρίφθηκε και καταγράφηκε.';
+
+  @override
+  String get followersRequirement => 'Ακόλουθοι';
+
+  @override
+  String get free => 'Δωρεάν';
+
+  @override
+  String get girisYap => 'Σύνδεση';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Συνδεθείτε απευθείας με εξειδικευμένους εκπροσώπους υποστήριξης ανά κατηγορία και παρακολουθήστε τα αιτήματά σας σε πραγματικό χρόνο.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Κέντρο Βοήθειας & Ζωντανής Υποστήριξης Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'ΖΩΝΤΑΝΗ ΥΠΟΣΤΗΡΙΞΗ';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Έναρξη ζωντανής υποστήριξης';
+
+  @override
+  String get hidePassword => 'Απόκρυψη κωδικού';
+
+  @override
+  String get leaderboardKeepReading => 'Συνεχίστε για να φτάσετε στο Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Αποθηκευμένα';
+
+  @override
+  String get liveSupport => 'Κέντρο ζωντανής υποστήριξης';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Ασφαλής λειτουργία';
+
+  @override
+  String get myFeedback => 'Τα πρόσφατα μηνύματά σας';
+
+  @override
+  String get noReadingHistory => 'Δεν υπάρχει ακόμη ιστορικό ανάγνωσης';
+
+  @override
+  String get optional => 'Προαιρετικό';
+
+  @override
+  String get paid => 'Επί πληρωμή';
+
+  @override
+  String get pending => 'Σε εκκρεμότητα';
+
+  @override
+  String get profileUnavailable => 'Το προφίλ δεν είναι διαθέσιμο';
+
+  @override
+  String get refresh => 'Ανανέωση';
+
+  @override
+  String get resolved => 'Η αναφορά επιλύθηκε και καταγράφηκε.';
+
+  @override
+  String get retry => 'Δοκιμή ξανά';
+
+  @override
+  String get showPassword => 'Εμφάνιση κωδικού';
+
+  @override
+  String get storyRequirement => 'Δημοσιευμένες ιστορίες';
+
+  @override
+  String get topUp => 'Ανανέωση υπολοίπου';
+
+  @override
+  String get updatesSubtitle =>
+      'Επίσημες ενημερώσεις πλατφόρμας Codex, νέες λειτουργίες, σημειώσεις έκδοσης και ανακοινώσεις κοινότητας σε 60 γλώσσες.';
+
+  @override
+  String get updatesTitle => 'Ενημερώσεις & Νέα';
+
+  @override
+  String get viewsRequirement => 'Σύνολο προβολών';
+
+  @override
+  String get webAddedLabel => 'Προστέθηκε';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Η ιστορία βρίσκεται ήδη στις Επιλογές Συντάκτη για αυτήν τη γλώσσα.';
+
+  @override
+  String get webAdminAppVersionTab => 'Έκδοση εφαρμογής & Λειτουργίες';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Η αίτηση εγκρίθηκε, ο χρήστης ενημερώθηκε και καταγράφηκε στον έλεγχο.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Η αίτηση απορρίφθηκε, ο χρήστης ενημερώθηκε και καταγράφηκε στον έλεγχο.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Αυτή η παλιά καταχώριση αρχείου δεν έχει συνδεδεμένο reportId για επαναφορά από τον διακομιστή.';
+
+  @override
+  String get webAdminBanAppealTag => 'Ένσταση αποκλεισμού';
+
+  @override
+  String get webAdminBanUserBtn => 'Αποκλεισμός χρήστη';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Αποκλεισμός / Αναστολή αναφερθέντος χρήστη';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Εκτέλεση του migrateBookClubsToChannels στον διακομιστή; Οι υπάρχουσες λέσχες με το ίδιο αναγνωριστικό θα παραλειφθούν με ασφάλεια.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Λέσχες βιβλίου που μεταφέρθηκαν: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Μεταφορά παλαιών λεσχών βιβλίου';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Αποκλείστηκε: Δεν μπορείτε να διαγράψετε τον δικό σας λογαριασμό ή οποιονδήποτε λογαριασμό προσωπικού/διαχειριστή.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Μεταβολή νομισμάτων (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Διαγραφή αυτής της εγγραφής αρχείου εποπτείας;';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Οριστική διαγραφή αυτής της αναφοράς (με καταγραφή ελέγχου στον διακομιστή);';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Δημιουργία εκδήλωσης μαραθωνίου συγγραφής';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Είστε βέβαιοι ότι θέλετε να αφαιρέσετε οριστικά αυτό το πακέτο καταστήματος;';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Διαγραφή στοιχείου ουράς επανάληψης';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Η ιστορία προστέθηκε στις Επιλογές Συντάκτη.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Η ιστορία αφαιρέθηκε από τις Επιλογές Συντάκτη.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Η σειρά των Επιλογών Συντάκτη αποθηκεύτηκε.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Επιλογές Συντάκτη ανά γλώσσα';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Υποχρεωτική ενημέρωση (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Έλεγχος ουράς';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Δημιουργία μαραθωνίου';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Φόρτωση λιστών ανάγνωσης';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Η εκδήλωση μαραθωνίου συγγραφής δημιουργήθηκε ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Μαραθώνιοι';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Μεταφορά λεσχών βιβλίου';
+
+  @override
+  String get webAdminModerationNote => 'Σημείωση';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Προαιρετική σημείωση εποπτείας / λόγος προειδοποίησης...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Δεν έχουν ρυθμιστεί ακόμη αναγνωριστικά ιστοριών Επιλογών Συντάκτη για αυτήν τη γλώσσα.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Δεν βρέθηκε UID χρήστη-στόχου σε αυτήν την αναφορά.';
+
+  @override
+  String get webAdminPackageUpdated => 'Το πακέτο νομισμάτων ενημερώθηκε.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Επικολλήστε το αναγνωριστικό ιστορίας για προσθήκη...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Εκτέλεση της συνάρτησης διακομιστή migratePrivateProfileData;';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Η μεταφορά ιδιωτικών δεδομένων PII ολοκληρώθηκε στον διακομιστή.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Μεταφορά ιδιωτικών PII προφίλ';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Ουρά επανάληψης ειδοποιήσεων push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Εγκρίνετε πληρωμές, ελέγξτε τις πωλήσεις καταστήματος και την οικονομία';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Αναλάβετε και επιλύστε εισερχόμενα αιτήματα υποστήριξης αναγνωστών και συγγραφέων';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Ακαθάριστα καταγεγραμμένα έσοδα (πωλήσεις καταστήματος + αγορές) μείον εξοφλημένες και εκκρεμείς πληρωμές:';
+
+  @override
+  String get webAdminReconciliationTab => 'Οικονομική συμφωνία';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Λόγος απόρριψης (προαιρετικό)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Έκδοση εφαρμογής & διακόπτης υποχρεωτικής ενημέρωσης';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Η άμεση διαγραφή στο notification_retry_queue είναι κλειδωμένη από τους κανόνες Firestore (ουρά διαχειριζόμενη από τον διακομιστή).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Η άμεση εγγραφή στην ουρά είναι κλειδωμένη από τον διακομιστή· στάλθηκε νέα ειδοποίηση push στον χρήστη.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Η ουρά επανάληψης διαχειρίζεται από τον διακομιστή (επεξεργάζεται αυτόματα κάθε 30 λεπτά).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Ουρά επανάληψης push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Το στοιχείο της ουράς προγραμματίστηκε για νέα προσπάθεια.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Εκτέλεση μεταφοράς';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Αναζήτηση ιστοριών στον διακομιστή με τίτλο ή ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Δεν μπορείτε να αποκλείσετε τον δικό σας λογαριασμό.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Συναρτήσεις μεταφοράς διακομιστή (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Διάρκεια αναστολής';
+
+  @override
+  String get webAdminSystemLogsTab => 'Αρχεία καταγραφής συστήματος (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Αριθμός αναφοράς μεταφοράς / απόδειξης (προαιρετικό)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Ο χρήστης αποκλείστηκε οριστικά και η αναφορά επιλύθηκε.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Η προειδοποίηση στάλθηκε στον χρήστη και καταγράφηκε.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Η ρύθμιση έκδοσης εφαρμογής και mustUpdate αποθηκεύτηκε.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Προειδοποίηση χρήστη';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Δεν μπορείτε να προβάλετε αυτό το προφίλ αυτή τη στιγμή.';
+
+  @override
+  String get webCoinStoreTab => 'Κατάστημα νομισμάτων';
+
+  @override
+  String get webDailyViewsTitle => 'Τάση απόδοσης 30 ημερών';
+
+  @override
+  String get webDeletedAccountDesc =>
+      'Αυτός ο λογαριασμός Codex δεν είναι πλέον ενεργός.';
+
+  @override
+  String get webExploreStoriesCta => 'Εξερεύνηση ιστοριών';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Συνδεθείτε για να συγχρονίσετε τις αποθηκευμένες ιστορίες, τις λίστες ανάγνωσης και την πρόοδό σας σε όλες τις συσκευές.';
+
+  @override
+  String get webLoadError =>
+      'Δεν ήταν δυνατή η φόρτωση της βιβλιοθήκης σας. Δοκιμάστε ξανά.';
+
+  @override
+  String get webLockedRoomBadge => 'ΚΛΕΙΔΩΜΕΝΟ ΔΩΜΑΤΙΟ';
+
+  @override
+  String get webNoChaptersYet => 'Δεν υπάρχουν ακόμη στατιστικά κεφαλαίων.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Αυτή η λίστα ανάγνωσης είναι ιδιωτική ή δεν είναι πλέον διαθέσιμη. Συνδεθείτε ως κάτοχος για να δείτε ιδιωτικές λίστες.';
+
+  @override
+  String get webResetSearchBtn => 'Επαναφορά αναζήτησης';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Η πρόσβαση απορρίφθηκε ή έχετε αποκλειστεί από αυτήν τη λέσχη.';
+
+  @override
+  String get webRoomNotFound => 'Αυτό το δωμάτιο δεν βρέθηκε.';
+
+  @override
+  String get webRoomUnlocked => 'Το δωμάτιο ξεκλειδώθηκε!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Δεν ήταν δυνατή η επαλήθευση του κωδικού πρόσβασης. Δοκιμάστε ξανά.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Αποκλειστικό σήμα υποστηρικτή συνδρομητή σε σχόλια και λέσχες.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Άμεση πρόσβαση σε κεφάλαια μόνο για συνδρομητές και πρόωρης πρόσβασης.';
+
+  @override
+  String get webSubBenefitSupport => 'Υποστηρίξτε απευθείας τον συγγραφέα';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Διαβάστε μια ιστορία για να ξεκλειδώσετε το Codex Wrapped σας!';
+
+  @override
+  String get writeYourScript =>
+      'Γράψτε ή επικολλήστε το κείμενο του κεφαλαίου σας εδώ...';
+
+  @override
+  String get writer => 'γραμμένες';
+
+  @override
+  String get yourRank => 'Η κατάταξή σας';
+
+  @override
+  String get getCoins => 'Απόκτηση νομισμάτων';
+
+  @override
+  String get webAudioPlaybackError =>
+      'Δεν ήταν δυνατή η αναπαραγωγή του ηχητικού αποσπάσματος.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Προωθήστε το απόσπασμά σας ψηλότερα στη ροή ανακάλυψης.';
+
+  @override
+  String get webBoostShort => 'Προώθηση';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Το Cody σας προωθείται τώρα για $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Το Cody διαγράφηκε.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Ιστορία από $author';
+  }
+
+  @override
+  String get webLoadMoreFailed =>
+      'Δεν ήταν δυνατή η φόρτωση περισσότερων Cody.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Κανένα Cody δεν ταιριάζει ακόμη με αυτό το φίλτρο.';
+
+  @override
+  String get webPauseAudioCody => 'Παύση ήχου';
+
+  @override
+  String get webPlayAudioCody => 'Ακρόαση ηχητικού Cody';
+
+  @override
+  String get webTipShort => 'Φιλοδώρημα';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Προσθήκη μπόνους lore';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Αποκλειστικές σημειώσεις παρασκηνίου, κομμένες σκηνές ή μυστικές λεπτομέρειες του κόσμου *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Η καταχώριση μπόνους lore διαγράφηκε.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Οι σημειώσεις συγγραφέα από τα παρασκήνια, οι κομμένες σκηνές και η μυστική μυθολογία του κόσμου είναι αποκλειστικά για συνδρομητές του συγγραφέα, μέλη Codex PRO και κατόχους Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Αποκλειστικό μπόνους lore';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Τιμή Lore Pass (5–25 νομίσματα)';
+
+  @override
+  String get worldBonusLoreSaved => 'Η καταχώριση μπόνους lore αποθηκεύτηκε.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ΣΥΝΔΡΟΜΗΤΗΣ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Τίτλος *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Κεφ. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Ο χαρακτήρας διαγράφηκε.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Επεξεργασία μπόνους lore';
+
+  @override
+  String get worldHideSpoilerBtn => 'Απόκρυψη spoiler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price νομίσματα';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed =>
+      'Δεν ήταν δυνατό το ξεκλείδωμα του Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Το Lore Pass ξεκλειδώθηκε! Τώρα έχετε πρόσβαση στο αποκλειστικό lore.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Νέο μπόνους lore';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Δεν υπάρχει ακόμη μπόνους lore. Δημοσιεύστε σημειώσεις παρασκηνίου για συνδρομητές και κατόχους Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Ο συγγραφέας δεν έχει δημοσιεύσει ακόμη μπόνους lore.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Πρόοδος κεφ. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Ανανέωση πρόσβασης';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Εμφάνιση spoiler';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Συνδεθείτε για ξεκλείδωμα του Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Αφήστε 0 ή κενό για άμεση εμφάνιση σε όλους τους αναγνώστες.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Ασπίδα spoiler · Κεφ. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Ξεκλείδωμα Lore Pass ($price νομίσματα)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ξεκλείδωμα...';
+
+  @override
+  String get foundingAuthorBadge => 'Επαληθευμένος ιδρυτικός συγγραφέας';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Ιδρυτικός συγγραφέας #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Αίτηση Ιδρυτικού Συγγραφέα';
+
+  @override
+  String get foundingAuthorMenuSub => 'Πρώτα 100 · 0% Προμήθεια';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'ΠΡΟΓΡΑΜΜΑ 100 ΠΡΩΤΟΙ ΣΥΓΓΡΑΦΕΙΣ';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Γίνετε Επαληθευμένος Ιδρυτής Συντάκτης';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Εγγραφείτε στους πρώτους 100 επαληθευμένους συγγραφείς του Codex. Διατηρήστε το 100% των καθαρών εσόδων μετά το κατάστημα και φόρους με προμήθεια 0% για την πλατφόρμα Codex, απολαύστε μια εμπειρία χωρίς διαφημίσεις και κρατήστε μια μόνιμη σφραγίδα ιδρυτή στο προφίλ σας.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return 'Απομένουν υποδοχές $remaining από $max';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Επαληθευμένο';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Και οι 100 θέσεις ιδρυτικού συγγραφέα έχουν συμπληρωθεί';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Σας ευχαριστούμε για το ενδιαφέρον σας. Έχουν διεκδικηθεί και οι 100 θέσεις Ιδρυτών Συγγραφέων.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => 'Χρέωση πλατφόρμας Codex 0%.';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Μετά τους υποχρεωτικούς φόρους καταστήματος (Apple/Google) και τους νόμιμους φόρους, το 100% των υπολειπόμενων καθαρών εσόδων είναι δικό σας.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Εμπειρία χωρίς διαφημίσεις';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Διαβάστε και γράψτε σε κινητά και στον ιστό εντελώς χωρίς διαφημίσεις.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Επαληθευμένη ιδρυτική σφραγίδα (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Ξεχωρίστε με ένα αριθμημένο χρυσό σήμα Ιδρυτικού συγγραφέα στο προφίλ και τις ιστορίες σας.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Υποβάλετε αίτηση για να γίνετε ιδρυτικός συγγραφέας (100 πρώτοι)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% προμήθεια πλατφόρμας μετά από κατάστημα/φόρους, εμπειρία χωρίς διαφημίσεις και επαληθευμένο σήμα Ιδρυτικού Συντάκτη.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Προηγουμένως γραμμένα βιβλία / Ιστορίες *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Καταχωρίστε τους τίτλους των δημοσιευμένων ή υπό εξέλιξη βιβλίων/μυθιστορημάτων σας...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel =>
+      'Λογαριασμοί μέσων κοινωνικής δικτύωσης *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Σύνδεσμοι Instagram, X, TikTok, YouTube ή ιστότοπου (ένας ανά γραμμή ή διαχωρισμένοι με κόμμα)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Πλατφόρμες όπου δημοσιεύονται τα βιβλία σας *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Άλλη πλατφόρμα ή όνομα εκδότη (προαιρετικό)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Σύνδεσμος πώλησης έντυπων βιβλίων (εάν έχει δημοσιευθεί σε έντυπη μορφή)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, κ.λπ.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Σύντομο Βιογραφικό / Σημείωση συγγραφέα (Προαιρετικό)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Μιλήστε στη συντακτική ομάδα εν συντομία για το συγγραφικό σας ταξίδι...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Υποβολή Αίτησης Ιδρυτικού Συντάκτη';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Ενημέρωση & Εκ νέου Υποβολή Αίτησης';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Η αίτησή σας για τον Ιδρυτικό Συγγραφέα ελήφθη! Η συντακτική μας ομάδα θα ελέγξει και θα επαληθεύσει τα στοιχεία σας.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Αίτηση υπό εξέταση';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Η συντακτική μας ομάδα επαληθεύει τα βιβλία, τους συνδέσμους κοινωνικής δικτύωσης και το ιστορικό εκδόσεων σας. Θα ειδοποιηθείτε μόλις ελεγχθεί.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Είστε επαληθευμένος ιδρυτικός συγγραφέας!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Καλώς ήρθατε στο Founding 100 (#$num). Η προμήθεια 0% της πλατφόρμας Codex, η πρόσβαση χωρίς διαφημίσεις και το σήμα Ιδρυτή συγγραφέα είναι ενεργά.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Η αίτηση δεν εγκρίθηκε';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Μπορείτε να ενημερώσετε τους συνδέσμους επαλήθευσης και να υποβάλετε ξανά αίτηση όσο παραμένουν ανοιχτές οι θέσεις.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Εισαγάγετε τουλάχιστον έναν τίτλο βιβλίου ή ιστορίας.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Εισαγάγετε τουλάχιστον έναν λογαριασμό μέσων κοινωνικής δικτύωσης.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Επιλέξτε ή εισαγάγετε τουλάχιστον μία πλατφόρμα δημοσίευσης.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Ο σύνδεσμος πωλήσεων πρέπει να ξεκινά με https:// ή http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Ιδρυτικοί Συγγραφείς';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Δεν υπάρχουν εφαρμογές Founding Author σε αυτό το φίλτρο.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Επαλήθευση & Έγκριση';
+
+  @override
+  String get foundingAuthorAdminReject => 'Απόρριψη';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Ανάκληση κατάστασης';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Προαιρετικός λόγος που εμφανίζεται στον αιτούντα...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Πηγή: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Έγκριση αυτού του συγγραφέα ως Επαληθευμένου Ιδρυτικού Συντάκτη; Θα λάβουν μόνιμη υποδοχή (από 100), προμήθεια πλατφόρμας Codex 0% και πρόσβαση χωρίς διαφημίσεις.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Ανάκληση της ιδιότητας του Ιδρυτικού Συντάκτη από αυτόν τον χρήστη και απελευθέρωση της θέσης του;';
+
+  @override
+  String get walletV3Eyebrow => 'ΣΥΓΓΡΑΦΕΑΣ ΤΑΜΕΙΟ & ΚΕΡΔΕΣ';
+
+  @override
+  String get walletV3Title => 'Πορτοφόλι συγγραφέα';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'FOUNDING #$num · 0% ΠΛΗΤΦΟΡΜΑ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'ΠΡΟΤΥΠΟ · 70% ΚΟΙΝΗ ΣΥΓΓΡΑΦΕΑΣ';
+
+  @override
+  String get walletV3WithdrawableLabel => 'ΑΝΑΛΗΨΙΜΟ ΚΑΘΑΡΟ ΥΠΟΛΟΙΠΟ';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Ελάχιστος στόχος πληρωμής: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Έτοιμοι να αποσυρθούν';
+
+  @override
+  String get walletV3WithdrawCta => 'Αίτημα πληρωμής';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Πλεονέκτημα ιδρυτικού συγγραφέα: Εξοικονομήσατε το $amount σε χρεώσεις πλατφόρμας Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Καθαρά κέρδη ζωής';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Πληρωμή σε εκκρεμότητα';
+
+  @override
+  String get walletV3StatPaidOut => 'Συνολικά Πληρωμένα';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid επί πληρωμή · Μπόνους $bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Διαφανής Οικονομική Μονάδας';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'Κατάστημα TR: 1 Κέρμα = 3,00 ₺ → Ταχυδρομικό κατάστημα/Φορολογικό καθαρό 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Παγκόσμιο κατάστημα: 1 κέρμα = 0,25 \$ → 0,145 \$ μετά το κατάστημα/καθαρό φόρο';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Ως Επαληθευμένος Ιδρυτής Συντάκτης, η Codex χρεώνει 0% χρέωση πλατφόρμας. Μετά την υποχρεωτική προμήθεια καταστήματος Apple/Google και τους νόμιμους φόρους, το 100% των καθαρών εσόδων πηγαίνει σε εσάς.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Μετά την υποχρεωτική προμήθεια καταστήματος Apple/Google και τους νόμιμους φόρους, το 70% των καθαρών εσόδων πηγαίνει στον συγγραφέα και το 30% καλύπτει το τέλος της πλατφόρμας Codex. 0% επιπλέον χρέωση ανάληψης.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Ανάλυση εσόδων διάρκειας ζωής';
+
+  @override
+  String get walletV3CatSales => 'Πωλήσεις κεφαλαίου & ιστορίας';
+
+  @override
+  String get walletV3CatSubs => 'Συνδρομές Συγγραφέων';
+
+  @override
+  String get walletV3CatTips => 'Συμβουλές & Υποστήριξη';
+
+  @override
+  String get walletV3CatCoAuthor => 'Μετοχές συν-συγγραφέων';
+
+  @override
+  String get walletV3CatLegacy => 'Κλειδωμένο υπόλοιπο πριν από το v3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Μείγμα προέλευσης αναγνώστη: TR $trAmt · Παγκόσμιο USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Αιτήματα πληρωμής';
+
+  @override
+  String get walletV3LedgerTitle => 'Καθολικό Συναλλαγών';
+
+  @override
+  String get walletV3FilterAll => 'Όλα';
+
+  @override
+  String get walletV3FilterSales => 'Πωλήσεις';
+
+  @override
+  String get walletV3FilterSubs => 'Συνδρομές';
+
+  @override
+  String get walletV3FilterTips => 'Συμβουλές';
+
+  @override
+  String get walletV3FilterPayouts => 'Πληρωμές';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'Παγκόσμιο USD';
+
+  @override
+  String get walletV3OriginBonus => 'Μπόνους';
+
+  @override
+  String get walletV3OriginMixed => 'Μικτή';
+
+  @override
+  String get walletV3PlatformFeeZero => 'Χρέωση 0% Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Χρέωση Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Μέγ';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Email Wise, email PayPal ή λεπτομέρειες SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Ακύρωση αιτήματος';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Αναφορά μεταφοράς: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Δεν υπάρχουν ακόμη οικονομικές συναλλαγές που να αντιστοιχούν σε αυτό το φίλτρο.';
 }

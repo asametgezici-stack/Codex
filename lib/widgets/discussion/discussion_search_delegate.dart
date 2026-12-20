@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -167,7 +168,10 @@ class DiscussionSearchDelegate extends SearchDelegate {
         ),
       );
     }
-    return _buildSearchResults(context);
+    return _DebouncedDiscussionResults(
+      query: query,
+      builder: () => _buildSearchResults(context),
+    );
   }
 
   Widget _searchSuggestionItem(BuildContext context, String text) {
@@ -367,5 +371,63 @@ class DiscussionSearchDelegate extends SearchDelegate {
     } else {
        Navigator.push(context, MaterialPageRoute(builder: (context) => PublicProfileScreen(userId: uid)));
     }
+  }
+}
+
+class _DebouncedDiscussionResults extends StatefulWidget {
+  final String query;
+  final Widget Function() builder;
+
+  const _DebouncedDiscussionResults({
+    required this.query,
+    required this.builder,
+  });
+
+  @override
+  State<_DebouncedDiscussionResults> createState() =>
+      _DebouncedDiscussionResultsState();
+}
+
+class _DebouncedDiscussionResultsState
+    extends State<_DebouncedDiscussionResults> {
+  Timer? _debounce;
+  String _debouncedQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule(widget.query);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DebouncedDiscussionResults oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.query != widget.query) {
+      _schedule(widget.query);
+    }
+  }
+
+  void _schedule(String next) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _debouncedQuery = next.trim());
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_debouncedQuery.isEmpty) {
+      return const SearchResultSkeleton(count: 3);
+    }
+    return KeyedSubtree(
+      key: ValueKey(_debouncedQuery),
+      child: widget.builder(),
+    );
   }
 }

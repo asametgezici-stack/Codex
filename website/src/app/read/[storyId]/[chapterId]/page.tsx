@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChapterReaderClient } from "@/components/ChapterReaderClient";
-import type { ContentBlock } from "@/lib/content-parser";
+import type { UnifiedChapterComment } from "@/components/WebChapterCommentsDrawer";
+import { sanitizeCoverUrl, type ContentBlock } from "@/lib/content-parser";
 import { SITE_URL } from "@/lib/firebase-config";
+import { runFirestoreQuery } from "@/lib/firestore-rest";
 import { getAuthorNameDisplay, getChapterTitleDisplay, getStoryTitleDisplay } from "@/lib/i18n/helpers";
 import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { getChapterBundle } from "@/lib/public-data";
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
-export const revalidate = 120;
+export const revalidate = 900;
 
 export async function generateMetadata({
   params,
@@ -46,8 +48,8 @@ export async function generateMetadata({
     title,
     description: cleanDesc,
     alternates: { canonical },
-    // Auth-walled reader route: prevent thin-content indexing while keeping follow + rich social cards
-    robots: { index: false, follow: true },
+    // Auth-walled reader route: prevent indexing and crawler traversal of chapter links
+    robots: { index: false, follow: false },
     openGraph: buildOpenGraph({
       type: "article",
       title,
@@ -95,11 +97,96 @@ export default async function ReadChapterPage({
   // Require sign-in before revealing any story chapter body on Web SSR
   const initialBlocks: ContentBlock[] = [];
 
+  // SSR preload unified chapter comments & paragraph badge counts (reuses cached REST query + guest fallback)
+  const chapterParentPath = `stories/${encodeURIComponent(storyId)}/chapters/${encodeURIComponent(chapter.id)}`;
+  const [rawMainComments, rawLegacyInline, rawStoryMirror] = await Promise.all([
+    runFirestoreQuery({
+      parentPath: chapterParentPath,
+      collectionId: "comments",
+      orderBy: [{ field: "createdAt", direction: "DESCENDING" }],
+      limit: 40,
+      revalidateSeconds: 300,
+    }).catch(() => []),
+    runFirestoreQuery({
+      parentPath: chapterParentPath,
+      collectionId: "inline_comments",
+      limit: 30,
+      revalidateSeconds: 300,
+    }).catch(() => []),
+    runFirestoreQuery({
+      parentPath: `stories/${encodeURIComponent(storyId)}`,
+      collectionId: "comments",
+      wheres: [{ field: "chapterId", op: "EQUAL", value: chapter.id }],
+      limit: 40,
+      revalidateSeconds: 300,
+    }).catch(() => []),
+  ]);
+
+  const toUnified = (
+    id: string,
+    d: Record<string, unknown>,
+    isLegacyInline: boolean
+  ): UnifiedChapterComment => {
+    const rawLikes = Array.isArray(d.likes) ? d.likes.map((x) => String(x)) : [];
+    const likesCount =
+      typeof d.likesCount === "number" ? Math.max(0, d.likesCount) : rawLikes.length;
+    const repliesCount =
+      typeof d.repliesCount === "number" ? Math.max(0, d.repliesCount) : 0;
+    const createdRaw = String(d.createdAt || d.timestamp || "");
+    const parsedMs = createdRaw ? Date.parse(createdRaw) : NaN;
+    const createdAtMs = Number.isFinite(parsedMs) ? parsedMs : 0;
+    const createdAt = createdRaw || (createdAtMs > 0 ? new Date(createdAtMs).toISOString() : "");
+    const pRaw = d.paragraphIndex;
+    return {
+      id,
+      userId: String(d.userId || ""),
+      userName: String(d.userName || "Okur"),
+      userPic: sanitizeCoverUrl(d.userPic || d.userAvatar || d.senderImg),
+      text: String(d.text || d.comment || d.content || "").trim(),
+      quote: String(d.quote || d.selection || "").trim(),
+      paragraphIndex: typeof pRaw === "number" && Number.isFinite(pRaw) ? pRaw : null,
+      createdAt,
+      createdAtMs,
+      isEdited: d.isEdited === true,
+      isLegacyInline,
+      likes: rawLikes,
+      likesCount,
+      repliesCount,
+      replyToName: d.replyToName ? String(d.replyToName) : undefined,
+    };
+  };
+
+  const primaryRows = rawMainComments.length > 0 ? rawMainComments : rawStoryMirror;
+  const seenKeys = new Set<string>();
+  const initialUnifiedComments: UnifiedChapterComment[] = [];
+  for (const r of primaryRows) {
+    const k = `M_${r.id}`;
+    if (seenKeys.has(k)) continue;
+    seenKeys.add(k);
+    initialUnifiedComments.push(toUnified(r.id, r.data, false));
+  }
+  for (const r of rawLegacyInline) {
+    const k = `L_${r.id}`;
+    if (seenKeys.has(k)) continue;
+    seenKeys.add(k);
+    initialUnifiedComments.push(toUnified(r.id, r.data, true));
+  }
+  initialUnifiedComments.sort((a, b) => b.createdAtMs - a.createdAtMs);
+
+  const initialParagraphCounts: Record<number, number> = {};
+  for (const c of initialUnifiedComments) {
+    if (c.paragraphIndex !== null && c.paragraphIndex >= 0) {
+      initialParagraphCounts[c.paragraphIndex] =
+        (initialParagraphCounts[c.paragraphIndex] || 0) + 1;
+    }
+  }
+
   return (
     <ChapterReaderClient
       key={chapter.id}
       storyId={story.id}
       storyTitle={story.title}
+      storyCover={story.coverUrl}
       storySummary={story.summary}
       authorId={story.authorId}
       authorName={story.authorName}
@@ -123,6 +210,17 @@ export default async function ReadChapterPage({
       isPremiumOnly={chapter.isPremiumOnly === true}
       authorNoteAudioUrl={chapter.authorNoteAudioUrl}
       isEndNode={chapter.isEndNode === true}
+      endingType={chapter.endingType}
+      rootChapterId={
+        (story.storyFormat === "interactive"
+          ? chapters.find((c) => c.isRoot)?.id
+          : undefined) || chapters[0]?.id
+      }
+      totalEndingsCount={
+        story.storyFormat === "interactive"
+          ? chapters.filter((c) => c.isEndNode === true).length
+          : 0
+      }
       options={requiresPaywall ? [] : chapter.options || []}
       chaptersList={chapters.map((c) => ({
         id: c.id,
@@ -136,6 +234,8 @@ export default async function ReadChapterPage({
       nextChapter={nextChapter ? { id: nextChapter.id, title: nextChapter.title } : null}
       initialLikes={chapter.likes}
       initialComments={chapterComments}
+      initialUnifiedComments={initialUnifiedComments}
+      initialParagraphCounts={initialParagraphCounts}
     />
   );
 }

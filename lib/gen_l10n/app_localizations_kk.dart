@@ -2289,7 +2289,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Әңгіменің егжей-тегжейлі бетінде';
 
   @override
-  String get birKanalSecin => 'Арнаны таңдаңыз';
+  String get birKanalSecin => 'Кітап клубын таңдаңыз';
 
   @override
   String get birKullanici => 'пайдаланушы';
@@ -3000,47 +3000,47 @@ class AppLocalizationsKk extends AppLocalizations {
   String get changeProfilePhoto => 'Профиль фотосуретін өзгерту';
 
   @override
-  String get channelCreated => 'Арна сәтті жасалды';
+  String get channelCreated => 'Кітап клубы сәтті құрылды';
 
   @override
-  String get channelDeleted => 'Арна жойылды';
+  String get channelDeleted => 'Кітап клубы жойылды';
 
   @override
   String get channelDesc => 'Сипаттама';
 
   @override
-  String get channelDescription => 'Арна сипаттамасы';
+  String get channelDescription => 'Клуб сипаттамасы';
 
   @override
-  String get channelId => 'Арна идентификаторы';
+  String get channelId => 'Кітап клубының ID нөмірі';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Арна идентификаторы алмасу буферіне көшірілді';
+      'Кітап клубының ID нөмірі буферге көшірілді';
 
   @override
   String get channelMembers => 'Мүшелер';
 
   @override
-  String get channelName => 'Арна атауы';
+  String get channelName => 'Клуб атауы';
 
   @override
   String get channelNameHint => 'Мысалы: Кітап клубы';
 
   @override
-  String get channelNameOnProfile => 'Профильдегі арна атауы';
+  String get channelNameOnProfile => 'Профильдегі кітап клубының атауы';
 
   @override
-  String get channelOwner => 'АРНА ИЕСІ';
+  String get channelOwner => 'КЛУБ НЕГІЗІН ҚАЛАУШЫ';
 
   @override
-  String get channelTitle => 'Channel Channel арнасы.';
+  String get channelTitle => 'Кітап клубы';
 
   @override
-  String get channelType => 'Арна түрі';
+  String get channelType => 'Кітап клубының түрі';
 
   @override
-  String get channels => 'Арналар';
+  String get channels => 'Кітап клубтары';
 
   @override
   String get chapter => 'тарау';
@@ -3540,7 +3540,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nМен бұл керемет Кодиді Codex қолданбасынан таптым! ✨\nҚазір жүктеп алу: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nМен бұл керемет Кодиді Codex қолданбасынан таптым! ✨\nҚазір жүктеп алу: https://codexstories.com';
   }
 
   @override
@@ -4059,10 +4059,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createButton => 'Жасау';
 
   @override
-  String get createChannel => 'Арна жасау';
+  String get createChannel => 'Кітап клубын құру';
 
   @override
-  String get createChannelTitle => 'Арна жасау';
+  String get createChannelTitle => 'Кітап клубын құру';
 
   @override
   String get createCody => 'Коди жасаңыз';
@@ -4101,7 +4101,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get createTestData => 'ТЕСТ ДЕРЕКТЕРІН ЖАСАУ (50 ПАЙДАЛАНУШЫ)';
 
   @override
-  String get createTextChannel => 'Мәтіндік арна жасау';
+  String get createTextChannel => 'Мәтіндік бөлме құру';
 
   @override
   String get createdBoards => 'Құрылған тақталар';
@@ -4313,14 +4313,14 @@ class AppLocalizationsKk extends AppLocalizations {
       'Барлық хабарландырулар жойылады. Сіз сенімдісіз бе?';
 
   @override
-  String get deleteChannel => 'Арнаны жою';
+  String get deleteChannel => 'Кітап клубын жою';
 
   @override
-  String get deleteChannel1 => 'Арнаны жою керек пе?';
+  String get deleteChannel1 => 'Кітап клубын жою керек пе?';
 
   @override
   String get deleteChannelConfirm =>
-      'Бұл арнаны шынымен жойғыңыз келе ме? Қайтару мүмкін емес.';
+      'Осы кітап клубын жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті кері қайтару мүмкін емес.';
 
   @override
   String get deleteChapter => 'тарауды жою';
@@ -4838,10 +4838,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get editAudioChapter => 'Тарауды өңдеу';
 
   @override
-  String get editChannel => 'Арнаны өңдеу';
+  String get editChannel => 'Кітап клубын өңдеу';
 
   @override
-  String get editChannel1 => 'Арнаны өңдеу';
+  String get editChannel1 => 'Кітап клубын өңдеу';
 
   @override
   String get editChapter => 'Тарауды өңдеу';
@@ -6556,7 +6556,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Сіз қосымшадағы хабарласу функциясы арқылы басқа пайдаланушылармен бір-бірден сөйлесе аласыз. Сондай-ақ, белгілі бір тақырыптар бойынша ұйымдастырылған топтық әңгімелесу үшін қоғамдастық арналарына қосыла аласыз.';
+      'Қолданба ішіндегі хабарламалар арқылы басқа пайдаланушылармен жеке сөйлесе аласыз. Сондай-ақ белгілі бір хикаялар мен тақырыптар бойынша топтық әңгімелер үшін Кітап клубтарына қосыла аласыз.';
 
   @override
   String get helpFaq21Q => 'Әңгіме / хабарласу қалай жұмыс істейді?';
@@ -7377,7 +7377,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get join => 'Қосылыңыз';
 
   @override
-  String get joinChannel => 'Арнаға қосылу';
+  String get joinChannel => 'Клубқа қосылу';
 
   @override
   String get joinRoom => 'Бөлмеге қосылу';
@@ -7428,17 +7428,17 @@ class AppLocalizationsKk extends AppLocalizations {
   String get kalpCarpintisi => 'Жүрек соғуы';
 
   @override
-  String get kanalBulunamadi => 'Арна табылмады.';
+  String get kanalBulunamadi => 'Кітап клубы табылмады.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Арнаға әлі хабар жіберілген жоқ.';
+      'Бұл кітап клубына әлі хабарлама жіберілмеген.';
 
   @override
-  String get kanallar => 'Арналар';
+  String get kanallar => 'Кітап клубтары';
 
   @override
-  String get kanallardaAra => 'Арналардан іздеу...';
+  String get kanallardaAra => 'Кітап клубтарынан іздеу...';
 
   @override
   String get kapagiDegistir => 'Қақпақты ауыстырыңыз';
@@ -7544,7 +7544,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get kategoriZorunlu => 'САНАТ *';
 
   @override
-  String get kategorilerVeKanallar => 'Санаттар мен арналар';
+  String get kategorilerVeKanallar => 'Санаттар мен бөлмелер';
 
   @override
   String get kategorisiz => 'Санатсыз';
@@ -7857,13 +7857,14 @@ class AppLocalizationsKk extends AppLocalizations {
       'Ең танымал жазушылар, танымал шығармалар және Кодекстегі ең белсенді оқырмандар';
 
   @override
-  String get leaveChannel => 'Арнадан шығу';
+  String get leaveChannel => 'Кітап клубынан шығу';
 
   @override
-  String get leaveChannel1 => 'Арнадан шығу керек пе?';
+  String get leaveChannel1 => 'Кітап клубынан шығу керек пе?';
 
   @override
-  String get leaveChannelConfirm => 'Бұл арнадан шынымен шыққыңыз келе ме?';
+  String get leaveChannelConfirm =>
+      'Осы кітап клубынан шыққыңыз келетініне сенімдісіз бе?';
 
   @override
   String get legalAndDisclaimer => 'Заңдық және бас тарту туралы хабарлама';
@@ -8136,7 +8137,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get locked => 'ҚҰЛПталған';
 
   @override
-  String get lockedChannel => 'Құлыпталған арна (шифрланған)';
+  String get lockedChannel => 'Құлыпталған бөлме (құпиясөзбен қорғалған)';
 
   @override
   String get lockedChapter => 'Құлыпталған тарау';
@@ -8948,7 +8949,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noBookmarks => 'Әлі бетбелгілер жоқ.';
 
   @override
-  String get noChannels => 'Әлі арналар жоқ. Біреуін жасаңыз!';
+  String get noChannels => 'Әзірге кітап клубтары жоқ.';
 
   @override
   String get noChapters => 'Әлі тараулар жоқ.';
@@ -9488,7 +9489,8 @@ class AppLocalizationsKk extends AppLocalizations {
   String get onlineStatus => 'Онлайн';
 
   @override
-  String get onlyAdminsCanPost => 'Тек админдер ғана жаза алады.';
+  String get onlyAdminsCanPost =>
+      'Бұл бөлмеде тек клуб әкімшілері ғана жазба жариялай алады.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9909,7 +9911,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get pleaseRecordAudio => 'Аудио жазып алыңыз';
 
   @override
-  String get pleaseSelectAChannel => 'Арна кескінін таңдаңыз';
+  String get pleaseSelectAChannel => 'Кітап клубының суретін таңдаңыз';
 
   @override
   String get podcastAudioStudioHeader => 'Аудио студиясы // rec';
@@ -10316,7 +10318,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Профильдегі арна атауы';
+  String get profildekiKanalAdi => 'Профильдегі кітап клубының атауы';
 
   @override
   String get profile => 'Профиль';
@@ -11334,7 +11336,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get searchByUsername => 'Пайдаланушы аты бойынша іздеу...';
 
   @override
-  String get searchChannels => 'Арналарды іздеу';
+  String get searchChannels => 'Кітап клубтарын іздеу...';
 
   @override
   String get searchChapterHint => 'Баптың аты немесе нөмірі...';
@@ -11718,7 +11720,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get shareAtTime => 'Уақытында бөлісіңіз';
 
   @override
-  String get shareChannel => 'Арнаны бөлісу';
+  String get shareChannel => 'Кітап клубымен бөлісу';
 
   @override
   String get shareImage => 'Кескінді бөлісу';
@@ -11770,7 +11772,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Арнаға бөлісу';
+  String get shareToChannel => 'Кітап клубына бөлісу';
 
   @override
   String get shareVideo => 'Бейнені бөлісу';
@@ -12994,10 +12996,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get termsOfUseTitle => 'Пайдалану шарттары';
 
   @override
-  String get textChannel => 'Мәтіндік арна';
+  String get textChannel => 'Мәтіндік бөлме';
 
   @override
-  String get textChannels => 'МӘТІН КАНАЛАРЫ';
+  String get textChannels => 'МӘТІНДІК БӨЛМЕЛЕР';
 
   @override
   String get theme => 'Тақырып';
@@ -13932,7 +13934,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Қолданба ішіндегі хабар алмасу арқылы басқа пайдаланушылармен жеке сөйлесуге болады. Сондай-ақ қауымдастық арналарына қосылу арқылы топтық чаттарға қатыса аласыз. Арналар белгілі бір тақырыптар төңірегінде ұйымдастырылған.';
+      'Қолданба ішіндегі хабарламалар арқылы басқа пайдаланушылармен жеке сөйлесе аласыз. Сонымен қатар хикаялар мен тақырыптар төңірегінде ұйымдастырылған Кітап клубтарына қосылып, топтық чаттарға қатыса аласыз.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14198,7 +14200,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Кітап клубтары, талқылау жиындары, хабарлау арналары және апта сайынғы рейтингтер арқылы өзара іс-қимыл жасай беріңіз.';
+      'Кітап клубтары, пікірталастар, хабарламалар және апталық рейтингтер арқылы өзара байланысты жалғастырыңыз.';
 
   @override
   String get webAboutCard4Title => 'Тікелей қоғамдастық';
@@ -14930,10 +14932,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get webChangePasswordDesc => 'Тіркелгіңіздің паролін қауіпсіз жаңарту';
 
   @override
-  String get webChannelDefault => 'Channel Channel арнасы.';
+  String get webChannelDefault => 'Кітап клубы';
 
   @override
-  String get webChannelImageSelected => 'Таңдалған суретті таңдаңыз Channel';
+  String get webChannelImageSelected => 'Кітап клубының суреті таңдалды';
 
   @override
   String get webChapterContentPlaceholder => 'Баптың мәтінін мұнда жаз...';
@@ -15093,7 +15095,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Комментарии Комментарии Комментарии Комментарии';
 
   @override
-  String get webCommunityChannelsFeature => 'Қоғамдық арналар';
+  String get webCommunityChannelsFeature => 'Кітап клубтары';
 
   @override
   String get webCommunityUpper => 'ҚАУЫМДАСТЫҚ';
@@ -15919,7 +15921,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Оқырмандар мен жазушылармен араласу үшін тіркелсеңіз және арналарға қосылыңыз.';
+      'Оқырмандар және жазушылармен сөйлесіп, кітап клубтарына қосылу үшін жүйеге кіріңіз.';
 
   @override
   String get webMicPermissionDenied => 'Микрофонға рұқсат беруден бас тартты.';
@@ -16442,7 +16444,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Әңгімелерде, пікірлерде және хабарлау арналарында жекпе-жек сөзі, қорлау, қорлау, үндеу және жеке ақпаратты рұқсатсыз бөлу қатаң тыйым салынған.';
+      'Талқылауларда, пікірлерде және кітап клубтарында өшпенділік сөздеріне, қудалауға, қоқан-лоқыға және жеке деректерді рұқсатсыз таратуға қатаң тыйым салынады.';
 
   @override
   String get webRule1Title => '1. құрметпен қарым-қатынас жасау & қауіпсіздік';
@@ -16509,7 +16511,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Сол жақ тізімнен чат немесе арнаны таңдаңыз.';
+      'Тізімнен чатты немесе кітап клубын таңдаңыз.';
 
   @override
   String get webSelectCover => 'Қапшықты таңдаңыз';
@@ -17036,7 +17038,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get webUploadAudioBtn => 'Аудио жүктеу';
 
   @override
-  String get webUploadChannelImage => 'Канал кескінін жүктеу';
+  String get webUploadChannelImage => 'Кітап клубының суретін жүктеу';
 
   @override
   String get webUploadCoverImage => 'Қақпақ суретті жүктеу';
@@ -17398,7 +17400,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get webWritingCalendar => 'Жазу күнтізбесі';
 
   @override
-  String get webWritingStreak => 'Жазу тізбегі';
+  String get webWritingStreak => 'Жазу сериясы';
 
   @override
   String get webWritingStyleFieldLabel => 'Жазу стилі';
@@ -17628,7 +17630,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get wrappedWriterSoul => 'Жазушының жаны';
 
   @override
-  String get wrappedWriterSoulDesc => 'жазылған сөздер';
+  String get wrappedWriterSoulDesc => 'сөз жазылды';
 
   @override
   String wrappedYourYear(int year) {
@@ -18167,7 +18169,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Арнаңыз бар. Сіз тек бір арна жасай аласыз.';
+      'Сізде кітап клубы бар. Тек бір тегін клуб құруға болады.';
 
   @override
   String get zirveOdakClimax => 'Саммит фокусы (климакс)';
@@ -18421,7 +18423,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get webManageInApp => 'Басқару жоспарын басқару';
 
   @override
-  String get webMessages => 'Хаттар мен арналар';
+  String get webMessages => 'Хабарламалар және кітап клубтары';
 
   @override
   String get webMoodLabel => 'Оқу күйі';
@@ -19773,7 +19775,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get noDescriptionProvided => 'Сипаттама берілмеген.';
 
   @override
-  String get unnamedChannel => 'Атаусыз арна';
+  String get unnamedChannel => 'Атаусыз кітап клубы';
 
   @override
   String get noDescriptionShort => 'Сипаттама жоқ';
@@ -20236,4 +20238,2465 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Міндетті емес';
+
+  @override
+  String get ageDeclarationTitle => 'Жасыңызды растаңыз';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Өзіңізге сәйкес келетін бір ғана мәлімдемені таңдаңыз. Жалғастыру үшін біреуін таңдау қажет.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      '13 жаста немесе одан үлкен екенімді растаймын.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Қолданбаны пайдалана аласыз, бірақ 18+ деп белгіленген әңгімелер жабық болады.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      '18 жаста немесе одан үлкен екенімді растаймын.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Бұл 18+ деп белгіленген әңгімелерді ашады. Мұны тек сізге қатысты шын болса таңдаңыз.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Бұл әңгімеде 18+ белгісін қажет ететін ересектерге арналған сөздер болуы мүмкін. Жарияламас бұрын 18+ деп белгілеңіз немесе мәтінді өңдеңіз.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Хабарланған бұл мазмұнды оқырмандардан жасыру керек пе? Тарау туралы шағым бүкіл әңгімені жасырады. Оны кейін қалпына келтіруге болады.';
+
+  @override
+  String get adminModerationRestore => 'Мазмұнды қалпына келтіру';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Қорғалған тізімді орындаңыз';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13-17 жас аралығындағы пайдаланушылардың қауіпсіздігі үшін жазылушылар мен келесі тізімдер жеке болып табылады және тек тіркелгі иесіне көрінеді.';
+
+  @override
+  String get updatesAndNews => 'Жаңартулар мен жаңалықтар';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Платформаны өзгерту журналы, шығарылымдар және ресми хабарландырулар';
+
+  @override
+  String get updatesFilterAll => 'Барлығы';
+
+  @override
+  String get updatesCategoryUpdate => 'Жаңарту';
+
+  @override
+  String get updatesCategoryFeature => 'Жаңа мүмкіндік';
+
+  @override
+  String get updatesCategoryNews => 'Жаңалықтар';
+
+  @override
+  String get updatesCategoryMaintenance => 'Ескерту';
+
+  @override
+  String get updatesEmptyTitle => 'Бәрің де ұстандыңдар';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Жаңа платформа жаңартулары, мүмкіндіктер және ресми хабарландырулар осы жерде пайда болады.';
+
+  @override
+  String get updatesNewBadge => 'ЖАҢА';
+
+  @override
+  String get updatesPinnedBadge => 'ҚАЛҒАН';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Сіздің тіліңізге автоматты түрде аударылды';
+
+  @override
+  String get updatesMarkAllRead => 'Барлығын оқылған деп белгілеңіз';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Барлық пайдаланушыларға push хабарландыруын жіберу';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Барлық 60 тілде локализацияланған push хабарландыруын береді';
+
+  @override
+  String get updatesPublishButton => 'Жариялау және аудару (60 тіл)';
+
+  @override
+  String get updatesTranslatingProgress => '60 тілге аударылуда...';
+
+  @override
+  String get updatesAdminTabFeed => 'Жаңалықтар мен жаңартулар';
+
+  @override
+  String get updatesAdminTabPopups => 'Қалқымалы баннерлер';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Нұсқа тегі (міндетті емес, мысалы, v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Жоғарыға бекітіңіз';
+
+  @override
+  String get updatesPushSentLabel => 'Басу жіберілді';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Тікелей хабар алмасу балалар қауіпсіздігі ережелерімен немесе пайдаланушының құпиялылық параметрлерімен шектелген.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Құпиялық және қауіпсіздік';
+
+  @override
+  String get dmPolicyTitle => 'Сізге кім тікелей хабарлама жібере алады?';
+
+  @override
+  String get dmPolicyEveryone => 'Барлығы';
+
+  @override
+  String get dmPolicyFollowing => 'Мен бақылайтын адамдар';
+
+  @override
+  String get dmPolicyNone => 'Ешкім';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Менің жазылушыларымды және келесі тізімдерді жасыру';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Жазылу тізімдеріңізді тек сіз көре аласыз (әрқашан 13-17 жас аралығындағылар үшін қосулы).';
+
+  @override
+  String get mutedTagsTitle => 'Дыбысы өшірілген тегтер';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Осы тегтерді қамтитын оқиғаларды табу арналарынан жасырыңыз.';
+
+  @override
+  String get mutedTagsInputHint => 'Тег қосу (мысалы, қорқынышты, спойлер)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Модерация мұрағаты';
+
+  @override
+  String get adminAutoQuarantineBadge => 'АВТО-КАРАНТИН';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Жасыру және мұрағаттау';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Карантиннен қалпына келтіру';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Мазмұн жасырылған және мұрағатталған.';
+
+  @override
+  String get adminContentRestored => 'Мазмұн карантиннен қалпына келтірілді.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Көшбасшылар тақтасын қайта құру';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Көшбасшылар тақтасы таза түрде жаңартылды.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Тікелей пайдаланушы хабарландыруы және профильді жөндеу';
+
+  @override
+  String get adminRepairProfilesBtn => 'Жетіспейтін профильдерді жөндеу';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Жарамсыз таңдаулы идентификаторларды тазалау';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Таңдаулы тазалау аяқталды';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Негізгі беттегі Редактор таңдаулары бөлімін көрсетіңіз';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Пайдаланушы оқу тізімдерінен импорттау';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Қолданба нұсқасы, дүкен сілтемелері және брендинг';
+
+  @override
+  String get adminEconomySettingsTitle => 'Экономика параметрлері';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Әдепкі бумаларды орнату';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Ақылы тарауларды тасымалдау';
+
+  @override
+  String get accountSuspendedTitle => 'Есептік жазба уақытша тоқтатылды';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Codex қауымдастық нұсқауларын бұзуға байланысты тіркелгіңіз уақытша тоқтатылды.';
+
+  @override
+  String get adminCmdCenterTitle => 'Командалық орталық';
+
+  @override
+  String get adminCmdStories => 'Әңгімелер';
+
+  @override
+  String get adminCmdCommunity => 'Қауымдастық';
+
+  @override
+  String get adminCmdRegistries => 'Пайдаланушы аттары және тегтері';
+
+  @override
+  String get adminCmdLedger => 'Монета кітапшасы';
+
+  @override
+  String get adminCmdAuditLogs => 'Аудит журналдары';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Пайдаланушының санкциялары және жас қауіпсіздігі';
+
+  @override
+  String get adminDeletedUsersTab => 'Жойылған пайдаланушылар';
+
+  @override
+  String get adminManageUserBtn => 'Басқару';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Тіркелгі уақытша тоқтатылды және авторлық құқық жойылды.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Тоқтата тұру жойылды және аутентификация қалпына келтірілді.';
+
+  @override
+  String get storePackDesc50 =>
+      'Алғашқы ақылы тарауларыңызды ашыңыз және сүйікті авторларды қолдаңыз.';
+
+  @override
+  String get storePackDesc100 =>
+      'Бір тиынға 5% үнемдеу арқылы үздіксіз сериалдарды оқыңыз.';
+
+  @override
+  String get storePackDesc500 =>
+      'Толық романдар мен жазушы жазылымдары үшін 10% үнемдеу үшін өте қолайлы.';
+
+  @override
+  String get storePackDesc1000 =>
+      '15% үнемдейтін оқырмандарға арналған ең жақсы құнды коллектор жинағы.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Жарнамасыз оқу, +45 ай сайынғы бонустық монеталар және эксклюзивті PRO бонустары.';
+
+  @override
+  String get storePerMonth => '/ай';
+
+  @override
+  String get chatV2PrimaryTab => 'Негізгі';
+
+  @override
+  String get chatV2RequestsTab => 'Сұраулар';
+
+  @override
+  String get chatV2UnreadFilter => 'Оқылмаған';
+
+  @override
+  String get chatV2ArchivedFilter => 'Мұрағатталған';
+
+  @override
+  String get chatV2SearchChatsHint => 'Чаттарды немесе адамдарды іздеу...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Әңгіме ішінде іздеу...';
+
+  @override
+  String get chatV2Online => 'Қазір желіде';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Соңғы рет $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Чатты бекіту';
+
+  @override
+  String get chatV2UnpinChat => 'Бекітуді алу';
+
+  @override
+  String get chatV2MuteChat => 'Дыбысын өшіру';
+
+  @override
+  String get chatV2UnmuteChat => 'Дыбысын қосу';
+
+  @override
+  String get chatV2ArchiveChat => 'Мұрағаттау';
+
+  @override
+  String get chatV2UnarchiveChat => 'Мұрағаттан шығару';
+
+  @override
+  String get chatV2MarkRead => 'Оқылды деп белгілеу';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Хабарлама сұрауы';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Бұл чатты Негізгі бөлімге көшіру және оқылғаны туралы белгімен бөлісу үшін қабылдаңыз.';
+
+  @override
+  String get chatV2AcceptRequest => 'Қабылдау';
+
+  @override
+  String get chatV2DeclineRequest => 'Бас тарту';
+
+  @override
+  String get chatV2DeleteForMe => 'Өзім үшін жою';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Барлығы үшін жою';
+
+  @override
+  String get chatV2ShareStory => 'Хикаямен бөлісу';
+
+  @override
+  String get chatV2ShareQuote => 'Дәйексөзбен бөлісу';
+
+  @override
+  String get chatV2PickStoryTitle => 'Бөлісу үшін хикаяны таңдаңыз';
+
+  @override
+  String get chatV2QuoteHint => 'Сүйікті жолды немесе дәйексөзді жазыңыз...';
+
+  @override
+  String get chatV2CaptionHint => 'Сипаттама қосу...';
+
+  @override
+  String get chatV2RecordingVoice => 'Жазылуда...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Дауыстық хабарламалар үшін микрофонға рұқсат қажет.';
+
+  @override
+  String get chatV2ChatInfo => 'Чат ақпараты';
+
+  @override
+  String get chatV2SharedMedia => 'Бөлісілген медиа және хикаялар';
+
+  @override
+  String get chatV2NoSharedMedia => 'Әзірге бөлісілген медиа жоқ.';
+
+  @override
+  String get chatV2Copied => 'Алмасу буферіне көшірілді';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count жаңа';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Тіркелгі қауіпсіздігі немесе құпиялық параметрлеріне байланысты тікелей хабарлама жазу қолжетімді емес.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Қауіпсіздігіңіз үшін телефон нөмірлерін немесе сыртқы чат сілтемелерін бөлісуге рұқсат етілмейді.';
+
+  @override
+  String get chatV2LoadOlder => 'Ескі хабарламаларды жүктеу';
+
+  @override
+  String get audioV2StudioTitle => 'Аудио студия';
+
+  @override
+  String get audioV2StepRecord => 'Жазу';
+
+  @override
+  String get audioV2StepMaster => 'Студиялық микс';
+
+  @override
+  String get audioV2StepPublish => 'Жариялау';
+
+  @override
+  String get audioV2ImportAudio => 'Аудио импорттау';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — жарияламас бұрын өңдеп, мастеринг жасаңыз';
+
+  @override
+  String get audioV2PresetsTitle => 'Бір түртудегі студия алдын ала баптаулары';
+
+  @override
+  String get audioV2PresetOriginal => 'Түпнұсқа';
+
+  @override
+  String get audioV2PresetBroadcast => 'Эфир Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Жылы аудиокітап';
+
+  @override
+  String get audioV2PresetDeepClean => 'Терең тазалау';
+
+  @override
+  String get audioV2PresetCinematic => 'Кинематографиялық';
+
+  @override
+  String get audioV2CompareOriginal => 'Түпнұсқа';
+
+  @override
+  String get audioV2CompareMastered => 'Мастерингтелген';
+
+  @override
+  String get audioV2NoiseLevel => 'Фондық шуды тазалау';
+
+  @override
+  String get audioV2NoiseOff => 'Өшірулі';
+
+  @override
+  String get audioV2NoiseLight => 'Жеңіл';
+
+  @override
+  String get audioV2NoiseStudio => 'Студия';
+
+  @override
+  String get audioV2NoiseMax => 'Макс';
+
+  @override
+  String get audioV2LoudnessNorm => 'Авто дыбыс (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Эфирлік дыбыс деңгейін теңестіру және бұрмаланудан қорғайтын шектегіш';
+
+  @override
+  String get audioV2TrimSection => 'Басы мен соңын кесу';
+
+  @override
+  String get audioV2TrimStart => 'Басы';
+
+  @override
+  String get audioV2TrimEnd => 'Соңы';
+
+  @override
+  String get audioV2ClipWarning => 'КЛИП';
+
+  @override
+  String get audioV2InputLevel => 'Кіріс деңгейі';
+
+  @override
+  String get audioV2SelectMic => 'Микрофон';
+
+  @override
+  String get audioV2MasteringApplied => 'Студиялық мастеринг қолданылды';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Аудионы өңдеу сәтсіз аяқталды: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Аудио';
+
+  @override
+  String get audioV2ReadAlongMode => 'Бірге оқу';
+
+  @override
+  String get audioV2SleepTimer => 'Ұйқы таймері';
+
+  @override
+  String get audioV2NarratorSelect => 'Диктор';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Аудио студия';
+
+  @override
+  String get audioV2ResetEffects => 'Қалпына келтіру';
+
+  @override
+  String get audioV2RenderPreview => 'Өңдеу және алдын ала тыңдау';
+
+  @override
+  String get commentV2Title => 'Пікірлер';
+
+  @override
+  String get commentV2FilterAll => 'Барлығы';
+
+  @override
+  String get commentV2FilterQuoted => 'Дәйексөзбен';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return '$number-абзац';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Дәйексөз келтіру үшін тараудан мәтін таңдаңыз немесе ой бөлісіңіз...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Пікір жазыңыз...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return '$name пайдаланушысына жауап жазыңыз...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return '$name пайдаланушысына жауап';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Таңдалған үзінді';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Пікір';
+
+  @override
+  String get commentV2ActionLike => 'Ұнайды';
+
+  @override
+  String get commentV2ActionReply => 'Жауап беру';
+
+  @override
+  String get commentV2ActionReport => 'Шағымдану';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Жауаптарды көру ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Жауаптарды жасыру';
+
+  @override
+  String get commentV2LoadMore => 'Ескі пікірлерді жүктеу';
+
+  @override
+  String get commentV2AuthorBadge => 'Автор';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Қайта жарияламас бұрын сәл күте тұрыңыз.';
+
+  @override
+  String get commentV2ReportTitle => 'Пікірге шағымдану';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Спам немесе жарнама';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Қудалау немесе өшпенділік сөздері';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Белгіленбеген спойлер';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Орынсыз контент';
+
+  @override
+  String get commentV2ReportSuccess => 'Рақмет. Пікір тексеруге жіберілді.';
+
+  @override
+  String get clubV2TabTitle => 'Кітап клубы';
+
+  @override
+  String get clubV2MyClubs => 'Қосылған';
+
+  @override
+  String get clubV2Discover => 'Ашу';
+
+  @override
+  String get clubV2CatAll => 'Барлығы';
+
+  @override
+  String get clubV2CatGeneral => 'Жалпы';
+
+  @override
+  String get clubV2CatFantasy => 'Фэнтези';
+
+  @override
+  String get clubV2CatRomance => 'Романтика';
+
+  @override
+  String get clubV2CatSciFi => 'Ғылыми фантастика';
+
+  @override
+  String get clubV2CatMystery => 'Жұмбақ';
+
+  @override
+  String get clubV2CatWriters => 'Жазушылар';
+
+  @override
+  String get clubV2CategoryLabel => 'Клуб санаты';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '\"$query\" бойынша кітап клубтары табылмады.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Қосылды';
+
+  @override
+  String get clubV2LoadMore => 'Тағы клубтарды жүктеу';
+
+  @override
+  String get clubV2CurrentBook => 'Қазір оқылып жатыр';
+
+  @override
+  String get clubV2SetBook => 'Клуб кітабын бекіту';
+
+  @override
+  String get clubV2ClearBook => 'Кітапты алып тастау';
+
+  @override
+  String get clubV2BookPlaceholder => 'Хикая атауын іздеу...';
+
+  @override
+  String get clubV2RoomsTitle => 'Бөлмелер';
+
+  @override
+  String get clubV2CreateRoom => 'Жаңа бөлме';
+
+  @override
+  String get clubV2RoomGeneral => 'жалпы';
+
+  @override
+  String get clubV2FloodCooldown => 'Хабарламалар арасында 2 секунд күтіңіз.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Қауіпсіздігіңіз үшін клуб чатында сыртқы сілтемелер мен телефон нөмірлері бұғатталған.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Ескі хабарламаларды жүктеу';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Микрофоннан дыбыс жазылмады (дыбыссыз жазба). Жүйелік микрофонды тексеріңіз немесе Аудио студия ішінен басқа микрофонды таңдаңыз.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Бұл микрофоннан дыбыс анықталмады. Жоғарыдан басқа Микрофонға ауысып көріңіз немесе жүйелік микрофон параметрлерін тексеріңіз.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Көріністер';
+
+  @override
+  String get interactiveV2MapTab => 'Ағын картасы';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Ойнап тексеру';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Интерактивті хикаяңызды құрыңыз';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Көріністер жазыңыз, оқырманға арналған 4 таңдауға дейін қосыңыз және әр таңдауды келесі көрініске немесе соңына байланыстырыңыз.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Жылдам 3 көріністі бастау';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Бірден өңдеуге болатын 2 таңдауы мен 2 соңы бар дайын Бастау көрінісін жасайды.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Алғашқы көріністі жазу';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Жаңа көрініс';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Жариялауға дайын';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count байланыстырылмаған таңдау';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Кемінде 1 соңғы көрініс қосыңыз';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Көрініс рөлі';
+
+  @override
+  String get interactiveV2RoleStart => 'Басталуы';
+
+  @override
+  String get interactiveV2RoleScene => 'Көрініс';
+
+  @override
+  String get interactiveV2RoleEnding => 'Соңы';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Соңы түрі';
+
+  @override
+  String get interactiveV2EndingGood => 'Жақсы аяқталу';
+
+  @override
+  String get interactiveV2EndingBad => 'Қараңғы аяқталу';
+
+  @override
+  String get interactiveV2EndingSecret => 'Құпия аяқталу';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Классикалық аяқталу';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Келесі көріністі жасау және жазу';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Барын байланыстыру';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Көріністі ашу';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total аяқталу табылды';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return '$step-қадам';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Байланыспаған көріністер';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Әр көрініске 4 таңдауға дейін';
+
+  @override
+  String get settingsV2SearchHint => 'Параметрлерді іздеу...';
+
+  @override
+  String get settingsV2SectionAccount => 'Аккаунт және профиль';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Тіл және мазмұн';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Сыртқы түрі және оқу';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Құпиялық, қауіпсіздік және ескертулер';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Жад, көмек және құқықтық ақпарат';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Қолданба тілі';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Құрылғы тілі (Авто)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Хикая мазмұнының тілі';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Барлық тілдер';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '13–17 жас аралығы үшін қорғалған. Ересектерге (+18) арналған мазмұн біржола жасырылған.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Хабарландыру параметрлері';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Қандай ескертулер алатыныңызды таңдаңыз';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Жаңа тараулар мен жаңартулар';
+
+  @override
+  String get settingsV2NotifComments => 'Пікірлер мен жауаптар';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Жеке хабарламалар';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Кітап клубтары';
+
+  @override
+  String get settingsV2NotifFollowers => 'Жаңа жазылушылар мен ұнатулар';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Платформа жаңалықтары мен жаңартулары';
+
+  @override
+  String get settingsV2NotifStreak => 'Оқу және жазу еске салғыштары';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Әдепкі оқу қаріп өлшемі';
+
+  @override
+  String get settingsV2ReadingSampleText => 'Әрбір хикая жаңа әлем ашады.';
+
+  @override
+  String get settingsV2CacheTitle => 'Жад және кэш';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Кэштелген суреттер мен уақытша файлдарды тазалау';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Кэшті тазалау';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Кэш сәтті тазаланды.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Деректерімді жүктеп алу (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Профиль мен баптауларды JSON ретінде экспорттау';
+
+  @override
+  String get settingsV2ExportDataDone => 'Аккаунт деректерін экспорттау дайын.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Қолдау сұрауын немесе қате туралы есеп жіберу';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Тақырып (мыс. Аудио ойнату, Аккаунт)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Мәселеңізді немесе ұсынысыңызды егжей-тегжейлі сипаттаңыз...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Қолдау өтінішіңіз жіберілді. Жақын арада жауап береміз!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Жиі қойылатын 30 сұрақтан іздеу...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Эл. поштаны көшіру';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Құпиясөзіңіз жаңартылды.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'ОҚЫРМАН ҮСТЕЛІ';
+
+  @override
+  String get libraryV2ResumeReading => 'Оқуды жалғастыру';
+
+  @override
+  String get libraryV2ResumeAudio => 'Тыңдауды жалғастыру';
+
+  @override
+  String get libraryV2StatSaved => 'Сақталған';
+
+  @override
+  String get libraryV2StatInProgress => 'Оқылуда';
+
+  @override
+  String get libraryV2StatCompleted => 'Аяқталған';
+
+  @override
+  String get libraryV2TabSaved => 'Сақталған';
+
+  @override
+  String get libraryV2TabHistory => 'Тарих';
+
+  @override
+  String get libraryV2TabLists => 'Тізімдер';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Офлайн';
+
+  @override
+  String get libraryV2FilterAll => 'Барлығы';
+
+  @override
+  String get libraryV2FilterAudio => 'Аудио';
+
+  @override
+  String get libraryV2FilterInteractive => 'Интерактивті';
+
+  @override
+  String get libraryV2SortRecent => 'Жуырда оқылған';
+
+  @override
+  String get libraryV2SortAdded => 'Жуырда қосылған';
+
+  @override
+  String get libraryV2SortTitle => 'Атауы А–Я';
+
+  @override
+  String get libraryV2GroupToday => 'БҮГІН';
+
+  @override
+  String get libraryV2GroupThisWeek => 'ОСЫ АПТАДА';
+
+  @override
+  String get libraryV2GroupEarlier => 'БҰРЫНЫРАҚ';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Тарихтан өшіру';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Оқу тарихын тазалау';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Бұл кітапханаңызда сақталған кітаптарды қалдырып, тек оқу тарихын тазалайды.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Кітапханаңыздан сәйкес хикаялар табылмады.';
+
+  @override
+  String get libraryV2ResetFilters => 'Сүзгілерді қалпына келтіру';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Жүктелген тараулар';
+
+  @override
+  String get helpV2Badge => 'КӨМЕК ОРТАЛЫҒЫ';
+
+  @override
+  String get helpV2Headline => 'Бүгін сізге қалай көмектесе аламыз?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Нұсқаулықтарды, мүмкіндіктерді немесе сұрақтарды іздеңіз...';
+
+  @override
+  String get helpV2CatAll => 'Барлық тақырыптар';
+
+  @override
+  String get helpV2CatReading => 'Оқу & Кітапхана';
+
+  @override
+  String get helpV2CatWriting => 'Жазу & Студия';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Аудио & Интерактивті';
+
+  @override
+  String get helpV2CatMonetization => 'Тиындар & Төлемдер';
+
+  @override
+  String get helpV2CatAccountSafety => 'Есептік жазба & 13–17 Қауіпсіздік';
+
+  @override
+  String get helpV2CatCommunity => 'Клубтар & Қауымдастық';
+
+  @override
+  String get helpV2CatTechnical => 'Техникалық & Модерация';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Интерактивті тармақталған хикаялар қалай жұмыс істейді?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Студияда таңдаулары, тікелей ағын картасы, сынақ алдын ала қарауы және бірнеше соңы (Жақсы, Қараңғы, Құпия немесе Классикалық) бар тармақталған көріністер құру үшін Интерактивті пішімді таңдаңыз.';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Кітап клубтары деген не және оған қалай қосылуға болады?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Кітап клубтары оқырмандарға Апта кітабына дауыс беруге, тарауларды бірге талқылауға және Кітап клубтары мәзірінен клуб хабарландыруларын қадағалауға мүмкіндік береді.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex 13–17 жас аралығындағы пайдаланушыларды қалай қорғайды?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 жастағылар үшін ересектерге арналған (+18) мазмұн толығымен бұғатталады, жазылушылар мен жазылымдар тізімі қатаң құпия сақталады және 18+ есептік жазбалармен жеке хабар алмасуға тыйым салынады.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Автор жазылымдары және тараулардың арнайы бағалары қалай жұмыс істейді?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Шарттарға сай авторлар Хикая баптауларында жаппай ашу жеңілдіктерімен ақылы тарауларды қоса алады және арнайы тиын бағасы мен ерте қолжетімділік артықшылықтары бар ай сайынғы Автор жазылымына өтінім бере алады.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Аудио баяндауларды қалай жазуға немесе жүктеуге болады?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Шуды тазарту және тікелей дыбыс толқыны арқылы жазу үшін тарау редакторындағы Аудио студияны ашыңыз немесе өз MP3/WAV/M4A файлыңызды жүктеңіз.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Бір хикаяны бірнеше автор бірге жаза ала ма?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Иә! Студиядағы Тең авторлар қойындысынан тең авторларды шақырыңыз — шақырылған жазушылар тарау жобаларын жасай алады, ал сіз иелік пен нұсқалар тарихын бақылауды сақтайсыз.';
+
+  @override
+  String get liveSupportTitle => 'Тікелей қолдау';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Тиісті мамандар тобымен тікелей байланысыңыз';
+
+  @override
+  String get liveSupportStartBtn => 'Тікелей қолдауды бастау';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Сізде белсенді тікелей қолдау сұхбаты бар';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Тікелей чатты ашу';
+
+  @override
+  String get liveSupportSelectCategory => 'Қолдау санатын таңдаңыз';
+
+  @override
+  String get liveSupportCatAccount => 'Есептік жазба, Кіру & Қауіпсіздік';
+
+  @override
+  String get liveSupportCatBilling => 'Тиындар, Жазылымдар & Төлемдер';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Шағымдар, Авторлық құқық (DMCA) & Апелляциялар';
+
+  @override
+  String get liveSupportCatTechnical => 'Техникалық ақау & Аудио студия';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Кітап клубтары, Талқылаулар & Белгілер';
+
+  @override
+  String get liveSupportCatGeneral => 'Жалпы сұрақ & Ұсыныс';
+
+  @override
+  String get liveSupportStatusWaiting => 'Маман күтілуде';
+
+  @override
+  String get liveSupportStatusInProgress => 'Маман қосылды';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Жауап берілді — Сізді күтуде';
+
+  @override
+  String get liveSupportStatusClosed => 'Жабық';
+
+  @override
+  String get liveSupportStatusResolved => 'Шешілді';
+
+  @override
+  String get liveSupportMessageHint =>
+      'Қолдау қызметіне хабарламаңызды жазыңыз...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Чатты аяқтау';
+
+  @override
+  String get liveSupportRatePrompt => 'Қолдау тәжірибеңіз қандай болды?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Менің өтінімдерім';
+
+  @override
+  String get liveSupportFaqTab => 'Білім базасы';
+
+  @override
+  String get liveSupportEmptyTickets => 'Сізде әлі қолдау өтінімдері жоқ.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Басқару Студиясы';
+
+  @override
+  String get adminV2ModOverview => 'Шолу & Күйі';
+
+  @override
+  String get adminV2ModLiveSupport => 'Тікелей қолдау үстелі';
+
+  @override
+  String get adminV2ModModeration => 'Сенім & Модерация';
+
+  @override
+  String get adminV2ModFinance => 'Қаржы & Дүкен';
+
+  @override
+  String get adminV2ModEditorial => 'Редакция & Мақұлдаулар';
+
+  @override
+  String get adminV2ModCommunity => 'Қауымдастық & Клубтар';
+
+  @override
+  String get adminV2ModUsers => 'Пайдаланушылар & Аналитика';
+
+  @override
+  String get adminV2ModSystemRbac => 'Жүйе, Рөлдер & Аудит';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Супер әкімші';
+
+  @override
+  String get adminV2RoleSupport => 'Қолдау маманы';
+
+  @override
+  String get adminV2RoleModeration => 'Модерация әкімшісі';
+
+  @override
+  String get adminV2RoleFinance => 'Қаржы және төлемдер әкімшісі';
+
+  @override
+  String get adminV2RoleEditorial => 'Редакция әкімшісі';
+
+  @override
+  String get adminV2RoleCommunity => 'Қауымдастық әкімшісі';
+
+  @override
+  String get adminV2ClaimTicket => 'Өтінімді алу';
+
+  @override
+  String get adminV2TransferTicket => 'Санатты ауыстыру';
+
+  @override
+  String get adminV2ResolveTicket => 'Шешілді деп белгілеу';
+
+  @override
+  String get adminV2InspectRequester => 'Өтініш беруші диагностикасы';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Шектеулі қолжетімділік: Тек осы белсенді өтінімді өңдеу кезінде көрінеді. Әрбір қарау тіркеледі.';
+
+  @override
+  String get adminV2WaitingQueue => 'Күту кезегі';
+
+  @override
+  String get adminV2MyActiveTickets => 'Менің белсенділерім';
+
+  @override
+  String get adminV2ClosedTickets => 'Шешілген / Жабық';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Қызметкерлер рөлдері & Қолдау санаттары';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Әр әкімші тек өзіне рұқсат етілген жұмыс кеңістігін көруі үшін ең аз құқықты рөлдерді тағайындаңыз.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Қызметкер рөлдерін сақтау';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Қызметкерлер рөлдері жаңартылды және қауіпсіздік токендері синхрондалды.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Бұл модульге кіруге рұқсатыңыз жоқ.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Жиынтық статистиканы жаңарту';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV экспорттау';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Айлық';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Жылдық';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Оқырман архетипі';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Түнгі парақ ашушы';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Тарау марафоншысы';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Әлем сәулетшісі';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Алау сақтаушы';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Жанр білгірі';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Оқиға зерттеушісі';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count толық романға тең';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Қолдау көрсетілген авторлар';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Сіз $authors авторды $coins Codex Coin-мен қолдадыңыз';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Бөлісіп, +5 Bonus Coin алыңыз';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped бөлісу бонусы алынды';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Сүйікті автор';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Оқиға ДНҚ-сы';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'мин';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'сағ';
+
+  @override
+  String get ecoV2LbWeekly => 'Осы апта';
+
+  @override
+  String get ecoV2LbMonthly => 'Осы ай';
+
+  @override
+  String get ecoV2LbAllTime => 'Барлық уақыт';
+
+  @override
+  String get ecoV2LbTabXp => 'XP және деңгей';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Үздік сериялар';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Үздік демеушілер';
+
+  @override
+  String get ecoV2LbYourRank => 'Сіздің орныңыз';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Әр жексенбі сайын апталық Топ-10 Bonus Coin және 7 күндік лавр жақтауын алады';
+
+  @override
+  String get ecoV2LbNewBadge => 'ЖАҢА';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Өсу және мотивация';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Күнделікті тапсырмалар';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Күнделікті сандықты алу (+2 Bonus Coin)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Бүгін 10 минут оқыңыз';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Бүгін 1 тарау аяқтаңыз';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      '150 сөз жазыңыз немесе 1 пікір қалдырыңыз';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Оқу сериясы';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Жазу сериясы';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Тегін серияны мұздатуды қолдану ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 сағ 2x XP үдеткіші (15 Coin)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Күнделікті мақсат';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Марафон іс-шарасын құру';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Тікелей оқу спринті';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Спринтті бастау';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Белгілеу (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Клуб сауалнамалары';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Сауалнама құру';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Ай кітабына дауыс беру';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Спойлерді көру үшін түртіңіз';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Ашу үшін бөлме құпиясөзін енгізіңіз';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Бөлме құпиясөзі қате';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Таңдаулы авторға сыйақы беру';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Cody\'s-ке жариялау';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Фотосуреттерге сақтау';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Кітап мұқабасы фоны';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Сторис';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Таспа';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Шаршы';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody-ді көтеру';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'ТАҢДАУЛЫ';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody-ге шағымдану';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Авторға сыйақы';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Жазылымдар';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Сіз үшін';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Аудио және дауыстық жазбалар';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Тараулар ретін өзгерту';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Жариялауды жоспарлау';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Қосалқы автор табыс үлесі (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Бонус деректер (PRO / Билет)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Ашылатын тарау #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Қатынастар желісі';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Картаны жою';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1 ОҚУЛЫҚ НАҚТЫ АНАЛИТИКА';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Тарихи деректерді синхрондау';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Аяқтау деңгейі';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Орт. оқу уақыты';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Таза Coin табысы';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Тарау ұстап қалуы және төлем шұңқыры';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Ақылы Coin (70%) және Бонус Coin (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Платформалар мен оқу режимдері';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Ең белсенді оқу сағаттары (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Әмиянды ашу';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle => 'Тікелей қолдау сұрауы күтуде!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'Тікелей қолдау маманы қосылды';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName қазір сіздің сұрауыңыз бойынша көмектесуде.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Тікелей қолдау жауабы';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Тікелей қолдау хабарламасы';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Тікелей қолдау өтініші басқа маманға берілді';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Расталған жазушы белгісі мақұлданды!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'Жазушы жазылымдары қосылды!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Құттықтаймыз! Өтініміңіз мақұлданып, іске қосылды.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Өтінім мәртебесі';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Өтініміңізді қазіргі уақытта мақұлдау мүмкін болмады.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Апталық рейтинг #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Құттықтаймыз! Сіз +$coins бонустық монета және 7 күндік лавр жақтауын ұтып алдыңыз.';
+  }
+
+  @override
+  String get active => 'Белсенді';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Қазір аккаунтыңыздың мәліметтерін тексеріп жатырмыз.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Скриншотты немесе мәселені қайталаудың нақты қадамдарын жібере аласыз ба?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Мәселе біздің тараптан түзетілді — бетті жаңартып, тексеріп көріңіз.';
+
+  @override
+  String get adminV2KpiCommunity => 'КІТАП КЛУБТАРЫ МЕН ТАЛҚЫЛАУЛАР';
+
+  @override
+  String get adminV2KpiPendingReports => 'ҚАРАЛУДАҒЫ ШАҒЫМДАР';
+
+  @override
+  String get adminV2KpiTotalUsers => 'БАРЛЫҚ ПАЙДАЛАНУШЫЛАР';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'КҮТУДЕГІ ТІКЕЛЕЙ ҚОЛДАУ';
+
+  @override
+  String get adultContentLabel => 'Толық қолжетімділік';
+
+  @override
+  String get audioEqMid => 'Орташа';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 кері санақ';
+
+  @override
+  String get audioV2DefaultMic => 'Әдепкі микрофон';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Микрофон $n';
+  }
+
+  @override
+  String get audioVolume => 'Дыбыс деңгейі';
+
+  @override
+  String get block => 'Бұғаттау';
+
+  @override
+  String get codexWrappedTitle => 'Әдеби жылыңыздың қорытындысы';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Көбірек жауап жүктеу';
+
+  @override
+  String get contents => 'Мазмұны';
+
+  @override
+  String get currentBalance => 'Ағымдағы теңгерім';
+
+  @override
+  String get deletedAccount => 'Жойылған аккаунт';
+
+  @override
+  String get dismissed => 'Шағым қабылданбады және аудитке тіркелді.';
+
+  @override
+  String get followersRequirement => 'Жазылушылар';
+
+  @override
+  String get free => 'Тегін';
+
+  @override
+  String get girisYap => 'Кіру';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Санат бойынша мамандандырылған қолдау операторларымен тікелей байланысып, өтініштеріңізді нақты уақытта бақылаңыз.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Codex анықтама және тікелей қолдау орталығы';
+
+  @override
+  String get helpCenterLiveBadge => 'ТІКЕЛЕЙ ҚОЛДАУ';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Тікелей қолдауды бастау';
+
+  @override
+  String get hidePassword => 'Құпиясөзді жасыру';
+
+  @override
+  String get leaderboardKeepReading =>
+      'Үздік 25-ке кіру үшін оқуды жалғастырыңыз!';
+
+  @override
+  String get libraryV2SavedTab => 'Сақталғандар';
+
+  @override
+  String get liveSupport => 'Тікелей қолдау орталығы';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Қауіпсіз режим';
+
+  @override
+  String get myFeedback => 'Соңғы хабарламаларыңыз';
+
+  @override
+  String get noReadingHistory => 'Әзірге оқу тарихы жоқ';
+
+  @override
+  String get optional => 'Міндетті емес';
+
+  @override
+  String get paid => 'Ақылы';
+
+  @override
+  String get pending => 'Күтуде';
+
+  @override
+  String get profileUnavailable => 'Профиль қолжетімсіз';
+
+  @override
+  String get refresh => 'Жаңарту';
+
+  @override
+  String get resolved => 'Шағым шешілді және аудитке тіркелді.';
+
+  @override
+  String get retry => 'Қайталау';
+
+  @override
+  String get showPassword => 'Құпиясөзді көрсету';
+
+  @override
+  String get storyRequirement => 'Жарияланған хикаялар';
+
+  @override
+  String get topUp => 'Толықтыру';
+
+  @override
+  String get updatesSubtitle =>
+      'Codex платформасының ресми жаңартулары, жаңа мүмкіндіктер, шығарылым жазбалары және 60 тілдегі қауымдастық хабарландырулары.';
+
+  @override
+  String get updatesTitle => 'Жаңартулар мен жаңалықтар';
+
+  @override
+  String get viewsRequirement => 'Жалпы қаралым';
+
+  @override
+  String get webAddedLabel => 'Қосылды';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Хикая осы тілдегі Редактор таңдауында бұрыннан бар.';
+
+  @override
+  String get webAdminAppVersionTab => 'Қолданба нұсқасы және операциялар';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Өтінім мақұлданды, пайдаланушыға хабарланды және аудитке жазылды.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Өтінім қабылданбады, пайдаланушыға хабарланды және аудитке жазылды.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Бұл ескі мұрағат жазбасында серверден қалпына келтіру үшін байланыстырылған reportId жоқ.';
+
+  @override
+  String get webAdminBanAppealTag => 'Бұғаттауға шағым';
+
+  @override
+  String get webAdminBanUserBtn => 'Пайдаланушыны бұғаттау';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Шағым түскен пайдаланушыны бұғаттау / тоқтата тұру';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Серверлік migrateBookClubsToChannels функциясын іске қосу керек пе? Бірдей ID бар қолданыстағы клубтар қауіпсіз түрде өткізіп жіберіледі.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Көшірілген кітап клубтары: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Ескі кітап клубтарын көшіру';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Бұғатталды: Өз аккаунтыңызды немесе қызметкер/әкімші аккаунтын жою мүмкін емес.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Монета өзгерісі (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Модерация мұрағатының осы жазбасын жою керек пе?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Бұл шағымды біржола жою керек пе (серверде аудиттеледі)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Жазу марафонын құру';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Осы дүкен пакетін біржола өшіргіңіз келетініне сенімдісіз бе?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Қайталау кезегінің элементін жою';
+
+  @override
+  String get webAdminEditorPickAdded => 'Хикая Редактор таңдауына қосылды.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Хикая Редактор таңдауынан алынып тасталды.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Редактор таңдауының реті сақталды.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Тілдер бойынша Редактор таңдауы';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Міндетті жаңарту (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Кезекті тексеру';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Марафон құру';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Оқу тізімдерін жүктеу';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Жазу марафоны құрылды ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Марафондар';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Кітап клубтарын көшіру';
+
+  @override
+  String get webAdminModerationNote => 'Ескертпе';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Қосымша модерация ескертпесі / ескерту себебі...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Бұл тіл үшін Редактор таңдауы хикаяларының ID нөмірлері әлі бапталмаған.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Бұл шағымда мақсатты пайдаланушының UID табылмады.';
+
+  @override
+  String get webAdminPackageUpdated => 'Монета пакеті жаңартылды.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Қосу үшін хикая ID нөмірін қойыңыз...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Серверлік migratePrivateProfileData функциясын іске қосу керек пе?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Жеке PII деректерін көшіру серверде аяқталды.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Жеке профильдің PII деректерін көшіру';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push қайталау кезегі';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Төлемдерді мақұлдау, дүкен сатылымдары мен экономиканы тексеру';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Оқырмандар мен жазушылардың кіріс қолдау өтініштерін алу және шешу';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Тіркелген жалпы табыс (Дүкен сатылымдары + Сатып алулар) минус төленген және күтудегі төлемдер:';
+
+  @override
+  String get webAdminReconciliationTab => 'Қаржылық салыстыру';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Қабылдамау себебі (міндетті емес)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Қолданба нұсқасы және міндетті жаңарту қосқышы';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'notification_retry_queue кезегінен тікелей жою Firestore ережелерімен бұғатталған (сервер басқаратын кезек).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Кезекке тікелей жазу серверде бұғатталған; пайдаланушыға жаңа push хабарлама жіберілді.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Қайталау кезегін сервер басқарады (әр 30 минут сайын автоматты түрде өңделеді).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push қайталау кезегі (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Кезектегі элемент қайта жіберуге жоспарланды.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Көшіруді бастау';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Сервердегі хикаяларды атауы немесе ID бойынша іздеу...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'Өз аккаунтыңызды бұғаттай алмайсыз.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Серверлік көшіру функциялары (Супер әкімші)';
+
+  @override
+  String get webAdminSuspendDuration => 'Тоқтата тұру мерзімі';
+
+  @override
+  String get webAdminSystemLogsTab => 'Жүйелік журналдар (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Аударым / түбіртек нөмірі (міндетті емес)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Пайдаланушы біржола бұғатталды және шағым шешілді.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Пайдаланушыға ескерту жіберілді және журналға тіркелді.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Қолданба нұсқасы және mustUpdate баптаулары сақталды.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Пайдаланушыға ескерту';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Қазіргі уақытта бұл профильді көре алмайсыз.';
+
+  @override
+  String get webCoinStoreTab => 'Монета дүкені';
+
+  @override
+  String get webDailyViewsTitle => '30 күндік өнімділік үрдісі';
+
+  @override
+  String get webDeletedAccountDesc => 'Бұл Codex аккаунты енді белсенді емес.';
+
+  @override
+  String get webExploreStoriesCta => 'Хикаяларды зерттеу';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Сақталған хикаяларды, оқу тізімдерін және оқу барысын барлық құрылғыда синхрондау үшін кіріңіз.';
+
+  @override
+  String get webLoadError =>
+      'Кітапханаңызды жүктеу мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get webLockedRoomBadge => 'ҚҰЛЫПТАЛҒАН БӨЛМЕ';
+
+  @override
+  String get webNoChaptersYet => 'Тараулар бойынша статистика әзірге жоқ.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Бұл оқу тізімі жеке немесе енді қолжетімсіз. Жеке тізімдерді көру үшін иесі ретінде кіріңіз.';
+
+  @override
+  String get webResetSearchBtn => 'Іздеуді тазалау';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Қолжетімділік жоқ немесе сіз бұл клубтан бұғатталғансыз.';
+
+  @override
+  String get webRoomNotFound => 'Бұл бөлме табылмады.';
+
+  @override
+  String get webRoomUnlocked => 'Бөлме ашылды!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Құпиясөзді тексеру мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Пікірлер мен клубтардағы жазылушы қолдаушысының эксклюзивті белгісі.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Тек жазылушыларға арналған және ерте қолжетімді тарауларға лезде қол жеткізу.';
+
+  @override
+  String get webSubBenefitSupport => 'Авторды тікелей қолдаңыз';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Codex Wrapped қорытындысын ашу үшін бір хикая оқыңыз!';
+
+  @override
+  String get writeYourScript =>
+      'Тарау мәтінін осында жазыңыз немесе қойыңыз...';
+
+  @override
+  String get writer => 'жазылды';
+
+  @override
+  String get yourRank => 'Сіздің орныңыз';
+
+  @override
+  String get getCoins => 'Монета алу';
+
+  @override
+  String get webAudioPlaybackError => 'Аудио үзіндіні ойнату мүмкін болмады.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Дәйексөзіңізді ашу таспасында жоғары көтеріңіз.';
+
+  @override
+  String get webBoostShort => 'Көтеру';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Сіздің Cody жазбаңыз $duration мерзімге көтерілді!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody жойылды.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Хикая авторы: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed =>
+      'Қосымша Cody жазбаларын жүктеу мүмкін болмады.';
+
+  @override
+  String get webNoCodysInFilter => 'Бұл сүзгіге сәйкес Cody әзірге табылмады.';
+
+  @override
+  String get webPauseAudioCody => 'Аудионы кідірту';
+
+  @override
+  String get webPlayAudioCody => 'Аудио Cody тыңдау';
+
+  @override
+  String get webTipShort => 'Сыйақы';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Бонус лор қосу';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Сахна сыртындағы эксклюзивті жазбалар, жойылған көріністер немесе құпия лор *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Бонус лор жазбасы жойылды.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Автордың сахна сыртындағы жазбалары, жойылған көріністер және әлемнің құпия лоры тек жазушы жазылушыларына, Codex PRO мүшелеріне және Lore Pass иелеріне қолжетімді.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Эксклюзивті бонус лор';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass бағасы (5–25 монета)';
+
+  @override
+  String get worldBonusLoreSaved => 'Бонус лор жазбасы сақталды.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ЖАЗЫЛУШЫ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Тақырып *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return '$chapter+ тарау';
+  }
+
+  @override
+  String get worldCharDeleted => 'Кейіпкер жойылды.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Бонус лорды өңдеу';
+
+  @override
+  String get worldHideSpoilerBtn => 'Спойлерді жасыру';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price монета';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass ашу мүмкін болмады.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass ашылды! Енді сізде эксклюзивті лорға қолжетімділік бар.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Жаңа бонус лор';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Әзірге бонус лор жоқ. Жазылушылар мен Lore Pass иелері үшін сахна сыртындағы жазбалар жариялаңыз!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty => 'Автор әлі бонус лор жарияламаған.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return '$chapter-тарау барысы';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Қолжетімділікті жаңарту';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Спойлерді көрсету';
+
+  @override
+  String get worldSignInToUnlockLore => 'Lore Pass ашу үшін кіріңіз';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Барлық оқырманға бірден көрсету үшін 0 немесе бос қалдырыңыз.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Спойлер қалқаны · $chapter-тарау';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass ашу ($price монета)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ашылуда...';
+
+  @override
+  String get foundingAuthorBadge => 'Тексерілген негізін қалаушы';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Құрылтайшы #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Құрылтайшы авторлық өтініш';
+
+  @override
+  String get foundingAuthorMenuSub => 'Алғашқы 100 · 0% комиссия';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'АЛҒАШҚЫ 100 АВТОР БАҒДАРЛАМАСЫ';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Расталған негізін қалаушы автор болыңыз';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Codex бірінші расталған 100 авторына қосылыңыз. 0% Codex платформасының комиссиясымен дүкеннен кейінгі және салықтық таза кірістің 100% сақтаңыз, жарнамасыз тәжірибеден ләззат алыңыз және профиліңізде тұрақты Құрылтайшы авторының мөрін алып жүріңіз.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$max ұяларының $remaining қалды';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Тексерілді';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Барлық 100 негізін қалаушы авторлық слоттар толтырылған';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Қызығушылықтарыңызға рахмет. Барлық 100 негізін қалаушы авторлық орындар талап етілді.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex платформасының ақысы';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Міндетті дүкеннен (Apple/Google) және заңды салықтардан кейін қалған таза кірістің 100% сіздікі.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Жарнамасыз тәжірибе';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Мобильді және интернетте жарнамасыз оқыңыз және жазыңыз.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Тексерілген негіз мөрі (№1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Профиліңізде және әңгімелеріңізде нөмірленген алтын құрылтайшы авторы төсбелгісімен ерекшеленіңіз.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Құрылтайшы авторы болу үшін өтініш беру (алғашқы 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Дүкеннен/салықтардан кейін 0% платформа комиссиясы, жарнамасыз тәжірибе және расталған негізін қалаушы автор белгісі.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Бұрын жазылған кітаптар / әңгімелер *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Жарияланған немесе жүріп жатқан кітаптарыңыздың/романдардың атауларын тізімдеңіз...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel =>
+      'Әлеуметтік медиа тіркелгілері *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube немесе веб-сайт сілтемелері (әр жолға бір немесе үтірмен бөлінген)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Кітаптарыңыз жарияланған платформалар *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Басқа платформа немесе баспагер атауы (міндетті емес)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Басылған кітапты сату сілтемесі (басылған жағдайда)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, т.б.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Қысқаша автордың өмірбаяны / ескертпе (міндетті емес)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Редакцияға жазушылық сапарыңыз туралы қысқаша айтып беріңізші...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Құрылтайшы автордың өтінішін жіберіңіз';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Өтінімді жаңарту және қайта жіберу';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Құрылтайшы авторға өтінішіңіз қабылданды! Біздің редакциялық топ мәліметтеріңізді қарап, тексереді.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Қолданба қарастырылуда';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Біздің редакциялық топ кітаптарыңызды, әлеуметтік сілтемелеріңізді және басып шығару тарихын тексереді. Тексерілгеннен кейін сізге хабарланады.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Сіз расталған негізін қалаушы авторсыз!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return '100 негізін қалаушыға қош келдіңіз (#$num). 0% Codex платформасының комиссиясы, жарнамасыз кіру және негізін қалаушы автор танымбелгі белсенді.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Қолданба мақұлданбады';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Растау сілтемелерін жаңартып, ұяшықтар ашық болғанша қайта өтініш бере аласыз.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Кем дегенде бір кітап немесе әңгіме атауын енгізіңіз.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Кем дегенде бір әлеуметтік медиа тіркелгісін енгізіңіз.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Кем дегенде бір жариялау платформасын таңдаңыз немесе енгізіңіз.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Сатылым сілтемесі https:// немесе http:// арқылы басталуы керек.';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Құрылтайшы авторлар';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Бұл сүзгіде негізін қалаушы автор қолданбалары жоқ.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Тексеру және бекіту';
+
+  @override
+  String get foundingAuthorAdminReject => 'Қабылдамау';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Күйді жою';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Өтініш берушіге көрсетілген қосымша себеп...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Дереккөз: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Бұл авторды расталған негізін қалаушы автор ретінде мақұлдау керек пе? Олар тұрақты слот (100-ден), 0% Codex платформа комиссиясы және жарнамасыз кіру мүмкіндігін алады.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Бұл пайдаланушыдан негізін қалаушы автор мәртебесін қайтарып алып, оның ұясын босату керек пе?';
+
+  @override
+  String get walletV3Eyebrow => 'АВТОР ҚАЗЫНАСЫ ЖӘНЕ ТАБЫС';
+
+  @override
+  String get walletV3Title => 'Автор әмиян';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'ҚҰРЫЛУ #$num · 0% ПЛАТФОРМА ҚҰНЫ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'СТАНДАРТ · 70% АВТОРЛЫҚ БӨЛІС';
+
+  @override
+  String get walletV3WithdrawableLabel => 'АЛЫНАТЫН ТАЗА БАЛАНС';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Ең аз төлем мақсаты: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Шығаруға дайын';
+
+  @override
+  String get walletV3WithdrawCta => 'Төлемді сұрау';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Негізін қалаушы автордың артықшылығы: Сіз $amount-ті Codex платформасының ақысына үнемдедіңіз!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Өмір бойы таза табыс';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Төлем күтілуде';
+
+  @override
+  String get walletV3StatPaidOut => 'Барлығы төленген';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid ақылы · $bonus бонусы';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Транспарентті бірлік экономикасы';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 монета = 3,00 ₺ → Дүкеннен кейінгі/салық тазалығы 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Жаһандық дүкен: 1 монета = \$0,25 → Дүкеннен кейінгі/салық тазалығы \$0,145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Тексерілген негізін қалаушы ретінде Codex 0% платформа ақысын алады. Apple/Google дүкенінің міндетті комиссиясы мен заңды салықтардан кейін таза табыстың 100% сізге түседі.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Apple/Google дүкенінің міндетті комиссиясы мен заңды салықтардан кейін таза табыстың 70% авторға түседі және 30% Codex платформасының ақысын өтейді. 0% алу үшін қосымша комиссия.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Өмір бойы кірістерді бөлу';
+
+  @override
+  String get walletV3CatSales => 'Бөлім және әңгіме сатылымы';
+
+  @override
+  String get walletV3CatSubs => 'Жазушы жазылымдары';
+
+  @override
+  String get walletV3CatTips => 'Кеңестер және қамқорлық';
+
+  @override
+  String get walletV3CatCoAuthor => 'Бірлескен авторлардың пікірлері';
+
+  @override
+  String get walletV3CatLegacy => 'Pre-v3 құлыпталған баланс';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Төлем туралы сұраулар';
+
+  @override
+  String get walletV3LedgerTitle => 'Транзакциялар кітабы';
+
+  @override
+  String get walletV3FilterAll => 'Барлығы';
+
+  @override
+  String get walletV3FilterSales => 'Сатылымдар';
+
+  @override
+  String get walletV3FilterSubs => 'Жазылымдар';
+
+  @override
+  String get walletV3FilterTips => 'Кеңестер';
+
+  @override
+  String get walletV3FilterPayouts => 'Төлемдер';
+
+  @override
+  String get walletV3OriginTr => 'TR Бассейн';
+
+  @override
+  String get walletV3OriginUsd => 'Жаһандық АҚШ доллары';
+
+  @override
+  String get walletV3OriginBonus => 'Бонус';
+
+  @override
+  String get walletV3OriginMixed => 'Аралас';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex алымы';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex алымы ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Макс';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise электрондық поштасы, PayPal электрондық поштасы немесе SWIFT / IBAN мәліметтері';
+
+  @override
+  String get walletV3CancelRequest => 'Сұраныстан бас тарту';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Тасымалдау сілтемесі: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Бұл сүзгіге әлі ешқандай қаржылық транзакциялар сәйкес келмейді.';
 }

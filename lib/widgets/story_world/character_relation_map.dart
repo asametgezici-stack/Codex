@@ -330,7 +330,11 @@ class _OrthogonalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _OrthogonalPainter old) => true;
+  bool shouldRepaint(covariant _OrthogonalPainter old) =>
+      old.pulseValue != pulseValue ||
+      old.isDark != isDark ||
+      old.members != members ||
+      old.positions != positions;
 }
 
 // ═══════════════════════════════════════════════

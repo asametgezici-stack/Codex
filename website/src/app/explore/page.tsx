@@ -40,6 +40,15 @@ export async function generateMetadata({
   const q = (resolved.q || "").trim();
   const tag = (resolved.tag || "").trim();
   const category = (resolved.category || "").trim();
+  const isFacetCombo = Boolean(
+    q ||
+    resolved.mood ||
+    resolved.collection ||
+    (resolved.sort && resolved.sort !== "popular") ||
+    (resolved.format && resolved.format !== "all") ||
+    (resolved.status && resolved.status !== "all") ||
+    (resolved.mode && resolved.mode !== "stories")
+  );
 
   const baseTitle = t("webExploreMetaTitle", "Explore — Stories, Novels & Genres").trim();
   const title = category && category !== "Tümü"
@@ -55,9 +64,11 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: buildHreflangAlternates("/explore", !q),
-    // Prevent infinite search-query crawl traps while keeping curated Explore indexable
-    robots: q ? { index: false, follow: true } : { index: true, follow: true },
+    alternates: buildHreflangAlternates("/explore", !isFacetCombo),
+    // Search + facet combinations are an infinite crawl trap; only curated/category/tag URLs stay indexable
+    robots: isFacetCombo
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: buildOpenGraph({
       title,
       description,
@@ -125,23 +136,23 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const [exploreIndex, stories, authors] = await Promise.all([
     isUsersMode
       ? Promise.resolve({
-          trendingTags: [] as Array<{ slug: string; label: string; count: number }>,
-          moodCounts: {} as Record<string, number>,
-        })
+        trendingTags: [] as Array<{ slug: string; label: string; count: number }>,
+        moodCounts: {} as Record<string, number>,
+      })
       : getExploreIndex(locale),
     isUsersMode
       ? Promise.resolve([])
       : searchExploreStories({
-          q,
-          tag,
-          category,
-          sort,
-          format,
-          status,
-          mood,
-          collection,
-          limit: 60,
-        }),
+        q,
+        tag,
+        category,
+        sort,
+        format,
+        status,
+        mood,
+        collection,
+        limit: 24,
+      }),
     isUsersMode || q.length > 0 ? searchExploreAuthors(q) : Promise.resolve([]),
   ]);
   const t = createServerTranslator(dict);
@@ -180,14 +191,14 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   const hasActiveFilter = Boolean(
     q ||
-      tag ||
-      category !== "Tümü" ||
-      sort !== "popular" ||
-      format !== "all" ||
-      status !== "all" ||
-      mood ||
-      collection ||
-      mode === "authors"
+    tag ||
+    category !== "Tümü" ||
+    sort !== "popular" ||
+    format !== "all" ||
+    status !== "all" ||
+    mood ||
+    collection ||
+    mode === "authors"
   );
 
   return (
@@ -207,23 +218,25 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           </h1>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
+              prefetch={false}
+              rel="nofollow"
               href={buildExploreUrl({ q, category, sort, format, status, mood, collection, mode: "stories" })}
-              className={`rounded-full px-4 py-1.5 folio-mono text-xs font-bold transition-colors ${
-                mode !== "authors"
+              className={`rounded-full px-4 py-1.5 folio-mono text-xs font-bold transition-colors ${mode !== "authors"
                   ? "bg-[var(--signal-coral)] text-white"
                   : "border border-white/20 bg-white/8 hover:border-[var(--signal-coral)]"
-              }`}
+                }`}
             >
               <BookOpen className="h-3.5 w-3.5 inline mr-1.5" />
               {t("stories", "Stories")}
             </Link>
             <Link
+              prefetch={false}
+              rel="nofollow"
               href={buildExploreUrl({ q, mode: "authors" })}
-              className={`rounded-full px-4 py-1.5 folio-mono text-xs font-bold transition-colors ${
-                mode === "authors"
+              className={`rounded-full px-4 py-1.5 folio-mono text-xs font-bold transition-colors ${mode === "authors"
                   ? "bg-[var(--signal-coral)] text-white"
                   : "border border-white/20 bg-white/8 hover:border-[var(--signal-coral)]"
-              }`}
+                }`}
             >
               <Users className="h-3.5 w-3.5 inline mr-1.5" />
               {t("users", "Users")}
@@ -238,6 +251,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             {category !== "Tümü" && <input type="hidden" name="category" value={category} />}
             {sort !== "popular" && <input type="hidden" name="sort" value={sort} />}
             {mode === "authors" && <input type="hidden" name="mode" value="authors" />}
+            {tag && <input type="hidden" name="tag" value={tag} />}
+            {format && <input type="hidden" name="format" value={format} />}
+            {status && <input type="hidden" name="status" value={status} />}
+            {mood && <input type="hidden" name="mood" value={mood} />}
+            {collection && <input type="hidden" name="collection" value={collection} />}
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-ink-muted" />
               <input
@@ -269,13 +287,14 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               </span>
               {popularQuickGenres.map((tag) => (
                 <Link
+                  prefetch={false}
                   key={tag}
+                  rel="nofollow"
                   href={buildExploreUrl({ q, category: tag, sort, format, status })}
-                  className={`rounded-full border px-3 py-1 transition-colors ${
-                    category === tag
+                  className={`rounded-full border px-3 py-1 transition-colors ${category === tag
                       ? "border-[var(--signal-coral)] bg-[var(--signal-coral)] text-white font-semibold"
                       : "border-white/15 bg-white/8 hover:border-[var(--signal-coral)]"
-                  }`}
+                    }`}
                 >
                   {getTranslatedCategory(tag, t)}
                 </Link>
@@ -298,7 +317,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 const active = collection === c.key;
                 return (
                   <Link
+                    prefetch={false}
                     key={c.key}
+                    rel="nofollow"
                     href={buildExploreUrl({
                       q,
                       category,
@@ -308,11 +329,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                       mood,
                       collection: active ? "" : c.key,
                     })}
-                    className={`rounded-[14px] border p-3 text-xs font-bold text-center transition-colors ${
-                      active
+                    className={`rounded-[14px] border p-3 text-xs font-bold text-center transition-colors ${active
                         ? "border-coral bg-[var(--signal-coral)] text-white"
                         : "border-border-subtle bg-canvas text-ink-primary hover:border-coral"
-                    }`}
+                      }`}
                   >
                     {c.label}
                   </Link>
@@ -329,13 +349,14 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 const active = category === f.key && format === "all" && status === "all";
                 return (
                   <Link
+                    prefetch={false}
                     key={f.key}
+                    rel="nofollow"
                     href={buildExploreUrl({ q, category: f.key, sort, mood, collection })}
-                    className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${
-                      active
+                    className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${active
                         ? "border-[var(--signal-coral)] bg-[var(--signal-coral)] text-white shadow-sm"
                         : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral"
-                    }`}
+                      }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{f.label}</span>
@@ -343,6 +364,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 );
               })}
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={buildExploreUrl({
                   q,
                   category,
@@ -352,16 +375,17 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   mood,
                   collection,
                 })}
-                className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${
-                  format === "interactive"
+                className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${format === "interactive"
                     ? "border-[var(--signal-coral)] bg-[var(--signal-coral)] text-white shadow-sm"
                     : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral"
-                }`}
+                  }`}
               >
                 <Compass className="h-3.5 w-3.5" />
                 <span>{t("formatInteractive", "Interactive")}</span>
               </Link>
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={buildExploreUrl({
                   q,
                   category,
@@ -371,11 +395,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   mood,
                   collection,
                 })}
-                className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${
-                  status === "completed"
+                className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-bold transition-all ${status === "completed"
                     ? "border-emerald-500 bg-emerald-600 text-white shadow-sm"
                     : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral"
-                }`}
+                  }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>{t("completed", "Completed")}</span>
@@ -391,13 +414,14 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 const active = sort === opt.key;
                 return (
                   <Link
+                    prefetch={false}
                     key={opt.key}
+                    rel="nofollow"
                     href={buildExploreUrl({ q, category, sort: opt.key, format, status, mood, collection })}
-                    className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition-colors ${
-                      active
+                    className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition-colors ${active
                         ? "bg-[var(--contrast-block)] text-[var(--contrast-ink)]"
                         : "text-ink-secondary hover:text-ink-primary"
-                    }`}
+                      }`}
                   >
                     {opt.label}
                   </Link>
@@ -419,7 +443,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   const isHot = idx < 3;
                   return (
                     <Link
+                      prefetch={false}
                       key={tg.slug}
+                      rel="nofollow"
                       href={buildExploreUrl({
                         q,
                         tag: active ? "" : tg.slug,
@@ -430,13 +456,12 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                         mood,
                         collection,
                       })}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
-                        active
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${active
                           ? "border-coral bg-[var(--signal-coral)] text-white shadow-xs"
                           : isHot
                             ? "border-[var(--signal-coral)]/35 bg-[var(--signal-coral)]/8 text-ink-primary hover:border-coral"
                             : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral hover:text-coral"
-                      }`}
+                        }`}
                     >
                       {isHot && !active && (
                         <Flame className="h-3 w-3 text-[var(--signal-coral)]" />
@@ -444,11 +469,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                       <span>#{tg.label}</span>
                       {tg.count > 0 && (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 folio-mono text-[10px] font-bold ${
-                            active
+                          className={`rounded-full px-1.5 py-0.5 folio-mono text-[10px] font-bold ${active
                               ? "bg-white/20 text-white"
                               : "bg-elevated text-ink-muted"
-                          }`}
+                            }`}
                         >
                           {tg.count}
                         </span>
@@ -470,7 +494,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               const cnt = exploreIndex.moodCounts[m.key] || 0;
               return (
                 <Link
+                  prefetch={false}
                   key={m.key}
+                  rel="nofollow"
                   href={buildExploreUrl({
                     q,
                     tag,
@@ -481,18 +507,16 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                     mood: active ? "" : m.key,
                     collection,
                   })}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                    active
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${active
                       ? "border-coral bg-[var(--signal-coral)] text-white"
                       : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral"
-                  }`}
+                    }`}
                 >
                   <span>#{m.label}</span>
                   {cnt > 0 && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 folio-mono text-[10px] font-bold ${
-                        active ? "bg-white/20 text-white" : "bg-elevated text-ink-muted"
-                      }`}
+                      className={`rounded-full px-1.5 py-0.5 folio-mono text-[10px] font-bold ${active ? "bg-white/20 text-white" : "bg-elevated text-ink-muted"
+                        }`}
                     >
                       {cnt}
                     </span>
@@ -513,13 +537,14 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 const active = category === cat;
                 return (
                   <Link
+                    prefetch={false}
                     key={cat}
+                    rel="nofollow"
                     href={buildExploreUrl({ q, category: cat, sort, format, status, mood, collection })}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
-                      active
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all ${active
                         ? "border-coral bg-[var(--signal-coral)]/14 text-coral shadow-xs"
                         : "border-border-subtle bg-canvas text-ink-secondary hover:border-coral hover:text-coral"
-                    }`}
+                      }`}
                   >
                     {getTranslatedCategory(cat, t)}
                   </Link>
@@ -549,6 +574,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             )}
             {tag && (
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={buildExploreUrl({ q, category, sort, format, status, mood, collection })}
                 className="inline-flex items-center gap-1 rounded-full bg-[var(--signal-coral)]/14 text-coral px-3 py-1 text-xs font-bold hover:bg-[var(--signal-coral)]/22 transition-colors"
               >
@@ -558,6 +585,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             )}
             {mood && (
               <Link
+                prefetch={false}
+                rel="nofollow"
                 href={buildExploreUrl({ q, tag, category, sort, format, status, collection })}
                 className="inline-flex items-center gap-1 rounded-full bg-[var(--petrol-teal)]/14 text-[var(--petrol-teal)] px-3 py-1 text-xs font-bold hover:opacity-80 transition-opacity"
               >
@@ -569,6 +598,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
           {hasActiveFilter && (
             <Link
+              prefetch={false}
               href="/explore"
               className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-card px-3 py-1 text-xs font-semibold text-coral hover:border-coral transition-colors"
             >
@@ -626,10 +656,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             </p>
           </div>
           <div className="pt-1 flex justify-center gap-3">
-            <Link href="/explore?sort=newest" className="folio-btn folio-btn-coral">
+            <Link prefetch={false} href="/explore?sort=newest" className="folio-btn folio-btn-coral">
               {t("webViewNewestStories", "View Newest Stories")}
             </Link>
-            <Link href="/explore" className="folio-btn folio-btn-outline">
+            <Link prefetch={false} href="/explore" className="folio-btn folio-btn-outline">
               {t("seeAll", "See All")}
             </Link>
           </div>

@@ -236,11 +236,9 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                             }
                           });
 
-                          // Auto-set mature flag for Adult category
-                          if (cat == 'Yetişkin') {
-                            setState(() => _isMature = val == true);
-                          } else if (_isMature && val == true) {
-                            setState(() => _isMature = false);
+                          // Auto-enable mature flag when Adult category is picked (never silently wipe manual +18 flag)
+                          if (cat == 'Yetişkin' && val == true) {
+                            setState(() => _isMature = true);
                           }
 
                           setState(() {});
@@ -817,7 +815,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
       dropdownColor: t.surfaceCard,
       style: FolioTypography.body(color: t.inkPrimary, fontSize: 15),
       decoration: InputDecoration(
-        hintText: l10n.pickCategory,
+        hintText: l10n.storyLanguage,
         hintStyle: FolioTypography.body(color: t.inkMuted),
         filled: true,
         fillColor: t.surfaceCard,
@@ -853,7 +851,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
               ))
           .toList(),
       onChanged: (val) => setState(() => _storyLanguage = val),
-      validator: (value) => value == null ? l10n.pickCategory : null,
+      validator: (value) => value == null ? l10n.storyLanguage : null,
     );
   }
 
@@ -1382,7 +1380,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 child: Row(
                   children: [
                     FolioMonoBadge(
-                      label: l10n.fanficBadge.toUpperCase(),
+                      label: folioUpper(context, l10n.fanficBadge),
                       backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
                       textColor: t.petrolTeal,
                       borderColor: t.petrolTeal.withValues(alpha: 0.35),

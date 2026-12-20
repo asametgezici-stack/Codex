@@ -103,18 +103,17 @@ export function StoryExtrasPanel({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      getDoc(doc(db, "stories", storyId)),
-      getDocs(query(collection(db, "stories", storyId, "patrons"), orderBy("coins", "desc"), limit(12))),
-      getDocs(query(collection(db, "stories", storyId, "characters"), limit(40))),
-    ])
-      .then(async ([sSnap, pSnap, cSnap]) => {
+    getDoc(doc(db, "stories", storyId))
+      .then(async (sSnap) => {
         if (cancelled) return;
         const sData = sSnap.data() || {};
-        setPatronPool(Number(sData.patronagePool || 0));
+        const pool = Number(sData.patronagePool || 0);
+        const pCount = Number(sData.patronCount || 0);
+        setPatronPool(pool);
 
         const rawQuiz = sData.characterQuiz as Record<string, unknown> | undefined;
-        if (rawQuiz && rawQuiz.enabled === true) {
+        const hasQuiz = Boolean(rawQuiz && rawQuiz.enabled === true);
+        if (hasQuiz && rawQuiz) {
           setQuizEnabled(true);
           const parsedChars: QuizCharacter[] = Array.isArray(rawQuiz.characters)
             ? rawQuiz.characters.map((c: Record<string, unknown>, idx: number) => ({
@@ -149,24 +148,47 @@ export function StoryExtrasPanel({
           }
         }
 
-        setPatrons(
-          pSnap.docs.map((d) => ({
-            id: d.id,
-            userName: String(d.data().userName || t("supporter", "Supporter")),
-            userAvatar: String(d.data().userAvatar || ""),
-            tier: String(d.data().tier || "silver"),
-            coins: Number(d.data().coins || 0),
-          }))
-        );
-        setWorldChars(
-          cSnap.docs.map((d) => ({
-            id: d.id,
-            name: String(d.data().name || t("character", "Character")),
-            role: String(d.data().role || ""),
-            description: String(d.data().description || d.data().bio || ""),
-            imageUrl: String(d.data().imageUrl || ""),
-          }))
-        );
+        // Only query subcollections when patrons or character quiz actually exist
+        const [pSnap, cSnap] = await Promise.all([
+          pool > 0 || pCount > 0
+            ? getDocs(
+                query(
+                  collection(db, "stories", storyId, "patrons"),
+                  orderBy("coins", "desc"),
+                  limit(12)
+                )
+              ).catch(() => null)
+            : Promise.resolve(null),
+          hasQuiz
+            ? getDocs(
+                query(collection(db, "stories", storyId, "characters"), limit(40))
+              ).catch(() => null)
+            : Promise.resolve(null),
+        ]);
+        if (cancelled) return;
+
+        if (pSnap) {
+          setPatrons(
+            pSnap.docs.map((d) => ({
+              id: d.id,
+              userName: String(d.data().userName || t("supporter", "Supporter")),
+              userAvatar: String(d.data().userAvatar || ""),
+              tier: String(d.data().tier || "silver"),
+              coins: Number(d.data().coins || 0),
+            }))
+          );
+        }
+        if (cSnap) {
+          setWorldChars(
+            cSnap.docs.map((d) => ({
+              id: d.id,
+              name: String(d.data().name || t("character", "Character")),
+              role: String(d.data().role || ""),
+              description: String(d.data().description || d.data().bio || ""),
+              imageUrl: String(d.data().imageUrl || ""),
+            }))
+          );
+        }
       })
       .catch(() => {});
 

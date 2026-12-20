@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isActivePremiumUser, isPioneerMember } from "./auth-helpers";
 import {
   parseCoAuthorIds,
@@ -85,29 +86,30 @@ export function normalizeStory(id: string, raw: Record<string, unknown>): Story 
     moodScores:
       raw.moodScores && typeof raw.moodScores === "object"
         ? Object.fromEntries(
-            Object.entries(raw.moodScores as Record<string, unknown>)
-              .filter(([, v]) => typeof v === "number" && Number.isFinite(v))
-              .map(([k, v]) => [k, Number(v)])
-          )
+          Object.entries(raw.moodScores as Record<string, unknown>)
+            .filter(([, v]) => typeof v === "number" && Number.isFinite(v))
+            .map(([k, v]) => [k, Number(v)])
+        )
         : undefined,
     bestTagRank:
       raw.bestTagRank &&
-      typeof raw.bestTagRank === "object" &&
-      typeof (raw.bestTagRank as Record<string, unknown>).rank === "number"
+        typeof raw.bestTagRank === "object" &&
+        typeof (raw.bestTagRank as Record<string, unknown>).rank === "number"
         ? {
-            tag: String((raw.bestTagRank as Record<string, unknown>).tag || ""),
-            label: String(
-              (raw.bestTagRank as Record<string, unknown>).label ||
-                (raw.bestTagRank as Record<string, unknown>).tag ||
-                ""
-            ),
-            rank: Number((raw.bestTagRank as Record<string, unknown>).rank || 0),
-            total: Number((raw.bestTagRank as Record<string, unknown>).total || 0),
-          }
+          tag: String((raw.bestTagRank as Record<string, unknown>).tag || ""),
+          label: String(
+            (raw.bestTagRank as Record<string, unknown>).label ||
+            (raw.bestTagRank as Record<string, unknown>).tag ||
+            ""
+          ),
+          rank: Number((raw.bestTagRank as Record<string, unknown>).rank || 0),
+          total: Number((raw.bestTagRank as Record<string, unknown>).total || 0),
+        }
         : undefined,
     language: String(raw.language || "tr").trim(),
     isPublished: raw.isPublished === true,
     isOriginal: raw.isOriginal === true,
+    isPaid: raw.isPaid !== false,
     isFeatured: raw.isFeatured === true,
     isCompleted: raw.isCompleted === true,
     isMature: raw.isMature === true,
@@ -118,7 +120,7 @@ export function normalizeStory(id: string, raw: Record<string, unknown>): Story 
       : 3,
     chapterPrice:
       Number.isFinite(Number(raw.customChapterPrice ?? raw.chapterPrice ?? 5)) &&
-      Number(raw.customChapterPrice ?? raw.chapterPrice ?? 5) > 0
+        Number(raw.customChapterPrice ?? raw.chapterPrice ?? 5) > 0
         ? Math.floor(Number(raw.customChapterPrice ?? raw.chapterPrice ?? 5))
         : 5,
     buyAllDiscount: Number.isFinite(Number(raw.buyAllDiscount ?? 20))
@@ -142,14 +144,14 @@ export function normalizeStory(id: string, raw: Record<string, unknown>): Story 
       });
       const coList = Array.isArray(raw.coAuthorList)
         ? raw.coAuthorList
-            .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object"))
-            .map((x) => ({
-              uid: String(x.uid || ""),
-              name: String(x.name || ""),
-              photoUrl: sanitizeCoverUrl(x.photoUrl) || undefined,
-              color: typeof x.color === "string" ? x.color : undefined,
-            }))
-            .filter((x) => Boolean(x.uid))
+          .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object"))
+          .map((x) => ({
+            uid: String(x.uid || ""),
+            name: String(x.name || ""),
+            photoUrl: sanitizeCoverUrl(x.photoUrl) || undefined,
+            color: typeof x.color === "string" ? x.color : undefined,
+          }))
+          .filter((x) => Boolean(x.uid))
         : undefined;
       return {
         coAuthorIds: coIds,
@@ -194,18 +196,18 @@ export function normalizeChapter(
 ): Chapter {
   const options = Array.isArray(raw.options)
     ? raw.options
-        .map((opt, idx) => {
-          const o = (opt as Record<string, unknown>) || {};
-          const text = String(o.text || "").trim();
-          const targetNodeId = String(o.targetNodeId || o.targetId || "").trim();
-          if (!text) return null;
-          return {
-            id: String(o.id || `opt_${idx}`),
-            text,
-            targetNodeId,
-          };
-        })
-        .filter((x): x is NonNullable<typeof x> => x !== null)
+      .map((opt, idx) => {
+        const o = (opt as Record<string, unknown>) || {};
+        const text = String(o.text || "").trim();
+        const targetNodeId = String(o.targetNodeId || o.targetId || "").trim();
+        if (!text) return null;
+        return {
+          id: String(o.id || `opt_${idx}`),
+          text,
+          targetNodeId,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
     : [];
 
   return {
@@ -222,7 +224,15 @@ export function normalizeChapter(
     authorNoteAudioUrl: raw.authorNoteAudioUrl
       ? String(raw.authorNoteAudioUrl)
       : undefined,
+    isRoot: raw.isRoot === true,
     isEndNode: raw.isEndNode === true,
+    endingType:
+      raw.endingType === "good" ||
+      raw.endingType === "bad" ||
+      raw.endingType === "secret" ||
+      raw.endingType === "neutral"
+        ? raw.endingType
+        : undefined,
     options,
     views: Number(raw.views || 0) || 0,
     likes: Number(raw.likes || 0) || 0,
@@ -266,15 +276,18 @@ export function normalizeDiscussion(
     storyAuthor: String(raw.storyAuthor || attachedStory.author || "").trim(),
     isQuote: raw.isQuote === true,
     originalPostId: raw.originalPostId ? String(raw.originalPostId) : undefined,
-    originalPostData: raw.originalPostData
-      ? {
-          authorId: String(origRaw.authorId || ""),
-          authorName: String(origRaw.authorName || ""),
-          authorImage: sanitizeCoverUrl(origRaw.authorImage),
-          content: String(origRaw.content || ""),
-          imageUrl: sanitizeCoverUrl(origRaw.imageUrl),
-        }
-      : undefined,
+    originalPostData:
+      raw.originalPostData || raw.originalContent || raw.originalAuthorName
+        ? {
+            authorId: String(origRaw.authorId || raw.originalAuthorId || ""),
+            authorName: String(origRaw.authorName || raw.originalAuthorName || ""),
+            authorImage: sanitizeCoverUrl(
+              origRaw.authorImage || raw.originalAuthorImage
+            ),
+            content: String(origRaw.content || raw.originalContent || ""),
+            imageUrl: sanitizeCoverUrl(origRaw.imageUrl),
+          }
+        : undefined,
     language: String(raw.language || "tr").trim(),
     timestamp: toIsoString(raw.timestamp || raw.createdAt),
     likes: Array.isArray(raw.likes) ? raw.likes.map(String) : [],
@@ -294,39 +307,40 @@ function mapAggregatedList(arr: unknown): Story[] {
     .filter((s) => s.id && s.title && s.isPublished !== false);
 }
 
+// Identical fetch options share one Next.js data-cache entry across every page and filter
+// combination, so crawling the /explore facet matrix no longer multiplies Firestore reads.
+export const fetchPublishedStoryPool = cache(async () =>
+  runFirestoreQuery({
+    collectionId: "stories",
+    wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
+    orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
+    limit: 2000,
+    revalidateSeconds: 900,
+  }).catch(() => [])
+);
+
 export async function getHomeFeedData() {
-  const [feedDocTr, featuredDoc, recentStoriesRows, popularStoriesRows, discussionsRows] =
-    await Promise.all([
-      getFirestoreDoc("app_config/home_feed_tr", 30),
-      getFirestoreDoc("app_config/featured", 60),
-      runFirestoreQuery({
-        collectionId: "stories",
-        wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-        orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
-        limit: 24,
-        revalidateSeconds: 30,
-      }),
-      runFirestoreQuery({
-        collectionId: "stories",
-        wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-        orderBy: [{ field: "stats.views", direction: "DESCENDING" }],
-        limit: 16,
-        revalidateSeconds: 60,
-      }),
-      runFirestoreQuery({
-        collectionId: "discussions",
-        orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
-        limit: 12,
-        revalidateSeconds: 60,
-      }),
-    ]);
+  const [feedDocTr, featuredDoc, poolRows, discussionsRows] = await Promise.all([
+    getFirestoreDoc("app_config/home_feed_tr", 300),
+    getFirestoreDoc("app_config/featured", 600),
+    fetchPublishedStoryPool(),
+    runFirestoreQuery({
+      collectionId: "discussions",
+      orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
+      limit: 12,
+      revalidateSeconds: 900,
+    }),
+  ]);
 
   const feedData = feedDocTr?.data || {};
   const popularAgg = mapAggregatedList(feedData.popular);
   const originalsAgg = mapAggregatedList(feedData.originals);
   const likedAgg = mapAggregatedList(feedData.liked);
-  const recentStories = recentStoriesRows.map((d) => normalizeStory(d.id, d.data));
-  const popularQueryStories = popularStoriesRows.map((d) => normalizeStory(d.id, d.data));
+  const poolStories = poolRows.map((d) => normalizeStory(d.id, d.data));
+  const recentStories = poolStories.slice(0, 24);
+  const popularQueryStories = [...poolStories]
+    .sort((a, b) => b.stats.views - a.stats.views)
+    .slice(0, 16);
 
   const popular = popularAgg.length > 0 ? popularAgg : popularQueryStories;
   const originals =
@@ -344,7 +358,7 @@ export async function getHomeFeedData() {
     : [];
   if (featuredIds.length > 0) {
     const docs = await Promise.all(
-      featuredIds.map((id) => getFirestoreDoc(`stories/${id}`, 300))
+      featuredIds.map((id) => getFirestoreDoc(`stories/${id}`, 600))
     );
     featured = docs
       .filter((d): d is NonNullable<typeof d> => d !== null)
@@ -392,6 +406,8 @@ export interface AuthorSearchResult {
   profilePic: string;
   isVerified: boolean;
   isFounder?: boolean;
+  isFoundingAuthor?: boolean;
+  foundingAuthorNumber?: number;
   isPremium?: boolean;
   joinIndex?: number;
   followersCount: number;
@@ -441,24 +457,13 @@ export async function searchExploreAuthors(q: string): Promise<AuthorSearchResul
   const cleanQ = q.trim().replace(/^@+/, "");
   const qFolded = foldSearchText(cleanQ);
 
-  const [topStatsRows, allStatsRows, storyRows] = await Promise.all([
+  const [topStatsRows, storyRows] = await Promise.all([
     runFirestoreQuery({
       collectionId: "user_stats",
-      orderBy: [{ field: "totalViews", direction: "DESCENDING" }],
-      limit: 120,
-      revalidateSeconds: 120,
+      limit: 80,
+      revalidateSeconds: 900,
     }).catch(() => []),
-    runFirestoreQuery({
-      collectionId: "user_stats",
-      limit: 250,
-      revalidateSeconds: 120,
-    }).catch(() => []),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      limit: 120,
-      revalidateSeconds: 180,
-    }).catch(() => []),
+    fetchPublishedStoryPool(),
   ]);
 
   const byUid = new Map<string, AuthorSearchResult>();
@@ -490,6 +495,12 @@ export async function searchExploreAuthors(q: string): Promise<AuthorSearchResul
         "",
       isVerified: Boolean(d.isVerified) || Boolean(existing?.isVerified),
       isFounder: isPioneerMember(d) || Boolean(existing?.isFounder),
+      isFoundingAuthor:
+        d.isFoundingAuthor === true || Boolean(existing?.isFoundingAuthor),
+      foundingAuthorNumber:
+        typeof d.foundingAuthorNumber === "number" && d.foundingAuthorNumber > 0
+          ? d.foundingAuthorNumber
+          : existing?.foundingAuthorNumber,
       isPremium: isActivePremiumUser(d) || Boolean(existing?.isPremium),
       joinIndex:
         typeof d.joinIndex === "number" && d.joinIndex > 0
@@ -501,7 +512,7 @@ export async function searchExploreAuthors(q: string): Promise<AuthorSearchResul
   };
 
   for (const r of topStatsRows) ingestStatsRow(r.id, r.data);
-  for (const r of allStatsRows) ingestStatsRow(r.id, r.data);
+
 
   // Backfill published authors whose user_stats doc hasn't been synced yet
   for (const sr of storyRows) {
@@ -555,40 +566,29 @@ export interface ExploreIndexData {
   moodCounts: Record<string, number>;
 }
 
-export async function getExploreIndex(locale?: string): Promise<ExploreIndexData> {
+export const getExploreIndex = cache(async function getExploreIndex(
+  locale?: string
+): Promise<ExploreIndexData> {
   const cleanLang = (locale || "").trim().toLowerCase().split(/[-_]/)[0];
 
   // Always live-aggregate real user-added tags from published stories + hashtags collection
   // so newly added or reused tags appear immediately and raw category names never clutter tags.
-  const [recentRows, popularRows, hashtagRows, indexDoc] = await Promise.all([
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
-      limit: 140,
-      revalidateSeconds: 30,
-    }).catch(() => []),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: "stats.views", direction: "DESCENDING" }],
-      limit: 140,
-      revalidateSeconds: 60,
-    }).catch(() => []),
+  const [poolRows, hashtagRows, indexDoc] = await Promise.all([
+    fetchPublishedStoryPool(),
     runFirestoreQuery({
       collectionId: "hashtags",
       orderBy: [{ field: "count", direction: "DESCENDING" }],
       limit: 30,
-      revalidateSeconds: 45,
+      revalidateSeconds: 900,
     }).catch(() => []),
     (cleanLang
-      ? getFirestoreDoc(`app_config/explore_index_${cleanLang}`, 120).catch(() => null)
+      ? getFirestoreDoc(`app_config/explore_index_${cleanLang}`, 600).catch(() => null)
       : Promise.resolve(null)
-    ).then((doc) => doc || getFirestoreDoc("app_config/explore_index", 120).catch(() => null)),
+    ).then((doc) => doc || getFirestoreDoc("app_config/explore_index", 600).catch(() => null)),
   ]);
 
   const byId = new Map<string, Story>();
-  for (const r of [...recentRows, ...popularRows]) {
+  for (const r of poolRows) {
     if (!byId.has(r.id)) {
       const s = normalizeStory(r.id, r.data);
       if (!s.isMature) byId.set(r.id, s);
@@ -628,7 +628,7 @@ export async function getExploreIndex(locale?: string): Promise<ExploreIndexData
     }
   }
 
-  // Merge community hashtags collection counts when higher (covers newly tagged books beyond top 140)
+  // Merge community hashtags collection counts when higher
   for (const hr of hashtagRows) {
     const rawName = String(hr.data.name || hr.data.tag || hr.id || "").trim();
     const hCount = Number(hr.data.count || 0) || 0;
@@ -674,7 +674,7 @@ export async function getExploreIndex(locale?: string): Promise<ExploreIndexData
   }
 
   return { trendingTags, moodCounts };
-}
+});
 
 export async function searchExploreStories(params: {
   q?: string;
@@ -702,77 +702,24 @@ export async function searchExploreStories(params: {
   const collectionFilter = (params.collection || "").trim().toLowerCase();
   const limit = params.limit || 48;
 
-  const orderField =
-    sort === "newest"
-      ? "publishedDate"
-      : sort === "likes"
-        ? "stats.likes"
-        : "stats.views";
-
-  const wheres: Array<{ field: string; op: "EQUAL" | "ARRAY_CONTAINS"; value: unknown }> = [
-    { field: "isPublished", op: "EQUAL", value: true },
-  ];
-
   const isSpecial =
     category === "filter:original" ||
     category === "filter:audio" ||
     !category ||
     category === "Tümü";
 
-  if (!isSpecial) {
-    wheres.push({ field: "categories", op: "ARRAY_CONTAINS", value: category });
-  }
-
-  const needsWidePool = Boolean(
-    qFolded ||
-      effectiveTagSlug ||
-      resolvedMood ||
-      format !== "all" ||
-      status !== "all" ||
-      collectionFilter
-  );
-
-  let rows = await runFirestoreQuery({
-    collectionId: "stories",
-    wheres,
-    orderBy: [{ field: orderField, direction: "DESCENDING" }],
-    limit: needsWidePool ? 220 : category.startsWith("filter:") ? 120 : limit,
-    revalidateSeconds: qFolded || sort === "newest" ? 5 : 45,
-  });
-
-  if (qFolded || effectiveTagSlug || resolvedMood) {
-    const [recentRows, popularRows] = await Promise.all([
-      runFirestoreQuery({
-        collectionId: "stories",
-        wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-        orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
-        limit: 200,
-        revalidateSeconds: 15,
-      }),
-      runFirestoreQuery({
-        collectionId: "stories",
-        wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-        orderBy: [{ field: "stats.views", direction: "DESCENDING" }],
-        limit: 200,
-        revalidateSeconds: 30,
-      }),
-    ]);
-    const byId = new Map<string, (typeof rows)[number]>();
-    for (const r of [...rows, ...recentRows, ...popularRows]) {
-      if (!byId.has(r.id)) byId.set(r.id, r);
-    }
-    rows = Array.from(byId.values());
-  } else if (rows.length === 0 && !isSpecial) {
-    rows = await runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: orderField, direction: "DESCENDING" }],
-      limit: 120,
-      revalidateSeconds: 45,
-    });
-  }
-
+  const rows = await fetchPublishedStoryPool();
   let stories = rows.map((r) => normalizeStory(r.id, r.data));
+
+  if (sort === "newest") {
+    stories.sort(
+      (a, b) => (Date.parse(b.publishedDate) || 0) - (Date.parse(a.publishedDate) || 0)
+    );
+  } else if (sort === "likes") {
+    stories.sort((a, b) => b.stats.likes - a.stats.likes);
+  } else if (sort !== "popular") {
+    stories.sort((a, b) => b.stats.views - a.stats.views);
+  }
 
   if (!isSpecial) {
     stories = stories.filter(
@@ -864,33 +811,33 @@ export async function searchExploreStories(params: {
   return stories.slice(0, limit);
 }
 
-export async function getStoryBundle(storyId: string): Promise<{
+async function loadStoryBundle(storyId: string): Promise<{
   story: Story;
   chapters: Chapter[];
   comments: StoryComment[];
 } | null> {
-  const doc = await getFirestoreDoc(`stories/${encodeURIComponent(storyId)}`, 120);
+  const doc = await getFirestoreDoc(`stories/${encodeURIComponent(storyId)}`, 600);
   if (!doc) return null;
   const story = normalizeStory(doc.id, doc.data);
   if (!story.isPublished) return null;
 
   const [authorStatsDoc, chaptersRows, commentsRows] = await Promise.all([
     story.authorId
-      ? getFirestoreDoc(`user_stats/${encodeURIComponent(story.authorId)}`, 300).catch(() => null)
+      ? getFirestoreDoc(`user_stats/${encodeURIComponent(story.authorId)}`, 600).catch(() => null)
       : Promise.resolve(null),
     runFirestoreQuery({
       parentPath: `stories/${encodeURIComponent(storyId)}`,
       collectionId: "chapters",
       orderBy: [{ field: "publishedDate", direction: "ASCENDING" }],
-      limit: 500,
-      revalidateSeconds: 120,
+      limit: 100,
+      revalidateSeconds: 900,
     }),
     runFirestoreQuery({
       parentPath: `stories/${encodeURIComponent(storyId)}`,
       collectionId: "comments",
       orderBy: [{ field: "createdAt", direction: "DESCENDING" }],
       limit: 30,
-      revalidateSeconds: 60,
+      revalidateSeconds: 600,
     }),
   ]);
 
@@ -904,6 +851,12 @@ export async function getStoryBundle(storyId: string): Promise<{
     const joinIdx = Number.isFinite(rawJoin) && rawJoin > 0 ? rawJoin : undefined;
     story.authorIsVerified = aData.isVerified === true;
     story.authorIsFounder = isPioneerMember({ isFounder: aData.isFounder, joinIndex: joinIdx });
+    story.authorIsFoundingAuthor = aData.isFoundingAuthor === true;
+    const rawFoundingNum = Number(aData.foundingAuthorNumber);
+    story.authorFoundingNumber =
+      Number.isFinite(rawFoundingNum) && rawFoundingNum > 0
+        ? rawFoundingNum
+        : undefined;
     story.authorIsPremium = isActivePremiumUser(aData);
     story.authorJoinIndex = joinIdx;
   }
@@ -915,8 +868,8 @@ export async function getStoryBundle(storyId: string): Promise<{
       parentPath: `stories/${encodeURIComponent(storyId)}`,
       collectionId: "chapters",
       orderBy: [{ field: "index", direction: "ASCENDING" }],
-      limit: 500,
-      revalidateSeconds: 120,
+      limit: 100,
+      revalidateSeconds: 900,
     });
   }
 
@@ -933,10 +886,11 @@ export async function getStoryBundle(storyId: string): Promise<{
       const pubRank = pubRankById.get(ch.id) ?? sortIdx;
       const lockedByTier =
         story.isOriginal &&
+        story.isPaid !== false &&
         (sortIdx >= story.freeChapters || pubRank >= story.freeChapters);
       const isPaidLocked =
         lockedByTier ||
-        (story.isOriginal && (ch.hasPrivateContent || ch.isPaidLocked)) ||
+        (story.isOriginal && story.isPaid !== false && (ch.hasPrivateContent || ch.isPaidLocked)) ||
         (!story.isOriginal && ch.isPaidLocked);
 
       if (isPaidLocked) {
@@ -969,7 +923,9 @@ export async function getStoryBundle(storyId: string): Promise<{
   return { story, chapters, comments };
 }
 
-export async function getChapterBundle(storyId: string, chapterId: string) {
+export const getStoryBundle = cache(loadStoryBundle);
+
+async function loadChapterBundle(storyId: string, chapterId: string) {
   const bundle = await getStoryBundle(storyId);
   if (!bundle) return null;
 
@@ -979,7 +935,7 @@ export async function getChapterBundle(storyId: string, chapterId: string) {
   if (!chapter) {
     const directChapter = await getFirestoreDoc(
       `stories/${encodeURIComponent(storyId)}/chapters/${encodeURIComponent(chapterId)}`,
-      120
+      600
     );
     if (!directChapter) return null;
     const candidate = normalizeChapter(
@@ -993,11 +949,11 @@ export async function getChapterBundle(storyId: string, chapterId: string) {
       bundle.story.isOriginal || candidate.isPaidLocked || candidate.hasPrivateContent;
     chapter = lockedOutsideWindow
       ? {
-          ...candidate,
-          isPaidLocked: bundle.story.isOriginal || candidate.isPaidLocked,
-          content: "",
-          options: bundle.story.isOriginal ? [] : candidate.options,
-        }
+        ...candidate,
+        isPaidLocked: bundle.story.isOriginal || candidate.isPaidLocked,
+        content: "",
+        options: bundle.story.isOriginal ? [] : candidate.options,
+      }
       : candidate;
     currentIndex = candidate.index;
   }
@@ -1016,7 +972,7 @@ export async function getChapterBundle(storyId: string, chapterId: string) {
     collectionId: "comments",
     orderBy: [{ field: "createdAt", direction: "DESCENDING" }],
     limit: 40,
-    revalidateSeconds: 60,
+    revalidateSeconds: 300,
   });
 
   const chapterComments: StoryComment[] = chCommentsRows.map((r) => ({
@@ -1039,6 +995,8 @@ export async function getChapterBundle(storyId: string, chapterId: string) {
   };
 }
 
+export const getChapterBundle = cache(loadChapterBundle);
+
 export async function getDiscussionsList(params: {
   category?: string;
   sort?: string;
@@ -1054,22 +1012,13 @@ export async function getDiscussionsList(params: {
       ? [{ field: "category", op: "EQUAL" as const, value: category }]
       : [];
 
-  let rows = await runFirestoreQuery({
+  const rows = await runFirestoreQuery({
     collectionId: "discussions",
     wheres,
     orderBy: [{ field: orderField, direction: "DESCENDING" }],
-    limit: 50,
-    revalidateSeconds: 60,
+    limit: 30,
+    revalidateSeconds: 600,
   });
-
-  if (rows.length === 0 && wheres.length > 0) {
-    rows = await runFirestoreQuery({
-      collectionId: "discussions",
-      orderBy: [{ field: orderField, direction: "DESCENDING" }],
-      limit: 60,
-      revalidateSeconds: 60,
-    });
-  }
 
   let list = rows
     .map((r) => normalizeDiscussion(r.id, r.data))
@@ -1091,13 +1040,15 @@ export async function getDiscussionsList(params: {
   return list;
 }
 
-export async function getDiscussionBundle(postId: string): Promise<{
+export const getDiscussionBundle = cache(async function getDiscussionBundle(
+  postId: string
+): Promise<{
   discussion: Discussion;
   comments: DiscussionComment[];
 } | null> {
   const doc = await getFirestoreDoc(
     `discussions/${encodeURIComponent(postId)}`,
-    60
+    600
   );
   if (!doc) return null;
   const discussion = normalizeDiscussion(doc.id, doc.data);
@@ -1108,7 +1059,7 @@ export async function getDiscussionBundle(postId: string): Promise<{
     collectionId: "comments",
     orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
     limit: 50,
-    revalidateSeconds: 30,
+    revalidateSeconds: 300,
   });
 
   const comments: DiscussionComment[] = commentsRows.map((r) => ({
@@ -1123,13 +1074,13 @@ export async function getDiscussionBundle(postId: string): Promise<{
   }));
 
   return { discussion, comments };
-}
+});
 
-export async function getPublicAuthorBundle(
+export const getPublicAuthorBundle = cache(async function getPublicAuthorBundle(
   uid: string
 ): Promise<PublicProfileBundle | null> {
   const [userStatsDoc, storiesRows, coStoriesRows, discussionsRows] = await Promise.all([
-    getFirestoreDoc(`user_stats/${encodeURIComponent(uid)}`, 120),
+    getFirestoreDoc(`user_stats/${encodeURIComponent(uid)}`, 600),
     runFirestoreQuery({
       collectionId: "stories",
       wheres: [
@@ -1138,20 +1089,23 @@ export async function getPublicAuthorBundle(
       ],
       orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
       limit: 40,
-      revalidateSeconds: 120,
+      revalidateSeconds: 600,
     }),
     runFirestoreQuery({
       collectionId: "stories",
-      wheres: [{ field: "coAuthorIds", op: "ARRAY_CONTAINS", value: uid }],
+      wheres: [
+        { field: "coAuthorIds", op: "ARRAY_CONTAINS", value: uid },
+        { field: "isPublished", op: "EQUAL", value: true },
+      ],
       limit: 30,
-      revalidateSeconds: 120,
+      revalidateSeconds: 600,
     }).catch(() => []),
     runFirestoreQuery({
       collectionId: "discussions",
       wheres: [{ field: "authorId", op: "EQUAL", value: uid }],
       orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
       limit: 20,
-      revalidateSeconds: 120,
+      revalidateSeconds: 600,
     }),
   ]);
 
@@ -1160,9 +1114,12 @@ export async function getPublicAuthorBundle(
     // Retry without orderBy in case composite index is missing for authorId + isPublished + publishedDate
     const fallbackStories = await runFirestoreQuery({
       collectionId: "stories",
-      wheres: [{ field: "authorId", op: "EQUAL", value: uid }],
+      wheres: [
+        { field: "authorId", op: "EQUAL", value: uid },
+        { field: "isPublished", op: "EQUAL", value: true },
+      ],
       limit: 40,
-      revalidateSeconds: 120,
+      revalidateSeconds: 600,
     });
     stories = fallbackStories
       .map((r) => normalizeStory(r.id, r.data))
@@ -1186,7 +1143,7 @@ export async function getPublicAuthorBundle(
       collectionId: "discussions",
       wheres: [{ field: "authorId", op: "EQUAL", value: uid }],
       limit: 20,
-      revalidateSeconds: 120,
+      revalidateSeconds: 600,
     });
     discussions = fallbackDisc
       .map((r) => normalizeDiscussion(r.id, r.data))
@@ -1200,10 +1157,10 @@ export async function getPublicAuthorBundle(
   const derivedName =
     String(
       stats.name ||
-        stats.displayName ||
-        firstStory?.authorName ||
-        firstDisc?.authorName ||
-        ""
+      stats.displayName ||
+      firstStory?.authorName ||
+      firstDisc?.authorName ||
+      ""
     ).trim() || "Codex Author";
 
   const derivedAvatar =
@@ -1222,7 +1179,11 @@ export async function getPublicAuthorBundle(
   if (!userStatsDoc && stories.length === 0 && discussions.length === 0) {
     return null;
   }
+  if (stats.isDeleted === true) {
+    return null;
+  }
 
+  const isMinorPublic = stats.hideFollowLists === true || stats.isMinor === true;
   const joinIndexNum = Number(stats.joinIndex || 0) || undefined;
   const nestedStats =
     stats.stats && typeof stats.stats === "object"
@@ -1234,16 +1195,16 @@ export async function getPublicAuthorBundle(
     username: String(stats.username || firstDisc?.authorUsername || "").trim(),
     bio: String(stats.bio || "").trim(),
     title: String(stats.title || "").trim() || undefined,
-    location: String(stats.location || "").trim() || undefined,
+    location: isMinorPublic ? undefined : String(stats.location || "").trim() || undefined,
     writingStyle: String(stats.writingStyle || "").trim() || undefined,
     genres: Array.isArray(stats.genres)
       ? stats.genres.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
       : undefined,
-    instagram: String(stats.instagram || "").trim() || undefined,
-    twitter: String(stats.twitter || "").trim() || undefined,
-    tiktok: String(stats.tiktok || "").trim() || undefined,
-    customUrl: String(stats.customUrl || "").trim() || undefined,
-    customUrlTitle: String(stats.customUrlTitle || "").trim() || undefined,
+    instagram: isMinorPublic ? undefined : String(stats.instagram || "").trim() || undefined,
+    twitter: isMinorPublic ? undefined : String(stats.twitter || "").trim() || undefined,
+    tiktok: isMinorPublic ? undefined : String(stats.tiktok || "").trim() || undefined,
+    customUrl: isMinorPublic ? undefined : String(stats.customUrl || "").trim() || undefined,
+    customUrlTitle: isMinorPublic ? undefined : String(stats.customUrlTitle || "").trim() || undefined,
     profilePic: derivedAvatar,
     coverPic: sanitizeCoverUrl(stats.coverPic) || undefined,
     isVerified: stats.isVerified === true || firstDisc?.isVerified === true,
@@ -1251,6 +1212,12 @@ export async function getPublicAuthorBundle(
       isFounder: stats.isFounder === true || firstDisc?.isFounder === true,
       joinIndex: joinIndexNum,
     }),
+    isFoundingAuthor: stats.isFoundingAuthor === true,
+    foundingAuthorNumber:
+      Number.isFinite(Number(stats.foundingAuthorNumber)) &&
+      Number(stats.foundingAuthorNumber) > 0
+        ? Number(stats.foundingAuthorNumber)
+        : undefined,
     isPremium: isActivePremiumUser({
       isPremium: stats.isPremium === true || firstDisc?.isPremium === true,
       premiumExpiryDate: stats.premiumExpiryDate,
@@ -1268,14 +1235,14 @@ export async function getPublicAuthorBundle(
     ),
     subscriptionBenefits: Array.isArray(stats.subscriptionBenefits)
       ? stats.subscriptionBenefits
-          .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
-          .slice(0, 6)
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .slice(0, 6)
       : typeof (stats.subscriptionBenefits ?? stats.subscriptionBenefitsText) === "string"
         ? String(stats.subscriptionBenefits ?? stats.subscriptionBenefitsText)
-            .split(/\r?\n/)
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .slice(0, 6)
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .slice(0, 6)
         : undefined,
     storiesCount: stories.length,
     followersCount: Number(stats.followers || stats.followerCount || 0) || 0,
@@ -1286,4 +1253,4 @@ export async function getPublicAuthorBundle(
     stories,
     discussions,
   };
-}
+});

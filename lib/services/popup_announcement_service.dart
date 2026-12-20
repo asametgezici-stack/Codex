@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -121,8 +122,8 @@ class PopupAnnouncement {
     final candidateLangs = <String>[
       langCode,
       if (preferredLangs != null) ...preferredLangs,
-      'tr',
       'en',
+      'tr',
     ];
 
     for (final raw in candidateLangs) {
@@ -139,8 +140,8 @@ class PopupAnnouncement {
     final candidateLangs = <String>[
       langCode,
       if (preferredLangs != null) ...preferredLangs,
-      'tr',
       'en',
+      'tr',
     ];
 
     for (final raw in candidateLangs) {
@@ -157,8 +158,8 @@ class PopupAnnouncement {
     final candidateLangs = <String>[
       langCode,
       if (preferredLangs != null) ...preferredLangs,
-      'tr',
       'en',
+      'tr',
     ];
 
     for (final raw in candidateLangs) {
@@ -316,7 +317,7 @@ class PopupAnnouncementService {
       }
     } catch (_) {}
 
-    return 'tr';
+    return 'en';
   }
 
   /// Returns the full list of preferred device/browser language codes in order of preference
@@ -342,29 +343,41 @@ class PopupAnnouncementService {
     } catch (_) {}
 
     if (list.isEmpty) {
-      list.add('tr');
+      list.add('en');
     }
     return list;
   }
 
-  /// Translates a string to target language using Google Translate API
-  static Future<String> translateText(String text, String targetLang) async {
-    if (text.trim().isEmpty) return text;
+  /// Translates a single string to target language via official MyMemory REST API
+  /// (never scrapes unauthenticated Google Translate web endpoints).
+  static Future<String> translateText(String text, String targetLang,
+      {String sourceLang = 'tr'}) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return text;
     try {
+      final sl = sourceLang == 'fil'
+          ? 'tl'
+          : (sourceLang == 'nb'
+              ? 'no'
+              : (sourceLang == 'zh' ? 'zh-CN' : sourceLang));
+      final tl = targetLang == 'fil'
+          ? 'tl'
+          : (targetLang == 'nb'
+              ? 'no'
+              : (targetLang == 'zh' ? 'zh-CN' : targetLang));
+      if (sl == tl) return text;
       final uri = Uri.parse(
-        'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=$targetLang&dt=t&q=${Uri.encodeComponent(text)}'
+        'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(trimmed.length > 500 ? trimmed.substring(0, 500) : trimmed)}&langpair=$sl|$tl',
       );
       final response = await http.get(uri).timeout(const Duration(seconds: 5));
       if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        if (data.isNotEmpty && data[0] is List) {
-          final buffer = StringBuffer();
-          for (var part in data[0]) {
-            if (part is List && part.isNotEmpty && part[0] is String) {
-              buffer.write(part[0]);
-            }
-          }
-          if (buffer.isNotEmpty) return buffer.toString();
+        final Map<String, dynamic> data =
+            jsonDecode(response.body) as Map<String, dynamic>;
+        final translated =
+            (data['responseData']?['translatedText'] ?? '').toString().trim();
+        if (translated.isNotEmpty &&
+            !translated.toUpperCase().contains('MYMEMORY WARNING')) {
+          return translated;
         }
       }
     } catch (e) {
@@ -373,7 +386,8 @@ class PopupAnnouncementService {
     return text;
   }
 
-  /// Automatically translate title, message, and button text to all supported 60 languages in parallel chunks
+  /// Automatically translate title, message, and button text to all supported 60 languages
+  /// via the server-side RBAC-guarded `adminTranslateBatch` Cloud Function.
   static Future<Map<String, dynamic>> autoTranslateAllLanguages({
     required String title,
     required String message,
@@ -393,37 +407,57 @@ class PopupAnnouncementService {
         .where((lang) => lang != sourceLang)
         .toList();
 
+    final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('adminTranslateBatch');
     int completedCount = 0;
-    const chunkSize = 8;
+    const chunkSize = 20;
     for (int i = 0; i < allTargets.length; i += chunkSize) {
       final chunk = allTargets.sublist(
         i,
         i + chunkSize > allTargets.length ? allTargets.length : i + chunkSize,
       );
+      try {
+        final res = await callable.call({
+          'sourceLang': sourceLang,
+          'targetLanguages': chunk,
+          'fields': {
+            'title': title,
+            'message': message,
+            if (actionButtonText != null && actionButtonText.isNotEmpty)
+              'actionButtonText': actionButtonText,
+          },
+        });
+        final data = res.data is Map ? Map<String, dynamic>.from(res.data) : {};
+        final trMap = data['translations'] is Map
+            ? Map<String, dynamic>.from(data['translations'])
+            : <String, dynamic>{};
+        final tTitles = trMap['title'] is Map ? trMap['title'] as Map : const {};
+        final tMsgs = trMap['message'] is Map ? trMap['message'] as Map : const {};
+        final tBtns = trMap['actionButtonText'] is Map
+            ? trMap['actionButtonText'] as Map
+            : const {};
 
-      final chunkFutures = chunk.map((lang) async {
-        try {
-          final tTitle = await translateText(title, lang);
-          final tMessage = await translateText(message, lang);
-          String? tBtn;
+        for (final lang in chunk) {
+          translatedTitles[lang] = (tTitles[lang] ?? title).toString();
+          translatedMessages[lang] = (tMsgs[lang] ?? message).toString();
           if (actionButtonText != null && actionButtonText.isNotEmpty) {
-            tBtn = await translateText(actionButtonText, lang);
+            translatedButtons[lang] =
+                (tBtns[lang] ?? actionButtonText).toString();
           }
-
-          translatedTitles[lang] = tTitle;
-          translatedMessages[lang] = tMessage;
-          if (tBtn != null) translatedButtons[lang] = tBtn;
-        } catch (e) {
-          debugPrint("Error translating for $lang: $e");
+        }
+      } catch (e) {
+        debugPrint("Server batch translation fallback for chunk: $e");
+        for (final lang in chunk) {
           translatedTitles[lang] = title;
           translatedMessages[lang] = message;
-        } finally {
-          completedCount++;
-          onProgress?.call(completedCount, allTargets.length);
+          if (actionButtonText != null && actionButtonText.isNotEmpty) {
+            translatedButtons[lang] = actionButtonText;
+          }
         }
-      });
-
-      await Future.wait(chunkFutures);
+      } finally {
+        completedCount += chunk.length;
+        onProgress?.call(completedCount, allTargets.length);
+      }
     }
 
     return {
@@ -581,28 +615,29 @@ class PopupAnnouncementService {
     await _firestore.collection('app_popups').doc(id).delete();
   }
 
-  /// Record user impression & mark as seen
+  /// Record user impression & mark as seen (local cache FIRST so guests never loop!)
   Future<void> recordImpression(String popupId, {String? seenKey}) async {
     final key = seenKey ?? popupId;
     try {
-      await _firestore.collection('app_popups').doc(popupId).update({
-        'viewCount': FieldValue.increment(1),
-      });
-
-      HiveCacheService.put('seen_popup_$key', {
+      await HiveCacheService.put('seen_popup_$key', {
         'seenAt': DateTime.now().toIso8601String(),
       });
 
       final uid = _auth.currentUser?.uid;
       if (uid != null && uid.isNotEmpty) {
-        await _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('seen_popups')
-            .doc(key)
-            .set({
-          'seenAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        await Future.wait([
+          _firestore.collection('app_popups').doc(popupId).update({
+            'viewCount': FieldValue.increment(1),
+          }).catchError((_) {}),
+          _firestore
+              .collection('users')
+              .doc(uid)
+              .collection('seen_popups')
+              .doc(key)
+              .set({
+            'seenAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true)),
+        ]);
       }
     } catch (e) {
       debugPrint("Error recording popup impression: $e");

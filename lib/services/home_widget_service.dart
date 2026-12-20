@@ -58,14 +58,21 @@ class HomeWidgetService {
         userData = userDoc.data() ?? {};
       }
 
-      final streak =
-          (userData['readingStreak'] ?? userData['streak'] as num?)?.toInt() ??
-              0;
-      final todayMinutes = (userData['dailyReadingMinutes'] ??
-                  userData['todayMinutes'] as num?)
-              ?.toInt() ??
-          0;
-      const targetMinutes = 25;
+      final streaksMap = userData['streaks'] as Map<String, dynamic>?;
+      final readingStreakMap = streaksMap?['reading'] as Map<String, dynamic>?;
+      final statsMap = userData['stats'] as Map<String, dynamic>?;
+      final streak = ((readingStreakMap?['current'] ??
+                  userData['readingStreak'] ??
+                  statsMap?['streak'] ??
+                  userData['streak'] ??
+                  0) as num)
+              .toInt();
+      final todayMinutes = ((userData['dailyReadingMinutes'] ??
+                  userData['todayMinutes'] ??
+                  0) as num)
+              .toInt();
+      final targetMinutes =
+          ((statsMap?['dailyTargetMinutes'] ?? 25) as num).toInt().clamp(5, 300);
 
       // 2. Fetch last read story from library
       final librarySnap = await FirebaseFirestore.instance

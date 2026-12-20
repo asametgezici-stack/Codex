@@ -348,7 +348,10 @@ final homeTeasersProvider =
       m['_id'] = d.id;
       return m;
     }).where((m) {
-      final q = (m['quoteText'] ?? m['text'] ?? '').toString().trim();
+      if (m['moderationHidden'] == true) return false;
+      final q = (m['teaserText'] ?? m['quoteText'] ?? m['text'] ?? '')
+          .toString()
+          .trim();
       return q.isNotEmpty;
     }).toList();
   } catch (e) {

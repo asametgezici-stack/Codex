@@ -1,16 +1,22 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import '../services/currency_service.dart';
+
 import '../services/economy_config_service.dart';
 import '../services/wallet_service.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
+import 'coin_store_screen.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -20,17 +26,59 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
+  static const Color _midnightCharcoal = Color(0xFF0E1017);
+  static const Color _codexOrange = Color(0xFFF97316);
+  static const Color _goldAccent = Color(0xFFF59E0B);
+  static const Color _warmIvory = Color(0xFFFAF7F2);
+
   EconomyConfig _economy = EconomyConfigService.current;
-  double get coinToTLRate => _economy.coinPayoutTL; // 1 earnedCoin = 1.00 TL
-  double get coinToUSDRate => _economy.coinPayoutUSD; // 1 earnedCoin = $0.025
-  double get usdRate => _economy.effectiveUsdToTlRate; // 40.0 TL/USD parity
-
-  double get giftTax => _economy.withdrawalTaxRate; // %0 ekstra çekim kesintisi (platform %30 satış anında alınır)
-  final double subTax = 0.30; // Legacy abonelik geliri gösterimi
-
-  double get minWithdrawTL => _economy.minWithdrawTL;
-  double get minWithdrawUSD => _economy.minWithdrawUSD;
+  StreamSubscription<EconomyConfig>? _economySub;
   final Map<String, String> _supporterNameCache = {};
+  bool? _currencyOverrideIsTL;
+  String _txFilter = 'all'; // all | sales | subs | tips | payouts
+
+  bool get _isTL {
+    if (_currencyOverrideIsTL != null) return _currencyOverrideIsTL!;
+    final loc = WidgetsBinding.instance.platformDispatcher.locale;
+    return loc.languageCode == 'tr' || loc.countryCode == 'TR';
+  }
+
+  double get _usdRate => _economy.effectiveUsdToTlRate; // 42.0
+  double get _minWithdrawLimit =>
+      _isTL ? _economy.minWithdrawTL : _economy.minWithdrawUSD;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEconomy();
+    _economySub = EconomyConfigService.stream().listen((cfg) {
+      if (mounted) setState(() => _economy = cfg);
+    });
+  }
+
+  @override
+  void dispose() {
+    _economySub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadEconomy() async {
+    final cfg = await EconomyConfigService.load();
+    if (mounted) setState(() => _economy = cfg);
+  }
+
+  double _toDisplayAmount(double amountTL) =>
+      _isTL ? amountTL : (amountTL / _usdRate);
+
+  String _formatMoney(double amountTL, {int decimals = 2}) {
+    final val = _toDisplayAmount(amountTL);
+    return _formatDisplayValue(val, decimals: decimals);
+  }
+
+  String _formatDisplayValue(double displayVal, {int decimals = 2}) {
+    final fixed = displayVal.toStringAsFixed(decimals);
+    return _isTL ? '$fixed ₺' : '\$$fixed';
+  }
 
   bool _isValidTurkishIban(String raw) {
     final clean = raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
@@ -58,7 +106,8 @@ class _WalletScreenState extends State<WalletScreen> {
     if (clean.isNotEmpty &&
         clean.toLowerCase() != 'null' &&
         clean != 'Okur' &&
-        clean != 'Okuyucu') {
+        clean != 'Okuyucu' &&
+        clean != 'Reader') {
       return clean;
     }
     final uid = (readerId ?? '').trim();
@@ -67,14 +116,11 @@ class _WalletScreenState extends State<WalletScreen> {
       return _supporterNameCache[uid]!;
     }
     try {
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .get();
+      final snap =
+          await FirebaseFirestore.instance.collection('users').doc(uid).get();
       final uData = snap.data();
-      final resolved = (uData?['name'] ?? uData?['username'] ?? '')
-          .toString()
-          .trim();
+      final resolved =
+          (uData?['name'] ?? uData?['username'] ?? '').toString().trim();
       final finalName = resolved.isNotEmpty ? resolved : fallbackName;
       _supporterNameCache[uid] = finalName;
       return finalName;
@@ -83,50 +129,53 @@ class _WalletScreenState extends State<WalletScreen> {
     }
   }
 
-  bool get isLocalUser {
-    final loc = WidgetsBinding.instance.platformDispatcher.locale;
-    return loc.languageCode == 'tr' || loc.countryCode == 'TR';
-  }
-  String get currencySym => isLocalUser ? "₺" : "\$";
-
-  @override
-  void initState() {
-    super.initState();
-    _loadEconomy();
-  }
-
-  Future<void> _loadEconomy() async {
-    final cfg = await EconomyConfigService.load();
-    await CurrencyService.getUsdRate();
-    if (mounted) setState(() => _economy = cfg);
-  }
-
-  double _convertToLocale(double amountInTL) {
-    if (isLocalUser) return amountInTL;
-    return amountInTL / usdRate;
-  }
-
   Future<void> _createWallet(String uid, String email, String? name) async {
     await WalletService.createWallet(uid, email, name);
     if (mounted) setState(() {});
   }
 
+  String _formatDate(BuildContext context, Timestamp? ts) {
+    if (ts == null) return '';
+    final dt = ts.toDate();
+    final month =
+        DateFormat.MMM(Localizations.localeOf(context).toString()).format(dt);
+    final hh = dt.hour.toString().padLeft(2, '0');
+    final mm = dt.minute.toString().padLeft(2, '0');
+    return '${dt.day} $month $hh:$mm';
+  }
+
+  double _computeLegacyUnescrowedPendingTL(
+    List<QueryDocumentSnapshot> requestDocs,
+  ) {
+    double sum = 0.0;
+    for (final doc in requestDocs) {
+      final d = doc.data() as Map<String, dynamic>? ?? {};
+      if (d['status'] != 'pending' || d['escrowLocked'] == true) continue;
+      final amt = (d['amount'] as num?)?.toDouble() ?? 0.0;
+      final cur = (d['currency'] ?? 'TL').toString().toUpperCase();
+      final isReqTL = cur == 'TL' || cur == 'TRY' || cur == '₺';
+      sum += isReqTL ? amt : amt * _usdRate;
+    }
+    return (sum * 100).roundToDouble() / 100;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  REQUEST PAYOUT MODAL SHEET (v3)
+  // ═══════════════════════════════════════════════════════════
   void _showWithdrawalModal(
     BuildContext context,
-    double maxAmountTL,
+    double availableTL,
     String uid,
   ) {
     final nameController = TextEditingController();
-    final ibanController = TextEditingController();
+    final paymentController = TextEditingController();
     final amountController = TextEditingController();
     bool isLoading = false;
 
-    final double currentLimit = isLocalUser ? minWithdrawTL : minWithdrawUSD;
-    final double maxWithdrawDisplay = _convertToLocale(maxAmountTL);
-
-    final presets = isLocalUser
-        ? [250.0, 500.0, 1000.0]
-        : [25.0, 50.0, 100.0];
+    final double minLimit = _minWithdrawLimit;
+    final double maxDisplay = _toDisplayAmount(availableTL);
+    final String currencyCode = _isTL ? 'TL' : 'USD';
+    final String sym = _isTL ? '₺' : '\$';
 
     showModalBottomSheet(
       context: context,
@@ -137,6 +186,17 @@ class _WalletScreenState extends State<WalletScreen> {
           builder: (context, setModalState) {
             final l10n = AppLocalizations.of(ctx)!;
             final t = ctx.folio;
+            final ibanText = paymentController.text.trim();
+            final bool ibanChecked = _isTL && ibanText.isNotEmpty;
+            final bool ibanValid = ibanChecked && _isValidTurkishIban(ibanText);
+
+            final quickPcts = [
+              (0.25, '25%'),
+              (0.50, '50%'),
+              (0.75, '75%'),
+              (1.00, l10n.walletV3QuickPctAll),
+            ];
+
             return Container(
               decoration: BoxDecoration(
                 color: t.surfaceCard,
@@ -154,416 +214,366 @@ class _WalletScreenState extends State<WalletScreen> {
                 right: 20,
                 top: 14,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Drag Handle
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: t.borderSubtle,
-                        borderRadius: BorderRadius.circular(100),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: t.borderSubtle,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: t.signalCoral.withValues(alpha: 0.12),
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.midRadius),
-                          border: Border.all(
-                            color: t.signalCoral.withValues(alpha: 0.28),
-                            width: FolioMetrics.hairline,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.account_balance_wallet_rounded,
-                          color: t.signalCoral,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.withdrawalRequest,
-                              style: FolioTypography.display(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                                color: t.inkPrimary,
-                              ),
-                            ),
-                            Text(
-                              l10n.withdrawableAmountCurrency(
-                                maxWithdrawDisplay.toStringAsFixed(2),
-                                currencySym,
-                              ),
-                              style: FolioTypography.mono(
-                                fontSize: 11.5,
-                                color: t.inkSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Quick Preset Chips
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    child: Row(
+                    const SizedBox(height: 16),
+                    Row(
                       children: [
-                        ...presets.map((val) {
-                          final isSelected =
-                              double.tryParse(amountController.text) == val;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              showCheckmark: false,
-                              label: Text(
-                                "${val.toInt()} $currencySym",
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: _midnightCharcoal,
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                            border: Border.all(
+                              color: _codexOrange.withValues(alpha: 0.55),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.account_balance_wallet_rounded,
+                            color: _codexOrange,
+                            size: 21,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.walletV3WithdrawCta,
+                                style: FolioTypography.display(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.withdrawableAmountCurrency(
+                                  maxDisplay.toStringAsFixed(2),
+                                  sym,
+                                ),
                                 style: FolioTypography.mono(
-                                  fontWeight: FontWeight.w700,
                                   fontSize: 11.5,
-                                  color: isSelected
-                                      ? t.contrastInk
-                                      : t.inkSecondary,
+                                  color: t.inkSecondary,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              selected: isSelected,
-                              selectedColor: t.contrastBlock,
-                              backgroundColor: t.surfaceElevated,
-                              side: BorderSide(
-                                color: isSelected
-                                    ? t.contrastBlock
-                                    : t.borderSubtle,
-                                width: FolioMetrics.hairline,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  FolioMetrics.innerRadius + 2,
-                                ),
-                              ),
-                              onSelected: (_) {
-                                setModalState(() {
-                                  amountController.text = val.toString();
-                                });
-                              },
-                            ),
-                          );
-                        }),
-                        ChoiceChip(
-                          showCheckmark: false,
-                          label: Text(
-                            "${maxWithdrawDisplay.toStringAsFixed(0)} $currencySym (${AppLocalizations.of(context)!.maxShortUpper})",
-                            style: FolioTypography.mono(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11.5,
-                              color: t.signalCoral,
-                            ),
+                            ],
                           ),
-                          selected: false,
-                          backgroundColor:
-                              t.signalCoral.withValues(alpha: 0.1),
-                          side: BorderSide(
-                            color: t.signalCoral.withValues(alpha: 0.3),
-                            width: FolioMetrics.hairline,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              FolioMetrics.innerRadius + 2,
-                            ),
-                          ),
-                          onSelected: (_) {
-                            setModalState(() {
-                              amountController.text =
-                                  maxWithdrawDisplay.toStringAsFixed(2);
-                            });
-                          },
+                        ),
+                        FolioMonoBadge(
+                          label: _isTL ? 'TRY ₺' : 'USD \$',
+                          backgroundColor: _codexOrange.withValues(alpha: 0.14),
+                          textColor: _codexOrange,
+                          borderColor: _codexOrange.withValues(alpha: 0.4),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // Full Name Field
-                  TextField(
-                    controller: nameController,
-                    style: FolioTypography.body(
-                      color: t.inkPrimary,
-                      fontSize: 14,
+                    // Quick Percentage Chips: 25% / 50% / 75% / Max
+                    Row(
+                      children: quickPcts.map((p) {
+                        final targetVal =
+                            ((maxDisplay * p.$1) * 100).floorToDouble() / 100;
+                        final parsed = double.tryParse(
+                              amountController.text
+                                  .trim()
+                                  .replaceAll(',', '.'),
+                            ) ??
+                            -1;
+                        final selected =
+                            (parsed - targetVal).abs() < 0.01 && targetVal > 0;
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              right: p == quickPcts.last ? 0 : 6,
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setModalState(() {
+                                  amountController.text =
+                                      targetVal.toStringAsFixed(2);
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 9, horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? _midnightCharcoal
+                                      : t.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: selected
+                                        ? _codexOrange
+                                        : t.borderSubtle,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  p.$2,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FolioTypography.mono(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: selected
+                                        ? _codexOrange
+                                        : t.inkPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                    decoration: InputDecoration(
-                      labelText: l10n.fullName,
-                      labelStyle: FolioTypography.body(
-                        color: t.inkMuted,
-                        fontSize: 13,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.person_rounded,
-                        size: 20,
-                        color: t.signalCoral,
-                      ),
-                      filled: true,
-                      fillColor: t.surfaceElevated,
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.signalCoral,
-                          width: 1.4,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 16),
 
-                  // IBAN / Payment Method Field
-                  TextField(
-                    controller: ibanController,
-                    style: FolioTypography.body(
-                      color: t.inkPrimary,
-                      fontSize: 14,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: isLocalUser ? l10n.iban : l10n.paymentMethodInfo,
-                      labelStyle: FolioTypography.body(
-                        color: t.inkMuted,
-                        fontSize: 13,
-                      ),
-                      hintText: isLocalUser ? "TR..." : l10n.paymentMethodHint,
-                      hintStyle: FolioTypography.body(
-                        color: t.inkMuted,
-                        fontSize: 12.5,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.credit_card_rounded,
-                        size: 20,
-                        color: t.signalCoral,
-                      ),
-                      filled: true,
-                      fillColor: t.surfaceElevated,
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.signalCoral,
-                          width: 1.4,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+                    // Full Name
+                    TextField(
+                      controller: nameController,
+                      textCapitalization: TextCapitalization.words,
+                      style: FolioTypography.body(
+                          color: t.inkPrimary, fontSize: 14),
+                      decoration: _modalInputDecoration(
+                        t: t,
+                        label: l10n.fullName,
+                        icon: Icons.person_outline_rounded,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                  // Amount Field
-                  TextField(
-                    controller: amountController,
-                    style: FolioTypography.display(
-                      color: t.inkPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: "${l10n.amount} ($currencySym)",
-                      labelStyle: FolioTypography.body(
-                        color: t.inkMuted,
-                        fontSize: 13,
+                    // IBAN (TR live formatter + checksum) or Global Wise/PayPal/SWIFT
+                    TextField(
+                      controller: paymentController,
+                      inputFormatters: _isTL
+                          ? [
+                              _TurkishIbanInputFormatter(),
+                            ]
+                          : null,
+                      onChanged: (_) => setModalState(() {}),
+                      style: _isTL
+                          ? FolioTypography.mono(
+                              color: t.inkPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            )
+                          : FolioTypography.body(
+                              color: t.inkPrimary, fontSize: 13.5),
+                      decoration: _modalInputDecoration(
+                        t: t,
+                        label: _isTL ? l10n.iban : l10n.paymentMethodInfo,
+                        hint: _isTL
+                            ? 'TR00 0000 0000 0000 0000 0000 00'
+                            : l10n.walletV3GlobalMethodHint,
+                        icon: _isTL
+                            ? Icons.account_balance_rounded
+                            : Icons.public_rounded,
+                        borderColor: ibanChecked
+                            ? (ibanValid ? t.statusSuccess : t.statusDanger)
+                            : null,
+                        suffix: ibanChecked
+                            ? Icon(
+                                ibanValid
+                                    ? Icons.check_circle_rounded
+                                    : Icons.error_outline_rounded,
+                                size: 19,
+                                color: ibanValid
+                                    ? t.statusSuccess
+                                    : t.statusDanger,
+                              )
+                            : null,
                       ),
-                      prefixIcon: Icon(
-                        isLocalUser
+                    ),
+                    if (ibanChecked && !ibanValid) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        l10n.walletInvalidTrIban,
+                        style: FolioTypography.body(
+                          color: t.statusDanger,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+
+                    // Amount Input
+                    TextField(
+                      controller: amountController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      onChanged: (_) => setModalState(() {}),
+                      style: FolioTypography.mono(
+                        color: t.inkPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      decoration: _modalInputDecoration(
+                        t: t,
+                        label: '${l10n.amount} ($sym)',
+                        hint:
+                            '${minLimit.toStringAsFixed(0)} – ${maxDisplay.toStringAsFixed(2)}',
+                        icon: _isTL
                             ? Icons.currency_lira_rounded
                             : Icons.attach_money_rounded,
-                        size: 20,
-                        color: t.signalCoral,
-                      ),
-                      filled: true,
-                      fillColor: t.surfaceElevated,
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.borderSubtle,
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        borderSide: BorderSide(
-                          color: t.signalCoral,
-                          width: 1.4,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
                       ),
                     ),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 18),
 
-                  // Submit Button
-                  FolioTactileButton(
-                    label: l10n.submitRequest,
-                    leadingIcon: Icons.send_rounded,
-                    expanded: true,
-                    height: 52,
-                    phase: isLoading
-                        ? FolioButtonPhase.loading
-                        : FolioButtonPhase.idle,
-                    onPressed: isLoading
-                        ? null
-                        : () async {
-                            final fullName = nameController.text.trim();
-                            final paymentInfo = ibanController.text.trim();
-                            final double reqAmount =
-                                double.tryParse(amountController.text) ?? 0;
+                    // Submit Button
+                    FolioTactileButton(
+                      label: l10n.submitRequest,
+                      leadingIcon: Icons.send_rounded,
+                      expanded: true,
+                      height: 52,
+                      phase: isLoading
+                          ? FolioButtonPhase.loading
+                          : FolioButtonPhase.idle,
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              final fullName = nameController.text.trim();
+                              final paymentInfo = paymentController.text.trim();
+                              final double reqAmount = double.tryParse(
+                                    amountController.text
+                                        .trim()
+                                        .replaceAll(',', '.'),
+                                  ) ??
+                                  0;
 
-                            if (fullName.isEmpty || paymentInfo.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(l10n.fillAllFields)),
-                              );
-                              return;
-                            }
-
-                            if (isLocalUser && !_isValidTurkishIban(paymentInfo)) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    l10n.walletInvalidTrIban,
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-
-                            if (reqAmount < currentLimit) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    "${l10n.minWithdrawLimit} $currentLimit $currencySym",
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-
-                            if (reqAmount > maxWithdrawDisplay) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.insufficientBalance),
-                                ),
-                              );
-                              return;
-                            }
-
-                            final scaffoldMessenger =
-                                ScaffoldMessenger.of(context);
-                            setModalState(() => isLoading = true);
-                            try {
-                              final res = await FirebaseFunctions.instance
-                                  .httpsCallable('requestWithdrawal')
-                                  .call({
-                                'fullName': fullName,
-                                'paymentInfo': paymentInfo,
-                                'amount': reqAmount,
-                                'currency': isLocalUser ? 'TL' : 'USD',
-                              });
-                              final resData = res.data as Map?;
-                              if (resData?['success'] != true) {
-                                throw Exception(l10n.insufficientBalance);
-                              }
-
-                              if (ctx.mounted) {
-                                Navigator.pop(ctx);
-                              }
-                              if (!mounted) return;
-                              scaffoldMessenger.showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.requestReceived),
-                                  backgroundColor: t.statusSuccess,
-                                ),
-                              );
-                            } catch (e) {
-                              if (ctx.mounted) {
-                                setModalState(() => isLoading = false);
-                              }
-                              if (mounted) {
-                                scaffoldMessenger.showSnackBar(
+                              final authUser =
+                                  FirebaseAuth.instance.currentUser;
+                              final usesPassword = authUser?.providerData.any(
+                                      (p) => p.providerId == 'password') ??
+                                  false;
+                              if (usesPassword &&
+                                  authUser?.emailVerified != true) {
+                                ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(l10n.error(e.toString())),
+                                    content: Text(l10n.webVerifyEmail),
                                     backgroundColor: t.statusDanger,
                                   ),
                                 );
+                                return;
                               }
-                            }
-                          },
-                  ),
-                ],
+
+                              if (fullName.isEmpty || paymentInfo.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(l10n.fillAllFields)),
+                                );
+                                return;
+                              }
+
+                              if (_isTL && !_isValidTurkishIban(paymentInfo)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.walletInvalidTrIban),
+                                    backgroundColor: t.statusDanger,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              if (reqAmount < minLimit) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      '${l10n.minWithdrawLimit}: ${_formatDisplayValue(minLimit, decimals: 0)}',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              if (reqAmount > maxDisplay + 0.01) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.insufficientBalance),
+                                    backgroundColor: t.statusDanger,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              final messenger = ScaffoldMessenger.of(context);
+                              setModalState(() => isLoading = true);
+                              try {
+                                final resData =
+                                    await WalletService.submitWithdrawalRequest(
+                                  uid: uid,
+                                  fullName: fullName,
+                                  paymentInfo: _isTL
+                                      ? paymentInfo
+                                          .replaceAll(RegExp(r'\s+'), '')
+                                          .toUpperCase()
+                                      : paymentInfo,
+                                  amount: reqAmount,
+                                  currency: currencyCode,
+                                );
+                                if (resData['success'] != true) {
+                                  throw Exception(l10n.insufficientBalance);
+                                }
+                                if (ctx.mounted) Navigator.pop(ctx);
+                                if (!mounted) return;
+                                HapticFeedback.mediumImpact();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.requestReceived),
+                                    backgroundColor: t.statusSuccess,
+                                  ),
+                                );
+                              } on FirebaseFunctionsException catch (e) {
+                                if (ctx.mounted) {
+                                  setModalState(() => isLoading = false);
+                                }
+                                if (mounted) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        e.message?.trim().isNotEmpty == true
+                                            ? e.message!
+                                            : l10n.error(e.code),
+                                      ),
+                                      backgroundColor: t.statusDanger,
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                if (ctx.mounted) {
+                                  setModalState(() => isLoading = false);
+                                }
+                                if (mounted) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.error(e.toString())),
+                                      backgroundColor: t.statusDanger,
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -572,17 +582,59 @@ class _WalletScreenState extends State<WalletScreen> {
     ).whenComplete(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         nameController.dispose();
-        ibanController.dispose();
+        paymentController.dispose();
         amountController.dispose();
       });
     });
   }
 
+  InputDecoration _modalInputDecoration({
+    required FolioTokens t,
+    required String label,
+    String? hint,
+    required IconData icon,
+    Color? borderColor,
+    Widget? suffix,
+  }) {
+    final effectiveBorder = borderColor ?? t.borderSubtle;
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      labelStyle: FolioTypography.body(color: t.inkMuted, fontSize: 13),
+      hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 12),
+      prefixIcon: Icon(icon, size: 19, color: _codexOrange),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: t.surfaceElevated,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide:
+            BorderSide(color: effectiveBorder, width: FolioMetrics.hairline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide:
+            BorderSide(color: effectiveBorder, width: FolioMetrics.hairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide: BorderSide(
+          color: borderColor ?? _codexOrange,
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  MAIN BUILD
+  // ═══════════════════════════════════════════════════════════
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final user = FirebaseAuth.instance.currentUser;
     final t = context.folio;
+    final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
       return Scaffold(
@@ -592,12 +644,8 @@ class _WalletScreenState extends State<WalletScreen> {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
-            l10n.writerWallet,
-            style: FolioTypography.display(
-              fontWeight: FontWeight.w800,
-              fontSize: 20,
-              color: t.inkPrimary,
-            ),
+            l10n.walletV3Title,
+            style: FolioTypography.display(color: t.inkPrimary, fontSize: 20),
           ),
         ),
         body: Center(
@@ -626,19 +674,28 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
               )
             : null,
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Flexible(
-              child: FolioMonoBadge(
-                label: folioUpper(context, l10n.writerWallet),
-                backgroundColor: t.surfaceElevated,
-                textColor: t.inkPrimary,
-                borderColor: t.borderSubtle,
-                fontSize: 12.5,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
+            Text(
+              l10n.walletV3Eyebrow,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.mono(
+                color: t.signalCoral,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+              ),
+            ),
+            Text(
+              l10n.walletV3Title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.display(
+                color: t.inkPrimary,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -649,334 +706,418 @@ class _WalletScreenState extends State<WalletScreen> {
             .collection('users')
             .doc(user.uid)
             .snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
+        builder: (context, userSnap) {
+          if (!userSnap.hasData) {
             return const SingleChildScrollView(child: WalletSkeleton());
           }
-
-          final data = snapshot.data!.data() as Map<String, dynamic>?;
+          final data = userSnap.data!.data() as Map<String, dynamic>?;
           if (data == null) {
             return Center(
               child: FolioTactileButton(
                 label: l10n.activateWallet,
                 leadingIcon: Icons.account_balance_wallet_outlined,
                 onPressed: () =>
-                    _createWallet(user.uid, user.email ?? "", user.displayName),
+                    _createWallet(user.uid, user.email ?? '', user.displayName),
               ),
             );
           }
 
-          final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
+          return StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('withdrawal_requests')
+                .where('userId', isEqualTo: user.uid)
+                .orderBy('requestedAt', descending: true)
+                .limit(25)
+                .snapshots(),
+            builder: (context, reqSnap) {
+              final reqDocs = reqSnap.data?.docs ?? const [];
+              final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
 
-          final double earnedCoins = (stats['earnedCoins'] as num?)?.toDouble() ?? 0.0;
-          final double subNetTL =
-              (stats['subscriptionRevenue'] as num?)?.toDouble() ?? 0.0;
-          final double withdrawnTL =
-              ((stats['withdrawnTL'] as num?)?.toDouble() ?? 0.0)
-                  .clamp(0.0, double.infinity);
-          final double pendingTL =
-              ((stats['pendingWithdrawalTL'] as num?)?.toDouble() ?? 0.0)
-                  .clamp(0.0, double.infinity);
+              final bool isFoundingAuthor = data['isFoundingAuthor'] == true;
+              final int? foundingNum =
+                  (data['foundingAuthorNumber'] as num?)?.toInt();
 
-          final double coinGrossTL = earnedCoins * coinToTLRate;
-          final double coinNetTL = coinGrossTL * (1 - giftTax);
-          final double lifetimeNetTL = coinNetTL + subNetTL;
-          final double availableTL =
-              (lifetimeNetTL - withdrawnTL - pendingTL).clamp(0.0, double.infinity);
+              final int paidCoins = (data['codexCoins'] as num?)?.toInt() ?? 0;
+              final int bonusCoins = (data['bonusCoins'] as num?)?.toInt() ?? 0;
 
-          final double coinGrossDisplay = isLocalUser
-              ? coinGrossTL
-              : (earnedCoins * coinToUSDRate);
-          final double coinNetDisplay = coinGrossDisplay * (1 - giftTax);
-          final double subNetDisplay = isLocalUser ? subNetTL : (subNetTL / usdRate);
-          final double subGrossDisplay = subNetDisplay / (1 - subTax);
-          final double availableDisplay =
-              isLocalUser ? availableTL : (availableTL / usdRate);
-          final double pendingDisplay =
-              isLocalUser ? pendingTL : (pendingTL / usdRate);
-          final double withdrawnDisplay =
-              isLocalUser ? withdrawnTL : (withdrawnTL / usdRate);
+              // Exact v3 backend math
+              final double legacyNetTL = _economy.computeLegacyNetTL(stats);
+              final double totalNetTL =
+                  _economy.computeAuthorTotalNetTL(stats);
+              final double withdrawnTL =
+                  ((stats['withdrawnTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double storedPendingTL =
+                  ((stats['pendingWithdrawalTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double legacyUnescrowedTL =
+                  _computeLegacyUnescrowedPendingTL(reqDocs);
+              final double effectivePendingTL =
+                  ((storedPendingTL + legacyUnescrowedTL) * 100)
+                          .roundToDouble() /
+                      100;
+              final double availableTL =
+                  ((totalNetTL - withdrawnTL - effectivePendingTL) * 100)
+                          .roundToDouble() /
+                      100;
+              final double safeAvailableTL =
+                  availableTL > 0 ? availableTL : 0.0;
 
-          final double minLimit = isLocalUser ? minWithdrawTL : minWithdrawUSD;
-          final bool canWithdraw = availableDisplay >= minLimit;
+              final double v3FeeSavedTL =
+                  ((stats['v3PlatformFeeSavedTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3SalesNetTL =
+                  ((stats['v3SalesNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3SubsNetTL =
+                  ((stats['v3SubsNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3TipsNetTL =
+                  ((stats['v3TipsNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3CoAuthorNetTL =
+                  ((stats['v3CoAuthorNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3TrNetTL =
+                  ((stats['v3TrNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
+              final double v3UsdNetTL =
+                  ((stats['v3UsdNetTL'] as num?)?.toDouble() ?? 0.0)
+                      .clamp(0.0, double.infinity);
 
-          return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                // — CODEX CREATOR CARD —
-                _buildCreatorCard(
-                  l10n: l10n,
-                  availableNet: availableDisplay,
-                  pendingAmount: pendingDisplay,
-                  withdrawnAmount: withdrawnDisplay,
-                  canWithdraw: canWithdraw,
-                  minLimit: minLimit,
-                  authorName: data['name'] ?? user.displayName ?? l10n.author,
-                ),
+              final double availableDisplay = _toDisplayAmount(safeAvailableTL);
+              final bool canWithdraw = availableDisplay >= _minWithdrawLimit;
 
-                const SizedBox(height: 8),
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 1. Nocturnal #0E1017 Vault Hero Card
+                        _buildVaultHeroCard(
+                          context: context,
+                          l10n: l10n,
+                          isFoundingAuthor: isFoundingAuthor,
+                          foundingNum: foundingNum,
+                          availableTL: safeAvailableTL,
+                          canWithdraw: canWithdraw,
+                          feeSavedTL: v3FeeSavedTL,
+                          uid: user.uid,
+                        ),
+                        const SizedBox(height: 14),
 
-                // — EARNINGS DETAIL CARDS —
-                _buildEarningsDetail(
-                  title: l10n.giftAndSales,
-                  gross: coinGrossDisplay,
-                  tax: "%${(giftTax * 100).toInt()}",
-                  taxAmount: coinGrossDisplay * giftTax,
-                  net: coinNetDisplay,
-                  icon: Icons.card_giftcard_rounded,
-                  accentColor: t.signalCoral,
-                ),
-                if (subNetTL > 0)
-                  _buildEarningsDetail(
-                    title: l10n.subscriptionRevenue,
-                    gross: subGrossDisplay,
-                    tax: "%${(subTax * 100).toInt()}",
-                    taxAmount: subGrossDisplay * subTax,
-                    net: subNetDisplay,
-                    icon: Icons.auto_awesome_rounded,
-                    accentColor: t.petrolTeal,
+                        // 2. 4-Card Bento Summary Grid (2x2)
+                        _buildSummaryBentoGrid(
+                          context: context,
+                          l10n: l10n,
+                          t: t,
+                          totalNetTL: totalNetTL,
+                          pendingTL: effectivePendingTL,
+                          withdrawnTL: withdrawnTL,
+                          paidCoins: paidCoins,
+                          bonusCoins: bonusCoins,
+                        ),
+                        const SizedBox(height: 14),
+
+                        // 3. Transparent Unit Economics Card
+                        _buildUnitEconomicsCard(
+                          l10n: l10n,
+                          t: t,
+                          isFoundingAuthor: isFoundingAuthor,
+                        ),
+                        const SizedBox(height: 14),
+
+                        // 4. Lifetime Revenue Breakdown + Origin Mix
+                        _buildRevenueBreakdownCard(
+                          l10n: l10n,
+                          t: t,
+                          salesTL: v3SalesNetTL,
+                          subsTL: v3SubsNetTL,
+                          tipsTL: v3TipsNetTL,
+                          coAuthorTL: v3CoAuthorNetTL,
+                          legacyTL: legacyNetTL,
+                          trNetTL: v3TrNetTL,
+                          usdNetTL: v3UsdNetTL,
+                        ),
+
+                        // 5. Payout Requests Timeline
+                        if (reqDocs.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          _buildPayoutRequestsTimeline(
+                            context: context,
+                            l10n: l10n,
+                            t: t,
+                            docs: reqDocs,
+                          ),
+                        ],
+
+                        const SizedBox(height: 20),
+
+                        // 6. Filtered Transaction Ledger
+                        _buildLedgerSection(
+                          context: context,
+                          l10n: l10n,
+                          t: t,
+                          uid: user.uid,
+                        ),
+                      ],
+                    ),
                   ),
-
-                const SizedBox(height: 16),
-
-                // — WITHDRAW BUTTON —
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FolioTactileButton(
-                    label:
-                        canWithdraw ? l10n.withdrawMoney : l10n.insufficientLimit,
-                    leadingIcon:
-                        canWithdraw ? Icons.send_rounded : Icons.lock_rounded,
-                    expanded: true,
-                    height: 52,
-                    variant: canWithdraw
-                        ? FolioButtonVariant.primaryCoral
-                        : FolioButtonVariant.tonalSurface,
-                    onPressed: canWithdraw
-                        ? () => _showWithdrawalModal(context, availableTL, user.uid)
-                        : null,
-                  ),
                 ),
-
-                const SizedBox(height: 22),
-
-                // — WITHDRAWAL REQUESTS (ESCROW & PAYOUT STATUS) —
-                _buildWithdrawalHistorySection(user.uid, l10n),
-
-                const SizedBox(height: 16),
-
-                // — TRANSACTION HISTORY —
-                _buildTransactionHeader(l10n),
-                _buildTransactionList(user.uid, l10n, isLocalUser),
-                const SizedBox(height: 40),
-              ],
-            ),
+              );
+            },
           );
         },
       ),
     );
   }
 
-  // ═══════════════════════════════════════
-  //  CODEX CREATOR CARD
-  // ═══════════════════════════════════════
-  Widget _buildCreatorCard({
+  // ═══════════════════════════════════════════════════════════
+  //  1. NOCTURNAL VAULT HERO CARD (#0E1017)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildVaultHeroCard({
+    required BuildContext context,
     required AppLocalizations l10n,
-    required double availableNet,
-    required double pendingAmount,
-    required double withdrawnAmount,
+    required bool isFoundingAuthor,
+    required int? foundingNum,
+    required double availableTL,
     required bool canWithdraw,
-    required double minLimit,
-    required String authorName,
+    required double feeSavedTL,
+    required String uid,
   }) {
-    final t = context.folio;
+    final double availableDisplay = _toDisplayAmount(availableTL);
+    final double targetDisplay = _minWithdrawLimit;
+    final double progress =
+        (availableDisplay / (targetDisplay <= 0 ? 1.0 : targetDisplay))
+            .clamp(0.0, 1.0);
+    final int progressPct = (progress * 100).round();
+    final String targetStr = _formatDisplayValue(targetDisplay, decimals: 0);
+
+    final String rateLabel = isFoundingAuthor
+        ? l10n.walletV3FoundingRatePill('${foundingNum ?? 1}')
+        : l10n.walletV3StandardRatePill;
+
     return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: t.contrastBlock,
+        color: _midnightCharcoal,
         borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
         border: Border.all(
-          color: t.contrastInk.withValues(alpha: 0.1),
-          width: FolioMetrics.hairline,
+          color: (isFoundingAuthor ? _goldAccent : _codexOrange)
+              .withValues(alpha: 0.45),
+          width: 1.2,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Geometric architectural accent corner
           Positioned(
-            right: -28,
-            top: -28,
+            right: -34,
+            top: -34,
             child: Container(
-              width: 132,
-              height: 132,
+              width: 146,
+              height: 146,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: t.signalCoral.withValues(alpha: 0.25),
-                  width: 16,
+                  color: (isFoundingAuthor ? _goldAccent : _codexOrange)
+                      .withValues(alpha: 0.22),
+                  width: 18,
                 ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 20,
-            top: 20,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: t.signalCoral,
-                shape: BoxShape.circle,
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Row: Brand & Contactless Icon
+                // Top Row: Founding/Standard Share Seal + TRY/USD Toggle
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    FolioMonoBadge(
-                      label: folioUpper(
-                        context,
-                        'Codex ${AppLocalizations.of(context)!.authorLabel}',
-                      ),
-                      backgroundColor: t.signalCoral.withValues(alpha: 0.18),
-                      textColor: t.signalCoral,
-                      borderColor: t.signalCoral.withValues(alpha: 0.35),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 18),
-                      child: Icon(
-                        Icons.contactless_rounded,
-                        color: t.contrastInk.withValues(alpha: 0.45),
-                        size: 22,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-
-                // Label: Total Earnings
-                Text(
-                  l10n.totalEarnings.toUpperCase(),
-                  style: FolioTypography.mono(
-                    color: t.contrastInk.withValues(alpha: 0.65),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-
-                // Big Balance (Withdrawable)
-                Text(
-                  "${availableNet.toStringAsFixed(2)} $currencySym",
-                  style: FolioTypography.display(
-                    color: t.contrastInk,
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.8,
-                  ),
-                ),
-                if (pendingAmount > 0 || withdrawnAmount > 0) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      if (pendingAmount > 0)
-                        FolioMonoBadge(
-                          label:
-                              "${l10n.webStatusPending.toUpperCase()}: ${pendingAmount.toStringAsFixed(2)} $currencySym",
-                          backgroundColor: Colors.orange.withValues(alpha: 0.2),
-                          textColor: Colors.orange.shade200,
-                          borderColor: Colors.orange.withValues(alpha: 0.4),
-                          fontSize: 10,
-                        ),
-                      if (withdrawnAmount > 0)
-                        FolioMonoBadge(
-                          label:
-                              "${l10n.webStatusPaid.toUpperCase()}: ${withdrawnAmount.toStringAsFixed(2)} $currencySym",
-                          backgroundColor:
-                              t.statusSuccess.withValues(alpha: 0.18),
-                          textColor: t.statusSuccess,
-                          borderColor: t.statusSuccess.withValues(alpha: 0.4),
-                          fontSize: 10,
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 18),
-
-                // Bottom Row: Author Name & Status Pill
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
-                        authorName,
-                        overflow: TextOverflow.ellipsis,
-                        style: FolioTypography.body(
-                          color: t.contrastInk.withValues(alpha: 0.8),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: (isFoundingAuthor ? _goldAccent : _codexOrange)
+                              .withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color:
+                                (isFoundingAuthor ? _goldAccent : _codexOrange)
+                                    .withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              isFoundingAuthor
+                                  ? Icons.workspace_premium_rounded
+                                  : Icons.verified_outlined,
+                              size: 13.5,
+                              color: isFoundingAuthor
+                                  ? _goldAccent
+                                  : _codexOrange,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                rateLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FolioTypography.mono(
+                                  color: isFoundingAuthor
+                                      ? const Color(0xFFFDE68A)
+                                      : const Color(0xFFFFB07C),
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (canWithdraw ? t.statusSuccess : t.statusDanger)
-                            .withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(
-                          FolioMetrics.innerRadius + 2,
+                    _buildCurrencyToggle(),
+                  ],
+                ),
+                const SizedBox(height: 18),
+
+                // Withdrawable Label
+                Text(
+                  l10n.walletV3WithdrawableLabel,
+                  style: FolioTypography.mono(
+                    color: _warmIvory.withValues(alpha: 0.62),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+
+                // Hero Balance (scale-safe on 360dp)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _formatDisplayValue(availableDisplay),
+                    style: FolioTypography.display(
+                      color: _warmIvory,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.9,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Min Payout Progress Bar (250 ₺ / $25)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.walletV3MinThresholdProgress(targetStr),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.mono(
+                          color: _warmIvory.withValues(alpha: 0.72),
+                          fontSize: 10.5,
                         ),
-                        border: Border.all(
-                          color:
-                              (canWithdraw ? t.statusSuccess : t.statusDanger)
-                                  .withValues(alpha: 0.4),
-                          width: FolioMetrics.hairline,
-                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            canWithdraw
-                                ? Icons.check_circle_rounded
-                                : Icons.lock_clock_rounded,
-                            color:
-                                canWithdraw ? t.statusSuccess : t.statusDanger,
-                            size: 13,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            canWithdraw
-                                ? l10n.walletWithdrawableShort
-                                : "${l10n.minWithdrawLimit}: $minLimit $currencySym",
-                            style: FolioTypography.mono(
-                              color: canWithdraw
-                                  ? t.statusSuccess
-                                  : t.statusDanger,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      canWithdraw
+                          ? l10n.walletV3ReadyToWithdraw
+                          : '$progressPct%',
+                      style: FolioTypography.mono(
+                        color: canWithdraw
+                            ? const Color(0xFF34C77B)
+                            : _codexOrange,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 7,
+                    backgroundColor: Colors.white.withValues(alpha: 0.12),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      canWithdraw ? const Color(0xFF34C77B) : _codexOrange,
+                    ),
+                  ),
+                ),
+
+                // Founding Author Cumulative Platform Fee Saved Banner
+                if (isFoundingAuthor && feeSavedTL > 0) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: _goldAccent.withValues(alpha: 0.14),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                        color: _goldAccent.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 16,
+                          color: _goldAccent,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.walletV3FeeSavedBanner(
+                              _formatMoney(feeSavedTL),
+                            ),
+                            style: FolioTypography.body(
+                              color: const Color(0xFFFDE68A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 16),
+
+                // Request Payout CTA
+                FolioTactileButton(
+                  label: canWithdraw
+                      ? l10n.walletV3WithdrawCta
+                      : l10n.walletV3MinThresholdProgress(targetStr),
+                  leadingIcon: canWithdraw
+                      ? Icons.send_rounded
+                      : Icons.lock_clock_rounded,
+                  expanded: true,
+                  height: 50,
+                  variant: canWithdraw
+                      ? FolioButtonVariant.primaryCoral
+                      : FolioButtonVariant.tonalSurface,
+                  onPressed: canWithdraw
+                      ? () => _showWithdrawalModal(context, availableTL, uid)
+                      : null,
                 ),
               ],
             ),
@@ -986,506 +1127,1099 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  // ═══════════════════════════════════════
-  //  EARNINGS DETAIL CARDS
-  // ═══════════════════════════════════════
-  Widget _buildEarningsDetail({
-    required String title,
-    required double gross,
-    required String tax,
-    required double taxAmount,
-    required double net,
-    required IconData icon,
-    required Color accentColor,
-  }) {
-    final t = context.folio;
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildCurrencyToggle() {
+    return Container(
+      padding: const EdgeInsets.all(2.5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.16),
+          width: FolioMetrics.hairline,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _currencyChip('TRY ₺', true),
+          _currencyChip('USD \$', false),
+        ],
+      ),
+    );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: FolioBentoCard(
-        padding: const EdgeInsets.all(18),
-        child: Column(
+  Widget _currencyChip(String label, bool selectTL) {
+    final active = _isTL == selectTL;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _currencyOverrideIsTL = selectTL);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
+        decoration: BoxDecoration(
+          color: active ? _codexOrange : Colors.transparent,
+          borderRadius: BorderRadius.circular(7.5),
+        ),
+        child: Text(
+          label,
+          style: FolioTypography.mono(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
+            color: active ? Colors.white : _warmIvory.withValues(alpha: 0.68),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  2. 4-CARD BENTO SUMMARY GRID (2×2)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildSummaryBentoGrid({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required FolioTokens t,
+    required double totalNetTL,
+    required double pendingTL,
+    required double withdrawnTL,
+    required int paidCoins,
+    required int bonusCoins,
+  }) {
+    final int totalSpendable = paidCoins + bonusCoins;
+    return Column(
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    border: Border.all(
-                      color: accentColor.withValues(alpha: 0.25),
-                      width: FolioMetrics.hairline,
+            Expanded(
+              child: _buildStatCard(
+                t: t,
+                icon: Icons.trending_up_rounded,
+                accent: t.statusSuccess,
+                label: l10n.walletV3StatLifetimeNet,
+                value: _formatMoney(totalNetTL),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildStatCard(
+                t: t,
+                icon: Icons.hourglass_bottom_rounded,
+                accent: _goldAccent,
+                label: l10n.walletV3StatPendingEscrow,
+                value: _formatMoney(pendingTL),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatCard(
+                t: t,
+                icon: Icons.check_circle_outline_rounded,
+                accent: t.petrolTeal,
+                label: l10n.walletV3StatPaidOut,
+                value: _formatMoney(withdrawnTL),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildStatCard(
+                t: t,
+                icon: Icons.diamond_rounded,
+                accent: _codexOrange,
+                label: l10n.walletV3StatReaderCoins,
+                value: '$totalSpendable',
+                subline: l10n.walletV3PaidBonusSplit(
+                  '$paidCoins',
+                  '$bonusCoins',
+                ),
+                trailingIcon: Icons.add_circle_outline_rounded,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CoinStoreScreen()),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard({
+    required FolioTokens t,
+    required IconData icon,
+    required Color accent,
+    required String label,
+    required String value,
+    String? subline,
+    IconData? trailingIcon,
+    VoidCallback? onTap,
+  }) {
+    return FolioBentoCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      borderRadius: FolioMetrics.midRadius,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 16, color: accent),
+              ),
+              const Spacer(),
+              if (trailingIcon != null)
+                Icon(trailingIcon, size: 17, color: accent),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FolioTypography.body(
+              color: t.inkMuted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: FolioTypography.mono(
+                color: t.inkPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (subline != null && subline.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              subline,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.mono(
+                color: accent,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  3. TRANSPARENT UNIT ECONOMICS CARD
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildUnitEconomicsCard({
+    required AppLocalizations l10n,
+    required FolioTokens t,
+    required bool isFoundingAuthor,
+  }) {
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(16),
+      borderRadius: FolioMetrics.outerRadius,
+      borderColor: isFoundingAuthor
+          ? _goldAccent.withValues(alpha: 0.45)
+          : t.borderSubtle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: _codexOrange.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.shield_outlined,
+                  size: 18,
+                  color: _codexOrange,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.walletV3UnitEconomicsTitle,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildUnitRow(
+            t: t,
+            tag: 'TR',
+            accent: _codexOrange,
+            text: l10n.walletV3UnitEconomicsTr,
+          ),
+          const SizedBox(height: 8),
+          _buildUnitRow(
+            t: t,
+            tag: 'USD',
+            accent: t.petrolTeal,
+            text: l10n.walletV3UnitEconomicsUsd,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isFoundingAuthor
+                  ? _goldAccent.withValues(alpha: 0.10)
+                  : t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              border: Border.all(
+                color: isFoundingAuthor
+                    ? _goldAccent.withValues(alpha: 0.4)
+                    : t.borderSubtle,
+              ),
+            ),
+            child: Text(
+              _platformStoreCopy(
+                isFoundingAuthor
+                    ? l10n.walletV3UnitEconomicsFoundingNote
+                    : l10n.walletV3UnitEconomicsStandardNote,
+              ),
+              style: FolioTypography.body(
+                color: t.inkSecondary,
+                fontSize: 12.2,
+                height: 1.48,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _platformStoreCopy(String raw) {
+    if (kIsWeb) return raw;
+    final isApple = defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    return raw.replaceAll(
+      RegExp(r'Apple\s*/\s*Google', caseSensitive: false),
+      isApple ? 'Apple App Store' : 'Google Play',
+    );
+  }
+
+  Widget _buildUnitRow({
+    required FolioTokens t,
+    required String tag,
+    required Color accent,
+    required String text,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: t.surfaceElevated,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FolioMonoBadge(
+            label: tag,
+            backgroundColor: accent.withValues(alpha: 0.14),
+            textColor: accent,
+            borderColor: accent.withValues(alpha: 0.35),
+            fontSize: 9.5,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              text,
+              style: FolioTypography.body(
+                color: t.inkPrimary,
+                fontSize: 12.2,
+                fontWeight: FontWeight.w600,
+                height: 1.38,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  4. LIFETIME REVENUE BREAKDOWN + READER ORIGIN MIX
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildRevenueBreakdownCard({
+    required AppLocalizations l10n,
+    required FolioTokens t,
+    required double salesTL,
+    required double subsTL,
+    required double tipsTL,
+    required double coAuthorTL,
+    required double legacyTL,
+    required double trNetTL,
+    required double usdNetTL,
+  }) {
+    final segments = [
+      (l10n.walletV3CatSales, salesTL, _codexOrange),
+      (l10n.walletV3CatSubs, subsTL, t.petrolTeal),
+      (l10n.walletV3CatTips, tipsTL, _goldAccent),
+      (l10n.walletV3CatCoAuthor, coAuthorTL, const Color(0xFF6366F1)),
+      (l10n.walletV3CatLegacy, legacyTL, const Color(0xFF64748B)),
+    ];
+    final double total =
+        segments.fold<double>(0.0, (acc, item) => acc + item.$2);
+    final activeSegments = segments.where((s) => s.$2 > 0.005).toList();
+
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(16),
+      borderRadius: FolioMetrics.outerRadius,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.walletV3RevenueBreakdownTitle,
+            style: FolioTypography.display(
+              color: t.inkPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: SizedBox(
+              height: 10,
+              child: total <= 0
+                  ? Container(color: t.surfaceElevated)
+                  : Row(
+                      children: activeSegments.map((s) {
+                        final flex = (s.$2 * 100).round().clamp(1, 1000000);
+                        return Expanded(
+                          flex: flex,
+                          child: Container(color: s.$3),
+                        );
+                      }).toList(),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...segments.where((s) => s.$2 > 0.005 || total <= 0).map((s) {
+            final pct = total > 0 ? ((s.$2 / total) * 100).round() : 0;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: s.$3,
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  child: Icon(icon, color: accentColor, size: 19),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: FolioTypography.display(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: t.inkPrimary,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      s.$1,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        color: t.inkSecondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_formatMoney(s.$2)} · $pct%',
+                    style: FolioTypography.mono(
+                      color: t.inkPrimary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (trNetTL > 0 || usdNetTL > 0) ...[
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: t.borderSubtle),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.public_rounded, size: 15, color: t.petrolTeal),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.walletV3OriginMix(
+                        _formatMoney(trNetTL),
+                        _formatMoney(usdNetTL),
+                      ),
+                      style: FolioTypography.mono(
+                        color: t.inkPrimary,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  5. PAYOUT REQUESTS TIMELINE
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildPayoutRequestsTimeline({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required FolioTokens t,
+    required List<QueryDocumentSnapshot> docs,
+  }) {
+    final sorted = List<QueryDocumentSnapshot>.from(docs)
+      ..sort((a, b) {
+        final ta = ((a.data() as Map)['requestedAt'] as Timestamp?)
+                ?.millisecondsSinceEpoch ??
+            0;
+        final tb = ((b.data() as Map)['requestedAt'] as Timestamp?)
+                ?.millisecondsSinceEpoch ??
+            0;
+        return tb.compareTo(ta);
+      });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FolioSectionHeader(
+          title: l10n.walletV3PayoutRequestsTitle,
+          padding: const EdgeInsets.only(bottom: 10),
+        ),
+        ...sorted.map((docSnap) {
+          final w = docSnap.data() as Map<String, dynamic>;
+          final status = (w['status'] ?? 'pending').toString();
+          final amt = (w['amount'] as num?)?.toDouble() ?? 0.0;
+          final cur = (w['currency'] ?? 'TL').toString();
+          final rawIban = (w['paymentInfo'] ?? w['iban'] ?? '').toString();
+          final maskedIban = rawIban.length > 10
+              ? '${rawIban.substring(0, 6)}••••${rawIban.substring(rawIban.length - 4)}'
+              : rawIban;
+          final transferRef = (w['transferRef'] ?? '').toString().trim();
+          final rejectReason =
+              (w['rejectionReason'] ?? w['adminNote'] ?? '').toString().trim();
+          final dateStr = _formatDate(context, w['requestedAt'] as Timestamp?);
+
+          final Color badgeColor = status == 'paid'
+              ? t.statusSuccess
+              : (status == 'rejected' || status == 'cancelled')
+                  ? t.statusDanger
+                  : _goldAccent;
+          final String statusLabel = status == 'paid'
+              ? l10n.webStatusPaid
+              : status == 'rejected'
+                  ? l10n.webStatusRejected
+                  : status == 'cancelled'
+                      ? l10n.cancel
+                      : l10n.webStatusPending;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FolioBentoCard(
+              padding: const EdgeInsets.all(14),
+              borderRadius: FolioMetrics.midRadius,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${amt.toStringAsFixed(2)} $cur',
+                              style: FolioTypography.mono(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: t.inkPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              [
+                                if (maskedIban.isNotEmpty) maskedIban,
+                                if (dateStr.isNotEmpty) dateStr,
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.mono(
+                                fontSize: 10.5,
+                                color: t.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FolioMonoBadge(
+                        label: folioUpper(context, statusLabel),
+                        backgroundColor: badgeColor.withValues(alpha: 0.14),
+                        textColor: badgeColor,
+                        borderColor: badgeColor.withValues(alpha: 0.4),
+                        fontSize: 9.5,
+                      ),
+                    ],
+                  ),
+                  if (transferRef.isNotEmpty) ...[
+                    const SizedBox(height: 7),
+                    Text(
+                      l10n.walletV3TransferRefLabel(transferRef),
+                      style: FolioTypography.mono(
+                        fontSize: 11,
+                        color: t.statusSuccess,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                  if (status == 'rejected' && rejectReason.isNotEmpty) ...[
+                    const SizedBox(height: 7),
+                    Text(
+                      rejectReason,
+                      style: FolioTypography.body(
+                        fontSize: 12,
+                        color: t.statusDanger,
+                      ),
+                    ),
+                  ],
+                  if (status == 'pending') ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: () =>
+                            _confirmCancelRequest(context, docSnap.id, l10n, t),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: t.statusDanger,
+                          side: BorderSide(
+                            color: t.statusDanger.withValues(alpha: 0.45),
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                        ),
+                        icon: const Icon(Icons.close_rounded, size: 15),
+                        label: Text(
+                          l10n.walletV3CancelRequest,
+                          style: FolioTypography.body(
+                            color: t.statusDanger,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Future<void> _confirmCancelRequest(
+    BuildContext context,
+    String requestId,
+    AppLocalizations l10n,
+    FolioTokens t,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: t.surfaceCard,
+        title: Text(
+          l10n.walletV3CancelRequest,
+          style: FolioTypography.display(fontSize: 17, color: t.inkPrimary),
+        ),
+        content: Text(
+          l10n.deleteConfirmation,
+          style: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text(l10n.no),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, true),
+            child: Text(
+              l10n.yes,
+              style: TextStyle(color: t.statusDanger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await WalletService.cancelWithdrawalRequest(requestId);
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.success),
+            backgroundColor: t.statusSuccess,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: t.statusDanger,
+          ),
+        );
+      }
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  6. FILTERED TRANSACTION LEDGER (v3)
+  // ═══════════════════════════════════════════════════════════
+  Widget _buildLedgerSection({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required FolioTokens t,
+    required String uid,
+  }) {
+    final filters = [
+      ('all', l10n.walletV3FilterAll),
+      ('sales', l10n.walletV3FilterSales),
+      ('subs', l10n.walletV3FilterSubs),
+      ('tips', l10n.walletV3FilterTips),
+      ('payouts', l10n.walletV3FilterPayouts),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FolioSectionHeader(
+          title: l10n.walletV3LedgerTitle,
+          padding: const EdgeInsets.only(bottom: 10),
+        ),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: filters.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, idx) {
+              final f = filters[idx];
+              final selected = _txFilter == f.$1;
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _txFilter = f.$1);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: selected ? _midnightCharcoal : t.surfaceCard,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.capsuleRadius),
+                    border: Border.all(
+                      color: selected ? _codexOrange : t.borderSubtle,
+                      width: selected ? 1.2 : FolioMetrics.hairline,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    f.$2,
+                    style: FolioTypography.mono(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? _warmIvory : t.inkSecondary,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('transactions')
+              .where('authorId', isEqualTo: uid)
+              .orderBy('timestamp', descending: true)
+              .limit(40)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const SizedBox(
+                height: 80,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final allDocs = snapshot.data!.docs;
+            final filtered = allDocs.where((doc) {
+              if (_txFilter == 'all') return true;
+              final txType =
+                  ((doc.data() as Map<String, dynamic>)['type'] ?? '')
+                      .toString();
+              if (_txFilter == 'payouts') return txType == 'withdrawal_paid';
+              if (_txFilter == 'subs') return txType.contains('subscription');
+              if (_txFilter == 'tips') {
+                return txType == 'tip' || txType == 'patronage';
+              }
+              return txType != 'withdrawal_paid' &&
+                  !txType.contains('subscription') &&
+                  txType != 'tip' &&
+                  txType != 'patronage';
+            }).toList();
+
+            if (filtered.isEmpty) {
+              return FolioBentoCard(
+                padding: const EdgeInsets.all(24),
+                child: Center(
+                  child: Text(
+                    l10n.walletV3EmptyLedger,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(
+                      color: t.inkMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return Column(
+              children: filtered.map((doc) {
+                final tx = doc.data() as Map<String, dynamic>;
+                return _buildLedgerTile(context, l10n, t, tx);
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLedgerTile(
+    BuildContext context,
+    AppLocalizations l10n,
+    FolioTokens t,
+    Map<String, dynamic> tx,
+  ) {
+    final txType = (tx['type'] ?? '').toString();
+    final bool isWithdrawal = txType == 'withdrawal_paid';
+    final bool isSub = txType.contains('subscription');
+    final bool isTip = txType == 'tip' || txType == 'patronage';
+    final bool isCoAuthor = txType == 'co_author_share';
+    final bool isPurchase =
+        txType == 'purchase' || txType == 'full_purchase' || txType == 'gift_chapter';
+
+    final int? duration = (tx['durationMonths'] as num?)?.toInt();
+    final int coinsSpent = (tx['amount'] as num?)?.toInt() ?? 0;
+    final String coinOrigin = (tx['coinOrigin'] ?? '').toString().toLowerCase();
+
+    // Locked v3 net earnings (fallback cleanly to pre-v3 legacy math if `earnedNetTL` absent)
+    double netTL;
+    if (isWithdrawal) {
+      netTL = (tx['amountTL'] as num?)?.toDouble() ??
+          ((tx['amount'] as num?)?.toDouble() ?? 0.0);
+    } else if (tx['earnedNetTL'] is num) {
+      netTL = (tx['earnedNetTL'] as num).toDouble();
+    } else {
+      final double earnedUnit =
+          ((tx['netAmount'] ?? tx['amount'] ?? 0) as num).toDouble();
+      final double legacyRate =
+          (tx['payoutRateTL'] as num?)?.toDouble() ?? _economy.legacyCoinNetTL;
+      netTL = (isSub && tx['netAmount'] == null)
+          ? earnedUnit * 0.70
+          : earnedUnit * legacyRate;
+    }
+
+    final bool txIsFounding = tx['isFoundingAuthor'] == true;
+    final int? feePctRaw = (tx['platformFeePct'] as num?)?.toInt();
+    final double feeTL = (tx['platformFeeTL'] as num?)?.toDouble() ?? 0.0;
+    final bool isZeroCodexFee =
+        !isWithdrawal && (txIsFounding || (feePctRaw != null && feePctRaw == 0));
+
+    final timestamp = (tx['timestamp'] ?? tx['createdAt']) as Timestamp?;
+    final dateStr = _formatDate(context, timestamp);
+
+    final Color accent = isWithdrawal
+        ? Colors.blueAccent
+        : isSub
+            ? t.petrolTeal
+            : isTip
+                ? _goldAccent
+                : isCoAuthor
+                    ? const Color(0xFF6366F1)
+                    : _codexOrange;
+
+    final IconData icon = isWithdrawal
+        ? Icons.account_balance_rounded
+        : isSub
+            ? Icons.auto_awesome_rounded
+            : isTip
+                ? Icons.card_giftcard_rounded
+                : isCoAuthor
+                    ? Icons.group_work_rounded
+                    : Icons.menu_book_rounded;
+
+    (String, Color)? originBadge;
+    if (!isWithdrawal && coinOrigin.isNotEmpty && coinOrigin != 'none') {
+      switch (coinOrigin) {
+        case 'tr':
+          originBadge = (l10n.walletV3OriginTr, _codexOrange);
+          break;
+        case 'usd':
+          originBadge = (l10n.walletV3OriginUsd, t.petrolTeal);
+          break;
+        case 'bonus':
+          originBadge = (l10n.walletV3OriginBonus, _goldAccent);
+          break;
+        case 'mixed':
+          originBadge = (l10n.walletV3OriginMixed, const Color(0xFF6366F1));
+          break;
+      }
+    }
+
+    final String amountText = isWithdrawal
+        ? '-${((tx['amount'] as num?)?.toDouble() ?? netTL).toStringAsFixed(2)} ${tx['currency'] ?? (_isTL ? 'TL' : 'USD')}'
+        : '+${_formatMoney(netTL)}';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(13),
+        borderRadius: FolioMetrics.midRadius,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.28),
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Icon(icon, color: accent, size: 19),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isWithdrawal)
+                    Text(
+                      (tx['transferRef'] ?? tx['storyTitle'] ?? l10n.webStatusPaid)
+                              .toString()
+                              .trim()
+                              .isNotEmpty
+                          ? '${l10n.webStatusPaid} · ${(tx['transferRef'] ?? tx['storyTitle'])}'
+                          : l10n.webStatusPaid,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.display(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: t.inkPrimary,
+                      ),
+                    )
+                  else
+                    FutureBuilder<String>(
+                      future: _resolveSupporterName(
+                        tx['readerName']?.toString(),
+                        (tx['readerId'] ?? tx['userId'])?.toString(),
+                        l10n.birOkur,
+                      ),
+                      builder: (context, nameSnap) {
+                        final supporter = nameSnap.data ??
+                            ((tx['readerName']?.toString().trim().isNotEmpty ??
+                                    false)
+                                ? tx['readerName'].toString().trim()
+                                : l10n.birOkur);
+                        final storyTitle =
+                            (tx['storyTitle'] ?? '').toString().trim();
+                        final labelText = isSub
+                            ? '$supporter · ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}'
+                            : isCoAuthor
+                                ? '$supporter · ${storyTitle.isNotEmpty ? storyTitle : l10n.walletV3CatCoAuthor}'
+                                : isPurchase
+                                    ? '$supporter · ${storyTitle.isNotEmpty ? storyTitle : l10n.walletV3CatSales}'
+                                    : txType == 'patronage'
+                                        ? l10n.walletAngelPatronLine(
+                                            supporter,
+                                            storyTitle,
+                                          )
+                                        : '$supporter · ${l10n.tipSent}';
+                        return Text(
+                          labelText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.display(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkPrimary,
+                          ),
+                        );
+                      },
+                    ),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (!isWithdrawal && coinsSpent > 0)
+                        FolioMonoBadge(
+                          label: '$coinsSpent ${l10n.codexCoin}',
+                          backgroundColor: t.surfaceElevated,
+                          textColor: t.inkSecondary,
+                          borderColor: t.borderSubtle,
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                        ),
+                      if (originBadge != null)
+                        FolioMonoBadge(
+                          label: originBadge.$1,
+                          backgroundColor:
+                              originBadge.$2.withValues(alpha: 0.12),
+                          textColor: originBadge.$2,
+                          borderColor: originBadge.$2.withValues(alpha: 0.35),
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                        ),
+                      if (isZeroCodexFee)
+                        FolioMonoBadge(
+                          label: l10n.walletV3PlatformFeeZero,
+                          backgroundColor:
+                              _goldAccent.withValues(alpha: 0.14),
+                          textColor: _goldAccent,
+                          borderColor: _goldAccent.withValues(alpha: 0.4),
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                        ),
+                    ],
+                  ),
+                  if (!isWithdrawal && !isZeroCodexFee && feeTL > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.walletV3PlatformFeeLine(
+                        '${feePctRaw ?? 30}',
+                        _formatMoney(feeTL),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.mono(
+                        fontSize: 9.5,
+                        color: t.inkMuted,
+                      ),
+                    ),
+                  ],
+                  if (dateStr.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      dateStr,
+                      style: FolioTypography.mono(
+                        fontSize: 10,
+                        color: t.inkMuted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  amountText,
+                  style: FolioTypography.mono(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    color: isWithdrawal ? Colors.blueAccent : t.statusSuccess,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 14),
-            _buildRow(l10n.grossEarnings, "${gross.toStringAsFixed(2)} $currencySym"),
-            _buildRow(
-              "${l10n.systemDeduction} ($tax):",
-              "-${taxAmount.toStringAsFixed(2)} $currencySym",
-              color: t.statusDanger,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Divider(
-                color: t.borderSubtle,
-                height: 1,
-              ),
-            ),
-            _buildRow(
-              l10n.netEarnings,
-              "${net.toStringAsFixed(2)} $currencySym",
-              isBold: true,
-              color: t.statusSuccess,
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildRow(String label, String value, {bool isBold = false, Color? color}) {
-    final t = context.folio;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: FolioTypography.body(
-              fontSize: 13,
-              color: t.inkSecondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Text(
-            value,
-            style: FolioTypography.mono(
-              fontSize: 13,
-              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
-              color: color ?? t.inkPrimary,
-            ),
-          ),
-        ],
-      ),
+/// Formats Turkish IBAN input live as `TRXX XXXX XXXX XXXX XXXX XXXX XX` (26 chars max).
+class _TurkishIbanInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final cleaned = newValue.text
+        .toUpperCase()
+        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final clamped = cleaned.length > 26 ? cleaned.substring(0, 26) : cleaned;
+    final buf = StringBuffer();
+    for (int i = 0; i < clamped.length; i++) {
+      if (i > 0 && i % 4 == 0) buf.write(' ');
+      buf.write(clamped[i]);
+    }
+    final formatted = buf.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
-  }
-
-  Widget _buildWithdrawalHistorySection(String uid, AppLocalizations l10n) {
-    final t = context.folio;
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('withdrawal_requests')
-          .where('userId', isEqualTo: uid)
-          .limit(25)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        final docs = List<QueryDocumentSnapshot>.from(snapshot.data!.docs)
-          ..sort((a, b) {
-            final ta = ((a.data() as Map)['requestedAt'] as Timestamp?)
-                    ?.millisecondsSinceEpoch ??
-                0;
-            final tb = ((b.data() as Map)['requestedAt'] as Timestamp?)
-                    ?.millisecondsSinceEpoch ??
-                0;
-            return tb.compareTo(ta);
-          });
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FolioSectionHeader(
-              title: l10n.webAdminWithdrawalRequestsTitle,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: docs.length,
-              itemBuilder: (context, index) {
-                final docSnap = docs[index];
-                final w = docSnap.data() as Map<String, dynamic>;
-                final status = (w['status'] ?? 'pending').toString();
-                final amt = (w['amount'] as num?)?.toDouble() ?? 0.0;
-                final cur = (w['currency'] ?? 'TL').toString();
-                final rawIban = (w['paymentInfo'] ?? w['iban'] ?? '').toString();
-                final maskedIban = rawIban.length > 10
-                    ? '${rawIban.substring(0, 6)}••••${rawIban.substring(rawIban.length - 4)}'
-                    : rawIban;
-                final transferRef = (w['transferRef'] ?? '').toString().trim();
-                final rejectReason =
-                    (w['rejectionReason'] ?? w['adminNote'] ?? '').toString().trim();
-                final ts = w['requestedAt'] as Timestamp?;
-                final dateStr = ts != null
-                    ? "${ts.toDate().day} ${_getMonthName(context, ts.toDate().month)} ${ts.toDate().hour}:${ts.toDate().minute.toString().padLeft(2, '0')}"
-                    : "";
-
-                final Color badgeColor = status == 'paid'
-                    ? t.statusSuccess
-                    : status == 'rejected' || status == 'cancelled'
-                        ? t.statusDanger
-                        : Colors.orange;
-                final String statusLabel = status == 'paid'
-                    ? l10n.webStatusPaid
-                    : status == 'rejected'
-                        ? l10n.webStatusRejected
-                        : status == 'cancelled'
-                            ? l10n.cancel
-                            : l10n.webStatusPending;
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: FolioBentoCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "${amt.toStringAsFixed(2)} $cur",
-                                    style: FolioTypography.display(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: t.inkPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "$maskedIban · $dateStr",
-                                    style: FolioTypography.mono(
-                                      fontSize: 11,
-                                      color: t.inkMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            FolioMonoBadge(
-                              label: statusLabel.toUpperCase(),
-                              backgroundColor: badgeColor.withValues(alpha: 0.14),
-                              textColor: badgeColor,
-                              borderColor: badgeColor.withValues(alpha: 0.4),
-                              fontSize: 10,
-                            ),
-                          ],
-                        ),
-                        if (transferRef.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            "Ref: $transferRef",
-                            style: FolioTypography.mono(
-                              fontSize: 11,
-                              color: t.statusSuccess,
-                            ),
-                          ),
-                        ],
-                        if (status == 'rejected' && rejectReason.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            rejectReason,
-                            style: FolioTypography.body(
-                              fontSize: 12,
-                              color: t.statusDanger,
-                            ),
-                          ),
-                        ],
-                        if (status == 'pending') ...[
-                          const SizedBox(height: 8),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                final messenger = ScaffoldMessenger.of(context);
-                                try {
-                                  await WalletService.cancelWithdrawalRequest(
-                                      docSnap.id);
-                                  if (mounted) {
-                                    messenger.showSnackBar(
-                                      SnackBar(
-                                        content: Text(l10n.success),
-                                        backgroundColor: t.statusSuccess,
-                                      ),
-                                    );
-                                  }
-                                } catch (e) {
-                                  if (mounted) {
-                                    messenger.showSnackBar(
-                                      SnackBar(
-                                        content: Text(l10n.error(e.toString())),
-                                        backgroundColor: t.statusDanger,
-                                      ),
-                                    );
-                                  }
-                                }
-                              },
-                              icon: Icon(Icons.close_rounded,
-                                  size: 16, color: t.statusDanger),
-                              label: Text(
-                                l10n.cancel,
-                                style: TextStyle(color: t.statusDanger),
-                              ),
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // ═══════════════════════════════════════
-  //  TRANSACTION LIST
-  // ═══════════════════════════════════════
-  Widget _buildTransactionHeader(AppLocalizations l10n) {
-    return FolioSectionHeader(
-      title: l10n.lastTransactions,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    );
-  }
-
-  Widget _buildTransactionList(String uid, AppLocalizations l10n, bool isLocal) {
-    final t = context.folio;
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('transactions')
-          .where('authorId', isEqualTo: uid)
-          .orderBy('timestamp', descending: true)
-          .limit(10)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox();
-        final txs = snapshot.data!.docs;
-        if (txs.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: FolioBentoCard(
-              padding: const EdgeInsets.all(24),
-              child: Center(
-                child: Text(
-                  l10n.noTransactions,
-                  style: FolioTypography.body(
-                    color: t.inkMuted,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: txs.length,
-          itemBuilder: (context, index) {
-            final tx = txs[index].data() as Map<String, dynamic>;
-            final txType = (tx['type'] ?? '').toString();
-            final isWithdrawal = txType == 'withdrawal_paid';
-            final isSub = txType.contains('subscription');
-            final isPurchase =
-                txType == 'purchase' || txType == 'full_purchase';
-            final int? duration = (tx['durationMonths'] as num?)?.toInt();
-            final double earnedUnit =
-                ((tx['netAmount'] ?? tx['amount'] ?? 0) as num).toDouble();
-
-            final double taxRate =
-                (isSub && tx['netAmount'] == null) ? subTax : giftTax;
-            final double txRateTL = (tx['payoutRateTL'] as num?)?.toDouble() ?? coinToTLRate;
-            final double txRateUSD = (tx['payoutRateUSD'] as num?)?.toDouble() ?? coinToUSDRate;
-            final double coinRate = isLocal ? txRateTL : txRateUSD;
-            final double grossAmt = isWithdrawal
-                ? ((tx['amount'] as num?)?.toDouble() ?? 0.0)
-                : (isSub && tx['netAmount'] == null
-                    ? (isLocal ? earnedUnit : earnedUnit / usdRate)
-                    : earnedUnit * coinRate);
-            final double netAmt =
-                isWithdrawal ? grossAmt : grossAmt * (1 - taxRate);
-            final double deduction = isWithdrawal ? 0.0 : grossAmt * taxRate;
-
-            final timestamp = (tx['timestamp'] ?? tx['createdAt']) as Timestamp?;
-            final dateStr = timestamp != null
-                ? "${timestamp.toDate().day} ${_getMonthName(context, timestamp.toDate().month)} ${timestamp.toDate().hour}:${timestamp.toDate().minute.toString().padLeft(2, '0')}"
-                : "";
-
-            final Color txAccent = isWithdrawal
-                ? Colors.blueAccent
-                : isSub
-                    ? t.petrolTeal
-                    : t.signalCoral;
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: FolioBentoCard(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: txAccent.withValues(alpha: 0.12),
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        border: Border.all(
-                          color: txAccent.withValues(alpha: 0.25),
-                          width: FolioMetrics.hairline,
-                        ),
-                      ),
-                      child: Icon(
-                        isWithdrawal
-                            ? Icons.account_balance_rounded
-                            : isPurchase
-                                ? Icons.menu_book_rounded
-                                : isSub
-                                    ? Icons.auto_awesome_rounded
-                                    : Icons.card_giftcard_rounded,
-                        color: txAccent,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (isWithdrawal)
-                            Text(
-                              (tx['storyTitle'] ?? l10n.webStatusPaid)
-                                  .toString(),
-                              style: FolioTypography.display(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: t.inkPrimary,
-                              ),
-                            )
-                          else
-                            FutureBuilder<String>(
-                              future: _resolveSupporterName(
-                                tx['readerName']?.toString(),
-                                (tx['readerId'] ?? tx['userId'])?.toString(),
-                                l10n.birOkur,
-                              ),
-                              builder: (context, nameSnap) {
-                                final supporter = nameSnap.data ??
-                                    ((tx['readerName']
-                                                ?.toString()
-                                                .trim()
-                                                .isNotEmpty ??
-                                            false)
-                                        ? tx['readerName'].toString().trim()
-                                        : l10n.birOkur);
-                                final storyTitle =
-                                    (tx['storyTitle'] ?? '').toString().trim();
-                                final labelText = isSub
-                                    ? "$supporter - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
-                                    : isPurchase
-                                        ? "$supporter · ${storyTitle.isNotEmpty ? storyTitle : l10n.webTxPurchase}"
-                                        : txType == 'patronage'
-                                            ? l10n.walletAngelPatronLine(
-                                                supporter,
-                                                storyTitle,
-                                              )
-                                            : "$supporter ${l10n.tipSent}";
-                                return Text(
-                                  labelText,
-                                  style: FolioTypography.display(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: t.inkPrimary,
-                                  ),
-                                );
-                              },
-                            ),
-                          const SizedBox(height: 3),
-                          Text(
-                            dateStr,
-                            style: FolioTypography.mono(
-                              fontSize: 11,
-                              color: t.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          isWithdrawal
-                              ? "-${netAmt.toStringAsFixed(2)} ${tx['currency'] ?? currencySym}"
-                              : "+${netAmt.toStringAsFixed(2)} $currencySym",
-                          style: FolioTypography.mono(
-                            fontWeight: FontWeight.w700,
-                            color: isWithdrawal
-                                ? Colors.blueAccent
-                                : (isSub ? t.petrolTeal : t.statusSuccess),
-                            fontSize: 13.5,
-                          ),
-                        ),
-                        if (!isWithdrawal && deduction > 0) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            "-${deduction.toStringAsFixed(2)} $currencySym",
-                            style: FolioTypography.mono(
-                              fontSize: 10.5,
-                              color: t.statusDanger,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String _getMonthName(BuildContext context, int month) {
-    return DateFormat.MMM(Localizations.localeOf(context).toString())
-        .format(DateTime(2024, month));
   }
 }

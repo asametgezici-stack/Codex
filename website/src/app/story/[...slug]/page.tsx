@@ -5,7 +5,7 @@ import { getStoryHref } from "@/lib/content-parser";
 import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { getStoryBundle } from "@/lib/public-data";
 
-export const revalidate = 120;
+export const revalidate = 900;
 
 function extractStoryId(slug: string[]): string | null {
   if (!Array.isArray(slug) || slug.length === 0 || slug.length > 2) {

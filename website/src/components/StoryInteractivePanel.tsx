@@ -39,6 +39,10 @@ import { StoryComment } from "@/lib/types";
 interface StoryActionsBarProps {
   storyId: string;
   storyTitle: string;
+  storyCover?: string;
+  authorName?: string;
+  totalChapters?: number;
+  storyFormat?: string;
   storyHref?: string;
   firstChapterId?: string;
   initialLikesCount: number;
@@ -51,6 +55,10 @@ interface StoryActionsBarProps {
 export function StoryActionsBar({
   storyId,
   storyTitle,
+  storyCover = "",
+  authorName = "",
+  totalChapters = 1,
+  storyFormat = "standard",
   storyHref,
   firstChapterId,
   initialLikesCount,
@@ -60,7 +68,7 @@ export function StoryActionsBar({
   initialRatingCount = 0,
 }: StoryActionsBarProps) {
   const router = useRouter();
-  const { user, profile } = useAuth();
+  const { user, profile, setSavedStoryLocal } = useAuth();
   const { t } = useI18n();
   const [inLibrary, setInLibrary] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
@@ -126,11 +134,21 @@ export function StoryActionsBar({
     const ref = doc(db, "users", user.uid, "library", storyId);
     const next = !effectiveInLibrary;
     setInLibrary(next);
+    setSavedStoryLocal(storyId, next);
     try {
       if (next) {
         await setDoc(
           ref,
-          { storyId, isSaved: true, addedAt: serverTimestamp() },
+          {
+            storyId,
+            title: storyTitle,
+            ...(storyCover ? { coverUrl: storyCover } : {}),
+            ...(authorName ? { authorName } : {}),
+            storyFormat,
+            totalChapters: Math.max(1, totalChapters),
+            isSaved: true,
+            addedAt: serverTimestamp(),
+          },
           { merge: true }
         );
       } else {
@@ -155,6 +173,7 @@ export function StoryActionsBar({
       }).catch(() => {});
     } catch {
       setInLibrary(!next);
+      setSavedStoryLocal(storyId, !next);
     }
   };
 
@@ -297,7 +316,7 @@ export function StoryActionsBar({
     <div className="space-y-3 pt-2">
       <div className="flex flex-wrap items-center gap-3">
         {readHref ? (
-          <Link href={readHref} className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href={readHref} className="folio-btn folio-btn-coral">
             <span>
               {effectiveChapterId && effectiveChapterId !== firstChapterId
                 ? t("startReading", "Okumaya Devam Et")
@@ -530,6 +549,7 @@ export function StoryCommentsPanel({
             {t("webLoginToComment", "Sign in to your account to post a comment.")}
           </p>
           <Link
+            prefetch={false}
             href={`/login?next=${encodeURIComponent(`/story/${storyId}`)}`}
             className="folio-btn folio-btn-coral !py-2 !px-4"
           >
@@ -554,6 +574,7 @@ export function StoryCommentsPanel({
                 <div className="flex items-center justify-between gap-2">
                   {c.userId ? (
                     <Link
+                      prefetch={false}
                       href={`/user/${c.userId}`}
                       className="text-sm font-semibold text-ink-primary hover:text-coral truncate"
                     >

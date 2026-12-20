@@ -43,26 +43,32 @@ export default function QuoteStudioPage() {
 
   useEffect(() => {
     if (!user?.uid) return;
-    const unsub = onSnapshot(
-      query(collection(db, "stories"), where("authorId", "==", user.uid)),
-      (snap) => {
-        const list: MyStoryChoice[] = snap.docs.map((d) => {
-          const data = d.data() as Record<string, unknown>;
-          return {
-            id: d.id,
-            title: getStoryTitleDisplay(String(data.title || ""), t),
-            authorName: getAuthorNameDisplay(
-              String(data.authorName || authorName),
-              t
-            ),
-            coverUrl: sanitizeCoverUrl(data.coverUrl || data.img),
-          };
-        });
-        setMyStories(list);
-      },
-      () => {}
-    );
-    return () => unsub();
+    let active = true;
+    import("firebase/firestore").then(({ getDocs, limit }) => {
+      getDocs(
+        query(collection(db, "stories"), where("authorId", "==", user.uid), limit(40))
+      )
+        .then((snap) => {
+          if (!active) return;
+          const list: MyStoryChoice[] = snap.docs.map((d) => {
+            const data = d.data() as Record<string, unknown>;
+            return {
+              id: d.id,
+              title: getStoryTitleDisplay(String(data.title || ""), t),
+              authorName: getAuthorNameDisplay(
+                String(data.authorName || authorName),
+                t
+              ),
+              coverUrl: sanitizeCoverUrl(data.coverUrl || data.img),
+            };
+          });
+          setMyStories(list);
+        })
+        .catch(() => {});
+    });
+    return () => {
+      active = false;
+    };
   }, [user?.uid, authorName, t]);
 
   return (

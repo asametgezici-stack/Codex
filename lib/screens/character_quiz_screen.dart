@@ -467,14 +467,18 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
           child: Column(
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   FolioIconButton(
                     icon: Icons.close_rounded,
                     onPressed: () => Navigator.pop(context),
                   ),
-                  FolioMonoBadge(
-                    label: folioUpper(context, widget.storyTitle),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Center(
+                      child: FolioMonoBadge(
+                        label: folioUpper(context, widget.storyTitle),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 44),
                 ],
@@ -562,7 +566,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                       ],
                       const SizedBox(height: 20),
                       Text(
-                        l10n.appName.toUpperCase(),
+                        folioUpper(context, l10n.appName),
                         style: FolioTypography.mono(
                           color: t.contrastInk.withValues(alpha: 0.45),
                           fontSize: 11,

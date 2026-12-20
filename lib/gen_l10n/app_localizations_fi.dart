@@ -2284,7 +2284,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Tarinan tietosivulla';
 
   @override
-  String get birKanalSecin => 'Valitse kanava';
+  String get birKanalSecin => 'Valitse lukupiiri';
 
   @override
   String get birKullanici => 'käyttäjä';
@@ -2996,47 +2996,47 @@ class AppLocalizationsFi extends AppLocalizations {
   String get changeProfilePhoto => 'Vaihda profiilikuva';
 
   @override
-  String get channelCreated => 'Kanavan luominen onnistui';
+  String get channelCreated => 'Lukupiiri luotu onnistuneesti';
 
   @override
-  String get channelDeleted => 'Kanava poistettu';
+  String get channelDeleted => 'Lukupiiri poistettu';
 
   @override
   String get channelDesc => 'Kuvaus';
 
   @override
-  String get channelDescription => 'Kanavan kuvaus';
+  String get channelDescription => 'Piirin kuvaus';
 
   @override
-  String get channelId => 'Kanavan tunnus';
+  String get channelId => 'Lukupiirin tunnus';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Kanavan tunnus kopioitu leikepöydälle';
+      'Lukupiirin tunnus kopioitu leikepöydälle';
 
   @override
   String get channelMembers => 'jäsenet';
 
   @override
-  String get channelName => 'Kanavan nimi';
+  String get channelName => 'Piirin nimi';
 
   @override
   String get channelNameHint => 'Esim: Kirjakerho';
 
   @override
-  String get channelNameOnProfile => 'Kanavan nimi profiilissa';
+  String get channelNameOnProfile => 'Lukupiirin nimi profiilissa';
 
   @override
-  String get channelOwner => 'KANAVAN OMISTAJA';
+  String get channelOwner => 'PIIRIN PERUSTAJA';
 
   @override
-  String get channelTitle => 'Channel Channel -kanava';
+  String get channelTitle => 'Lukupiiri';
 
   @override
-  String get channelType => 'Kanavan tyyppi';
+  String get channelType => 'Lukupiirin tyyppi';
 
   @override
-  String get channels => 'Kanavat';
+  String get channels => 'Lukupiirit';
 
   @override
   String get chapter => 'Luku';
@@ -3536,7 +3536,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nLöysin tämän upean Codyn Codex-sovelluksesta! ✨\nLataa nyt: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nLöysin tämän upean Codyn Codex-sovelluksesta! ✨\nLataa nyt: https://codexstories.com';
   }
 
   @override
@@ -4052,10 +4052,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get createButton => 'Luo';
 
   @override
-  String get createChannel => 'Luo kanava';
+  String get createChannel => 'Luo lukupiiri';
 
   @override
-  String get createChannelTitle => 'Luo kanava';
+  String get createChannelTitle => 'Luo lukupiiri';
 
   @override
   String get createCody => 'Luo Cody';
@@ -4094,7 +4094,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get createTestData => 'LUO TESTITIEDOT (50 KÄYTTÄJÄÄ)';
 
   @override
-  String get createTextChannel => 'Luo tekstikanava';
+  String get createTextChannel => 'Luo tekstihuone';
 
   @override
   String get createdBoards => 'Luodut taulut';
@@ -4305,14 +4305,14 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteAllWarning => 'Kaikki ilmoitukset poistetaan. Oletko varma?';
 
   @override
-  String get deleteChannel => 'Poista kanava';
+  String get deleteChannel => 'Poista lukupiiri';
 
   @override
-  String get deleteChannel1 => 'Poistetaanko kanava?';
+  String get deleteChannel1 => 'Poistetaanko lukupiiri?';
 
   @override
   String get deleteChannelConfirm =>
-      'Haluatko varmasti poistaa tämän kanavan? Ei voi kumota.';
+      'Haluatko varmasti poistaa tämän lukupiirin? Tätä ei voi kumota.';
 
   @override
   String get deleteChapter => 'Poista luku';
@@ -4832,10 +4832,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get editAudioChapter => 'Muokkaa lukua';
 
   @override
-  String get editChannel => 'Muokkaa kanavaa';
+  String get editChannel => 'Muokkaa lukupiiriä';
 
   @override
-  String get editChannel1 => 'Muokkaa kanavaa';
+  String get editChannel1 => 'Muokkaa lukupiiriä';
 
   @override
   String get editChapter => 'Muokkaa lukua';
@@ -6551,7 +6551,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Voit keskustella yhden-to-yhdestä muiden käyttäjien kanssa, käyttämällä in-app-viestien ominaisuutta. voit myös liittyä yhteisön kanaviin ryhmäpuheisiin, jotka järjestetään tiettyjen aiheiden ympärille.';
+      'Voit keskustella kahden kesken muiden käyttäjien kanssa sovelluksen sisäisillä viesteillä. Voit myös liittyä lukupiireihin ryhmäkeskusteluja varten tiettyjen tarinoiden ja aiheiden ympärillä.';
 
   @override
   String get helpFaq21Q => 'Miten chat/viestien lähettäminen toimii?';
@@ -7372,7 +7372,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get join => 'Liity';
 
   @override
-  String get joinChannel => 'Liity kanavaan';
+  String get joinChannel => 'Liity piiriin';
 
   @override
   String get joinRoom => 'Liity huoneeseen';
@@ -7423,17 +7423,17 @@ class AppLocalizationsFi extends AppLocalizations {
   String get kalpCarpintisi => 'Sydämen sydämentykytys';
 
   @override
-  String get kanalBulunamadi => 'Kanavaa ei löydy.';
+  String get kanalBulunamadi => 'Lukupiiriä ei löytynyt.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Kanavalle ei ole vielä lähetetty viestejä.';
+      'Tähän lukupiiriin ei ole vielä lähetetty viestejä.';
 
   @override
-  String get kanallar => 'Kanavat';
+  String get kanallar => 'Lukupiirit';
 
   @override
-  String get kanallardaAra => 'Hae kanavista...';
+  String get kanallardaAra => 'Hae lukupiireistä...';
 
   @override
   String get kapagiDegistir => 'Vaihda kansi';
@@ -7540,7 +7540,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGORIA *';
 
   @override
-  String get kategorilerVeKanallar => 'Luokat ja kanavat';
+  String get kategorilerVeKanallar => 'Kategoriat ja huoneet';
 
   @override
   String get kategorisiz => 'Luokittelematon';
@@ -7852,14 +7852,14 @@ class AppLocalizationsFi extends AppLocalizations {
       'Suosituimmat kirjoittajat, trendaavat teokset ja Codexin aktiivisimmat lukijat';
 
   @override
-  String get leaveChannel => 'Poistu kanavasta';
+  String get leaveChannel => 'Poistu lukupiiristä';
 
   @override
-  String get leaveChannel1 => 'Poistutaanko kanavasta?';
+  String get leaveChannel1 => 'Poistutaanko lukupiiristä?';
 
   @override
   String get leaveChannelConfirm =>
-      'Haluatko varmasti poistua tältä kanavalta?';
+      'Haluatko varmasti poistua tästä lukupiiristä?';
 
   @override
   String get legalAndDisclaimer => 'Oikeudellinen ja vastuuvapaus';
@@ -8130,7 +8130,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get locked => 'LUKITTU';
 
   @override
-  String get lockedChannel => 'Lukittu kanava (salattu)';
+  String get lockedChannel => 'Lukittu huone (Salasanasuojattu)';
 
   @override
   String get lockedChapter => 'Lukittu luku';
@@ -8941,7 +8941,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get noBookmarks => 'Ei vielä kirjanmerkkejä.';
 
   @override
-  String get noChannels => 'Ei vielä kanavia. Luo sellainen!';
+  String get noChannels => 'Ei vielä lukupiirejä.';
 
   @override
   String get noChapters => 'Ei vielä lukuja.';
@@ -9481,7 +9481,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onlineStatus => 'verkossa';
 
   @override
-  String get onlyAdminsCanPost => 'Vain ylläpitäjät voivat lähettää.';
+  String get onlyAdminsCanPost =>
+      'Vain piirin ylläpitäjät voivat lähettää viestejä tähän huoneeseen.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9903,7 +9904,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get pleaseRecordAudio => 'Ole hyvä ja tallenna ääni';
 
   @override
-  String get pleaseSelectAChannel => 'Valitse kanavan kuva';
+  String get pleaseSelectAChannel => 'Valitse lukupiirin kuva';
 
   @override
   String get podcastAudioStudioHeader => 'Audio-studio // rec';
@@ -10309,7 +10310,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Kanavan nimi profiilissa';
+  String get profildekiKanalAdi => 'Lukupiirin nimi profiilissa';
 
   @override
   String get profile => 'Profiili';
@@ -11324,7 +11325,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get searchByUsername => 'Hae käyttäjänimellä...';
 
   @override
-  String get searchChannels => 'Hae kanavia';
+  String get searchChannels => 'Etsi lukupiirejä...';
 
   @override
   String get searchChapterHint => 'Etsi kappaleiden nimi tai numero...';
@@ -11710,7 +11711,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shareAtTime => 'Jaa ajoissa';
 
   @override
-  String get shareChannel => 'Jaa kanava';
+  String get shareChannel => 'Jaa lukupiiri';
 
   @override
   String get shareImage => 'Jaa kuva';
@@ -11760,7 +11761,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Jaa kanavalle';
+  String get shareToChannel => 'Jaa lukupiiriin';
 
   @override
   String get shareVideo => 'Jaa video';
@@ -12992,10 +12993,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get termsOfUseTitle => 'Käyttöehdot';
 
   @override
-  String get textChannel => 'Tekstikanava';
+  String get textChannel => 'Tekstihuone';
 
   @override
-  String get textChannels => 'TEKSTIKANAVAT';
+  String get textChannels => 'TEKSTIHUONEET';
 
   @override
   String get theme => 'Teema';
@@ -13930,7 +13931,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Voit keskustella kahdenkeskisesti muiden käyttäjien kanssa sovelluksen sisäisten viestien kautta. Voit myös osallistua ryhmäkeskusteluihin liittymällä yhteisön kanaviin. Kanavat on järjestetty tiettyjen aiheiden ympärille.';
+      'Voit keskustella kahden kesken muiden käyttäjien kanssa sovelluksen viesteillä. Voit myös osallistua ryhmäkeskusteluihin liittymällä tarinoiden ja aiheiden ympärille järjestettyihin lukupiireihin.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14194,7 +14195,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Jatka vuorovaikutusta kirjaklubien, keskustelun aiheiden, viestien kanavien ja viikoittaisten johtokirjojen kautta.';
+      'Pysy mukana keskustelussa lukupiirien, keskusteluketjujen, viestien ja viikoittaisten tulostaulujen avulla.';
 
   @override
   String get webAboutCard4Title => 'Elävä yhteisö';
@@ -14920,10 +14921,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get webChangePasswordDesc => 'Päivitä tiliasi salasana turvallisesti';
 
   @override
-  String get webChannelDefault => 'Channel Channel -kanava';
+  String get webChannelDefault => 'Lukupiiri';
 
   @override
-  String get webChannelImageSelected => 'Valinnut kuvio kanava';
+  String get webChannelImageSelected => 'Lukupiirin kuva valittu';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15080,7 +15081,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get webCommentsUpper => 'Kommentit Kommentit';
 
   @override
-  String get webCommunityChannelsFeature => 'Yhteisön kanavat';
+  String get webCommunityChannelsFeature => 'Lukupiirit';
 
   @override
   String get webCommunityUpper => 'YHTEISÖ';
@@ -15902,7 +15903,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Kirjoita sisään keskustelemaan lukijoiden ja kirjoittajien kanssa ja liity kanaviin.';
+      'Kirjaudu sisään keskustellaksesi lukijoiden ja kirjailijoiden kanssa ja liittyäksesi lukupiireihin.';
 
   @override
   String get webMicPermissionDenied => 'Mikrofonin lupa kiellettiin.';
@@ -16422,7 +16423,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Vihapuhe, häirinnä, uhkaukset ja henkilötietojen luvaton jakaminen ovat tiukasti kiellettyjä keskusteluissa, kommentteissa ja viestikannoissa.';
+      'Vihapuhe, häirintä, uhkailu ja henkilötietojen luvaton jakaminen ovat ehdottomasti kiellettyjä keskusteluissa, kommenteissa ja lukupiireissä.';
 
   @override
   String get webRule1Title => '1. kunnioittavaa viestintää ja turvallisuutta';
@@ -16489,7 +16490,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Valitse chat tai kanava vasemmasta luettelosta.';
+      'Valitse keskustelu tai lukupiiri luettelosta.';
 
   @override
   String get webSelectCover => 'Valitse peitto';
@@ -17009,7 +17010,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get webUploadAudioBtn => 'Laita ylös ääntä';
 
   @override
-  String get webUploadChannelImage => 'Laita ylös kanavan kuva';
+  String get webUploadChannelImage => 'Lataa lukupiirin kuva';
 
   @override
   String get webUploadCoverImage => 'Laita ylälaitteen kuva ylös';
@@ -17370,7 +17371,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get webWritingCalendar => 'Kirjoituskalenteri';
 
   @override
-  String get webWritingStreak => 'Kirjoittelujoukko';
+  String get webWritingStreak => 'Kirjoitusputki';
 
   @override
   String get webWritingStyleFieldLabel => 'Kirjoittelu tyyli';
@@ -17600,7 +17601,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get wrappedWriterSoul => 'Kirjailijan sielu';
 
   @override
-  String get wrappedWriterSoulDesc => 'kirjoitetut sanat';
+  String get wrappedWriterSoulDesc => 'kirjoitettua sanaa';
 
   @override
   String wrappedYourYear(int year) {
@@ -18138,7 +18139,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Sinulla on jo kanava. Voit luoda vain yhden kanavan.';
+      'Sinulla on jo lukupiiri. Voit luoda vain yhden ilmaisen piirin.';
 
   @override
   String get zirveOdakClimax => 'Huippukokouksen painopiste (klimaatti)';
@@ -18392,7 +18393,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get webManageInApp => 'Hallitse suunnitelma';
 
   @override
-  String get webMessages => 'Viestejä ja kanavia';
+  String get webMessages => 'Viestit ja lukupiirit';
 
   @override
   String get webMoodLabel => 'Lukien mieliala';
@@ -19738,7 +19739,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get noDescriptionProvided => 'Kuvausta ei ole annettu.';
 
   @override
-  String get unnamedChannel => 'Nimetön kanava';
+  String get unnamedChannel => 'Nimetön lukupiiri';
 
   @override
   String get noDescriptionShort => 'Ei kuvausta';
@@ -20198,4 +20199,2457 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Valinnainen';
+
+  @override
+  String get ageDeclarationTitle => 'Vahvista ikäsi';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Valitse täsmälleen yksi sinua koskeva ilmoitus. Sinun on valittava yksi jatkaaksesi.';
+
+  @override
+  String get ageDeclaration13Plus => 'Vahvistan olevani vähintään 13-vuotias.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Voit käyttää sovellusta, mutta 18+ merkityt tarinat pysyvät lukittuina.';
+
+  @override
+  String get ageDeclaration18Plus => 'Vahvistan olevani vähintään 18-vuotias.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Tämä avaa 18+ merkityt tarinat. Valitse tämä vain, jos se pitää paikkansa.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Tämä tarina saattaa sisältää aikuisille suunnattua kieltä ja tarvita 18+-merkinnän. Merkitse se 18+-sisällöksi tai muokkaa tekstiä ennen julkaisua.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Piilotetaanko tämä ilmoitettu sisältö lukijoilta? Lukua koskeva ilmoitus piilottaa koko tarinan. Voit palauttaa sen myöhemmin.';
+
+  @override
+  String get adminModerationRestore => 'Palauta sisältö';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Seuraa suojattua luetteloa';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13–17-vuotiaiden käyttäjien turvallisuuden vuoksi seuraaja- ja seuraajaluettelot ovat yksityisiä ja näkyvät vain tilin omistajalle.';
+
+  @override
+  String get updatesAndNews => 'Päivitykset & uutiset';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Alustan muutosloki, julkaisut ja viralliset ilmoitukset';
+
+  @override
+  String get updatesFilterAll => 'Kaikki';
+
+  @override
+  String get updatesCategoryUpdate => 'Päivitä';
+
+  @override
+  String get updatesCategoryFeature => 'Uusi ominaisuus';
+
+  @override
+  String get updatesCategoryNews => 'Uutiset';
+
+  @override
+  String get updatesCategoryMaintenance => 'Huomaa';
+
+  @override
+  String get updatesEmptyTitle => 'Olette kaikki kiinni';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Uudet alustapäivitykset, ominaisuudet ja viralliset ilmoitukset näkyvät täällä.';
+
+  @override
+  String get updatesNewBadge => 'UUTTA';
+
+  @override
+  String get updatesPinnedBadge => 'KIINNI';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Automaattisesti käännetty kielellesi';
+
+  @override
+  String get updatesMarkAllRead => 'Merkitse kaikki luetuiksi';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Lähetä push-ilmoitus kaikille käyttäjille';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Tarjoaa lokalisoidun push-ilmoituksen kaikilla 60 kielellä';
+
+  @override
+  String get updatesPublishButton => 'Julkaise ja käännä (60 kieltä)';
+
+  @override
+  String get updatesTranslatingProgress => 'Käännetään 60 kielelle...';
+
+  @override
+  String get updatesAdminTabFeed => 'Uutiset & päivitykset';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up-bannerit';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Versiotunniste (valinnainen, esim. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Kiinnitä ylös';
+
+  @override
+  String get updatesPushSentLabel => 'Push lähetetty';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Suoraviestintä on rajoitettu lasten turvallisuussäännöillä tai käyttäjien tietosuoja-asetuksella.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Yksityisyys ja turvallisuus';
+
+  @override
+  String get dmPolicyTitle => 'Kuka voi lähettää sinulle suoria viestejä?';
+
+  @override
+  String get dmPolicyEveryone => 'Kaikki';
+
+  @override
+  String get dmPolicyFollowing => 'Ihmiset joita seuraan';
+
+  @override
+  String get dmPolicyNone => 'Ei kukaan';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Piilota seuraajani ja seuraavat luetteloni';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Vain sinä näet seuraajaluettelosi (aina käytössä 13–17-vuotiaille).';
+
+  @override
+  String get mutedTagsTitle => 'Mykistetty tunnisteet';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Piilota näitä tageja sisältävät tarinat löytösyötteistäsi.';
+
+  @override
+  String get mutedTagsInputHint => 'Lisää tunniste (esim. kauhu, spoileri)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderointiarkisto';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTOMAATTINEN KARANTEENI';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Piilota ja arkistoi';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Palauta karanteenista';
+
+  @override
+  String get adminContentHiddenArchived => 'Sisältö piilotettu ja arkistoitu.';
+
+  @override
+  String get adminContentRestored => 'Sisältö palautettu karanteenista.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Rakenna tulostaulukot uudelleen';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Tulostaulukot päivitetty puhtaasti.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Suora käyttäjäilmoitus ja profiilin korjaus';
+
+  @override
+  String get adminRepairProfilesBtn => 'Korjaa puuttuvat profiilit';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Puhdista virheelliset suositellut tunnukset';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Suositeltu puhdistus on valmis';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Näytä Toimittajan valinnat -osio Etusivulla';
+
+  @override
+  String get adminImportReadingListsTitle => 'Tuo käyttäjien lukuluetteloista';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Sovellusversio, kauppalinkit ja brändäys';
+
+  @override
+  String get adminEconomySettingsTitle => 'Talousasetukset';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Aseta oletuspaketit';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Siirrä maksulliset luvut';
+
+  @override
+  String get accountSuspendedTitle => 'Tili jäädytetty';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Tilisi on jäädytetty Codex-yhteisön sääntöjen rikkomisen vuoksi.';
+
+  @override
+  String get adminCmdCenterTitle => 'Komentokeskus';
+
+  @override
+  String get adminCmdStories => 'Tarinoita';
+
+  @override
+  String get adminCmdCommunity => 'yhteisössä';
+
+  @override
+  String get adminCmdRegistries => 'Käyttäjätunnukset & Tunnisteet';
+
+  @override
+  String get adminCmdLedger => 'Kolikkokirja';
+
+  @override
+  String get adminCmdAuditLogs => 'Tarkastuslokit';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Käyttäjien sanktiot ja ikäturvallisuus';
+
+  @override
+  String get adminDeletedUsersTab => 'Poistetut käyttäjät';
+
+  @override
+  String get adminManageUserBtn => 'Hallitse';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Tili jäädytetty ja todennus peruutettu.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Jousitus poistettu ja todennus palautettu.';
+
+  @override
+  String get storePackDesc50 =>
+      'Avaa ensimmäiset maksulliset lukusi ja tue suosikkikirjailijoita.';
+
+  @override
+  String get storePackDesc100 =>
+      'Lue meneillään olevat sarjat sujuvasti 5 %:n kolikkokohtaisella säästöllä.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ihanteellinen kokonaisille romaaneille ja kirjailijatilauksille 10 % säästöllä.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Paras keräilypaketti innokkaille lukijoille 15 % säästöllä.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Mainoksetonta lukemista, +45 kuukausibonuskolikkoa ja ainutlaatuisia PRO-etuja.';
+
+  @override
+  String get storePerMonth => '/ kuukausi';
+
+  @override
+  String get chatV2PrimaryTab => 'Ensisijainen';
+
+  @override
+  String get chatV2RequestsTab => 'Pyynnöt';
+
+  @override
+  String get chatV2UnreadFilter => 'Lukemattomat';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arkistoidut';
+
+  @override
+  String get chatV2SearchChatsHint => 'Hae keskusteluja tai henkilöitä...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Hae keskustelusta...';
+
+  @override
+  String get chatV2Online => 'Paikalla nyt';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Nähty viimeksi $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Kiinnitä keskustelu';
+
+  @override
+  String get chatV2UnpinChat => 'Irrota keskustelu';
+
+  @override
+  String get chatV2MuteChat => 'Mykistä';
+
+  @override
+  String get chatV2UnmuteChat => 'Poista mykistys';
+
+  @override
+  String get chatV2ArchiveChat => 'Arkistoi';
+
+  @override
+  String get chatV2UnarchiveChat => 'Poista arkistosta';
+
+  @override
+  String get chatV2MarkRead => 'Merkitse luetuksi';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Viestipyyntö';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Hyväksy siirtääksesi tämän keskustelun Ensisijainen-välilehteen ja jakaaksesi lukukuittaukset.';
+
+  @override
+  String get chatV2AcceptRequest => 'Hyväksy';
+
+  @override
+  String get chatV2DeclineRequest => 'Hylkää';
+
+  @override
+  String get chatV2DeleteForMe => 'Poista minulta';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Poista kaikilta';
+
+  @override
+  String get chatV2ShareStory => 'Jaa tarina';
+
+  @override
+  String get chatV2ShareQuote => 'Jaa lainaus';
+
+  @override
+  String get chatV2PickStoryTitle => 'Valitse jaettava tarina';
+
+  @override
+  String get chatV2QuoteHint => 'Kirjoita lempirivi tai lainaus...';
+
+  @override
+  String get chatV2CaptionHint => 'Lisää kuvateksti...';
+
+  @override
+  String get chatV2RecordingVoice => 'Tallennetaan...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Ääniviesteihin tarvitaan mikrofonin käyttöoikeus.';
+
+  @override
+  String get chatV2ChatInfo => 'Keskustelun tiedot';
+
+  @override
+  String get chatV2SharedMedia => 'Jaettu media ja tarinat';
+
+  @override
+  String get chatV2NoSharedMedia => 'Ei jaettua mediaa vielä.';
+
+  @override
+  String get chatV2Copied => 'Kopioitu leikepöydälle';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count uutta';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Yksityisviestit eivät ole käytettävissä tilin turvallisuus- tai tietosuoja-asetusten vuoksi.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Turvallisuutesi vuoksi puhelinnumeroiden tai ulkoisten keskustelulinkkien jakaminen ei ole sallittua.';
+
+  @override
+  String get chatV2LoadOlder => 'Lataa vanhempia viestejä';
+
+  @override
+  String get audioV2StudioTitle => 'Äänistudio';
+
+  @override
+  String get audioV2StepRecord => 'Äänitä';
+
+  @override
+  String get audioV2StepMaster => 'Studiomiksaus';
+
+  @override
+  String get audioV2StepPublish => 'Julkaise';
+
+  @override
+  String get audioV2ImportAudio => 'Tuo ääni';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — muokkaa ja masteroi ennen julkaisua';
+
+  @override
+  String get audioV2PresetsTitle => 'Yhden napautuksen studioesiasetukset';
+
+  @override
+  String get audioV2PresetOriginal => 'Alkuperäinen';
+
+  @override
+  String get audioV2PresetBroadcast => 'Lähetys Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Lämmin äänikirja';
+
+  @override
+  String get audioV2PresetDeepClean => 'Syväpuhdistus';
+
+  @override
+  String get audioV2PresetCinematic => 'Elokuvallinen';
+
+  @override
+  String get audioV2CompareOriginal => 'Alkuperäinen';
+
+  @override
+  String get audioV2CompareMastered => 'Masteroitu';
+
+  @override
+  String get audioV2NoiseLevel => 'Taustakohinan poisto';
+
+  @override
+  String get audioV2NoiseOff => 'Pois';
+
+  @override
+  String get audioV2NoiseLight => 'Kevyt';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Maks';
+
+  @override
+  String get audioV2LoudnessNorm => 'Automaattinen äänenvoimakkuus (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Lähetystason äänekkyyden tasaus ja säröytymisen esto';
+
+  @override
+  String get audioV2TrimSection => 'Rajaa alku ja loppu';
+
+  @override
+  String get audioV2TrimStart => 'Alku';
+
+  @override
+  String get audioV2TrimEnd => 'Loppu';
+
+  @override
+  String get audioV2ClipWarning => 'LEIKKAUTUU';
+
+  @override
+  String get audioV2InputLevel => 'Tulotaso';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofoni';
+
+  @override
+  String get audioV2MasteringApplied => 'Studiomasterointi käytössä';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Äänen käsittely epäonnistui: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Ääni';
+
+  @override
+  String get audioV2ReadAlongMode => 'Lue mukana';
+
+  @override
+  String get audioV2SleepTimer => 'Uniajastin';
+
+  @override
+  String get audioV2NarratorSelect => 'Lukija';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Äänistudio';
+
+  @override
+  String get audioV2ResetEffects => 'Nollaa';
+
+  @override
+  String get audioV2RenderPreview => 'Käsittele ja esikuuntele';
+
+  @override
+  String get commentV2Title => 'Kommentit';
+
+  @override
+  String get commentV2FilterAll => 'Kaikki';
+
+  @override
+  String get commentV2FilterQuoted => 'Lainatut';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Kappale $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Valitse tekstiä luvusta lainattavaksi tai jaa ajatuksesi...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Kirjoita kommentti...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Vastaa käyttäjälle $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Vastataan käyttäjälle $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Valittu tekstikohta';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Kommentoi';
+
+  @override
+  String get commentV2ActionLike => 'Tykkää';
+
+  @override
+  String get commentV2ActionReply => 'Vastaa';
+
+  @override
+  String get commentV2ActionReport => 'Ilmianna';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Näytä vastaukset ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Piilota vastaukset';
+
+  @override
+  String get commentV2LoadMore => 'Lataa vanhempia kommentteja';
+
+  @override
+  String get commentV2AuthorBadge => 'Kirjailija';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Odota hetki ennen kuin julkaiset uudelleen.';
+
+  @override
+  String get commentV2ReportTitle => 'Ilmianna kommentti';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Roskaposti tai mainonta';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Häirintä tai vihapuhe';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Merkitsemätön juonipaljastus';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Sopimaton sisältö';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Kiitos. Kommentti on ilmiannettu tarkistettavaksi.';
+
+  @override
+  String get clubV2TabTitle => 'Lukupiiri';
+
+  @override
+  String get clubV2MyClubs => 'Liitytty';
+
+  @override
+  String get clubV2Discover => 'Löydä';
+
+  @override
+  String get clubV2CatAll => 'Kaikki';
+
+  @override
+  String get clubV2CatGeneral => 'Yleinen';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasia';
+
+  @override
+  String get clubV2CatRomance => 'Romantiikka';
+
+  @override
+  String get clubV2CatSciFi => 'Scifi';
+
+  @override
+  String get clubV2CatMystery => 'Mysteeri';
+
+  @override
+  String get clubV2CatWriters => 'Kirjoittajat';
+
+  @override
+  String get clubV2CategoryLabel => 'Piirin kategoria';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Hakusanalla \"$query\" ei löytynyt lukupiirejä.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Liitytty';
+
+  @override
+  String get clubV2LoadMore => 'Lataa lisää piirejä';
+
+  @override
+  String get clubV2CurrentBook => 'Nyt luettavana';
+
+  @override
+  String get clubV2SetBook => 'Kiinnitä piirin kirja';
+
+  @override
+  String get clubV2ClearBook => 'Poista kirja';
+
+  @override
+  String get clubV2BookPlaceholder => 'Hae tarinan otsikkoa...';
+
+  @override
+  String get clubV2RoomsTitle => 'Huoneet';
+
+  @override
+  String get clubV2CreateRoom => 'Uusi huone';
+
+  @override
+  String get clubV2RoomGeneral => 'yleinen';
+
+  @override
+  String get clubV2FloodCooldown => 'Odota 2 sekuntia viestien välillä.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Turvallisuutesi vuoksi ulkoiset linkit ja puhelinnumerot on estetty piirin keskustelussa.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Lataa vanhempia viestejä';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Mikrofonista ei tallentunut ääntä (äänetön tallenne). Tarkista järjestelmän mikrofoni tai valitse toinen mikrofoni Äänistudiossa.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Tästä mikrofonista ei havaittu ääntä. Kokeile vaihtaa toiseen mikrofoniin yllä tai tarkista järjestelmän mikrofoniasetukset.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Kohtaukset';
+
+  @override
+  String get interactiveV2MapTab => 'Kulkukartta';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Pelitestaus';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Rakenna interaktiivinen tarinasi';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Kirjoita kohtauksia, lisää enintään 4 lukijavalintaa ja linkitä jokainen valinta seuraavaan kohtaukseen tai loppuun.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Nopea 3 kohtauksen aloitus';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Luo valmiin aloituskohtauksen, jossa on 2 valintaa ja 2 loppua, joita voit muokata heti.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Kirjoita ensimmäinen kohtaus';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Uusi kohtaus';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Valmis julkaistavaksi';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count linkittämätön(tä) valinta(a)';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Lisää vähintään 1 loppukohtaus';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Kohtauksen rooli';
+
+  @override
+  String get interactiveV2RoleStart => 'Alku';
+
+  @override
+  String get interactiveV2RoleScene => 'Kohtaus';
+
+  @override
+  String get interactiveV2RoleEnding => 'Loppu';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Lopun tyyppi';
+
+  @override
+  String get interactiveV2EndingGood => 'Hyvä loppu';
+
+  @override
+  String get interactiveV2EndingBad => 'Synkkä loppu';
+
+  @override
+  String get interactiveV2EndingSecret => 'Salainen loppu';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klassinen loppu';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Luo ja kirjoita seuraava kohtaus';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Linkitä olemassa oleva';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Avaa kohtaus';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total loppua löydetty';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Vaihe $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Yhdistämättömät kohtaukset';
+
+  @override
+  String get interactiveV2MaxFourChoices =>
+      'Enintään 4 valintaa kohtausta kohden';
+
+  @override
+  String get settingsV2SearchHint => 'Hae asetuksista...';
+
+  @override
+  String get settingsV2SectionAccount => 'Tili ja profiili';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Kieli ja sisältö';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Ulkoasu ja lukeminen';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Tietosuoja, turvallisuus ja ilmoitukset';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Tallennustila, ohje ja oikeudelliset tiedot';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Sovelluksen kieli';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Laitteen kieli (Automaattinen)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Tarinoiden sisältökieli';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Kaikki kielet';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Suojattu 13–17-vuotiaille. Aikuissisältö (+18) on pysyvästi piilotettu.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Ilmoitusasetukset';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Valitse, mitä ilmoituksia vastaanotat';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Uudet luvut ja päivitykset';
+
+  @override
+  String get settingsV2NotifComments => 'Kommentit ja vastaukset';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Yksityisviestit';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Lukupiirit';
+
+  @override
+  String get settingsV2NotifFollowers => 'Uudet seuraajat ja tykkäykset';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Alustan uutiset ja päivitykset';
+
+  @override
+  String get settingsV2NotifStreak => 'Luku- ja kirjoitusmuistutukset';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle => 'Lukemisen oletusfonttikoko';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Jokainen tarina avaa uuden universumin.';
+
+  @override
+  String get settingsV2CacheTitle => 'Tallennustila ja välimuisti';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Tyhjennä välimuistiin tallennetut kuvat ja väliaikaiset tiedostot';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Tyhjennä välimuisti';
+
+  @override
+  String get settingsV2CacheClearedMsg =>
+      'Välimuisti tyhjennetty onnistuneesti.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Lataa tietoni (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Vie profiilisi ja asetuksesi JSON-muodossa';
+
+  @override
+  String get settingsV2ExportDataDone => 'Tilisi tietojen vienti on valmis.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Lähetä tukipyyntö tai virheilmoitus';
+
+  @override
+  String get settingsV2SupportSubjectHint => 'Aihe (esim. Äänentoisto, Tili)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Kuvaile ongelmasi tai ehdotuksesi yksityiskohtaisesti...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Tukipyyntösi on lähetetty. Vastaamme pian!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Hae 30 usein kysytyn kysymyksen joukosta...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopioi sähköposti';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Salasanasi on päivitetty.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'LUKUPÖYTÄ';
+
+  @override
+  String get libraryV2ResumeReading => 'Jatka lukemista';
+
+  @override
+  String get libraryV2ResumeAudio => 'Jatka kuuntelua';
+
+  @override
+  String get libraryV2StatSaved => 'Tallennettu';
+
+  @override
+  String get libraryV2StatInProgress => 'Kesken';
+
+  @override
+  String get libraryV2StatCompleted => 'Valmiit';
+
+  @override
+  String get libraryV2TabSaved => 'Tallennetut';
+
+  @override
+  String get libraryV2TabHistory => 'Historia';
+
+  @override
+  String get libraryV2TabLists => 'Listat';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Kaikki';
+
+  @override
+  String get libraryV2FilterAudio => 'Ääni';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktiivinen';
+
+  @override
+  String get libraryV2SortRecent => 'Viimeksi luetut';
+
+  @override
+  String get libraryV2SortAdded => 'Viimeksi lisätyt';
+
+  @override
+  String get libraryV2SortTitle => 'Nimi A–Ö';
+
+  @override
+  String get libraryV2GroupToday => 'TÄNÄÄN';
+
+  @override
+  String get libraryV2GroupThisWeek => 'TÄLLÄ VIIKOLLA';
+
+  @override
+  String get libraryV2GroupEarlier => 'AIEMMIN';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Poista historiasta';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Tyhjennä lukuhistoria';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Tämä tyhjentää lukuhistoriasi, mutta säilyttää kirjastoon tallentamasi kirjat.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Kirjastostasi ei löytynyt vastaavia tarinoita.';
+
+  @override
+  String get libraryV2ResetFilters => 'Nollaa suodattimet';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Ladatut luvut';
+
+  @override
+  String get helpV2Badge => 'OHJEKESKUS';
+
+  @override
+  String get helpV2Headline => 'Kuinka voimme auttaa sinua tänään?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Etsi oppaita, ominaisuuksia tai kysymyksiä...';
+
+  @override
+  String get helpV2CatAll => 'Kaikki aiheet';
+
+  @override
+  String get helpV2CatReading => 'Lukeminen ja kirjasto';
+
+  @override
+  String get helpV2CatWriting => 'Kirjoittaminen ja Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Ääni ja interaktiivisuus';
+
+  @override
+  String get helpV2CatMonetization => 'Kolikot ja maksut';
+
+  @override
+  String get helpV2CatAccountSafety => 'Tili ja 13–17-v. turvallisuus';
+
+  @override
+  String get helpV2CatCommunity => 'Kerhot ja yhteisö';
+
+  @override
+  String get helpV2CatTechnical => 'Tekniikka ja moderointi';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Miten interaktiiviset haarautuvat tarinat toimivat?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Valitse Studiossa Interaktiivinen-muoto luodaksesi haarautuvia kohtauksia valinnoilla, reaaliaikaisella vuokaaviolla, testauskatselulla ja useilla lopuilla (Hyvä, Synkkä, Salainen tai Klassinen).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Mitä lukukerhot ovat ja miten liityn niihin?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Lukukerhoissa lukijat voivat äänestää Viikon kirjaa, keskustella luvuista yhdessä ja seurata kerhon tiedotteita Lukukerhot-valikosta.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Miten Codex suojaa 13–17-vuotiaita käyttäjiä?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17-vuotiailta aikuissisältö (+18) on pysyvästi estetty, seuraaja- ja seuratut-listat ovat täysin yksityisiä ja yksityisviestit yli 18-vuotiaiden tilien kanssa on estetty.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Miten kirjoittajatilaukset ja mukautettu luvun hinnoittelu toimivat?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Ehdot täyttävät kirjailijat voivat ottaa käyttöön maksulliset luvut ja pakettialennukset Tarinan asetuksissa sekä hakea kuukausittaisia kirjoittajatilauksia omilla kolikkohinnoilla ja ennakkolukuoikeudella.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Miten äänitän tai lataan äänikerrontoja?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Avaa Audio Studio lukueditorissa äänittääksesi studiotason kohinanpoistolla ja reaaliaikaisella aaltomuodolla, tai lataa oma MP3/WAV/M4A-äänitiedostosi.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Voiko useampi kirjoittaja kirjoittaa tarinaa yhdessä?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Kyllä! Kutsu kanssakirjoittajia Studion Kanssakirjoittajat-välilehdeltä, jolloin he voivat luonnostella lukuja kanssasi samalla kun säilytät omistajuuden ja versiohistorian hallinnan.';
+
+  @override
+  String get liveSupportTitle => 'Live-tuki';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Yhdistä suoraan oikeaan asiantuntijatiimiin';
+
+  @override
+  String get liveSupportStartBtn => 'Aloita live-tuki';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Sinulla on aktiivinen live-tukikeskustelu';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Avaa live-chat';
+
+  @override
+  String get liveSupportSelectCategory => 'Valitse tukikategoria';
+
+  @override
+  String get liveSupportCatAccount => 'Tili, kirjautuminen ja turvallisuus';
+
+  @override
+  String get liveSupportCatBilling => 'Kolikot, tilaukset ja maksut';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Ilmoitukset, tekijänoikeudet (DMCA) ja valitukset';
+
+  @override
+  String get liveSupportCatTechnical => 'Tekninen vika ja Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Lukukerhot, keskustelut ja merkit';
+
+  @override
+  String get liveSupportCatGeneral => 'Yleinen kysymys ja ehdotus';
+
+  @override
+  String get liveSupportStatusWaiting => 'Odotetaan asiantuntijaa';
+
+  @override
+  String get liveSupportStatusInProgress => 'Asiakaspalvelija yhdistetty';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Vastattu — odottaa sinua';
+
+  @override
+  String get liveSupportStatusClosed => 'Suljettu';
+
+  @override
+  String get liveSupportStatusResolved => 'Ratkaistu';
+
+  @override
+  String get liveSupportMessageHint => 'Kirjoita viestisi tuelle...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Lopeta chat';
+
+  @override
+  String get liveSupportRatePrompt => 'Millainen kokemuksesi tuesta oli?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Omat tukipyynnöt';
+
+  @override
+  String get liveSupportFaqTab => 'Tietopankki';
+
+  @override
+  String get liveSupportEmptyTickets => 'Sinulla ei ole vielä tukipyyntöjä.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Yleiskatsaus ja tila';
+
+  @override
+  String get adminV2ModLiveSupport => 'Live-tukipiste';
+
+  @override
+  String get adminV2ModModeration => 'Luottamus ja moderointi';
+
+  @override
+  String get adminV2ModFinance => 'Talous ja kauppa';
+
+  @override
+  String get adminV2ModEditorial => 'Toimitus ja hyväksynnät';
+
+  @override
+  String get adminV2ModCommunity => 'Yhteisö ja kerhot';
+
+  @override
+  String get adminV2ModUsers => 'Käyttäjät ja analytiikka';
+
+  @override
+  String get adminV2ModSystemRbac => 'Järjestelmä, roolit ja lokit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Pääylläpitäjä';
+
+  @override
+  String get adminV2RoleSupport => 'Tukiasiantuntija';
+
+  @override
+  String get adminV2RoleModeration => 'Moderointivastaava';
+
+  @override
+  String get adminV2RoleFinance => 'Talous- ja maksuylläpitäjä';
+
+  @override
+  String get adminV2RoleEditorial => 'Toimitusylläpitäjä';
+
+  @override
+  String get adminV2RoleCommunity => 'Yhteisöylläpitäjä';
+
+  @override
+  String get adminV2ClaimTicket => 'Ota pyyntö käsittelyyn';
+
+  @override
+  String get adminV2TransferTicket => 'Siirrä kategoria';
+
+  @override
+  String get adminV2ResolveTicket => 'Merkitse ratkaistuksi';
+
+  @override
+  String get adminV2InspectRequester => 'Pyytäjän diagnostiikka';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Rajoitettu pääsy: näkyy vain käsitellessäsi tätä aktiivista pyyntöä. Jokainen katselu kirjataan lokiin.';
+
+  @override
+  String get adminV2WaitingQueue => 'Jonotuslista';
+
+  @override
+  String get adminV2MyActiveTickets => 'Omat aktiiviset';
+
+  @override
+  String get adminV2ClosedTickets => 'Ratkaistu / Suljettu';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Henkilöstöroolit ja tukikategoriat';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Määritä vähimmän oikeuden roolit niin, että jokainen ylläpitäjä näkee vain valtuutetun työtilansa.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Tallenna roolit';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Henkilöstöroolit päivitetty ja suojaustunnukset synkronoitu.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Sinulla ei ole oikeutta käyttää tätä moduulia.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Päivitä kootut tilastot';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Vie CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Kuukausittainen';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Vuosittainen';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Lukija-arkkityyppi';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Keskiyön ahmija';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Lukujen maratoonari';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Maailmanrakentaja';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Liekinvartija';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Genretietäjä';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Tarinoiden tutkija';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Vastaa $count kokonaista romaania';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Tuetut tekijät';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Tuit $authors tekijää $coins Codex Coinilla';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Jaa ja lunasta +5 bonuskolikkoa';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped-jakobonus lunastettu';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Suosikkikirjailija';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Tarina-DNA';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 't';
+
+  @override
+  String get ecoV2LbWeekly => 'Tällä viikolla';
+
+  @override
+  String get ecoV2LbMonthly => 'Tässä kuussa';
+
+  @override
+  String get ecoV2LbAllTime => 'Kaikkina aikoina';
+
+  @override
+  String get ecoV2LbTabXp => 'XP ja taso';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Pisimmät putket';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Suurimmat tukijat';
+
+  @override
+  String get ecoV2LbYourRank => 'Sijoituksesi';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Viikon Top 10 ansaitsee joka sunnuntai bonuskolikoita ja 7 päivän laakeriseppeleen';
+
+  @override
+  String get ecoV2LbNewBadge => 'UUSI';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Kasvu ja motivaatio';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Päivittäiset tehtävät';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Avaa päivittäinen arkku (+2 bonuskolikkoa)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Lue tänään 10 minuuttia';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Viimeistele tänään 1 luku';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Kirjoita 150 sanaa tai jätä 1 kommentti';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Lukuputki';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Kirjoitusputki';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Käytä ilmainen putken jäädytys ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 t 2x XP-tehostus (15 kolikkoa)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Päivätavoite';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Luo maratontapahtuma';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Live-lukusprintti';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Aloita sprintti';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Kuittaa (+1 bonuskolikko)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Kerhon äänestykset';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Luo äänestys';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Kuukauden kirja -äänestys';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Napauta paljastaaksesi juonipaljastuksen';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Avaa syöttämällä huoneen salasana';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Virheellinen huoneen salasana';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Anna tippi esitellylle kirjailijalle';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Julkaise Cody\'siin';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Tallenna Kuviin';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Kirjan kansi taustana';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Tarina';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Syöte';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Neliö';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Nosta Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'NOSTO';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Ilmianna Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Tippaa kirjailijaa';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Seuratut';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Sinulle';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Ääni- ja äänimuistiinpanot';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Järjestä luvut uudelleen';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Ajasta julkaisu';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Kanssakirjoittajan tuotto-osuus (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus-lore (PRO / Passi)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Avautuu luvussa #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Suhdeverkosto';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Poista kartta';
+
+  @override
+  String get ecoV2Analytics1ReadBadge =>
+      'TODELLINEN ANALYTIIKKA 1 LUKUKERRASTA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Synkronoi historiatiedot';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Loppuunlukemisprosentti';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Keskim. lukuaika';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Nettokolikkotulot';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel => 'Lukujen pito ja maksumuurisuppilo';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Maksetut kolikot (70 %) vs. bonuskolikot (10 %)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Alustat ja lukutilat';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Suosituimmat lukutunnit (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Avaa lompakko';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle => 'Live-tukipyyntö odottaa!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle => 'Live-tuen asiantuntija liittyi';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName auttaa nyt pyyntösi kanssa.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Live-tuen vastaus';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Live-tuen viesti';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => 'Siirretty live-tukitiketti';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Vahvistetun kirjailijan merkki hyväksytty!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Kirjailijatilaukset otettu käyttöön!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Onnittelut! Hakemuksesi on hyväksytty ja aktivoitu.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Päivitys hakemukseesi';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Hakemustasi ei voitu hyväksyä tällä kertaa.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Viikoittainen tulostaulu #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Onnittelut! Voitit +$coins bonuskolikkoa ja 7 päivän laakerikehyksen.';
+  }
+
+  @override
+  String get active => 'Aktiivinen';
+
+  @override
+  String get adminV2CannedChecking => 'Tarkistamme tilisi tietoja parhaillaan.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Voisitko jakaa kuvakaappauksen tai tarkat vaiheet ongelman toistamiseksi?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Tämä on korjattu puoleltamme — päivitä sivu ja tarkista uudelleen.';
+
+  @override
+  String get adminV2KpiCommunity => 'LUKUPIIRIT JA KESKUSTELUT';
+
+  @override
+  String get adminV2KpiPendingReports => 'ODOTTAVAT ILMOITUKSET';
+
+  @override
+  String get adminV2KpiTotalUsers => 'KÄYTTÄJIÄ YHTEENSÄ';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'ODOTTAVA LIVE-TUKI';
+
+  @override
+  String get adultContentLabel => 'Täysi pääsy';
+
+  @override
+  String get audioEqMid => 'Keskiäänet';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1-lähtölaskenta';
+
+  @override
+  String get audioV2DefaultMic => 'Oletusmikrofoni';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofoni $n';
+  }
+
+  @override
+  String get audioVolume => 'Äänenvoimakkuus';
+
+  @override
+  String get block => 'Estä';
+
+  @override
+  String get codexWrappedTitle => 'Kirjallisuusvuotesi koosteena';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Lataa lisää vastauksia';
+
+  @override
+  String get contents => 'Sisällys';
+
+  @override
+  String get currentBalance => 'Nykyinen saldo';
+
+  @override
+  String get deletedAccount => 'Poistettu tili';
+
+  @override
+  String get dismissed => 'Ilmoitus hylätty ja kirjattu auditointiin.';
+
+  @override
+  String get followersRequirement => 'Seuraajat';
+
+  @override
+  String get free => 'Ilmainen';
+
+  @override
+  String get girisYap => 'Kirjaudu sisään';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Ota suoraan yhteyttä kategorian asiantuntijatukihenkilöihin ja seuraa tikettejäsi reaaliajassa.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex Ohje- ja live-tukikeskus';
+
+  @override
+  String get helpCenterLiveBadge => 'LIVE-TUKI';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Aloita live-tuki';
+
+  @override
+  String get hidePassword => 'Piilota salasana';
+
+  @override
+  String get leaderboardKeepReading =>
+      'Jatka lukemista päästäksesi Top 25 -listalle!';
+
+  @override
+  String get libraryV2SavedTab => 'Tallennetut';
+
+  @override
+  String get liveSupport => 'Live-tukikeskus';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Turvallinen tila';
+
+  @override
+  String get myFeedback => 'Viimeisimmät viestisi';
+
+  @override
+  String get noReadingHistory => 'Ei vielä lukuhistoriaa';
+
+  @override
+  String get optional => 'Valinnainen';
+
+  @override
+  String get paid => 'Maksullinen';
+
+  @override
+  String get pending => 'Odottaa';
+
+  @override
+  String get profileUnavailable => 'Profiili ei ole saatavilla';
+
+  @override
+  String get refresh => 'Päivitä';
+
+  @override
+  String get resolved => 'Ilmoitus ratkaistu ja kirjattu auditointiin.';
+
+  @override
+  String get retry => 'Yritä uudelleen';
+
+  @override
+  String get showPassword => 'Näytä salasana';
+
+  @override
+  String get storyRequirement => 'Julkaistut tarinat';
+
+  @override
+  String get topUp => 'Lataa saldoa';
+
+  @override
+  String get updatesSubtitle =>
+      'Viralliset Codex-alustapäivitykset, uudet ominaisuudet, julkaisutiedot ja yhteisötiedotteet 60 kielellä.';
+
+  @override
+  String get updatesTitle => 'Päivitykset ja uutiset';
+
+  @override
+  String get viewsRequirement => 'Katselukerrat yhteensä';
+
+  @override
+  String get webAddedLabel => 'Lisätty';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Tarina on jo tämän kielen Toimituksen valinnoissa.';
+
+  @override
+  String get webAdminAppVersionTab => 'Sovellusversio ja ylläpito';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Hakemus hyväksytty, käyttäjälle ilmoitettu ja auditoitu.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Hakemus hylätty, käyttäjälle ilmoitettu ja auditoitu.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Tällä vanhalla arkistomerkinnällä ei ole linkitettyä reportId-tunnusta palvelinpalautusta varten.';
+
+  @override
+  String get webAdminBanAppealTag => 'Porttikieltovalitus';
+
+  @override
+  String get webAdminBanUserBtn => 'Estä käyttäjä';
+
+  @override
+  String get webAdminBanUserTitle => 'Estä / jäädytä ilmoitettu käyttäjä';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Suoritetaanko palvelinpuolen migrateBookClubsToChannels? Saman tunnuksen omaavat nykyiset piirit ohitetaan turvallisesti.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Siirretyt lukupiirit: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Siirrä vanhat lukupiirit';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Estetty: Et voi poistaa omaa tiliäsi tai henkilökunnan/ylläpitäjän tiliä.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Kolikkomuutos (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Poistetaanko tämä moderointiarkistotietue?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Poistetaanko tämä ilmoitus pysyvästi (auditoidaan palvelinpuolella)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Luo kirjoitusmaraton-tapahtuma';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Haluatko varmasti poistaa tämän kauppapaketin pysyvästi?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Poista uudelleenyritysjonon kohde';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Tarina lisätty Toimituksen valintoihin.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Tarina poistettu Toimituksen valinnoista.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Toimituksen valintojen järjestys tallennettu.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Toimituksen valinnat kielittäin';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Pakota päivitys (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Tarkastele jonoa';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Luo maratontapahtuma';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Lataa lukulistat';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Kirjoitusmaraton-tapahtuma luotu ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratonit';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Siirrä lukupiirit';
+
+  @override
+  String get webAdminModerationNote => 'Muistiinpano';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Valinnainen moderointimuistiinpano / varoituksen syy...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Tälle kielelle ei ole vielä määritetty Toimituksen valintojen tarinatunnuksia.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Tästä ilmoituksesta ei löytynyt kohdekäyttäjän UID:tä.';
+
+  @override
+  String get webAdminPackageUpdated => 'Kolikkopaketti päivitetty.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Liitä lisättävän tarinan tunnus...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Käynnistetäänkö palvelinpuolen migratePrivateProfileData-kutsu?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Yksityisten PII-tietojen siirto valmistui palvelinpuolella.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Siirrä profiilin yksityiset PII-tiedot';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push-uudelleenyritysjono';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Hyväksy maksut, tarkista kaupan myynti ja talous';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Ota käsittelyyn ja ratkaise saapuvat lukijoiden ja kirjailijoiden tukitiketit';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Kirjatut bruttotulot (kauppamyynti + ostot) miinus maksetut ja odottavat tilitykset:';
+
+  @override
+  String get webAdminReconciliationTab => 'Talouden täsmäytys';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Hylkäyksen syy (valinnainen)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Sovellusversio ja pakollisen päivityksen kytkin';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Suora poisto kokoelmasta notification_retry_queue on lukittu Firestore-säännöillä (palvelimen hallinnoima jono).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Suora kirjoitus jonoon on palvelinlukittu; uusi push-ilmoitus lähetetty käyttäjälle.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Uudelleenyritysjonoa hallinnoi palvelin (käsitellään automaattisesti 30 minuutin välein).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push-uudelleenyritysjono (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Jonon kohde ajastettu uudelleenyritykseen.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Suorita siirto';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Hae tarinoita palvelimelta otsikolla tai tunnuksella...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'Et voi estää omaa tiliäsi.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Palvelinpuolen siirtokutsut (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Jäädytyksen kesto';
+
+  @override
+  String get webAdminSystemLogsTab => 'Järjestelmälokit (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Siirto- / kuittiviitenumero (valinnainen)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Käyttäjä estetty pysyvästi ja ilmoitus ratkaistu.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Varoitus lähetetty käyttäjälle ja kirjattu lokiin.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Sovellusversion ja mustUpdate-asetuksen määritys tallennettu.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Varoita käyttäjää';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Et voi tarkastella tätä profiilia tällä hetkellä.';
+
+  @override
+  String get webCoinStoreTab => 'Kolikkokauppa';
+
+  @override
+  String get webDailyViewsTitle => '30 päivän kehitystrendi';
+
+  @override
+  String get webDeletedAccountDesc => 'Tämä Codex-tili ei ole enää aktiivinen.';
+
+  @override
+  String get webExploreStoriesCta => 'Selaa tarinoita';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Kirjaudu sisään synkronoidaksesi tallennetut tarinat, lukulistat ja lukuedistymisesi kaikilla laitteilla.';
+
+  @override
+  String get webLoadError => 'Kirjastoasi ei voitu ladata. Yritä uudelleen.';
+
+  @override
+  String get webLockedRoomBadge => 'LUKITTU HUONE';
+
+  @override
+  String get webNoChaptersYet => 'Ei vielä lukukohtaista analytiikkaa.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Tämä lukulista on yksityinen tai ei ole enää saatavilla. Kirjaudu omistajana nähdäksesi yksityiset listat.';
+
+  @override
+  String get webResetSearchBtn => 'Nollaa haku';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Pääsy evätty tai sinulla on porttikielto tähän piiriin.';
+
+  @override
+  String get webRoomNotFound => 'Tätä huonetta ei löytynyt.';
+
+  @override
+  String get webRoomUnlocked => 'Huone avattu!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Salasanaa ei voitu vahvistaa. Yritä uudelleen.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Eksklusiivinen tilaajatukijan merkki kommenteissa ja lukupiireissä.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Välitön pääsy vain tilaajille tarkoitettuihin ja ennakkojulkaisulukuihin.';
+
+  @override
+  String get webSubBenefitSupport => 'Tue kirjailijaa suoraan';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Lue tarina avataksesi Codex Wrapped -koosteesi!';
+
+  @override
+  String get writeYourScript =>
+      'Kirjoita tai liitä lukusi käsikirjoitus tähän...';
+
+  @override
+  String get writer => 'kirjoitettu';
+
+  @override
+  String get yourRank => 'Sijoituksesi';
+
+  @override
+  String get getCoins => 'Hanki kolikoita';
+
+  @override
+  String get webAudioPlaybackError => 'Äänileikettä ei voitu toistaa.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Nosta lainauksesi korkeammalle löytövirrassa.';
+
+  @override
+  String get webBoostShort => 'Tehosta';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Codysi on nyt tehostettu ajaksi $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody poistettu.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Tarina: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Lisää Codyja ei voitu ladata.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Yksikään Cody ei vielä vastaa tätä suodatinta.';
+
+  @override
+  String get webPauseAudioCody => 'Keskeytä ääni';
+
+  @override
+  String get webPlayAudioCody => 'Kuuntele ääni-Cody';
+
+  @override
+  String get webTipShort => 'Tippi';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Lisää bonus-lore';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Eksklusiiviset kulissien takaiset muistiinpanot, poistetut kohtaukset tai salainen maailmantausta *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bonus-lore-merkintä poistettu.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Kirjailijan kulissien takaiset muistiinpanot, poistetut kohtaukset ja salainen maailmanrakennus ovat yksinoikeudella kirjailijan tilaajille, Codex PRO -jäsenille ja Lore Pass -haltijoille.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Eksklusiivinen bonus-lore';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass -hinta (5–25 kolikkoa)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus-lore-merkintä tallennettu.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'TILAAJA · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Otsikko *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Luku $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Hahmo poistettu.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Muokkaa bonus-lorea';
+
+  @override
+  String get worldHideSpoilerBtn => 'Piilota spoileri';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price kolikkoa';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Passia ei voitu avata.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass avattu! Sinulla on nyt pääsy eksklusiiviseen loreen.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Uusi bonus-lore';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Ei vielä bonus-lorea. Julkaise kulissien takaisia muistiinpanoja tilaajille ja Lore Pass -haltijoille!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Kirjailija ei ole vielä julkaissut bonus-lorea.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Luvun $chapter edistyminen';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Päivitä käyttöoikeus';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Näytä spoileri';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Kirjaudu sisään avataksesi Lore Passin';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Jätä 0 tai tyhjäksi näyttääksesi heti kaikille lukijoille.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Spoilerisuoja · Luku $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Avaa Lore Pass ($price kolikkoa)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Avataan...';
+
+  @override
+  String get foundingAuthorBadge => 'Vahvistettu perustaja';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Perustaja #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Perustajahakemus';
+
+  @override
+  String get foundingAuthorMenuSub => 'Ensimmäiset 100 · 0 % komissio';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'ENSIMMÄISEN 100 TEKIJÄN OHJELMA';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Ryhdy vahvistetuksi perustajaksi';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Liity Codexin 100 ensimmäisen vahvistetun kirjoittajan joukkoon. Säilytä 100 % kaupan jälkeisistä nettotuloista ja veroista 0 % Codex-alustan provisiolla, nauti mainoksettomasta kokemuksesta ja kanna profiilissasi pysyvä perustajan sinetti.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining/$max-paikat jäljellä';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max vahvistettu';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Kaikki 100 perustajakirjapaikkaa on täytetty';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Kiitos mielenkiinnostasi. Kaikki 100 perustajakirjapaikkaa on lunastettu.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0 % Codex-alustamaksu';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Pakollisen myymälän (Apple/Google) ja lakisääteisten verojen jälkeen 100 % jäljellä olevista nettotuloista on sinun.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Kokemus ilman mainoksia';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Lue ja kirjoita mobiilissa ja verkossa täysin ilman mainoksia.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Vahvistettu perustamissinetti (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Erotu joukosta numeroidulla kultaisella perustajakirja-merkillä profiilissasi ja tarinoissasi.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Hae perustajakirjailijaksi (100 ensimmäistä)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0 % alustaprovisio myymälän/verojen jälkeen, mainokseton kokemus ja vahvistettu perustajatunnus.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Aikaisemmin kirjoitetut kirjat / tarinat *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Listaa julkaistujen tai meneillään olevien kirjojen/romaanien nimet...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Sosiaalisen median tilit*';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram-, X-, TikTok-, YouTube- tai verkkosivustolinkit (yksi per rivi tai pilkuilla eroteltu)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Alustat, joissa kirjasi julkaistaan *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Muu alusta tai julkaisijan nimi (valinnainen)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Painettujen kirjojen myyntilinkki (jos julkaistu painettuna)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble jne.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Lyhyt kirjoittajan esittely / huomautus (valinnainen)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Kerro toimitukselle lyhyesti kirjoitusmatkastasi...';
+
+  @override
+  String get foundingAuthorSubmitBtn => 'Lähetä perustajahakemus';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Päivitä ja lähetä hakemus uudelleen';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Perustajahakemuksesi on vastaanotettu! Toimitustiimimme tarkistaa ja vahvistaa tietosi.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Hakemus tarkistettavana';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Toimitustiimimme tarkistaa kirjasi, sosiaaliset linkit ja julkaisuhistoriasi. Saat ilmoituksen, kun se on tarkistettu.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Olet vahvistettu perustajakirjailija!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Tervetuloa Founding 100:een (#$num). 0 % Codex-alustan provisio, mainokseton pääsy ja perustajatunnus ovat aktiivisia.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Sovellusta ei hyväksytty';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Voit päivittää vahvistuslinkit ja hakea uudelleen, kun paikat ovat avoinna.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Anna vähintään yksi kirjan tai tarinan nimi.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Anna vähintään yksi sosiaalisen median tili.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Valitse tai anna vähintään yksi julkaisualusta.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Myyntilinkin alussa on oltava https:// tai http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Perustajakirjailijat';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Tässä suodattimessa ei ole perustajasovellusta.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Vahvista ja hyväksy';
+
+  @override
+  String get foundingAuthorAdminReject => 'Hylkää';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Peruuta tila';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Hakijalle osoitettu valinnainen syy...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Lähde: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Hyväksytäänkö tämä kirjoittaja vahvistetuksi perustajaksi? He saavat pysyvän paikan (100:sta), 0 % Codex-alustapalkkion ja mainoksettoman pääsyn.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Perutaanko tämän käyttäjän perustajan asema ja vapautetaanko hänen paikkansa?';
+
+  @override
+  String get walletV3Eyebrow => 'TEKIJÄN VARASTO JA TULOT';
+
+  @override
+  String get walletV3Title => 'Kirjailija Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'PERUSTUS #$num · 0 % ALUSTAMAKSU';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARDI · 70 % TEKIJÄN OSUUS';
+
+  @override
+  String get walletV3WithdrawableLabel => 'POISTETTU NETTOSALDO';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimimaksutavoite: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Valmiina vetäytymään';
+
+  @override
+  String get walletV3WithdrawCta => 'Pyydä maksua';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Perustaja-etu: Säästit $amount:n Codex-alustan maksuissa!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Elinikäiset nettotulot';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Odottaa maksua';
+
+  @override
+  String get walletV3StatPaidOut => 'Maksettu yhteensä';
+
+  @override
+  String get walletV3StatReaderCoins => 'Lukijan kolikkolompakko';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid maksettu · $bonus bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparent Unit Economics';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 kolikko = 3,00 ₺ → Jälkimyymälä/vero netto 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Maailmanlaajuinen kauppa: 1 kolikko = 0,25 dollaria → myymälän jälkeinen netto/vero 0,145 dollaria';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Vahvistettuna perustajatekijänä Codex veloittaa 0 % alustamaksun. Pakollisten Apple/Google-myymäläpalkkioiden ja lakisääteisten verojen jälkeen saat 100 % nettotuloista sinulle.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Pakollisten Apple/Google-myymäläpalkkioiden ja lakisääteisten verojen jälkeen nettotuloista 70 % menee kirjoittajalle ja 30 % kattaa Codex-alustamaksun. 0 % ylimääräinen nostomaksu.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Elinikäinen tulojen jakautuminen';
+
+  @override
+  String get walletV3CatSales => 'Luku ja tarina -myynti';
+
+  @override
+  String get walletV3CatSubs => 'Kirjoittajatilaukset';
+
+  @override
+  String get walletV3CatTips => 'Vinkkejä ja asiakassuhde';
+
+  @override
+  String get walletV3CatCoAuthor => 'Yhteiskirjoittajien osuudet';
+
+  @override
+  String get walletV3CatLegacy => 'Ennen v3:a lukittu saldo';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Maksupyynnöt';
+
+  @override
+  String get walletV3LedgerTitle => 'Tapahtumareskontra';
+
+  @override
+  String get walletV3FilterAll => 'Kaikki';
+
+  @override
+  String get walletV3FilterSales => 'Myynti';
+
+  @override
+  String get walletV3FilterSubs => 'Tilaukset';
+
+  @override
+  String get walletV3FilterTips => 'Vinkkejä';
+
+  @override
+  String get walletV3FilterPayouts => 'Maksut';
+
+  @override
+  String get walletV3OriginTr => 'TR-allas';
+
+  @override
+  String get walletV3OriginUsd => 'Globaali USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Sekoitettu';
+
+  @override
+  String get walletV3PlatformFeeZero => '0 % Codex-maksu';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex-maksu ($pct %): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise-sähköposti, PayPal-sähköposti tai SWIFT/IBAN-tiedot';
+
+  @override
+  String get walletV3CancelRequest => 'Peruuta pyyntö';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Siirron viite: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Yksikään rahoitustapahtuma ei vielä vastaa tätä suodatinta.';
 }

@@ -42,7 +42,7 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   bool get _canServeDiscoverAds {
     if (kIsWeb || !AppConfig.adsEnabled) return false;
     final p = ref.read(premiumProvider);
-    return !p.isLoading && !p.isActive;
+    return !p.isLoading && !p.isAdFree;
   }
 
   void _disposeAllPreloadedAds() {
@@ -63,7 +63,7 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       premiumProvider,
       (previous, next) {
         if (!mounted) return;
-        if (next.isActive) {
+        if (next.isAdFree) {
           _disposeAllPreloadedAds();
           setState(() {});
         } else if (!next.isLoading && _canServeDiscoverAds) {
@@ -396,10 +396,11 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
         builder: (context) {
           final premiumState = ref.watch(premiumProvider);
           final bool hideAds =
-              kIsWeb || !AppConfig.adsEnabled || premiumState.isLoading || premiumState.isActive;
+              kIsWeb || !AppConfig.adsEnabled || premiumState.isLoading || premiumState.isAdFree;
 
           final int organicCount = _teasers.length;
-          final int adCount = hideAds ? 0 : organicCount ~/ 2;
+          // Balanced retention-friendly ad cadence: 1 ad every 7 organic teasers (was 1 every 2!)
+          final int adCount = hideAds ? 0 : organicCount ~/ 7;
           final int totalItemCount = organicCount + adCount;
 
           return PageView.builder(
@@ -410,8 +411,8 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
               if (index >= totalItemCount - 3) {
                 _fetchTeasers(isInitial: false);
               }
-              if (hideAds || (index + 1) % 3 != 0) {
-                final organicIndex = hideAds ? index : index - (index ~/ 3);
+              if (hideAds || (index + 1) % 8 != 0) {
+                final organicIndex = hideAds ? index : index - (index ~/ 8);
                 if (organicIndex >= 0 && organicIndex < _teasers.length) {
                   ReadingHabitService.instance
                       .recordTeaserSeen(_teasers[organicIndex].id);
@@ -419,19 +420,19 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
               }
               if (!hideAds) {
                 _cleanupAds(index);
-                final nextAdIndex = index + (3 - (index % 3)) - 1;
+                final nextAdIndex = index + (8 - (index % 8)) - 1;
                 if (nextAdIndex == index) {
-                  _preloadAdForIndex(index + 3);
+                  _preloadAdForIndex(index + 8);
                 } else if (nextAdIndex - index <= 2) {
                   _preloadAdForIndex(nextAdIndex);
                 }
               }
             },
             itemBuilder: (context, index) {
-              if (!hideAds && (index + 1) % 3 == 0) {
+              if (!hideAds && (index + 1) % 8 == 0) {
                 return _buildAdPage(index, l10n);
               } else {
-                final organicIndex = hideAds ? index : index - (index ~/ 3);
+                final organicIndex = hideAds ? index : index - (index ~/ 8);
                 return DiscoverFeedItem(
                   teaser: _teasers[organicIndex],
                   isFirstItem: organicIndex == 0,

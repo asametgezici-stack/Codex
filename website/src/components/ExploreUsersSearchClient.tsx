@@ -107,6 +107,12 @@ function mapDocToAuthor(
     isFounder:
       isPioneerMember({ isFounder: d.isFounder, joinIndex }) ||
       Boolean(prev?.isFounder),
+    isFoundingAuthor:
+      d.isFoundingAuthor === true || Boolean(prev?.isFoundingAuthor),
+    foundingAuthorNumber:
+      typeof d.foundingAuthorNumber === "number" && d.foundingAuthorNumber > 0
+        ? d.foundingAuthorNumber
+        : prev?.foundingAuthorNumber,
     isPremium: isActivePremiumUser(d) || Boolean(prev?.isPremium),
     joinIndex,
     followersCount: Math.max(
@@ -190,7 +196,7 @@ export function ExploreUsersSearchClient({
 
       const tasks: Promise<void>[] = [];
 
-      // Signed-in users can directly query `users` (finds readers, new signups, 0-view accounts!)
+      // Signed-in users query indexed prefixes on `users` (bounded to 15 each — never scans 200+ docs!)
       if (user?.uid) {
         const usersCol = collection(db, "users");
         if (qLower) {
@@ -201,34 +207,10 @@ export function ExploreUsersSearchClient({
                 orderBy("name_lowercase"),
                 where("name_lowercase", ">=", qLower),
                 where("name_lowercase", "<", `${qLower}\uf8ff`),
-                limit(25)
+                limit(15)
               )
             ).then((docs) => ingestSnap(docs, true))
           );
-          tasks.push(
-            safeQuery(
-              query(
-                usersCol,
-                orderBy("username"),
-                where("username", ">=", cleanNoAt),
-                where("username", "<", `${cleanNoAt}\uf8ff`),
-                limit(25)
-              )
-            ).then((docs) => ingestSnap(docs, true))
-          );
-          if (qLower !== cleanNoAt) {
-            tasks.push(
-              safeQuery(
-                query(
-                  usersCol,
-                  orderBy("username"),
-                  where("username", ">=", qLower),
-                  where("username", "<", `${qLower}\uf8ff`),
-                  limit(25)
-                )
-              ).then((docs) => ingestSnap(docs, true))
-            );
-          }
           tasks.push(
             safeQuery(
               query(
@@ -236,7 +218,7 @@ export function ExploreUsersSearchClient({
                 orderBy("username_lowercase"),
                 where("username_lowercase", ">=", qLower),
                 where("username_lowercase", "<", `${qLower}\uf8ff`),
-                limit(25)
+                limit(15)
               )
             ).then((docs) => ingestSnap(docs, true))
           );
@@ -245,25 +227,26 @@ export function ExploreUsersSearchClient({
               query(
                 usersCol,
                 where("keywords", "array-contains", qLower),
-                limit(25)
+                limit(15)
               )
             ).then((docs) => ingestSnap(docs, true))
           );
         }
-        // Broad users pool scan for Turkish diacritics, mixed-case usernames & middle words
+      } else if (qLower) {
+        // Guest bounded prefix search on public `user_stats` (max 20 reads instead of 250-doc scan!)
+        const statsCol = collection(db, "user_stats");
         tasks.push(
-          safeQuery(query(usersCol, limit(200))).then((docs) =>
-            ingestSnap(docs, true)
-          )
+          safeQuery(
+            query(
+              statsCol,
+              orderBy("username_lowercase"),
+              where("username_lowercase", ">=", qLower),
+              where("username_lowercase", "<", `${qLower}\uf8ff`),
+              limit(20)
+            )
+          ).then((docs) => ingestSnap(docs, false))
         );
       }
-
-      // Always query public `user_stats` (works for guests too, no totalViews orderBy exclusion)
-      tasks.push(
-        safeQuery(query(collection(db, "user_stats"), limit(250))).then(
-          (docs) => ingestSnap(docs, false)
-        )
-      );
 
       await Promise.all(tasks);
       if (cancelled) return;
@@ -299,6 +282,8 @@ export function ExploreUsersSearchClient({
           totalViews: Math.max(prev.totalViews, c.totalViews),
           isVerified: prev.isVerified || c.isVerified,
           isFounder: prev.isFounder || c.isFounder,
+          isFoundingAuthor: prev.isFoundingAuthor || c.isFoundingAuthor,
+          foundingAuthorNumber: c.foundingAuthorNumber ?? prev.foundingAuthorNumber,
           isPremium: prev.isPremium || c.isPremium,
         });
       }
@@ -357,6 +342,7 @@ export function ExploreUsersSearchClient({
           </div>
           {results.length > 0 && (
             <Link
+              prefetch={false}
               href={`/explore?q=${encodeURIComponent(queryText)}&mode=authors`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-coral hover:underline"
             >
@@ -420,6 +406,7 @@ function UserResultCard({
   const cleanHandle = userItem.username.replace(/^@+/, "");
   return (
     <Link
+      prefetch={false}
       href={`/user/${userItem.uid}`}
       className="folio-bento folio-bento-interactive p-4 flex items-center gap-3.5 group"
     >
@@ -439,6 +426,8 @@ function UserResultCard({
           <UserBadges
             isVerified={userItem.isVerified}
             isFounder={userItem.isFounder}
+            isFoundingAuthor={userItem.isFoundingAuthor}
+            foundingAuthorNumber={userItem.foundingAuthorNumber}
             joinIndex={userItem.joinIndex}
             isPremium={userItem.isPremium}
             size="xs"

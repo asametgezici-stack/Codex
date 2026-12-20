@@ -1,18 +1,25 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../providers/theme_mode_provider.dart';
+import '../../screens/announcements_screen.dart';
 import '../../screens/coin_store_screen.dart';
+import '../../screens/founding_author_screen.dart';
+import '../../screens/growth_hub_screen.dart';
 import '../../screens/help_support_screen.dart';
 import '../../screens/leaderboard_screen.dart';
 import '../../screens/library_screen.dart';
+import '../../screens/privacy_security_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/quote_studio_screen.dart';
 import '../../screens/saved_teasers_screen.dart';
+import '../../services/platform_announcement_service.dart';
 import '../../services/user_session_stream.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../../widgets/auth/login_dialog.dart';
@@ -234,6 +241,73 @@ class MainDrawer extends ConsumerWidget {
                       () => const LeaderboardScreen(),
                     ),
                   ),
+                  const SizedBox(height: 8),
+
+                  // Founding Author Program (First 100 Verified Authors — directly below Leaderboard)
+                  _DrawerRowTile(
+                    icon: Icons.workspace_premium_rounded,
+                    accent: const Color(0xFFF59E0B),
+                    title: l10n.foundingAuthorMenuTitle,
+                    subtitle: l10n.foundingAuthorMenuSub,
+                    highlightBorder: true,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const FoundingAuthorScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Growth & Motivation Hub Row
+                  _DrawerRowTile(
+                    icon: Icons.local_fire_department_rounded,
+                    accent: t.signalCoral,
+                    title: l10n.ecoV2GrowthHubTitle,
+                    onTap: () => _openAuthed(
+                      context,
+                      () => const GrowthHubScreen(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Platform Updates & News Row (with live unread news badge)
+                  ValueListenableBuilder<int>(
+                    valueListenable:
+                        PlatformAnnouncementService.unreadCountNotifier,
+                    builder: (context, unreadNewsCount, _) {
+                      return _DrawerRowTile(
+                        icon: Icons.campaign_rounded,
+                        accent: t.signalCoral,
+                        title: l10n.updatesAndNews,
+                        badgeCount: unreadNewsCount,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AnnouncementsScreen(),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Privacy & Safety Center Row (DM Policy, Follow Privacy, Muted Tags)
+                  _DrawerRowTile(
+                    icon: Icons.shield_outlined,
+                    accent: t.petrolTeal,
+                    title: l10n.privacySafetyCenterTitle,
+                    onTap: () => _openAuthed(
+                      context,
+                      () => const PrivacySecurityScreen(),
+                    ),
+                  ),
                   const SizedBox(height: 12),
 
                   // Theme Segmented Bento Switcher
@@ -339,77 +413,94 @@ class MainDrawer extends ConsumerWidget {
                       );
                     },
                   ),
-                  const SizedBox(height: 12),
-                  // Codex Web Portal Promo Card (codexstories.com)
-                  FolioBentoCard(
-                    onTap: () {
-                      Navigator.pop(context);
-                      CodexLinks.openExternal(CodexLinks.baseUrl);
-                    },
-                    backgroundColor: t.contrastBlock,
-                    borderColor: t.signalCoral.withValues(alpha: 0.35),
-                    borderRadius: FolioMetrics.midRadius,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: t.signalCoral.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(10),
+                  // Codex Web Portal Promo Card (hidden on iOS per App Store Guideline 3.1.1)
+                  if (kIsWeb ||
+                      (defaultTargetPlatform != TargetPlatform.iOS &&
+                          defaultTargetPlatform != TargetPlatform.macOS)) ...[
+                    const SizedBox(height: 12),
+                    FolioBentoCard(
+                      onTap: () {
+                        Navigator.pop(context);
+                        CodexLinks.openExternal(CodexLinks.baseUrl);
+                      },
+                      backgroundColor: t.contrastBlock,
+                      borderColor: t.signalCoral.withValues(alpha: 0.35),
+                      borderRadius: FolioMetrics.midRadius,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: t.signalCoral.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              Icons.language_rounded,
+                              color: t.signalCoral,
+                              size: 19,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.language_rounded,
-                            color: t.signalCoral,
-                            size: 19,
-                          ),
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.codexWebPromoTitle,
-                                style: FolioTypography.display(
-                                  fontSize: 12.5,
-                                  color: t.contrastInk,
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.codexWebPromoTitle,
+                                  style: FolioTypography.display(
+                                    fontSize: 12.5,
+                                    color: t.contrastInk,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                CodexLinks.domain,
-                                style: FolioTypography.mono(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: t.signalCoral,
+                                const SizedBox(height: 2),
+                                Text(
+                                  CodexLinks.domain,
+                                  style: FolioTypography.mono(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.signalCoral,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Icon(
-                          Icons.open_in_new_rounded,
-                          size: 16,
-                          color: t.contrastInk.withValues(alpha: 0.7),
-                        ),
-                      ],
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 16,
+                            color: t.contrastInk.withValues(alpha: 0.7),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 14),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        GestureDetector(
-                          onTap: () =>
-                              CodexLinks.openExternal(CodexLinks.baseUrl),
-                          child: Text(
+                        if (kIsWeb ||
+                            (defaultTargetPlatform != TargetPlatform.iOS &&
+                                defaultTargetPlatform != TargetPlatform.macOS))
+                          GestureDetector(
+                            onTap: () =>
+                                CodexLinks.openExternal(CodexLinks.baseUrl),
+                            child: Text(
+                              CodexLinks.domain,
+                              style: FolioTypography.mono(
+                                fontSize: 9.5,
+                                letterSpacing: 0.8,
+                                color: t.inkMuted.withValues(alpha: 0.7),
+                              ),
+                            ),
+                          )
+                        else
+                          Text(
                             CodexLinks.domain,
                             style: FolioTypography.mono(
                               fontSize: 9.5,
@@ -417,7 +508,6 @@ class MainDrawer extends ConsumerWidget {
                               color: t.inkMuted.withValues(alpha: 0.7),
                             ),
                           ),
-                        ),
                         const AppVersionBadge(
                           alignment: Alignment.centerRight,
                           padding: EdgeInsets.zero,
@@ -518,7 +608,15 @@ class MainDrawer extends ConsumerWidget {
           final data = snapshot.data!.data() as Map<String, dynamic>;
           name = (data['name'] ?? l10n.unknown).toString();
           profilePic = (data['profilePic'] ?? '').toString();
-          streak = ((data['readingStreak'] ?? data['streak'] ?? 0) as num).toInt();
+          final streaksMap = data['streaks'] as Map<String, dynamic>?;
+          final readingStreakMap = streaksMap?['reading'] as Map<String, dynamic>?;
+          final statsMap = data['stats'] as Map<String, dynamic>?;
+          streak = ((readingStreakMap?['current'] ??
+                  data['readingStreak'] ??
+                  statsMap?['streak'] ??
+                  data['streak'] ??
+                  0) as num)
+              .toInt();
         }
 
         return Padding(
@@ -669,12 +767,18 @@ class _DrawerRowTile extends StatelessWidget {
   final IconData icon;
   final Color accent;
   final String title;
+  final String? subtitle;
+  final bool highlightBorder;
+  final int badgeCount;
   final VoidCallback onTap;
 
   const _DrawerRowTile({
     required this.icon,
     required this.accent,
     required this.title,
+    this.subtitle,
+    this.highlightBorder = false,
+    this.badgeCount = 0,
     required this.onTap,
   });
 
@@ -687,6 +791,12 @@ class _DrawerRowTile extends StatelessWidget {
         onTap();
       },
       borderRadius: FolioMetrics.midRadius,
+      backgroundColor: highlightBorder
+          ? accent.withValues(alpha: 0.08)
+          : null,
+      borderColor: highlightBorder
+          ? accent.withValues(alpha: 0.48)
+          : null,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       child: Row(
         children: [
@@ -694,23 +804,61 @@ class _DrawerRowTile extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
+              color: accent.withValues(alpha: highlightBorder ? 0.20 : 0.12),
               borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
             ),
             child: Icon(icon, color: accent, size: 17),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title,
-              style: FolioTypography.display(
-                color: t.inkPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.mono(
+                      color: accent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
+          if (badgeCount > 0) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+              decoration: BoxDecoration(
+                color: t.signalCoral,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                badgeCount > 99 ? '99+' : '$badgeCount',
+                style: FolioTypography.mono(
+                  color: Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           Icon(Icons.arrow_forward_rounded, size: 16, color: t.inkMuted),
         ],
       ),

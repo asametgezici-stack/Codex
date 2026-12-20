@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../screens/codex_wrapped_screen.dart';
+import '../../screens/growth_hub_screen.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
@@ -48,14 +49,20 @@ class ReadingStreakDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
-    final double progress = (todayMinutes / targetMinutes).clamp(0.0, 1.0);
+    final int safeTarget = targetMinutes <= 0 ? 1 : targetMinutes;
+    final double progress = (todayMinutes / safeTarget).clamp(0.0, 1.0);
     final int percent = (progress * 100).toInt();
 
     final now = DateTime.now();
     final todayDateOnly = DateTime(now.year, now.month, now.day);
     final currentWeekday = now.weekday; // 1 = Monday, 7 = Sunday
     final monday = todayDateOnly.subtract(Duration(days: currentWeekday - 1));
-    final dayFormatter = DateFormat.E(l10n.localeName);
+    DateFormat dayFormatter;
+    try {
+      dayFormatter = DateFormat.E(l10n.localeName);
+    } catch (_) {
+      dayFormatter = DateFormat.E('en');
+    }
 
     DateTime? streakEndDay;
     if (streak > 0) {
@@ -245,6 +252,53 @@ class ReadingStreakDetailSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          // Growth Hub Shortcut Action
+          InkWell(
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const GrowthHubScreen(),
+                ),
+              );
+            },
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: t.signalCoral.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.signalCoral.withValues(alpha: 0.35),
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.bolt_rounded, color: t.signalCoral, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.ecoV2GrowthHubTitle,
+                      style: FolioTypography.display(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkPrimary,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: t.signalCoral,
+                    size: 14,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
 
           // Codex Wrapped Shortcut Action
           InkWell(

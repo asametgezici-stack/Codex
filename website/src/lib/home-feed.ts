@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isActivePremiumUser, isPioneerMember } from "./auth-helpers";
 import {
   parseCoAuthorIds,
@@ -6,6 +7,7 @@ import {
 } from "./co-author";
 import { sanitizeCoverUrl } from "./content-parser";
 import { getFirestoreDoc, runFirestoreQuery } from "./firestore-rest";
+import { fetchPublishedStoryPool } from "./public-data";
 import { Discussion, Story } from "./types";
 
 export interface WriterHighlight {
@@ -282,7 +284,9 @@ function pickDayIndex(length: number): number {
   return days % length;
 }
 
-export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHomeFeed> {
+export const getExtendedHomeFeed = cache(async function getExtendedHomeFeed(
+  rawLocale = "tr"
+): Promise<ExtendedHomeFeed> {
   const locale = (rawLocale || "tr").toLowerCase().split(/[-_]/)[0];
 
   const [
@@ -297,79 +301,45 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
     writersRows,
     teasersRows,
     discussionRows,
-    audioRows,
-    interactiveRows,
     catCountsDoc,
-    catalogViewsRows,
-    catalogRecentRows,
+    poolRows,
   ] = await Promise.all([
-    getFirestoreDoc(`app_config/home_feed_${locale}`, 120),
-    locale === "tr" ? Promise.resolve(null) : getFirestoreDoc("app_config/home_feed_tr", 120),
-    getFirestoreDoc("app_config/home_sections", 90),
-    getFirestoreDoc("app_config/home", 90),
-    getFirestoreDoc("app_config/featured", 120),
-    getFirestoreDoc("app_config/daily_quote", 120),
+    getFirestoreDoc(`app_config/home_feed_${locale}`, 600),
+    locale === "tr" ? Promise.resolve(null) : getFirestoreDoc("app_config/home_feed_tr", 600),
+    getFirestoreDoc("app_config/home_sections", 600),
+    getFirestoreDoc("app_config/home", 600),
+    getFirestoreDoc("app_config/featured", 600),
+    getFirestoreDoc("app_config/daily_quote", 600),
     runFirestoreQuery({
       collectionId: "daily_quotes",
       limit: 40,
-      revalidateSeconds: 180,
+      revalidateSeconds: 600,
     }),
     runFirestoreQuery({
       collectionId: "featured_playlists",
       limit: 12,
-      revalidateSeconds: 180,
+      revalidateSeconds: 600,
     }),
     runFirestoreQuery({
       collectionId: "user_stats",
       orderBy: [{ field: "totalViews", direction: "DESCENDING" }],
       limit: 24,
-      revalidateSeconds: 180,
+      revalidateSeconds: 600,
     }),
     runFirestoreQuery({
       collectionId: "story_teasers",
       orderBy: [{ field: "createdAt", direction: "DESCENDING" }],
       limit: 16,
-      revalidateSeconds: 90,
+      revalidateSeconds: 600,
     }),
     runFirestoreQuery({
       collectionId: "discussions",
       orderBy: [{ field: "timestamp", direction: "DESCENDING" }],
       limit: 10,
-      revalidateSeconds: 90,
+      revalidateSeconds: 600,
     }),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [
-        { field: "isPublished", op: "EQUAL", value: true },
-        { field: "hasAudio", op: "EQUAL", value: true },
-      ],
-      limit: 20,
-      revalidateSeconds: 120,
-    }),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [
-        { field: "isPublished", op: "EQUAL", value: true },
-        { field: "storyFormat", op: "EQUAL", value: "interactive" },
-      ],
-      limit: 20,
-      revalidateSeconds: 120,
-    }),
-    getFirestoreDoc("app_config/category_counts", 180),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: "stats.views", direction: "DESCENDING" }],
-      limit: 60,
-      revalidateSeconds: 120,
-    }),
-    runFirestoreQuery({
-      collectionId: "stories",
-      wheres: [{ field: "isPublished", op: "EQUAL", value: true }],
-      orderBy: [{ field: "publishedDate", direction: "DESCENDING" }],
-      limit: 36,
-      revalidateSeconds: 120,
-    }),
+    getFirestoreDoc("app_config/category_counts", 600),
+    fetchPublishedStoryPool(),
   ]);
 
   const feedData = (localeFeedDoc?.data || trFeedDoc?.data || {}) as Record<string, unknown>;
@@ -380,12 +350,11 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
     }
   }
 
-  const liveViewsStories = dedupeStoriesList(
-    catalogViewsRows.map((r) => mapRawStory(r.id, r.data))
-  );
-  const liveRecentStories = dedupeStoriesList(
-    catalogRecentRows.map((r) => mapRawStory(r.id, r.data))
-  );
+  const livePool = dedupeStoriesList(poolRows.map((r) => mapRawStory(r.id, r.data)));
+  const liveViewsStories = [...livePool]
+    .sort((a, b) => (b.stats.views || 0) - (a.stats.views || 0))
+    .slice(0, 60);
+  const liveRecentStories = livePool.slice(0, 36);
   const combinedLivePool = dedupeStoriesList([
     ...liveViewsStories,
     ...liveRecentStories,
@@ -455,14 +424,12 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
 
   const audioStories = dedupeStoriesList([
     ...feedAudioRaw,
-    ...audioRows.map((r) => mapRawStory(r.id, r.data)),
-    ...combinedLivePool.filter((s) => s.hasAudio || s.storyFormat === "audio"),
+    ...livePool.filter((s) => s.hasAudio || s.storyFormat === "audio"),
   ]).slice(0, 18);
 
   const interactiveStories = dedupeStoriesList([
     ...feedInteractiveRaw,
-    ...interactiveRows.map((r) => mapRawStory(r.id, r.data)),
-    ...combinedLivePool.filter((s) => s.storyFormat === "interactive"),
+    ...livePool.filter((s) => s.storyFormat === "interactive"),
   ]).slice(0, 18);
 
   const catalogPool = dedupeStoriesList([
@@ -490,7 +457,7 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
   const missingIds = featuredIds.filter((id) => !byId.has(id));
   if (missingIds.length > 0) {
     const fetchedDocs = await Promise.all(
-      missingIds.map((id) => getFirestoreDoc(`stories/${encodeURIComponent(id)}`, 120))
+      missingIds.map((id) => getFirestoreDoc(`stories/${encodeURIComponent(id)}`, 600))
     );
     for (const d of fetchedDocs) {
       if (d) byId.set(d.id, mapRawStory(d.id, d.data));
@@ -715,15 +682,19 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
     }));
 
   const teasers: StoryTeaserSummary[] = teasersRows
-    .filter((r) => String(r.data.quoteText || r.data.text || "").trim().length > 0)
+    .filter(
+      (r) =>
+        r.data.moderationHidden !== true &&
+        String(r.data.teaserText || r.data.quoteText || r.data.text || "").trim().length > 0
+    )
     .slice(0, 12)
     .map((r) => ({
       id: r.id,
       storyId: String(r.data.storyId || ""),
       storyTitle: String(r.data.storyTitle || ""),
       authorName: String(r.data.authorName || ""),
-      coverUrl: sanitizeCoverUrl(r.data.coverUrl),
-      quoteText: String(r.data.quoteText || r.data.text || "").trim(),
+      coverUrl: sanitizeCoverUrl(r.data.backgroundImageUrl || r.data.coverUrl),
+      quoteText: String(r.data.teaserText || r.data.quoteText || r.data.text || "").trim(),
       likesCount: Number(r.data.likesCount || 0) || 0,
     }));
 
@@ -762,4 +733,4 @@ export async function getExtendedHomeFeed(rawLocale = "tr"): Promise<ExtendedHom
       .filter((d) => !d.isDeleted && (d.title || d.content)),
     categoryCounts,
   };
-}
+});

@@ -285,7 +285,7 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
           ),
           const SizedBox(height: 2),
           Text(
-            "$coins ${l10n.coin.toUpperCase()}",
+            "$coins ${folioUpper(context, l10n.coin)}",
             style: FolioTypography.mono(
               fontSize: 11,
               color: coinColor,

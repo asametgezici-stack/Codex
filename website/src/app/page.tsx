@@ -34,7 +34,7 @@ import {
   getRequestLocaleAndDict,
 } from "@/lib/i18n/server";
 
-export const revalidate = 120;
+export const revalidate = 600;
 
 export default async function HomePage() {
   const { dict, locale } = await getRequestLocaleAndDict();
@@ -193,7 +193,7 @@ export default async function HomePage() {
           title={t("homeQuickReadsTitle", "Quick Reads")}
           subtitle={t("homeQuickReadsSub", "Finish in one sitting")}
           stories={feed.shortReads}
-          actionHref="/explore?sort=newest"
+          actionHref="/explore?collection=short_stories"
           accent="coral"
           t={t}
         />
@@ -290,6 +290,7 @@ export default async function HomePage() {
             </h2>
           </div>
           <Link
+            prefetch={false}
             href="/explore"
             className="inline-flex items-center gap-1 text-xs font-semibold text-coral hover:underline"
           >
@@ -302,6 +303,7 @@ export default async function HomePage() {
             const count = feed.categoryCounts[cat];
             return (
               <Link
+                prefetch={false}
                 key={cat}
                 href={`/explore?category=${encodeURIComponent(cat)}`}
                 className="folio-badge hover:border-coral hover:text-coral transition-colors inline-flex items-center gap-1.5"

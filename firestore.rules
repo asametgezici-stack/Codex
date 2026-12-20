@@ -21,16 +21,228 @@ service cloud.firestore {
       );
     }
 
-    // Custom claims (0 okuma) öncelikli; sadece yetkili claim henüz yoksa fallback
-    function isAdmin() {
+    // --- RBAC VE PERSONEL YETKİ YARDIMCILARI ---
+    function hasListItem(data, field, value) {
+      return field in data &&
+        data[field] is list &&
+        value in data[field];
+    }
+
+    function hasAnyListItem(data, field, values) {
+      return field in data &&
+        data[field] is list &&
+        data[field].hasAny(values);
+    }
+
+    function validStaffRoles() {
+      return [
+        'super_admin',
+        'support_agent',
+        'moderation_admin',
+        'finance_admin',
+        'editorial_admin',
+        'community_admin'
+      ];
+    }
+
+    function isSuperAdminUserData(data) {
+      return data.get('role', 'user') == 'admin' ||
+        data.get('isAdmin', false) == true ||
+        hasListItem(data, 'adminRoles', 'super_admin');
+    }
+
+    // Custom claims (0 okuma) öncelikli; sadece yetkili claim henüz yoksa Firestore users/{uid} fallback.
+    // Yalnızca gerçek Super Admin yetkisini temsil eder.
+    function isSuperAdmin() {
       return isSignedIn() && (
-        (request.auth.token.get('admin', false) == true) ||
-        (request.auth.token.get('role', '') == 'admin') ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin' ||
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+        request.auth.token.get('isSuperAdmin', false) == true ||
+        hasListItem(request.auth.token, 'adminRoles', 'super_admin') ||
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('role', '') == 'admin' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          isSuperAdminUserData(
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+          ))
+      );
+    }
+
+    // Legacy 175+ kural için geriye dönük uyumluluk: isAdmin() YALNIZCA Super Admin'dir.
+    // Scoped staff rolleri (support_agent, moderation_admin, finance_admin, editorial_admin,
+    // community_admin) asla legacy isAdmin() üzerinden god-mode yetkisi almaz.
+    function isAdmin() {
+      return isSuperAdmin();
+    }
+
+    function hasScopedRole(roleName) {
+      return isSignedIn() && (
+        hasListItem(request.auth.token, 'adminRoles', roleName) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          hasListItem(
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+            'adminRoles',
+            roleName
+          ))
+      );
+    }
+
+    function hasAdminRole(roleName) {
+      return isSuperAdmin() || hasScopedRole(roleName);
+    }
+
+    function hasSupportCategory(cat) {
+      return isSignedIn() && (
+        isSuperAdmin() ||
+        (cat == 'billing_payout' && hasScopedRole('finance_admin')) ||
+        (cat == 'moderation_copyright' && hasScopedRole('moderation_admin')) ||
+        (cat == 'community_clubs' && hasScopedRole('community_admin')) ||
+        (hasScopedRole('support_agent') && (
+          hasListItem(request.auth.token, 'supportCategories', cat) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            hasListItem(
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+              'supportCategories',
+              cat
+            ))
         ))
       );
+    }
+
+    function isAnyStaff() {
+      return isSuperAdmin() || (
+        isSignedIn() && (
+          hasAnyListItem(request.auth.token, 'adminRoles', validStaffRoles()) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            hasAnyListItem(
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+              'adminRoles',
+              validStaffRoles()
+            ))
+        )
+      );
+    }
+
+    function isCommunityOrModerationAdmin() {
+      return isSuperAdmin() || (
+        isSignedIn() && (
+          hasAnyListItem(
+            request.auth.token,
+            'adminRoles',
+            ['community_admin', 'moderation_admin']
+          ) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            hasAnyListItem(
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+              'adminRoles',
+              ['community_admin', 'moderation_admin']
+            ))
+        )
+      );
+    }
+
+    // Gerçek hesap yasaklama / süreli uzaklaştırma kontrolü (sunucu tarafı engelleme).
+    // isBanned == true ve (bannedUntil yok / null / timestamp değil / henüz süresi dolmamış) ise yasaklıdır.
+    function isUserDocBanned(data) {
+      return data.get('isBanned', false) == true && !(
+        data.get('bannedUntil', null) is timestamp &&
+        data.bannedUntil < request.time
+      );
+    }
+
+    // Adminler her zaman muaf; kullanıcı dokümanı henüz yoksa (ilk kayıt) veya aktif yasağı yoksa true döner.
+    // Not: users/$(request.auth.uid) okuması aynı değerlendirme içinde önbelleklenir (0 ek okuma).
+    function isNotBanned() {
+      return isSignedIn() && (
+        isAdmin() ||
+        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        !isUserDocBanned(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        )
+      );
+    }
+
+    // Çocuk güvenliği (13–17 yaş): takipçi/takip edilen listeleri diğer kullanıcılara gizlenir.
+    function isExplicitMinorUserDocData(data) {
+      return data.get('isMinor', false) == true ||
+        data.get('ageDeclarationLevel', '') == '13_plus' ||
+        data.get('ageDeclarationMinimum', 18) == 13;
+    }
+
+    function isMinorUserDocData(data) {
+      return data.get('hideFollowLists', false) == true ||
+        isExplicitMinorUserDocData(data);
+    }
+
+    function isMinorPrivateAccountData(data) {
+      return data.get('isMinor', false) == true ||
+        data.get('ageDeclarationLevel', '') == '13_plus' ||
+        data.get('ageDeclarationMinimum', 18) == 13;
+    }
+
+    function isClaimingAdultPrivateAccountData(data) {
+      return data.get('ageDeclarationLevel', '') == '18_plus' ||
+        data.get('ageDeclarationMinimum', 0) == 18;
+    }
+
+    function isDeclaredAdultPrivateAccount(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/private/account) &&
+        get(/databases/$(database)/documents/users/$(userId)/private/account).data.get('ageDeclarationLevel', '') == '18_plus' &&
+        get(/databases/$(database)/documents/users/$(userId)/private/account).data.get('ageDeclarationMinimum', 0) == 18 &&
+        get(/databases/$(database)/documents/users/$(userId)/private/account).data.get('isMinor', false) != true;
+    }
+
+    function isMinorProtectedUser(userId) {
+      return (
+        exists(/databases/$(database)/documents/users/$(userId)) &&
+        isMinorUserDocData(
+          get(/databases/$(database)/documents/users/$(userId)).data
+        )
+      ) || (
+        exists(/databases/$(database)/documents/users/$(userId)/private/account) &&
+        isMinorPrivateAccountData(
+          get(/databases/$(database)/documents/users/$(userId)/private/account).data
+        )
+      );
+    }
+
+    // Karşılıklı engelleme duvarı (DM güvenliği): iki kullanıcıdan biri diğerini engellediyse true.
+    function isBlockedBetween(uidA, uidB) {
+      return exists(/databases/$(database)/documents/users/$(uidA)/blocked_users/$(uidB)) ||
+        exists(/databases/$(database)/documents/users/$(uidB)/blocked_users/$(uidA));
+    }
+
+    // Hedef kullanıcının dmPolicy tercihi ('everyone' | 'following' | 'none').
+    function isTargetDmPolicyDataAllowed(senderId, targetId, targetData) {
+      let policy = targetData.get('dmPolicy', 'everyone');
+      return policy == 'none'
+        ? false
+        : (policy == 'following'
+            ? exists(/databases/$(database)/documents/users/$(targetId)/following/$(senderId))
+            : true);
+    }
+
+    function isTargetDmPolicyAllowed(senderId, targetId) {
+      return !exists(/databases/$(database)/documents/users/$(targetId)) ||
+        isTargetDmPolicyDataAllowed(
+          senderId,
+          targetId,
+          get(/databases/$(database)/documents/users/$(targetId)).data
+        );
+    }
+
+    // Sıkı DM güvenlik duvarı:
+    //  1) Karşılıklı engel varsa reddet
+    //  2) Çocuk güvenliği (13–17 ↔ 18+ katı duvar): yaş katmanları eşleşmiyorsa reddet
+    //  3) Hedef kullanıcının dmPolicy tercihine uy ('none' reddet, 'following' takip şartı)
+    // Bütçe: en fazla 7 benzersiz doküman okuması (messages/{id} create üst chats dokümanıyla birlikte <= 8 < 10).
+    function canPairDirectMessage(senderId, targetId) {
+      return senderId is string &&
+        targetId is string &&
+        senderId.size() > 0 &&
+        targetId.size() > 0 &&
+        senderId != targetId &&
+        !isBlockedBetween(senderId, targetId) &&
+        isMinorProtectedUser(senderId) == isMinorProtectedUser(targetId) &&
+        isTargetDmPolicyAllowed(senderId, targetId);
     }
 
     function isChannelOwner(channelId) {
@@ -44,14 +256,202 @@ service cloud.firestore {
         get(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function isStoryAuthorOrCoauthor(storyId) {
-      let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
-      return isSignedIn() && (
-        story.authorId == request.auth.uid ||
-        (story.keys().hasAll(['coAuthorIds']) &&
-         story.coAuthorIds is list &&
-         request.auth.uid in story.coAuthorIds)
+    function isStoryAuthorOrCoauthorData(story) {
+      return story.get('authorId', '') == request.auth.uid || (
+        story.keys().hasAll(['coAuthorIds']) &&
+        story.coAuthorIds is list &&
+        request.auth.uid in story.coAuthorIds
       );
+    }
+
+    function isStoryAuthorOrCoauthor(storyId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/stories/$(storyId)) &&
+        isStoryAuthorOrCoauthorData(
+          get(/databases/$(database)/documents/stories/$(storyId)).data
+        );
+    }
+
+    function isPublicStoryData(story) {
+      return story.get('isPublished', false) == true &&
+        story.get('moderationHidden', false) != true;
+    }
+
+    function isParentStoryPublic(storyId) {
+      return exists(/databases/$(database)/documents/stories/$(storyId)) &&
+        isPublicStoryData(
+          get(/databases/$(database)/documents/stories/$(storyId)).data
+        );
+    }
+
+    function isPublicChapterData(chapter) {
+      return chapter.get('isPublished', true) == true &&
+        !(chapter.get('status', '') in ['draft', 'Taslak', 'scheduled']) &&
+        chapter.get('moderationHidden', false) != true;
+    }
+
+    function hasActiveWriterSub(authorId) {
+      return isSignedIn() &&
+        authorId is string && authorId.size() > 0 &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.get('expiryDate', null) is timestamp &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.expiryDate > request.time;
+    }
+
+    function isUserDocActivePremium(userData) {
+      return userData.get('isPremium', false) == true && (
+        !('premiumExpiryDate' in userData) ||
+        userData.premiumExpiryDate == null ||
+        (userData.premiumExpiryDate is timestamp && userData.premiumExpiryDate > request.time)
+      );
+    }
+
+    function hasActiveCodexPremium() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isUserDocActivePremium(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        );
+    }
+
+    function isChapterUnlockedInUserData(userData, storyId, chapterId) {
+      let unlocked = userData.get('unlockedChapters', {});
+      return unlocked is map && unlocked.get(storyId + '_' + chapterId, null) != null;
+    }
+
+    function hasUnlockedChapter(storyId, chapterId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isChapterUnlockedInUserData(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          storyId,
+          chapterId
+        );
+    }
+
+    function hasUnlockedStoryLore(storyId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/unlocked_lore/$(storyId));
+    }
+
+    function isSubscriberOrPro(storyId) {
+      return isSignedIn() && (
+        hasActiveCodexPremium() ||
+        hasUnlockedStoryLore(storyId) || (
+          exists(/databases/$(database)/documents/stories/$(storyId)) &&
+          hasActiveWriterSub(
+            get(/databases/$(database)/documents/stories/$(storyId)).data.get('authorId', '')
+          )
+        )
+      );
+    }
+
+    // Opsiyonel/nullable metin alanları için depolama kötüye kullanımı (DoS) uzunluk sınırı
+    function isValidOptionalText(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Assumed Data Model — Unified Chapter/Story Comments & Replies:
+    //   stories/{storyId}/comments/{commentId}
+    //   stories/{storyId}/chapters/{chapterId}/comments/{commentId}
+    //   stories/{storyId}/chapters/{chapterId}/comments/{commentId}/replies/{replyId}
+    //   Fields:
+    //     - userId: string (required, immutable, matches request.auth.uid on create)
+    //     - text / comment / content: optional nullable string (<= 2000; non-empty body required on create/edit)
+    //     - userName: optional nullable string (<= 120)
+    //     - userPic / userAvatar: optional nullable string (<= 2048)
+    //     - chapterId: optional nullable string (<= 128)
+    //     - chapterTitle: optional nullable string (<= 300)
+    //     - quote / selection: optional nullable string (<= 350)
+    //     - paragraphIndex: optional nullable int (0..20000)
+    //     - parentId: optional nullable string (<= 128)
+    //     - replyToName: optional nullable string (<= 120)
+    //     - isEdited / isPremium: optional bool
+    //     - likes: optional list<string> (<= 5000; [] on create; self-UID toggle on update)
+    //     - likesCount: optional int (>= 0; 0 on create; consistent with likes toggle on update)
+    //     - repliesCount: optional int (>= 0; 0 on create; +/-1 int step on update)
+    function isValidStoryCommentText(data) {
+      return data.keys().size() <= 35 &&
+        isValidOptionalText(data, 'text', 2000) &&
+        isValidOptionalText(data, 'comment', 2000) &&
+        isValidOptionalText(data, 'content', 2000) &&
+        isValidOptionalText(data, 'userName', 120) &&
+        isValidOptionalText(data, 'userPic', 2048) &&
+        isValidOptionalText(data, 'userAvatar', 2048) &&
+        isValidOptionalText(data, 'chapterId', 128) &&
+        isValidOptionalText(data, 'chapterTitle', 300) &&
+        isValidOptionalText(data, 'quote', 350) &&
+        isValidOptionalText(data, 'selection', 350) &&
+        (!('paragraphIndex' in data) || data.paragraphIndex == null ||
+          (data.paragraphIndex is int && data.paragraphIndex >= 0 && data.paragraphIndex <= 20000)) &&
+        isValidOptionalText(data, 'parentId', 128) &&
+        isValidOptionalText(data, 'replyToName', 120) &&
+        (!('isEdited' in data) || data.isEdited is bool) &&
+        (!('isPremium' in data) || data.isPremium is bool) &&
+        (!('likes' in data) || (data.likes is list && data.likes.size() <= 5000)) &&
+        (!('likesCount' in data) || (data.likesCount is int && data.likesCount >= 0)) &&
+        (!('repliesCount' in data) || (data.repliesCount is int && data.repliesCount >= 0));
+    }
+
+    function hasNonEmptyCommentBody(data) {
+      return ('text' in data && data.text is string && data.text.size() > 0 && data.text.size() <= 2000) ||
+        ('comment' in data && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000) ||
+        ('content' in data && data.content is string && data.content.size() > 0 && data.content.size() <= 2000);
+    }
+
+    function isValidStoryCommentCreateCounters(data) {
+      return (!('likes' in data) || (data.likes is list && data.likes.size() == 0)) &&
+        (!('likesCount' in data) || (data.likesCount is int && data.likesCount == 0)) &&
+        (!('repliesCount' in data) || (data.repliesCount is int && data.repliesCount == 0));
+    }
+
+    function isValidInlineCommentText(data) {
+      return data.keys().size() <= 35 &&
+        isValidOptionalText(data, 'text', 2000) &&
+        isValidOptionalText(data, 'comment', 2000) &&
+        isValidOptionalText(data, 'quote', 1000) &&
+        isValidOptionalText(data, 'selection', 1000) &&
+        isValidOptionalText(data, 'userName', 120) &&
+        isValidOptionalText(data, 'userPic', 2048) &&
+        isValidOptionalText(data, 'userAvatar', 2048) &&
+        (!('paragraphIndex' in data) || data.paragraphIndex == null ||
+          (data.paragraphIndex is int && data.paragraphIndex >= 0 && data.paragraphIndex <= 20000)) &&
+        (!('isEdited' in data) || data.isEdited is bool) &&
+        (!('isPremium' in data) || data.isPremium is bool) &&
+        (!('likes' in data) || (data.likes is list && data.likes.size() <= 5000)) &&
+        (!('likesCount' in data) || (data.likesCount is int && data.likesCount >= 0));
+    }
+
+    function isValidDiscussionText(data) {
+      return isValidOptionalText(data, 'content', 25000) &&
+        isValidOptionalText(data, 'title', 500) &&
+        isValidOptionalText(data, 'text', 25000) &&
+        isValidOptionalText(data, 'authorName', 120) &&
+        isValidOptionalText(data, 'authorUsername', 64) &&
+        isValidOptionalText(data, 'authorImage', 2048) &&
+        isValidOptionalText(data, 'imageUrl', 2048) &&
+        isValidOptionalText(data, 'linkUrl', 2048) &&
+        isValidOptionalText(data, 'category', 100) &&
+        (!('tags' in data) || data.tags == null || (data.tags is list && data.tags.size() <= 30));
+    }
+
+    function isValidDiscussionCommentText(data) {
+      return isValidOptionalText(data, 'content', 5000) &&
+        isValidOptionalText(data, 'text', 5000) &&
+        isValidOptionalText(data, 'authorName', 120) &&
+        isValidOptionalText(data, 'authorImage', 2048);
+    }
+
+    function isValidReportText(data) {
+      return isValidOptionalText(data, 'reason', 5000) &&
+        isValidOptionalText(data, 'details', 5000) &&
+        isValidOptionalText(data, 'description', 5000) &&
+        isValidOptionalText(data, 'text', 5000) &&
+        isValidOptionalText(data, 'targetName', 200) &&
+        isValidOptionalText(data, 'targetType', 100) &&
+        isValidOptionalText(data, 'type', 100);
     }
 
     function isValidUidListToggle(field, uid) {
@@ -71,6 +471,71 @@ service cloud.firestore {
            oldList.hasAny([uid]) &&
            !newList.hasAny([uid]))
         );
+    }
+
+    function isValidStoryCommentOwnerEdit() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return isSignedIn() &&
+        isNotBanned() &&
+        resource.data.get('userId', '') == request.auth.uid &&
+        request.resource.data.get('userId', '') == resource.data.userId &&
+        affected.hasOnly(['text', 'isEdited', 'updatedAt']) &&
+        'text' in request.resource.data &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() > 0 &&
+        request.resource.data.text.size() <= 2000 &&
+        (!affected.hasAny(['isEdited']) || ('isEdited' in request.resource.data && request.resource.data.isEdited is bool)) &&
+        (!affected.hasAny(['updatedAt']) || ('updatedAt' in request.resource.data && request.resource.data.updatedAt is timestamp)) &&
+        isValidStoryCommentText(request.resource.data);
+    }
+
+    function isValidInlineCommentOwnerEdit() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return isSignedIn() &&
+        isNotBanned() &&
+        resource.data.get('userId', '') == request.auth.uid &&
+        request.resource.data.get('userId', '') == resource.data.userId &&
+        affected.hasOnly(['text', 'comment', 'isEdited', 'updatedAt']) &&
+        hasNonEmptyCommentBody(request.resource.data) &&
+        (!affected.hasAny(['text']) || ('text' in request.resource.data && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000)) &&
+        (!affected.hasAny(['comment']) || ('comment' in request.resource.data && request.resource.data.comment is string && request.resource.data.comment.size() > 0 && request.resource.data.comment.size() <= 2000)) &&
+        (!affected.hasAny(['isEdited']) || ('isEdited' in request.resource.data && request.resource.data.isEdited is bool)) &&
+        (!affected.hasAny(['updatedAt']) || ('updatedAt' in request.resource.data && request.resource.data.updatedAt is timestamp));
+    }
+
+    function isValidCommentLikeToggle() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      let oldLikes = resource.data.get('likes', []);
+      let newLikes = request.resource.data.get('likes', null);
+      let oldCount = resource.data.get('likesCount', 0);
+      let newCount = request.resource.data.get('likesCount', null);
+      return affected.hasOnly(['likes', 'likesCount']) &&
+        isValidUidListToggle('likes', request.auth.uid) &&
+        newLikes.size() <= 5000 && (
+          !affected.hasAny(['likesCount']) || (
+            'likesCount' in request.resource.data &&
+            newCount is int &&
+            newCount >= 0 && (
+              (newLikes.size() == oldLikes.size() + 1 &&
+                (newCount == newLikes.size() || (oldCount is int && newCount == oldCount + 1))) ||
+              (newLikes.size() == oldLikes.size() - 1 &&
+                (newCount == newLikes.size() || (oldCount is int && newCount == oldCount - 1)))
+            )
+          )
+        );
+    }
+
+    function isValidCommentRepliesCountStep() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      let oldCount = resource.data.get('repliesCount', 0);
+      let newCount = request.resource.data.get('repliesCount', null);
+      return affected.hasOnly(['repliesCount']) &&
+        affected.hasAny(['repliesCount']) &&
+        'repliesCount' in request.resource.data &&
+        newCount is int &&
+        oldCount is int &&
+        newCount >= 0 &&
+        (newCount == oldCount + 1 || newCount == oldCount - 1);
     }
 
     // --- KULLANICI ADI DOĞRULAMA VE REZERVE İSİM YARDIMCILARI ---
@@ -160,30 +625,30 @@ service cloud.firestore {
 
     // --- 0. GLOBAL KULLANICI ADI KAYIT DEFTERİ (USERNAME REGISTRY) ---
     match /usernames/{slug} {
-      // Kayıt ekranında giriş öncesi O(1) müsaitlik kontrolüne izin verilir; toplu tarama engellenir.
+      // Kayıt ekranında giriş öncesi O(1) müsaitlik kontrolüne izin verilir; toplu tarama yalnızca yetkili moderasyon/topluluk yöneticilerine açıktır.
       allow get: if true;
-      allow list: if false;
+      allow list: if isCommunityOrModerationAdmin();
 
-      allow create: if (isSignedIn() &&
+      allow create: if isAdmin() || (isSignedIn() &&
         isValidUsernameRegistryDoc(slug, request.resource.data) &&
         !exists(/databases/$(database)/documents/usernames/$(slug)) &&
         existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         isUserClaimingSlug(
           getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data,
           slug
-        )) || isAdmin();
+        ));
 
       // Sahiplik değiştirilemez; kullanıcı adı değiştirmek için eski slug silinip yeni slug atomik işlemde oluşturulur.
-      allow update: if isAdmin();
+      allow update: if isCommunityOrModerationAdmin();
 
-      allow delete: if (isSignedIn() &&
+      allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() &&
         resource.data.get('uid', '') == request.auth.uid && (
           !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) ||
           isUserNoLongerUsingSlug(
             getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data,
             slug
           )
-        )) || isAdmin();
+        ));
     }
 
     // --- 1. KULLANICILAR VE PROFİLLER ---
@@ -271,6 +736,187 @@ service cloud.firestore {
         );
       }
 
+      // Kullanıcı gizlilik tercihleri (yalnızca hesap sahibi veya admin tarafından yazılabilir):
+      //   - dmPolicy: optional nullable string in ['everyone', 'following', 'none']
+      //   - mutedTags: optional nullable list (size <= 30)
+      function isValidUserPrivacyPrefs(data) {
+        return (!('dmPolicy' in data) || data.dmPolicy == null || (
+            data.dmPolicy is string &&
+            data.dmPolicy in ['everyone', 'following', 'none']
+          )) &&
+          (!('mutedTags' in data) || data.mutedTags == null || (
+            data.mutedTags is list &&
+            data.mutedTags.size() <= 30
+          ));
+      }
+
+      function foundingAuthorProtectedKeys() {
+        return [
+          'isFoundingAuthor', 'foundingAuthorNumber',
+          'foundingAuthorStatus', 'foundingAuthorApprovedAt',
+          'foundingAuthorAppliedAt', 'foundingAuthorRejectedAt',
+          'foundingAuthorRevokedAt'
+        ];
+      }
+
+      // Oyunlaştırma ve finansal sayaçların (V3 çift para birimli Coin Economy defteri dahil)
+      // istemci tarafından şişirilmesini (anti-tampering) engeller.
+      // İzin verilen istemci alanları (stats.daily_goal, library_count, works, published_stories, comments,
+      // last_active_date, genre_affinity, dailyTargetMinutes, dailyTargetWords, chapters, streak, days_active) korunur.
+      function isProtectedUserStatsUnchanged(oldData, newData) {
+        let oldStats = ('stats' in oldData && oldData.stats is map) ? oldData.stats : {};
+        let newStats = ('stats' in newData && newData.stats is map) ? newData.stats : {};
+        let oldStreaks = ('streaks' in oldData && oldData.streaks is map) ? oldData.streaks : {};
+        let newStreaks = ('streaks' in newData && newData.streaks is map) ? newData.streaks : {};
+        let oldReadStreak = ('reading' in oldStreaks && oldStreaks.reading is map) ? oldStreaks.reading : {};
+        let newReadStreak = ('reading' in newStreaks && newStreaks.reading is map) ? newStreaks.reading : {};
+        let oldWriteStreak = ('writing' in oldStreaks && oldStreaks.writing is map) ? oldStreaks.writing : {};
+        let newWriteStreak = ('writing' in newStreaks && newStreaks.writing is map) ? newStreaks.writing : {};
+        return newData.get('xp', 0) == oldData.get('xp', 0) &&
+          newStats.get('xp', 0) == oldStats.get('xp', 0) &&
+          newStats.get('level', 1) == oldStats.get('level', 1) &&
+          newStats.get('words', 0) == oldStats.get('words', 0) &&
+          newStats.get('written_words', 0) == oldStats.get('written_words', 0) &&
+          newStats.get('max_streak', 0) == oldStats.get('max_streak', 0) &&
+          newReadStreak.get('current', 0) == oldReadStreak.get('current', 0) &&
+          newWriteStreak.get('current', 0) == oldWriteStreak.get('current', 0) &&
+          !newStats.diff(oldStats).affectedKeys().hasAny([
+            'earnedCoins', 'totalEarnedCoins', 'coins', 'codexCoins', 'bonusCoins',
+            'trPaidCoins', 'usdPaidCoins',
+            'v3NetEarnedTL', 'v3NetEarnedUSD', 'v3EarnedCoins', 'v3TotalEarnedCoins',
+            'v3GrossEarnedTL', 'v3GrossEarnedUSD',
+            'v3GrossPoolTL', 'v3PlatformFeeTL', 'v3PlatformFeeSavedTL',
+            'v3TrNetTL', 'v3UsdNetTL',
+            'v3SalesNetTL', 'v3SubsNetTL', 'v3TipsNetTL', 'v3CoAuthorNetTL',
+            'v3TrEarnedCoins', 'v3UsdEarnedCoins',
+            'v3TrPaidEarnedCoins', 'v3UsdPaidEarnedCoins', 'v3BonusEarnedCoins',
+            'v3WithdrawnTL', 'v3WithdrawnUSD',
+            'v3PendingWithdrawalTL', 'v3PendingWithdrawalUSD',
+            'v3LastMigratedAt', 'legacyEarnedCoins', 'legacyNetEarnedTL',
+            'subscriptionRevenue', 'subscriptionCoins',
+            'withdrawnTL', 'withdrawnUSD',
+            'pendingWithdrawalTL', 'pendingWithdrawalUSD', 'pendingWithdrawalCount',
+            'totalCoinsPurchased', 'trCoinsPurchased', 'usdCoinsPurchased',
+            'adCoinsEarned', 'lastAdRewardAt',
+            'lastPurchaseAt', 'total_sales', 'gifts_sent'
+          ]);
+      }
+
+      function isValidInitialUserStats(data) {
+        return !('stats' in data) || (
+          data.stats is map &&
+          data.stats.get('xp', 0) == 0 &&
+          data.stats.get('level', 1) == 1 &&
+          data.stats.get('words', 0) == 0 &&
+          data.stats.get('written_words', 0) == 0 &&
+          data.stats.get('streak', 0) == 0 &&
+          data.stats.get('max_streak', 0) == 0 &&
+          data.stats.get('earnedCoins', 0) == 0 &&
+          data.stats.get('totalEarnedCoins', 0) == 0 &&
+          data.stats.get('coins', 0) == 0 &&
+          data.stats.get('codexCoins', 0) == 0 &&
+          data.stats.get('bonusCoins', 0) == 0 &&
+          data.stats.get('trPaidCoins', 0) == 0 &&
+          data.stats.get('usdPaidCoins', 0) == 0 &&
+          data.stats.get('v3NetEarnedTL', 0) == 0 &&
+          data.stats.get('v3NetEarnedUSD', 0) == 0 &&
+          data.stats.get('v3EarnedCoins', 0) == 0 &&
+          data.stats.get('v3TotalEarnedCoins', 0) == 0 &&
+          data.stats.get('v3GrossEarnedTL', 0) == 0 &&
+          data.stats.get('v3GrossEarnedUSD', 0) == 0 &&
+          data.stats.get('v3GrossPoolTL', 0) == 0 &&
+          data.stats.get('v3PlatformFeeTL', 0) == 0 &&
+          data.stats.get('v3PlatformFeeSavedTL', 0) == 0 &&
+          data.stats.get('v3TrNetTL', 0) == 0 &&
+          data.stats.get('v3UsdNetTL', 0) == 0 &&
+          data.stats.get('v3SalesNetTL', 0) == 0 &&
+          data.stats.get('v3SubsNetTL', 0) == 0 &&
+          data.stats.get('v3TipsNetTL', 0) == 0 &&
+          data.stats.get('v3CoAuthorNetTL', 0) == 0 &&
+          data.stats.get('v3TrEarnedCoins', 0) == 0 &&
+          data.stats.get('v3UsdEarnedCoins', 0) == 0 &&
+          data.stats.get('v3TrPaidEarnedCoins', 0) == 0 &&
+          data.stats.get('v3UsdPaidEarnedCoins', 0) == 0 &&
+          data.stats.get('v3BonusEarnedCoins', 0) == 0 &&
+          data.stats.get('v3WithdrawnTL', 0) == 0 &&
+          data.stats.get('v3WithdrawnUSD', 0) == 0 &&
+          data.stats.get('v3PendingWithdrawalTL', 0) == 0 &&
+          data.stats.get('v3PendingWithdrawalUSD', 0) == 0 &&
+          data.stats.get('legacyEarnedCoins', 0) == 0 &&
+          data.stats.get('legacyNetEarnedTL', 0) == 0 &&
+          data.stats.get('subscriptionRevenue', 0) == 0 &&
+          data.stats.get('subscriptionCoins', 0) == 0 &&
+          data.stats.get('withdrawnTL', 0) == 0 &&
+          data.stats.get('withdrawnUSD', 0) == 0 &&
+          data.stats.get('pendingWithdrawalTL', 0) == 0 &&
+          data.stats.get('pendingWithdrawalUSD', 0) == 0 &&
+          data.stats.get('pendingWithdrawalCount', 0) == 0 &&
+          data.stats.get('totalCoinsPurchased', 0) == 0 &&
+          data.stats.get('trCoinsPurchased', 0) == 0 &&
+          data.stats.get('usdCoinsPurchased', 0) == 0 &&
+          data.stats.get('adCoinsEarned', 0) == 0 &&
+          !data.stats.keys().hasAny([
+            'v3LastMigratedAt', 'lastAdRewardAt', 'lastPurchaseAt',
+            'total_sales', 'gifts_sent'
+          ])
+        );
+      }
+
+      function isValidInitialUserStreaks(data) {
+        let streaks = ('streaks' in data && data.streaks is map) ? data.streaks : {};
+        let reading = ('reading' in streaks && streaks.reading is map) ? streaks.reading : {};
+        let writing = ('writing' in streaks && streaks.writing is map) ? streaks.writing : {};
+        return !('streaks' in data) || (
+          data.streaks is map &&
+          reading.get('current', 0) == 0 &&
+          writing.get('current', 0) == 0
+        );
+      }
+
+      // 13–17 yaş sunucu kilidi: reşit olmayan hesaplar isAdultMode=true yapamaz,
+      // hideFollowLists kilidini kapatamaz (false) ve kendi yaş/minor alanlarını kaldıramaz.
+      // 18+ beyanlı yetişkin hesaplar (private/account: 18_plus & 18) kendi hideFollowLists ve isAdultMode tercihlerini özgürce yönetebilir.
+      function isValidMinorSafetyOnCreate(data) {
+        let privateIsMinor = exists(/databases/$(database)/documents/users/$(userId)/private/account) &&
+          isMinorPrivateAccountData(
+            get(/databases/$(database)/documents/users/$(userId)/private/account).data
+          );
+        let isMinorLocked = isExplicitMinorUserDocData(data) ||
+          privateIsMinor ||
+          (data.get('hideFollowLists', false) == true && !isDeclaredAdultPrivateAccount(userId));
+        return (!('isAdultMode' in data) || data.isAdultMode is bool) && (
+          !isMinorLocked || (
+            data.get('isAdultMode', false) != true &&
+            (!('hideFollowLists' in data) || data.hideFollowLists == true)
+          )
+        );
+      }
+
+      function isValidMinorSafetyOnUpdate(oldData, newData) {
+        let affected = newData.diff(oldData).affectedKeys();
+        let privateIsMinor = exists(/databases/$(database)/documents/users/$(userId)/private/account) &&
+          isMinorPrivateAccountData(
+            get(/databases/$(database)/documents/users/$(userId)/private/account).data
+          );
+        let isMinorLocked = isExplicitMinorUserDocData(oldData) ||
+          isExplicitMinorUserDocData(newData) ||
+          privateIsMinor ||
+          (oldData.get('hideFollowLists', false) == true && !isDeclaredAdultPrivateAccount(userId));
+        return (!affected.hasAny(['isAdultMode']) || (
+          'isAdultMode' in newData &&
+          newData.isAdultMode is bool
+        )) && (
+          !isMinorLocked || (
+            newData.get('isAdultMode', false) != true &&
+            (
+              (oldData.get('hideFollowLists', false) != true && !affected.hasAny(['hideFollowLists'])) ||
+              newData.get('hideFollowLists', false) == true
+            ) &&
+            (!isExplicitMinorUserDocData(oldData) || isExplicitMinorUserDocData(newData))
+          )
+        );
+      }
+
       // Kullanıcı profilleri giriş yapmış kullanıcılara açıktır; hassas alanlar (email/birthDate) private/account altındadır.
       allow read: if isSignedIn();
 
@@ -280,26 +926,40 @@ service cloud.firestore {
         (!('isPremium' in request.resource.data) || request.resource.data.isPremium == false) &&
         (!('isVerified' in request.resource.data) || request.resource.data.isVerified == false) &&
         (!('isFounder' in request.resource.data) || request.resource.data.isFounder == false) &&
+        (!('isFoundingAuthor' in request.resource.data) || request.resource.data.isFoundingAuthor == false) &&
         (!('isSubscribedAuthor' in request.resource.data) || request.resource.data.isSubscribedAuthor == false) &&
+        (!('xp' in request.resource.data) || request.resource.data.xp == 0) &&
+        (!('coins' in request.resource.data) || request.resource.data.coins == 0) &&
         (!('codexCoins' in request.resource.data) || request.resource.data.codexCoins == 0) &&
         (!('bonusCoins' in request.resource.data) || (request.resource.data.bonusCoins is int && request.resource.data.bonusCoins == 0)) &&
+        (!('trPaidCoins' in request.resource.data) || (request.resource.data.trPaidCoins is int && request.resource.data.trPaidCoins == 0)) &&
+        (!('usdPaidCoins' in request.resource.data) || (request.resource.data.usdPaidCoins is int && request.resource.data.usdPaidCoins == 0)) &&
         (!('followerCount' in request.resource.data) || request.resource.data.followerCount == 0) &&
-        (!('stats' in request.resource.data) || (
-          request.resource.data.stats is map &&
-          request.resource.data.stats.get('earnedCoins', 0) == 0 &&
-          request.resource.data.stats.get('subscriptionRevenue', 0) == 0 &&
-          request.resource.data.stats.get('subscriptionCoins', 0) == 0 &&
-          request.resource.data.stats.get('withdrawnTL', 0) == 0 &&
-          request.resource.data.stats.get('pendingWithdrawalTL', 0) == 0 &&
-          request.resource.data.stats.get('pendingWithdrawalCount', 0) == 0 &&
-          request.resource.data.stats.get('totalCoinsPurchased', 0) == 0 &&
-          request.resource.data.stats.get('adCoinsEarned', 0) == 0
-        )) &&
+        isValidInitialUserStats(request.resource.data) &&
+        isValidInitialUserStreaks(request.resource.data) &&
         !request.resource.data.keys().hasAny(['email', 'birthDate']) &&
         !request.resource.data.keys().hasAny(['premiumExpiryDate', 'subscriptionId', 'subscriptionPlatform']) &&
         !request.resource.data.keys().hasAny(['subscriptionPrice', 'subscriptionPriceCoins', 'subscriptionBenefits', 'subscriptionBenefitsText']) &&
+        !request.resource.data.keys().hasAny([
+          'foundingAuthorNumber', 'foundingAuthorStatus', 'foundingAuthorApprovedAt',
+          'foundingAuthorAppliedAt', 'foundingAuthorRejectedAt', 'foundingAuthorRevokedAt'
+        ]) &&
+        !request.resource.data.keys().hasAny(['isBanned', 'bannedUntil', 'bannedReason', 'bannedAt', 'bannedBy']) &&
+        !request.resource.data.keys().hasAny(['adminRoles', 'supportCategories', 'staffUpdatedAt', 'staffUpdatedBy']) &&
+        (!('hideFollowLists' in request.resource.data) || request.resource.data.hideFollowLists is bool) &&
+        isValidMinorSafetyOnCreate(request.resource.data) &&
+        isValidUserPrivacyPrefs(request.resource.data) &&
         isValidOwnerUsernameOnCreate(request.resource.data))
-        || isAdmin();
+        // Super Admin dahi istemci SDK üzerinden rol, kurucu yazar statüsü veya çift para birimli coin defteri ataması yapamaz (yalnızca Cloud Functions).
+        || (isAdmin() &&
+          (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
+          (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false) &&
+          !request.resource.data.keys().hasAny([
+            'adminRoles', 'supportCategories', 'staffUpdatedAt', 'staffUpdatedBy',
+            'trPaidCoins', 'usdPaidCoins'
+          ]) &&
+          !request.resource.data.keys().hasAny(foundingAuthorProtectedKeys())
+        );
 
       allow update: if
         (isOwner(userId) &&
@@ -312,20 +972,29 @@ service cloud.firestore {
           !request.resource.data.diff(resource.data).affectedKeys().hasAny([
             'isVerified', 'isFounder', 'isPremium', 'premiumExpiryDate',
             'subscriptionId', 'subscriptionPlatform', 'isAdmin',
+            'adminRoles', 'supportCategories', 'staffUpdatedAt', 'staffUpdatedBy',
+            'isBanned', 'bannedUntil', 'bannedReason', 'bannedAt', 'bannedBy',
             'unlockedChapters', 'joinIndex', 'isSubscribedAuthor',
-            'codexCoins', 'bonusCoins', 'subscriptionPrice',
-            'subscriptionPriceCoins', 'subscriptionBenefits',
+            'xp', 'coins', 'codexCoins', 'bonusCoins', 'trPaidCoins', 'usdPaidCoins',
+            'subscriptionPrice', 'subscriptionPriceCoins', 'subscriptionBenefits',
             'subscriptionBenefitsText'
           ]) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(foundingAuthorProtectedKeys()) &&
           (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['stats']) || (
-            request.resource.data.get('stats', {}) is map &&
-            !request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasAny([
-              'earnedCoins', 'subscriptionRevenue', 'subscriptionCoins',
-              'withdrawnTL', 'pendingWithdrawalTL', 'pendingWithdrawalCount',
-              'totalCoinsPurchased', 'adCoinsEarned', 'lastAdRewardAt',
-              'lastPurchaseAt', 'total_sales', 'gifts_sent'
-            ])
+            'stats' in request.resource.data &&
+            request.resource.data.stats is map
           )) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['streaks']) || (
+            'streaks' in request.resource.data &&
+            request.resource.data.streaks is map
+          )) &&
+          isProtectedUserStatsUnchanged(resource.data, request.resource.data) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['hideFollowLists']) || (
+            'hideFollowLists' in request.resource.data &&
+            request.resource.data.hideFollowLists is bool
+          )) &&
+          isValidMinorSafetyOnUpdate(resource.data, request.resource.data) &&
+          isValidUserPrivacyPrefs(request.resource.data) &&
           isValidOwnerUsernameOnUpdate()
         )
         // Cross-user bildirim sayaçları (±1 adım)
@@ -360,13 +1029,57 @@ service cloud.firestore {
               exists(/databases/$(database)/documents/users/$(userId)/followers/$(request.auth.uid)) &&
               !existsAfter(/databases/$(database)/documents/users/$(userId)/followers/$(request.auth.uid))))
            )
-        || isAdmin();
+        // Rol/yetki, kurucu yazar statüsü ve çift para birimli coin defteri istemci SDK'dan değiştirilemez (yalnızca sunucu Cloud Functions).
+        || (isAdmin() &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'role', 'isAdmin', 'adminRoles', 'supportCategories',
+            'staffUpdatedAt', 'staffUpdatedBy',
+            'trPaidCoins', 'usdPaidCoins'
+          ]) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(foundingAuthorProtectedKeys())
+        );
 
-      allow delete: if isOwner(userId) || isAdmin();
+      // Yasaklı hesaplar kendi users dokümanını silip yasağı sıfırlayamaz.
+      allow delete: if isAdmin() || (isOwner(userId) && !isUserDocBanned(resource.data));
 
-      // Gizli hesap bilgileri (email, birthDate vb.)
+      // Gizli hesap bilgileri (email, birthDate vb.) — Zero-Trust: yalnızca hesap sahibi veya Super Admin (support_agent ASLA okuyamaz).
+      // 13–17 yaş korumasını aşmak için private/account üzerindeki yaş beyanının 18+ olarak değiştirilmesi engellenir.
       match /private/{privateDocId} {
-        allow read, write: if isOwner(userId) || isAdmin();
+        allow read: if isOwner(userId) || isSuperAdmin();
+        allow create: if isSuperAdmin() || (
+          isOwner(userId) && (
+            privateDocId != 'account' ||
+            !isClaimingAdultPrivateAccountData(request.resource.data) ||
+            !exists(/databases/$(database)/documents/users/$(userId)) ||
+            !(
+              isExplicitMinorUserDocData(get(/databases/$(database)/documents/users/$(userId)).data) ||
+              (
+                get(/databases/$(database)/documents/users/$(userId)).data.get('hideFollowLists', false) == true &&
+                get(/databases/$(database)/documents/users/$(userId)).data.get('isProfileSetupDone', false) == true
+              )
+            )
+          )
+        );
+        allow update: if isSuperAdmin() || (
+          isOwner(userId) && (
+            privateDocId != 'account' ||
+            (
+              (!isMinorPrivateAccountData(resource.data) || isMinorPrivateAccountData(request.resource.data)) &&
+              !(
+                isClaimingAdultPrivateAccountData(request.resource.data) &&
+                !isClaimingAdultPrivateAccountData(resource.data) &&
+                exists(/databases/$(database)/documents/users/$(userId)) && (
+                  isExplicitMinorUserDocData(get(/databases/$(database)/documents/users/$(userId)).data) ||
+                  (
+                    get(/databases/$(database)/documents/users/$(userId)).data.get('hideFollowLists', false) == true &&
+                    get(/databases/$(database)/documents/users/$(userId)).data.get('isProfileSetupDone', false) == true
+                  )
+                )
+              )
+            )
+          )
+        );
+        allow delete: if isOwner(userId) || isSuperAdmin();
       }
 
       // -- Alt Koleksiyon: Okuma Günleri (Reading Streak / Heatmap) --
@@ -427,14 +1140,38 @@ service cloud.firestore {
       }
 
       // -- Alt Koleksiyon: Takipçiler --
+      // Çocuk güvenliği: 13–17 yaş hesapların takipçi listesi diğer kullanıcılara kapalıdır;
+      // giriş yapmış kullanıcılar yalnızca kendi takip belgesini (get) sorgulayabilir.
       match /followers/{followerId} {
-        allow read: if isSignedIn();
+        allow get: if isSignedIn() && (
+          isOwner(userId) ||
+          isOwner(followerId) ||
+          !isMinorProtectedUser(userId) ||
+          isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          isOwner(userId) ||
+          !isMinorProtectedUser(userId) ||
+          isAdmin()
+        );
         allow create, update, delete: if isOwner(followerId) || isAdmin();
       }
 
       // -- Alt Koleksiyon: Takip Edilenler --
+      // Çocuk güvenliği: 13–17 yaş hesapların takip listesi diğer kullanıcılara kapalıdır;
+      // giriş yapmış kullanıcılar yalnızca kendi takip edilme belgesini (get) sorgulayabilir.
       match /following/{followingId} {
-        allow read: if isSignedIn();
+        allow get: if isSignedIn() && (
+          isOwner(userId) ||
+          isOwner(followingId) ||
+          !isMinorProtectedUser(userId) ||
+          isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          isOwner(userId) ||
+          !isMinorProtectedUser(userId) ||
+          isAdmin()
+        );
         allow write: if isOwner(userId) || isAdmin();
       }
 
@@ -468,8 +1205,18 @@ service cloud.firestore {
       // -- Alt Koleksiyon: Katıldığı Kanallar --
       match /myChannels/{channelId} {
         allow read: if isOwner(userId);
-        allow write: if isOwner(userId) || isChannelAdmin(channelId) ||
-          (isSignedIn() &&
+        allow write: if isOwner(userId) || isCommunityOrModerationAdmin() || (
+          exists(/databases/$(database)/documents/channels/$(channelId)) && (
+            isChannelOwner(channelId) || (
+              isChannelAdmin(channelId) &&
+              userId != get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId && (
+                !exists(/databases/$(database)/documents/channels/$(channelId)/members/$(userId)) ||
+                !(get(/databases/$(database)/documents/channels/$(channelId)/members/$(userId)).data.get('role', 'member') in ['owner', 'admin'])
+              )
+            )
+          )
+        ) || (isSignedIn() &&
+           existsAfter(/databases/$(database)/documents/channels/$(channelId)) &&
            getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid);
       }
 
@@ -491,7 +1238,10 @@ service cloud.firestore {
       // -- Alt Koleksiyon: Aktif Aboneliklerim (Sunucu/Admin tarafından yönetilir) --
       // Public-safe subscription metadata only (writerId, writerName, writerPic, subscribedAt, expiryDate); never contains private payment details.
       match /activeSubscriptions/{writerId} {
-        allow read: if true;
+        allow get: if true;
+        allow list: if isOwner(userId) ||
+          isAdmin() ||
+          (request.query.limit is int && request.query.limit > 0 && request.query.limit <= 100);
         allow write: if isAdmin();
       }
 
@@ -528,6 +1278,30 @@ service cloud.firestore {
         allow read, create: if isOwner(userId);
         allow update, delete: if isAdmin();
       }
+
+      // -- Alt Koleksiyon: 1-Read Kullanıcı Analitiği (Yalnızca Sunucu / Cloud Functions Yazar) --
+      match /analytics/{docId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if false;
+      }
+
+      // -- Alt Koleksiyon: Codex Wrapped Özeti (Yalnızca Sunucu / Cloud Functions Yazar) --
+      match /wrapped/{periodKey} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if false;
+      }
+
+      // -- Alt Koleksiyon: Alınan Ödüller / İdempotency Kaydı (Yalnızca Sunucu / Cloud Functions Yazar) --
+      match /claimed_rewards/{rewardId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if false;
+      }
+
+      // -- Alt Koleksiyon: Açılan Hikaye Evreni Bonus Lore Kaydı (Yalnızca Sunucu / Cloud Functions Yazar) --
+      match /unlocked_lore/{storyId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if false;
+      }
     }
 
     // --- 1.1 KULLANICI İSTATİSTİKLERİ ---
@@ -536,6 +1310,13 @@ service cloud.firestore {
         return [
           'isSubscribedAuthor', 'subscriptionPrice', 'subscriptionPriceCoins',
           'subscriptionBenefits', 'subscriptionBenefitsText'
+        ];
+      }
+
+      function userStatsFoundingProtectedKeys() {
+        return [
+          'isFoundingAuthor', 'foundingAuthorNumber',
+          'foundingAuthorStatus', 'foundingAuthorApprovedAt'
         ];
       }
 
@@ -589,15 +1370,21 @@ service cloud.firestore {
         );
       }
 
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin() ||
+        (request.query.limit is int && request.query.limit > 0 && request.query.limit <= 250);
       allow create: if (isOwner(userId) &&
         !request.resource.data.keys().hasAny(writerSubProtectedKeys()) &&
-        isValidUserStatsUsername(request.resource.data)) || isAdmin();
+        !request.resource.data.keys().hasAny(userStatsFoundingProtectedKeys()) &&
+        isValidUserStatsUsername(request.resource.data)) ||
+        (isAdmin() && !request.resource.data.keys().hasAny(userStatsFoundingProtectedKeys()));
       allow update: if (isOwner(userId) &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny(writerSubProtectedKeys()) && (
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(writerSubProtectedKeys()) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(userStatsFoundingProtectedKeys()) && (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'username_lowercase']) ||
           isValidUserStatsUsername(request.resource.data)
-        )) || isAdmin();
+        )) ||
+        (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(userStatsFoundingProtectedKeys()));
       allow delete: if isOwner(userId) || isAdmin();
     }
 
@@ -620,7 +1407,7 @@ service cloud.firestore {
         return (!('customChapterPrice' in request.resource.data) || (
             request.resource.data.customChapterPrice is number &&
             request.resource.data.customChapterPrice >= 1 &&
-            request.resource.data.customChapterPrice <= 1000
+            request.resource.data.customChapterPrice <= 100
           )) &&
           (!('freeChapters' in request.resource.data) || (
             request.resource.data.freeChapters is int &&
@@ -639,7 +1426,7 @@ service cloud.firestore {
             'customChapterPrice' in request.resource.data &&
             request.resource.data.customChapterPrice is number &&
             request.resource.data.customChapterPrice >= 1 &&
-            request.resource.data.customChapterPrice <= 1000
+            request.resource.data.customChapterPrice <= 100
           )) &&
           (!affected.hasAny(['freeChapters']) || (
             'freeChapters' in request.resource.data &&
@@ -882,8 +1669,22 @@ service cloud.firestore {
           (!affected.hasAny(['demographics']) || isValidPublicDemographicsUpdate());
       }
 
-      allow read: if true;
-      allow create: if (isSignedIn() &&
+      allow get: if isAdmin() || (
+          resource.data.get('isPublished', false) == true &&
+          resource.data.get('moderationHidden', false) != true
+        ) || (isSignedIn() && (
+          resource.data.authorId == request.auth.uid ||
+          (resource.data.keys().hasAll(['coAuthorIds']) &&
+           resource.data.coAuthorIds is list &&
+           request.auth.uid in resource.data.coAuthorIds)
+        ));
+      allow list: if isAdmin() ||
+        resource.data.isPublished == true ||
+        (isSignedIn() && (
+          resource.data.authorId == request.auth.uid ||
+          request.auth.uid in resource.data.coAuthorIds
+        ));
+      allow create: if isAdmin() || (isSignedIn() && isNotBanned() &&
         request.resource.data.authorId == request.auth.uid &&
         request.resource.data.get('isOriginal', false) == false &&
         request.resource.data.get('isFeatured', false) == false &&
@@ -904,21 +1705,21 @@ service cloud.firestore {
           request.resource.data.coAuthorColors is map &&
           request.resource.data.coAuthorColors.size() == 0
         )) &&
-        isValidStoryPricingOnCreate()) || isAdmin();
+        isValidStoryPricingOnCreate());
 
-      allow update: if
-        (isSignedIn() &&
-          resource.data.authorId == request.auth.uid &&
-          isValidPrimaryAuthorStoryUpdate()) ||
-        (isSignedIn() &&
-          resource.data.keys().hasAll(['coAuthorIds']) &&
-          resource.data.coAuthorIds is list &&
-          request.auth.uid in resource.data.coAuthorIds &&
-          isValidCoAuthorStoryUpdate()) ||
-        (isSignedIn() && isValidPublicStoryEngagementUpdate()) ||
-        isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          (resource.data.authorId == request.auth.uid &&
+            isValidPrimaryAuthorStoryUpdate()) ||
+          (resource.data.keys().hasAll(['coAuthorIds']) &&
+            resource.data.coAuthorIds is list &&
+            request.auth.uid in resource.data.coAuthorIds &&
+            isValidCoAuthorStoryUpdate()) ||
+          isValidPublicStoryEngagementUpdate()
+        )
+      );
 
-      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
 
       match /readers/{readerId} {
         allow read: if true;
@@ -931,45 +1732,120 @@ service cloud.firestore {
         allow write: if isAdmin();
       }
 
+      // Hikaye Evreni (Story World) Gizlilik ve Bonus Lore Koruması:
+      // Taslak/gizli hikayelerin evren verileri yalnızca yazar/ortak yazar/admin tarafından okunabilir.
+      // isBonusLore == true öğeleri:
+      //   - Yalnızca hikayede `hasBonusLore == true` etkinse yazılabilir (aksi halde sızıntı mümkün değildir).
+      //   - `hasBonusLore == true` olan hikayelerde yetkisiz okurların filtresiz `list` sorgusu engellenir;
+      //     yetkisiz okurlar yalnızca `where('isBonusLore', '==', false)` veya `where('isBonusLore', '!=', true)`
+      //     ile bonus olmayan öğeleri listeleyebilir.
+      //   - Yeni ücretli/abone özel evren içerikleri için sıfır sızıntılı `bonus_lore` alt koleksiyonu önerilir.
+      function isStoryBonusLoreEnabled(storyId) {
+        return exists(/databases/$(database)/documents/stories/$(storyId)) &&
+          get(/databases/$(database)/documents/stories/$(storyId)).data.get('hasBonusLore', false) == true;
+      }
+
+      function canGetStoryWorldDoc() {
+        return isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+          isParentStoryPublic(storyId) && (
+            resource == null ||
+            resource.data.get('isBonusLore', false) != true ||
+            isSubscriberOrPro(storyId)
+          )
+        );
+      }
+
+      function canListStoryWorldDocs() {
+        return isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+          isParentStoryPublic(storyId) && (
+            isSubscriberOrPro(storyId) ||
+            !isStoryBonusLoreEnabled(storyId) ||
+            resource.data.isBonusLore != true
+          )
+        );
+      }
+
+      function canWriteStoryWorldDoc() {
+        return isAdmin() || (
+          isStoryAuthorOrCoauthor(storyId) &&
+          (!('isBonusLore' in request.resource.data) || request.resource.data.isBonusLore is bool) &&
+          (request.resource.data.get('isBonusLore', false) != true || isStoryBonusLoreEnabled(storyId))
+        );
+      }
+
       match /characters/{characterId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
       }
 
       match /glossary/{termId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
       }
 
       match /timeline/{eventId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
       }
 
       match /factions/{factionId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
       }
 
       match /character_relations/{relationId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
       }
 
       // Soy ağaçları ve içindeki members alt koleksiyonu
       match /family_trees/{treeId} {
-        allow read: if true;
-        allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
 
         match /members/{memberId} {
-          allow read: if true;
-          allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+          allow get: if canGetStoryWorldDoc();
+          allow list: if canListStoryWorldDocs();
+          allow create, update: if canWriteStoryWorldDoc();
+          allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
         }
       }
 
       match /map_pins/{pinId} {
-        allow read: if true;
+        allow get: if canGetStoryWorldDoc();
+        allow list: if canListStoryWorldDocs();
+        allow create, update: if canWriteStoryWorldDoc();
+        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+      }
+
+      // Ücretli / Abone Özel Hikaye Evreni Bonus Lore alt koleksiyonu (Sıfır sızıntı — list/get yalnızca yetkili okurlara)
+      match /bonus_lore/{loreId} {
+        allow read: if isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+          isParentStoryPublic(storyId) && isSubscriberOrPro(storyId)
+        );
         allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+      }
+
+      // 1-Read Hikaye Analitiği ve Dağıtılmış Sayaç Shard'ları (Yalnızca Sunucu / Cloud Functions Yazar)
+      match /analytics/{docId} {
+        allow read: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow write: if false;
+      }
+
+      match /analytics_shards/{shardId} {
+        allow read, write: if false;
       }
 
       match /daily_stats/{dateId} {
@@ -987,8 +1863,13 @@ service cloud.firestore {
 
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+          request.resource.data.userId == request.auth.uid &&
+          hasNonEmptyCommentBody(request.resource.data) &&
+          isValidStoryCommentText(request.resource.data) &&
+          isValidStoryCommentCreateCounters(request.resource.data);
+        allow update: if isAdmin() || isValidStoryCommentOwnerEdit();
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId);
       }
 
       match /likes/{userId} {
@@ -1084,59 +1965,53 @@ service cloud.firestore {
             (!affected.hasAny(['reactionStats']) || isValidChapterReactionStatsUpdate());
         }
 
-        allow read: if true;
-        allow create: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        // Tekil get: taslak/zamanlanmış/gizli bölüm ve yayınlanmamış/gizli hikaye erişimini engeller.
+        // Liste sorgusu: mobil/web bölüm listeleri filtre içermediğinden yalnızca üst hikayenin yayında olmasını sorgu başına 1 kez doğrular.
+        allow get: if isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+            resource != null &&
+            isPublicChapterData(resource.data) &&
+            isParentStoryPublic(storyId)
+          );
+        allow list: if isAdmin() || isParentStoryPublic(storyId) || isStoryAuthorOrCoauthor(storyId);
+        allow create: if isAdmin() || (isNotBanned() && isStoryAuthorOrCoauthor(storyId));
 
-        allow update: if
-          isStoryAuthorOrCoauthor(storyId) ||
-          (isSignedIn() && isValidPublicChapterEngagementUpdate()) ||
-          isAdmin();
+        allow update: if isAdmin() || (
+          isSignedIn() && isNotBanned() && (
+            isStoryAuthorOrCoauthor(storyId) ||
+            isValidPublicChapterEngagementUpdate()
+          )
+        );
 
-        allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+        allow delete: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
 
-        // Paywall Korumalı Bölüm İçeriği (Yazar, isPremiumOnly abonelik/PRO, Original kilit veya Admin)
+        // Paywall Korumalı Bölüm İçeriği (Yazar, isPremiumOnly abonelik/PRO, aktif ücretli Original kilit veya Admin)
         match /private/{docId} {
-          function hasActiveWriterSub(authorId) {
-            return authorId is string && authorId.size() > 0 &&
-              exists(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)) &&
-              get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.get('expiryDate', null) is timestamp &&
-              get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.expiryDate > request.time;
-          }
-
-          function hasActiveCodexPremium() {
-            let userData = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-            return userData.get('isPremium', false) == true && (
-              !('premiumExpiryDate' in userData) ||
-              userData.premiumExpiryDate == null ||
-              (userData.premiumExpiryDate is timestamp && userData.premiumExpiryDate > request.time)
-            );
-          }
-
-          function hasUnlockedChapter() {
-            let unlocked = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('unlockedChapters', {});
-            return unlocked is map && unlocked.get(storyId + '_' + chapterId, null) != null;
-          }
-
           function canReadPrivateChapter() {
             let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
             let chapter = get(/databases/$(database)/documents/stories/$(storyId)/chapters/$(chapterId)).data;
             let isPremiumOnly = chapter.get('isPremiumOnly', false) == true;
-            let isOriginal = story.get('isOriginal', false) == true;
-            let hasUserDoc = isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
-            return (
+            let isPaidOriginal = story.get('isOriginal', false) == true &&
+              story.get('isPaid', true) != false;
+            let isPublic = isPublicStoryData(story) && isPublicChapterData(chapter);
+            return isPublic && (
               !isPremiumOnly || (
                 isSignedIn() && (
                   hasActiveWriterSub(story.get('authorId', '')) ||
-                  (hasUserDoc && hasActiveCodexPremium())
+                  hasActiveCodexPremium()
                 )
               )
             ) && (
-              !isOriginal || (hasUserDoc && hasUnlockedChapter())
+              !isPaidOriginal || hasUnlockedChapter(storyId, chapterId)
             );
           }
 
-          allow read: if isStoryAuthorOrCoauthor(storyId) || isAdmin() || canReadPrivateChapter();
-          allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+          allow read: if isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+            exists(/databases/$(database)/documents/stories/$(storyId)) &&
+            exists(/databases/$(database)/documents/stories/$(storyId)/chapters/$(chapterId)) &&
+            canReadPrivateChapter()
+          );
+          allow create, update: if isAdmin() || (isNotBanned() && isStoryAuthorOrCoauthor(storyId));
+          allow delete: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
         }
 
         // Sesli Notlar ve Beğenileri
@@ -1162,15 +2037,55 @@ service cloud.firestore {
         }
 
         match /comments/{commentId} {
-          allow read: if true;
-          allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-          allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId) || isAdmin();
+          allow read: if isSignedIn();
+          allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+            request.resource.data.userId == request.auth.uid &&
+            hasNonEmptyCommentBody(request.resource.data) &&
+            isValidStoryCommentText(request.resource.data) &&
+            isValidStoryCommentCreateCounters(request.resource.data);
+          allow update: if isAdmin() || (
+            isSignedIn() && isNotBanned() && (
+              isValidStoryCommentOwnerEdit() ||
+              isValidCommentLikeToggle() ||
+              isValidCommentRepliesCountStep()
+            )
+          );
+          allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId);
+
+          match /replies/{replyId} {
+            allow read: if isSignedIn();
+            allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+              request.resource.data.userId == request.auth.uid &&
+              'text' in request.resource.data &&
+              request.resource.data.text is string &&
+              request.resource.data.text.size() > 0 &&
+              request.resource.data.text.size() <= 2000 &&
+              isValidStoryCommentText(request.resource.data) &&
+              isValidStoryCommentCreateCounters(request.resource.data);
+            allow update: if isAdmin() || (
+              isSignedIn() && isNotBanned() && (
+                isValidStoryCommentOwnerEdit() ||
+                isValidCommentLikeToggle()
+              )
+            );
+            allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId);
+          }
         }
 
         match /inline_comments/{inlineCommentId} {
-          allow read: if true;
-          allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-          allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId) || isAdmin();
+          allow read: if isSignedIn();
+          allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+            request.resource.data.userId == request.auth.uid &&
+            hasNonEmptyCommentBody(request.resource.data) &&
+            isValidInlineCommentText(request.resource.data) &&
+            isValidStoryCommentCreateCounters(request.resource.data);
+          allow update: if isAdmin() || (
+            isSignedIn() && isNotBanned() && (
+              isValidInlineCommentOwnerEdit() ||
+              isValidCommentLikeToggle()
+            )
+          );
+          allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId);
         }
 
         match /chapter_likes/{userId} {
@@ -1184,8 +2099,33 @@ service cloud.firestore {
         }
 
         // Sesli Anlatımlar (Narrations/Podcasts)
+        // Taslak/gizli hikaye ve bölümler yalnızca yazar/ortak yazar/admin erişimindedir.
+        // Ücretli (isPaidLocked) veya abone/PRO özel (isPremiumOnly) bölümlerin sesli anlatımları
+        // yalnızca yazar/ortak yazar/admin, bölümü açmış okur, aktif Codex PRO veya aktif yazar abonesi tarafından okunabilir.
         match /narrations/{narrationId} {
-          allow read: if true;
+          function canReadChapterNarrations() {
+            let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
+            let chapter = get(/databases/$(database)/documents/stories/$(storyId)/chapters/$(chapterId)).data;
+            let isPublic = isPublicStoryData(story) && isPublicChapterData(chapter);
+            let isPaidChapter = chapter.get('isPaidLocked', false) == true &&
+              story.get('isPaid', true) != false;
+            let isPremiumOnly = chapter.get('isPremiumOnly', false) == true;
+            return isPublic && (
+              (!isPaidChapter && !isPremiumOnly) || (
+                isSignedIn() && (
+                  hasUnlockedChapter(storyId, chapterId) ||
+                  hasActiveCodexPremium() ||
+                  hasActiveWriterSub(story.get('authorId', ''))
+                )
+              )
+            );
+          }
+
+          allow read: if isAdmin() || isStoryAuthorOrCoauthor(storyId) || (
+            exists(/databases/$(database)/documents/stories/$(storyId)) &&
+            exists(/databases/$(database)/documents/stories/$(storyId)/chapters/$(chapterId)) &&
+            canReadChapterNarrations()
+          );
 
           allow create: if isSignedIn() &&
             request.resource.data.narratorId == request.auth.uid &&
@@ -1242,8 +2182,7 @@ service cloud.firestore {
         }
 
         match /analytics/{docId} {
-          allow read: if true;
-          allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
+          allow read, write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
         }
 
         match /versions/{versionId} {
@@ -1305,14 +2244,20 @@ service cloud.firestore {
       }
 
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+        request.resource.data.authorId == request.auth.uid &&
+        isValidDiscussionText(request.resource.data);
 
-      allow update: if
-        (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-        (isSignedIn() && isValidPublicDiscussionEngagementUpdate()) ||
-        isAdmin();
+      allow update: if isCommunityOrModerationAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          (resource.data.authorId == request.auth.uid &&
+            request.resource.data.authorId == resource.data.authorId &&
+            isValidDiscussionText(request.resource.data)) ||
+          isValidPublicDiscussionEngagementUpdate()
+        )
+      );
 
-      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+      allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
 
       function isValidDiscussionCommentEngagementUpdate() {
         let affected = request.resource.data.diff(resource.data).affectedKeys();
@@ -1334,21 +2279,33 @@ service cloud.firestore {
 
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-        allow update: if
-          (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-          (isSignedIn() && isValidDiscussionCommentEngagementUpdate()) ||
-          isAdmin();
-        allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+          request.resource.data.authorId == request.auth.uid &&
+          isValidDiscussionCommentText(request.resource.data);
+        allow update: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && isNotBanned() && (
+            (resource.data.authorId == request.auth.uid &&
+              request.resource.data.authorId == resource.data.authorId &&
+              isValidDiscussionCommentText(request.resource.data)) ||
+            isValidDiscussionCommentEngagementUpdate()
+          )
+        );
+        allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
 
         match /replies/{replyId} {
           allow read: if true;
-          allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-          allow update: if
-            (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-            (isSignedIn() && isValidDiscussionReplyEngagementUpdate()) ||
-            isAdmin();
-          allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+          allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+            request.resource.data.authorId == request.auth.uid &&
+            isValidDiscussionCommentText(request.resource.data);
+          allow update: if isCommunityOrModerationAdmin() || (
+            isSignedIn() && isNotBanned() && (
+              (resource.data.authorId == request.auth.uid &&
+                request.resource.data.authorId == resource.data.authorId &&
+                isValidDiscussionCommentText(request.resource.data)) ||
+              isValidDiscussionReplyEngagementUpdate()
+            )
+          );
+          allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
         }
       }
     }
@@ -1356,25 +2313,29 @@ service cloud.firestore {
     // --- 4. STORY TEASERS (BOOKTOK) ---
     match /story_teasers/{teaserId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-        (isSignedIn() &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'viewsCount']) &&
-         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['likesCount']) ||
-           ('likesCount' in request.resource.data &&
-            request.resource.data.likesCount is int &&
-            resource.data.get('likesCount', 0) is int &&
-            request.resource.data.likesCount >= 0 &&
-            (request.resource.data.likesCount == resource.data.get('likesCount', 0) + 1 ||
-             request.resource.data.likesCount == resource.data.get('likesCount', 0) - 1))) &&
-         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['viewsCount']) ||
-           ('viewsCount' in request.resource.data &&
-            request.resource.data.viewsCount is int &&
-            resource.data.get('viewsCount', 0) is int &&
-            request.resource.data.viewsCount >= 0 &&
-            request.resource.data.viewsCount == resource.data.get('viewsCount', 0) + 1))) ||
-        isAdmin();
-      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+        request.resource.data.authorId == request.auth.uid;
+      allow update: if isCommunityOrModerationAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          (resource.data.authorId == request.auth.uid &&
+           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['authorId'])) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'viewsCount']) &&
+           (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['likesCount']) ||
+             ('likesCount' in request.resource.data &&
+              request.resource.data.likesCount is int &&
+              resource.data.get('likesCount', 0) is int &&
+              request.resource.data.likesCount >= 0 &&
+              (request.resource.data.likesCount == resource.data.get('likesCount', 0) + 1 ||
+               request.resource.data.likesCount == resource.data.get('likesCount', 0) - 1))) &&
+           (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['viewsCount']) ||
+             ('viewsCount' in request.resource.data &&
+              request.resource.data.viewsCount is int &&
+              resource.data.get('viewsCount', 0) is int &&
+              request.resource.data.viewsCount >= 0 &&
+              request.resource.data.viewsCount == resource.data.get('viewsCount', 0) + 1)))
+        )
+      );
+      allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
 
       match /likes/{userId} {
         allow read: if true;
@@ -1383,197 +2344,808 @@ service cloud.firestore {
 
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+          request.resource.data.userId == request.auth.uid &&
+          isValidStoryCommentText(request.resource.data);
+        allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       }
     }
 
     // --- 5. SOHBETLER ---
+    // Assumed Data Model — chats/{chatId} & chats/{chatId}/messages/{messageId}:
+    //   chats/{chatId}:
+    //     - participants: list<string> (required on create, size == 2, distinct UIDs including caller; set immutable for non-admins on update)
+    //     - lastMessage: optional nullable string (size <= 10000)
+    //     - lastSenderId: optional nullable string (size <= 128)
+    //     - lastMessageType: optional nullable string (size <= 30)
+    //     - requestStatus: optional nullable string ('accepted' | 'pending')
+    //     - participantsMeta: optional nullable map (size <= 2)
+    //     - unreadCounts: optional nullable map (size <= 2)
+    //     - lastReadAt: optional nullable map (size <= 2)
+    //     - typingUsers / pinnedBy / mutedBy / archivedBy: optional nullable list (size <= 10)
+    //     - isMatch: optional bool
+    //     - createdAt / lastMessageTimestamp: optional timestamp
+    //   chats/{chatId}/messages/{messageId}:
+    //     - senderId: string (must equal request.auth.uid, or 'system' on isMatch chats; immutable on update)
+    //     - content / text: optional nullable string (size <= 10000)
+    //     - caption: optional nullable string (size <= 2000)
+    //     - type: optional nullable string (size <= 50)
+    //     - audioUrl: optional nullable string (size <= 2048)
+    //     - audioDurationMs: optional nullable int/float (0..600000)
+    //     - waveform: optional nullable list (size <= 128)
+    //     - isRead: optional nullable bool (other participant may update)
+    //     - reactions: optional nullable list/map (size <= 10; other participant may update as list <= 10)
+    //     - reactionsMap: optional nullable map (size <= 10; participants may only mutate their own UID key with string 1..16 chars)
+    //     - deletedFor: optional nullable list (size <= 10; participants may only add their own UID and cannot remove others)
+    //   Security Wall:
+    //     - Strict 13–17 ↔ 18+ DM wall, mutual block wall, and target dmPolicy enforced on BOTH chat create and message create.
     match /chats/{chatId} {
-      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participants;
+      function isValidOptionalMap(data, field, maxSize) {
+        return !(field in data) ||
+          data[field] == null ||
+          (data[field] is map && data[field].size() <= maxSize);
+      }
+
+      function isValidOptionalList(data, field, maxSize) {
+        return !(field in data) ||
+          data[field] == null ||
+          (data[field] is list && data[field].size() <= maxSize);
+      }
+
+      function isValidChatFields(data) {
+        return isValidOptionalText(data, 'lastMessage', 10000) &&
+          isValidOptionalText(data, 'lastSenderId', 128) &&
+          isValidOptionalText(data, 'lastMessageType', 30) &&
+          (!('requestStatus' in data) || data.requestStatus == null || (
+            data.requestStatus is string &&
+            data.requestStatus in ['accepted', 'pending']
+          )) &&
+          isValidOptionalMap(data, 'participantsMeta', 2) &&
+          isValidOptionalMap(data, 'unreadCounts', 2) &&
+          isValidOptionalMap(data, 'lastReadAt', 2) &&
+          isValidOptionalList(data, 'typingUsers', 10) &&
+          isValidOptionalList(data, 'pinnedBy', 10) &&
+          isValidOptionalList(data, 'mutedBy', 10) &&
+          isValidOptionalList(data, 'archivedBy', 10);
+      }
+
+      function isChatParticipantsSetUnchanged() {
+        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['participants']) || (
+          'participants' in request.resource.data &&
+          request.resource.data.participants is list &&
+          resource.data.participants is list &&
+          request.resource.data.participants.size() == resource.data.participants.size() &&
+          request.resource.data.participants.toSet() == resource.data.participants.toSet()
+        );
+      }
+
+      function canCreateDirectChatWithOther(otherId) {
+        return isAdmin() || (
+          otherId is string &&
+          otherId.size() > 0 &&
+          otherId != request.auth.uid &&
+          canPairDirectMessage(request.auth.uid, otherId)
+        );
+      }
+
+      function canCreateDirectChat() {
+        let participants = request.resource.data.get('participants', null);
+        return participants is list &&
+          participants.size() == 2 &&
+          request.auth.uid in participants &&
+          isValidChatFields(request.resource.data) &&
+          canCreateDirectChatWithOther(
+            participants[0] == request.auth.uid ? participants[1] : participants[0]
+          );
+      }
+
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) && canCreateDirectChat();
 
       allow read: if isSignedIn() && (
+        isAdmin() ||
         resource == null ||
-        request.auth.uid in resource.data.participants ||
-        isAdmin()
+        request.auth.uid in resource.data.participants
       );
 
-      allow update: if isSignedIn() && (
-        request.auth.uid in resource.data.participants ||
-        isAdmin()
+      allow update: if isAdmin() || (
+        isSignedIn() && isNotBanned() &&
+        request.auth.uid in resource.data.participants &&
+        isChatParticipantsSetUnchanged() &&
+        isValidChatFields(request.resource.data)
       );
 
       match /messages/{messageId} {
+        function isValidDirectMessagePayload(data) {
+          return isValidOptionalText(data, 'content', 10000) &&
+            isValidOptionalText(data, 'text', 10000) &&
+            isValidOptionalText(data, 'type', 50) &&
+            isValidOptionalText(data, 'caption', 2000) &&
+            isValidOptionalText(data, 'audioUrl', 2048) &&
+            (!('audioDurationMs' in data) || data.audioDurationMs == null || (
+              (data.audioDurationMs is int || data.audioDurationMs is float) &&
+              data.audioDurationMs >= 0 &&
+              data.audioDurationMs <= 600000
+            )) &&
+            isValidOptionalList(data, 'waveform', 128) &&
+            isValidOptionalMap(data, 'reactionsMap', 10) &&
+            isValidOptionalList(data, 'deletedFor', 10) &&
+            (!('isRead' in data) || data.isRead == null || data.isRead is bool) &&
+            (!('reactions' in data) || data.reactions == null ||
+              (data.reactions is list && data.reactions.size() <= 10) ||
+              (data.reactions is map && data.reactions.size() <= 10));
+        }
+
+        function isValidInitialDirectReactionsMap(data) {
+          return !('reactionsMap' in data) ||
+            data.reactionsMap == null || (
+              data.reactionsMap is map &&
+              data.reactionsMap.size() <= 1 &&
+              data.reactionsMap.keys().hasOnly([request.auth.uid]) &&
+              (!(request.auth.uid in data.reactionsMap) || (
+                data.reactionsMap[request.auth.uid] is string &&
+                data.reactionsMap[request.auth.uid].size() >= 1 &&
+                data.reactionsMap[request.auth.uid].size() <= 16
+              ))
+            );
+        }
+
+        function isValidSelfReactionsMapUpdate(maxSize) {
+          let prevMap = ('reactionsMap' in resource.data && resource.data.reactionsMap is map)
+            ? resource.data.reactionsMap
+            : {};
+          let nextMap = request.resource.data.get('reactionsMap', null);
+          return 'reactionsMap' in request.resource.data &&
+            nextMap is map &&
+            nextMap.size() <= maxSize &&
+            nextMap.diff(prevMap).affectedKeys().hasOnly([request.auth.uid]) &&
+            (!(request.auth.uid in nextMap) || (
+              nextMap[request.auth.uid] is string &&
+              nextMap[request.auth.uid].size() >= 1 &&
+              nextMap[request.auth.uid].size() <= 16
+            ));
+        }
+
+        function isValidSelfDeletedForUpdate() {
+          let prevDeletedFor = ('deletedFor' in resource.data && resource.data.deletedFor is list)
+            ? resource.data.deletedFor
+            : [];
+          let nextDeletedFor = request.resource.data.get('deletedFor', null);
+          return 'deletedFor' in request.resource.data &&
+            nextDeletedFor is list &&
+            nextDeletedFor.size() <= 10 &&
+            request.auth.uid in nextDeletedFor &&
+            prevDeletedFor.toSet().difference(nextDeletedFor.toSet()).size() == 0 &&
+            nextDeletedFor.toSet().difference(prevDeletedFor.toSet()).hasOnly([request.auth.uid]);
+        }
+
+        function isValidSenderDirectMessageUpdate() {
+          let affected = request.resource.data.diff(resource.data).affectedKeys();
+          return !affected.hasAny(['senderId']) &&
+            isValidDirectMessagePayload(request.resource.data) &&
+            (!affected.hasAny(['reactionsMap']) ||
+              isValidSelfReactionsMapUpdate(10) ||
+              !('reactionsMap' in request.resource.data) ||
+              request.resource.data.reactionsMap == null ||
+              (request.resource.data.reactionsMap is map && request.resource.data.reactionsMap.size() == 0)) &&
+            (!affected.hasAny(['deletedFor']) || isValidSelfDeletedForUpdate());
+        }
+
+        function isValidParticipantDirectMessageUpdate() {
+          let affected = request.resource.data.diff(resource.data).affectedKeys();
+          return affected.hasOnly(['isRead', 'reactions', 'reactionsMap', 'deletedFor']) &&
+            (!affected.hasAny(['isRead']) || (
+              'isRead' in request.resource.data &&
+              request.resource.data.isRead is bool
+            )) &&
+            (!affected.hasAny(['reactions']) || (
+              'reactions' in request.resource.data &&
+              request.resource.data.reactions is list &&
+              request.resource.data.reactions.size() <= 10
+            )) &&
+            (!affected.hasAny(['reactionsMap']) || isValidSelfReactionsMapUpdate(10)) &&
+            (!affected.hasAny(['deletedFor']) || isValidSelfDeletedForUpdate());
+        }
+
+        function canPairDirectMessageWithOther(otherId) {
+          return otherId is string &&
+            otherId.size() > 0 &&
+            otherId != request.auth.uid &&
+            canPairDirectMessage(request.auth.uid, otherId);
+        }
+
+        function canCreateDirectMessageInChat(chatData) {
+          let participants = chatData.get('participants', null);
+          let isValidSender = request.resource.data.get('senderId', '') == request.auth.uid || (
+            request.resource.data.get('senderId', '') == 'system' &&
+            chatData.get('isMatch', false) == true
+          );
+          return isValidSender &&
+            isValidDirectMessagePayload(request.resource.data) &&
+            isValidInitialDirectReactionsMap(request.resource.data) &&
+            participants is list &&
+            participants.size() == 2 &&
+            request.auth.uid in participants &&
+            canPairDirectMessageWithOther(
+              participants[0] == request.auth.uid ? participants[1] : participants[0]
+            );
+        }
+
         allow read: if isSignedIn() && (
+          isAdmin() ||
           resource == null ||
-          request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants ||
-          isAdmin()
+          request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
         );
 
         allow create: if isSignedIn() && (
-          (request.resource.data.senderId == request.auth.uid &&
-           request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants) ||
-          (request.resource.data.senderId == 'system' &&
-           request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants &&
-           get(/databases/$(database)/documents/chats/$(chatId)).data.get('isMatch', false) == true) ||
-          isAdmin()
+          isAdmin() || (
+            isNotBanned() &&
+            exists(/databases/$(database)/documents/chats/$(chatId)) &&
+            canCreateDirectMessageInChat(
+              get(/databases/$(database)/documents/chats/$(chatId)).data
+            )
+          )
         );
 
-        allow delete: if isSignedIn() && resource.data.senderId == request.auth.uid;
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.senderId == request.auth.uid);
 
-        allow update: if isSignedIn() && (
-          (resource.data.senderId == request.auth.uid &&
-           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['senderId'])) ||
-          (exists(/databases/$(database)/documents/chats/$(chatId)) &&
-           get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) is list &&
-           request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) &&
-           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
-           'isRead' in request.resource.data &&
-           request.resource.data.isRead is bool) ||
-          isAdmin()
+        allow update: if isAdmin() || (
+          isSignedIn() && isNotBanned() && (
+            (resource.data.senderId == request.auth.uid &&
+             isValidSenderDirectMessageUpdate()) ||
+            (exists(/databases/$(database)/documents/chats/$(chatId)) &&
+             get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) is list &&
+             request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) &&
+             isValidParticipantDirectMessageUpdate())
+          )
         );
       }
     }
 
     // --- 11. KANALLAR (CHANNELS) ---
+    // Assumed Data Model — channels/{channelId}:
+    //   Book clubs & community discussion channels. PII: NONE. Authenticated read only.
+    //   Fields:
+    //     - ownerId: string (required on create, matches request.auth.uid; immutable on update)
+    //     - name: string (required, 1..80 chars)
+    //     - description: optional nullable string (<= 500 chars)
+    //     - category: optional nullable string (<= 40 chars)
+    //     - imageUrl / avatarUrl / coverUrl: optional nullable string (<= 2048 chars)
+    //     - featuredStoryId: optional nullable string (<= 128 chars)
+    //     - featuredStoryTitle: optional nullable string (<= 200 chars)
+    //     - featuredStoryCover: optional nullable string (<= 2048 chars)
+    //     - slowModeSeconds: optional nullable int (0..3600)
+    //     - settings: optional nullable map (size <= 30; slowMode optional nullable int 0..3600)
+    //     - membersCount: optional int (>= 0; join/leave atomic +/-1 with existsAfter check)
+    //     - type: optional nullable string (<= 40)
+    //     - id: optional nullable string (<= 128)
+    //     - createdAt / updatedAt: optional nullable timestamp (createdAt immutable once set)
+    //     - lastMessage: optional nullable map (size <= 20; content/text <= 1500)
     match /channels/{channelId} {
-      allow read, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid &&
-        getAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.role == 'admin';
+      function isValidChannelMetadata(data) {
+        return data.keys().size() <= 40 &&
+          'name' in data &&
+          data.name is string &&
+          data.name.size() >= 1 &&
+          data.name.size() <= 80 &&
+          isValidOptionalText(data, 'description', 500) &&
+          isValidOptionalText(data, 'category', 40) &&
+          isValidOptionalText(data, 'imageUrl', 2048) &&
+          isValidOptionalText(data, 'avatarUrl', 2048) &&
+          isValidOptionalText(data, 'coverUrl', 2048) &&
+          isValidOptionalText(data, 'featuredStoryId', 128) &&
+          isValidOptionalText(data, 'featuredStoryTitle', 200) &&
+          isValidOptionalText(data, 'featuredStoryCover', 2048) &&
+          isValidOptionalText(data, 'type', 40) &&
+          isValidOptionalText(data, 'id', 128) &&
+          (!('slowModeSeconds' in data) || data.slowModeSeconds == null || (
+            data.slowModeSeconds is int &&
+            data.slowModeSeconds >= 0 &&
+            data.slowModeSeconds <= 3600
+          )) &&
+          (!('settings' in data) || data.settings == null || (
+            data.settings is map &&
+            data.settings.size() <= 30 &&
+            (!('slowMode' in data.settings) || data.settings.slowMode == null || (
+              data.settings.slowMode is int &&
+              data.settings.slowMode >= 0 &&
+              data.settings.slowMode <= 3600
+            ))
+          )) &&
+          (!('membersCount' in data) || (
+            data.membersCount is int &&
+            data.membersCount >= 0
+          )) &&
+          (!('isPublic' in data) || data.isPublic == null || data.isPublic is bool) &&
+          (!('onlyAdminsCanPost' in data) || data.onlyAdminsCanPost == null || data.onlyAdminsCanPost is bool) &&
+          (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+          (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+      }
 
-      allow update: if isSignedIn() && (
-        isOwner(resource.data.ownerId) ||
-        isChannelAdmin(channelId) ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membersCount']) &&
-          request.resource.data.membersCount is int && resource.data.membersCount is int &&
-          ((request.resource.data.membersCount == resource.data.membersCount + 1 &&
-            !exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-            existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid))) ||
-           (request.resource.data.membersCount == resource.data.membersCount - 1 &&
-            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-            !existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid))))) ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']) &&
-          exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-          request.resource.data.lastMessage.senderId == request.auth.uid) ||
-        isAdmin()
+      function isValidChannelLastMessage(msg) {
+        return msg == null || (
+          msg is map &&
+          msg.size() <= 20 &&
+          isValidOptionalText(msg, 'senderId', 128) &&
+          isValidOptionalText(msg, 'senderName', 120) &&
+          isValidOptionalText(msg, 'senderImage', 2048) &&
+          isValidOptionalText(msg, 'content', 1500) &&
+          isValidOptionalText(msg, 'text', 1500) &&
+          isValidOptionalText(msg, 'type', 50) &&
+          (!('replyTo' in msg) || msg.replyTo == null || (
+            msg.replyTo is map &&
+            msg.replyTo.size() <= 15 &&
+            isValidOptionalText(msg.replyTo, 'content', 1500) &&
+            isValidOptionalText(msg.replyTo, 'text', 1500) &&
+            isValidOptionalText(msg.replyTo, 'senderName', 120) &&
+            isValidOptionalText(msg.replyTo, 'senderId', 128) &&
+            isValidOptionalText(msg.replyTo, 'id', 128)
+          )) &&
+          (!('metadata' in msg) || msg.metadata == null || (
+            msg.metadata is map &&
+            msg.metadata.size() <= 20 &&
+            isValidOptionalText(msg.metadata, 'storyId', 128) &&
+            isValidOptionalText(msg.metadata, 'storyTitle', 200) &&
+            isValidOptionalText(msg.metadata, 'storyCover', 2048) &&
+            isValidOptionalText(msg.metadata, 'imageUrl', 2048)
+          ))
+        );
+      }
+
+      function isValidChannelMember(data, memberId) {
+        return data.keys().size() <= 20 &&
+          (!('userId' in data) || data.userId == memberId) &&
+          (!('role' in data) || data.role in ['member', 'moderator', 'admin', 'owner']) &&
+          isValidOptionalText(data, 'name', 120) &&
+          isValidOptionalText(data, 'displayName', 120) &&
+          isValidOptionalText(data, 'userName', 120) &&
+          isValidOptionalText(data, 'avatarUrl', 2048) &&
+          isValidOptionalText(data, 'photoUrl', 2048) &&
+          isValidOptionalText(data, 'profilePic', 2048) &&
+          (!('joinedAt' in data) || data.joinedAt == null || data.joinedAt is timestamp) &&
+          (!('mutedUntil' in data) || data.mutedUntil == null || data.mutedUntil is timestamp);
+      }
+
+      function isValidChannelBan(data) {
+        return data.keys().size() <= 15 &&
+          isValidOptionalText(data, 'userId', 128) &&
+          isValidOptionalText(data, 'bannedBy', 128) &&
+          isValidOptionalText(data, 'reason', 500) &&
+          isValidOptionalText(data, 'userName', 120) &&
+          (!('bannedAt' in data) || data.bannedAt == null || data.bannedAt is timestamp) &&
+          (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp);
+      }
+
+      function isTargetChannelStaff(channelId, targetUid) {
+        return targetUid == get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId || (
+          exists(/databases/$(database)/documents/channels/$(channelId)/members/$(targetUid)) &&
+          get(/databases/$(database)/documents/channels/$(channelId)/members/$(targetUid)).data.get('role', 'member') in ['owner', 'admin']
+        );
+      }
+
+      // Herkese açık kitap kulüpleri SEO ve giriş yapmamış /clubs önizlemesi için okunabilir;
+      // giriş yapmış kullanıcılar tüm kulüp listelemelerini yapabilir.
+      allow get: if isSignedIn() || (resource != null && resource.data.get('isPublic', true) == true);
+      allow list: if isSignedIn() || resource.data.isPublic == true;
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidChannelMetadata(request.resource.data) &&
+        (!('lastMessage' in request.resource.data) ||
+          isValidChannelLastMessage(request.resource.data.lastMessage)) &&
+        getAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.role in ['admin', 'owner'];
+
+      allow update: if isAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          ((isOwner(resource.data.ownerId) || isChannelAdmin(channelId)) &&
+            request.resource.data.ownerId == resource.data.ownerId &&
+            (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+            isValidChannelMetadata(request.resource.data) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastMessage']) ||
+              !('lastMessage' in request.resource.data) ||
+              isValidChannelLastMessage(request.resource.data.lastMessage))) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membersCount']) &&
+            request.resource.data.membersCount is int &&
+            request.resource.data.membersCount >= 0 &&
+            resource.data.get('membersCount', 0) is int &&
+            ((request.resource.data.membersCount == resource.data.get('membersCount', 0) + 1 &&
+              !exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+              existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+              !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid)) &&
+              !exists(/databases/$(database)/documents/channels/$(channelId)/banned/$(request.auth.uid))) ||
+             ((request.resource.data.membersCount == resource.data.get('membersCount', 0) - 1 ||
+               (resource.data.get('membersCount', 0) == 0 && request.resource.data.membersCount == 0)) &&
+              exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+              !existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid))))) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']) &&
+            isActiveChannelMember(channelId) &&
+            (!(resource.data.get('type', 'general') == 'announcement' ||
+              resource.data.get('onlyAdminsCanPost', false) == true) ||
+              isChannelPosterStaff(channelId)) &&
+            request.resource.data.lastMessage is map &&
+            request.resource.data.lastMessage.get('senderId', '') == request.auth.uid &&
+            isValidChannelLastMessage(request.resource.data.lastMessage))
+        )
       );
 
-      allow delete: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
 
       match /members/{memberId} {
         allow read: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.userId == memberId &&
+        allow create: if isAdmin() || (
+          isSignedIn() && isNotBanned() &&
+          existsAfter(/databases/$(database)/documents/channels/$(channelId)) &&
+          isValidChannelMember(request.resource.data, memberId) &&
           ((request.auth.uid == memberId &&
+            !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid)) &&
+            !exists(/databases/$(database)/documents/channels/$(channelId)/banned/$(request.auth.uid)) &&
             (!('role' in request.resource.data) || request.resource.data.role == 'member' ||
-             (request.resource.data.role == 'admin' &&
+             (request.resource.data.role in ['admin', 'owner'] &&
               getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid))) ||
            ((isChannelAdmin(channelId) || isChannelOwner(channelId) ||
              getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid) &&
-            request.resource.data.role == 'member'));
-
-        allow update: if isSignedIn() && (
-          isChannelOwner(channelId) ||
-          isChannelAdmin(channelId)
+            (!('role' in request.resource.data) || request.resource.data.role == 'member')))
         );
 
-        allow delete: if isSignedIn() && (
+        allow update: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && isNotBanned() && (
+            isChannelOwner(channelId) || (
+              isChannelAdmin(channelId) &&
+              memberId != get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId &&
+              !(resource.data.get('role', 'member') in ['owner', 'admin']) &&
+              !(request.resource.data.get('role', 'member') in ['owner', 'admin'])
+            )
+          ) &&
+          isValidChannelMember(request.resource.data, memberId) &&
+          (!('userId' in resource.data) || request.resource.data.get('userId', '') == resource.data.userId)
+        );
+
+        allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && (
           request.auth.uid == memberId ||
-          isChannelAdmin(channelId) ||
-          isChannelOwner(channelId)
-        );
+          isChannelOwner(channelId) ||
+          (isChannelAdmin(channelId) &&
+            memberId != get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId &&
+            !(resource.data.get('role', 'member') in ['owner', 'admin']))
+        ));
       }
 
       match /categories/{categoryId} {
         allow read: if isSignedIn();
-        allow create, update, delete: if isChannelOwner(channelId) || isChannelAdmin(channelId);
+        allow create, update, delete: if isAdmin() || isChannelOwner(channelId) || isChannelAdmin(channelId);
       }
 
       match /bans/{userId} {
         allow read: if isSignedIn();
-        allow write: if isChannelAdmin(channelId) || isChannelOwner(channelId);
+        allow create, update: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && isNotBanned() &&
+          (isChannelOwner(channelId) || (
+            isChannelAdmin(channelId) &&
+            !isTargetChannelStaff(channelId, userId)
+          )) &&
+          isValidChannelBan(request.resource.data)
+        );
+        allow delete: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && (isChannelOwner(channelId) || isChannelAdmin(channelId))
+        );
+      }
+
+      match /banned/{userId} {
+        allow read: if isSignedIn();
+        allow create, update: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && isNotBanned() &&
+          (isChannelOwner(channelId) || (
+            isChannelAdmin(channelId) &&
+            !isTargetChannelStaff(channelId, userId)
+          )) &&
+          isValidChannelBan(request.resource.data)
+        );
+        allow delete: if isCommunityOrModerationAdmin() || (
+          isSignedIn() && (isChannelOwner(channelId) || isChannelAdmin(channelId))
+        );
+      }
+
+      // Kulüp anketleri ve okuma/yazma sprintleri (tüm yazma/oylama işlemleri Cloud Functions üzerinden)
+      match /polls/{pollId} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
+
+      match /sprints/{sprintId} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
+
+      function isChannelMemberNotMuted(memberData) {
+        return !(
+          memberData.keys().hasAny(['mutedUntil']) &&
+          memberData.mutedUntil is timestamp &&
+          memberData.mutedUntil > request.time
+        );
       }
 
       function isActiveChannelMember(channelId) {
         return isSignedIn() &&
           exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-          !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid));
+          !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid)) &&
+          !exists(/databases/$(database)/documents/channels/$(channelId)/banned/$(request.auth.uid)) &&
+          isChannelMemberNotMuted(
+            get(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data
+          );
+      }
+
+      function isValidLegacyChannelReactionsUpdate() {
+        let prevReactions = ('reactions' in resource.data && resource.data.reactions is map)
+          ? resource.data.reactions
+          : {};
+        let nextReactions = request.resource.data.get('reactions', null);
+        return 'reactions' in request.resource.data &&
+          nextReactions is map &&
+          nextReactions.size() <= 50 &&
+          nextReactions.diff(prevReactions).affectedKeys().size() <= 1;
+      }
+
+      function isValidChannelReactionsMapUpdate() {
+        let prevMap = ('reactionsMap' in resource.data && resource.data.reactionsMap is map)
+          ? resource.data.reactionsMap
+          : {};
+        let nextMap = request.resource.data.get('reactionsMap', null);
+        return 'reactionsMap' in request.resource.data &&
+          nextMap is map &&
+          nextMap.size() <= 500 &&
+          nextMap.diff(prevMap).affectedKeys().hasOnly([request.auth.uid]) &&
+          (!(request.auth.uid in nextMap) || (
+            nextMap[request.auth.uid] is string &&
+            nextMap[request.auth.uid].size() >= 1 &&
+            nextMap[request.auth.uid].size() <= 16
+          ));
       }
 
       function isValidChannelReactionUpdate() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) &&
-          'reactions' in request.resource.data &&
-          request.resource.data.reactions is map &&
-          request.resource.data.reactions.size() <= 50 &&
-          (!(resource.data.get('reactions', {}) is map) ||
-            request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().size() <= 1);
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly(['reactions', 'reactionsMap']) &&
+          (!affected.hasAny(['reactions']) || isValidLegacyChannelReactionsUpdate()) &&
+          (!affected.hasAny(['reactionsMap']) || isValidChannelReactionsMapUpdate());
       }
 
+      function isValidChannelMessagePayload(data) {
+        return data.keys().size() <= 30 &&
+          isValidOptionalText(data, 'content', 1500) &&
+          isValidOptionalText(data, 'text', 1500) &&
+          isValidOptionalText(data, 'caption', 1500) &&
+          isValidOptionalText(data, 'type', 50) &&
+          isValidOptionalText(data, 'senderName', 120) &&
+          isValidOptionalText(data, 'senderImage', 2048) &&
+          isValidOptionalText(data, 'senderAvatar', 2048) &&
+          isValidOptionalText(data, 'senderPhoto', 2048) &&
+          isValidOptionalText(data, 'audioUrl', 2048) &&
+          isValidOptionalText(data, 'mediaUrl', 2048) &&
+          isValidOptionalText(data, 'imageUrl', 2048) &&
+          (!('audioDurationMs' in data) || data.audioDurationMs == null || (
+            (data.audioDurationMs is int || data.audioDurationMs is float) &&
+            data.audioDurationMs >= 0 &&
+            data.audioDurationMs <= 600000
+          )) &&
+          (!('waveform' in data) || data.waveform == null || (
+            data.waveform is list &&
+            data.waveform.size() <= 128
+          )) &&
+          (!('reactions' in data) || data.reactions == null || (
+            data.reactions is map &&
+            data.reactions.size() <= 50
+          )) &&
+          (!('reactionsMap' in data) || data.reactionsMap == null || (
+            data.reactionsMap is map &&
+            data.reactionsMap.size() <= 500
+          )) &&
+          (!('replyTo' in data) || data.replyTo == null || (
+            data.replyTo is map &&
+            data.replyTo.size() <= 15 &&
+            isValidOptionalText(data.replyTo, 'content', 1500) &&
+            isValidOptionalText(data.replyTo, 'text', 1500) &&
+            isValidOptionalText(data.replyTo, 'senderName', 120) &&
+            isValidOptionalText(data.replyTo, 'senderId', 128) &&
+            isValidOptionalText(data.replyTo, 'id', 128)
+          )) &&
+          (!('metadata' in data) || data.metadata == null || (
+            data.metadata is map &&
+            data.metadata.size() <= 20 &&
+            isValidOptionalText(data.metadata, 'storyId', 128) &&
+            isValidOptionalText(data.metadata, 'storyTitle', 200) &&
+            isValidOptionalText(data.metadata, 'storyCover', 2048) &&
+            isValidOptionalText(data.metadata, 'imageUrl', 2048)
+          )) &&
+          (!('isPinned' in data) || data.isPinned == null || data.isPinned is bool) &&
+          (!('timestamp' in data) || data.timestamp == null || data.timestamp is timestamp) &&
+          (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp);
+      }
+
+      function isValidInitialChannelReactionsMap(data) {
+        return !('reactionsMap' in data) ||
+          data.reactionsMap == null || (
+            data.reactionsMap is map &&
+            data.reactionsMap.size() <= 1 &&
+            data.reactionsMap.keys().hasOnly([request.auth.uid]) &&
+            (!(request.auth.uid in data.reactionsMap) || (
+              data.reactionsMap[request.auth.uid] is string &&
+              data.reactionsMap[request.auth.uid].size() >= 1 &&
+              data.reactionsMap[request.auth.uid].size() <= 16
+            ))
+          );
+      }
+
+      function isValidSenderChannelMessageUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return !affected.hasAny(['senderId', 'isPinned', 'timestamp', 'createdAt']) &&
+          isValidChannelMessagePayload(request.resource.data) &&
+          (!affected.hasAny(['reactionsMap']) ||
+            isValidChannelReactionsMapUpdate() ||
+            !('reactionsMap' in request.resource.data) ||
+            request.resource.data.reactionsMap == null ||
+            (request.resource.data.reactionsMap is map && request.resource.data.reactionsMap.size() == 0));
+      }
+
+      function isChannelPosterStaff(channelId) {
+        return isAdmin() ||
+          isChannelOwner(channelId) || (
+            isSignedIn() &&
+            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.get('role', 'member') in ['owner', 'admin', 'moderator']
+          );
+      }
+
+      function isChannelAnnouncementRestricted(channelId) {
+        return exists(/databases/$(database)/documents/channels/$(channelId)) && (
+          get(/databases/$(database)/documents/channels/$(channelId)).data.get('type', 'general') == 'announcement' ||
+          get(/databases/$(database)/documents/channels/$(channelId)).data.get('onlyAdminsCanPost', false) == true
+        );
+      }
+
+      function isChannelRoomBroadcastRestricted(channelId, roomId) {
+        return exists(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)) && (
+          get(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)).data.get('type', 'text') == 'broadcast' ||
+          get(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)).data.get('onlyAdminsCanPost', false) == true
+        );
+      }
+
+      // Assumed Data Model — channels/{channelId}/messages/{messageId} & rooms/{roomId}/messages/{messageId}:
+      //   - senderId: string (required on create, matches request.auth.uid or 'system_bot' for admin/owner; immutable on update)
+      //   - content / text: optional nullable string (size <= 1500)
+      //   - caption: optional nullable string (size <= 1500)
+      //   - type: optional nullable string (size <= 50)
+      //   - senderName: optional nullable string (size <= 120)
+      //   - senderImage / senderAvatar / senderPhoto: optional nullable string (size <= 2048)
+      //   - audioUrl / mediaUrl / imageUrl: optional nullable string (size <= 2048)
+      //   - audioDurationMs: optional nullable int/float (0..600000)
+      //   - waveform: optional nullable list (size <= 128)
+      //   - reactions: optional nullable map (size <= 50; active members may modify at most 1 key)
+      //   - reactionsMap: optional nullable map (size <= 500; active members may only mutate their own UID key with string 1..16 chars)
+      //   - replyTo: optional nullable map (size <= 15)
+      //   - metadata: optional nullable map (size <= 20)
+      //   - isPinned: optional nullable bool (false on member create; channel owner/admin may update)
       match /messages/{messageId} {
         allow read: if isSignedIn();
-        allow create: if isSignedIn() && (
-          (request.resource.data.senderId == request.auth.uid &&
-            isActiveChannelMember(channelId)) ||
-          (request.resource.data.senderId == 'system_bot' &&
-            (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
-        );
-        allow update: if isSignedIn() && (
+        allow create: if isSignedIn() &&
+          isValidChannelMessagePayload(request.resource.data) &&
+          isValidInitialChannelReactionsMap(request.resource.data) && (
+            ((isAdmin() || isNotBanned()) &&
+              request.resource.data.senderId == request.auth.uid &&
+              (isActiveChannelMember(channelId) || isAdmin()) &&
+              (!isChannelAnnouncementRestricted(channelId) || isChannelPosterStaff(channelId)) &&
+              (!('isPinned' in request.resource.data) ||
+                request.resource.data.isPinned == false ||
+                isAdmin() || isChannelOwner(channelId) || isChannelAdmin(channelId))) ||
+            (request.resource.data.senderId == 'system_bot' &&
+              (isAdmin() || isChannelOwner(channelId) || isChannelAdmin(channelId)))
+          );
+        allow update: if isAdmin() || (isSignedIn() && isNotBanned() && (
           (isActiveChannelMember(channelId) && isValidChannelReactionUpdate()) ||
-          isOwner(resource.data.senderId) ||
+          (isOwner(resource.data.senderId) && isValidSenderChannelMessageUpdate()) ||
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPinned']) &&
-            (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
-        );
-        allow delete: if isSignedIn() && (
+            'isPinned' in request.resource.data &&
+            request.resource.data.isPinned is bool &&
+            (isChannelOwner(channelId) || isChannelAdmin(channelId)))
+        ));
+        allow delete: if isAdmin() || (isSignedIn() && (
           isOwner(resource.data.senderId) ||
           isChannelAdmin(channelId) ||
           isChannelOwner(channelId)
-        );
+        ));
       }
 
       match /rooms/{roomId} {
+        function isValidChannelRoom(data) {
+          return data.keys().size() <= 25 &&
+            'name' in data &&
+            data.name is string &&
+            data.name.size() >= 1 &&
+            data.name.size() <= 60 &&
+            isValidOptionalText(data, 'description', 200) &&
+            isValidOptionalText(data, 'type', 40) &&
+            isValidOptionalText(data, 'password', 128) &&
+            isValidOptionalText(data, 'categoryId', 128) &&
+            (!('maxCapacity' in data) || data.maxCapacity == null || (
+              data.maxCapacity is int &&
+              data.maxCapacity >= 0 &&
+              data.maxCapacity <= 10000
+            )) &&
+            (!('membersCount' in data) || (
+              data.membersCount is int &&
+              data.membersCount >= 0
+            )) &&
+            (!('isPrivate' in data) || data.isPrivate == null || data.isPrivate is bool) &&
+            (!('onlyAdminsCanPost' in data) || data.onlyAdminsCanPost == null || data.onlyAdminsCanPost is bool) &&
+            (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp);
+        }
+
         allow read: if isSignedIn();
 
-        allow create, delete: if isSignedIn() && (
-          isChannelOwner(channelId) ||
-          isChannelAdmin(channelId)
+        allow create: if isAdmin() || (
+          isSignedIn() && isNotBanned() &&
+          (isChannelOwner(channelId) || isChannelAdmin(channelId)) &&
+          isValidChannelRoom(request.resource.data)
         );
 
-        allow update: if isSignedIn() && (
+        allow delete: if isAdmin() || (isSignedIn() && (
           isChannelOwner(channelId) ||
-          isChannelAdmin(channelId) ||
-          (exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+          isChannelAdmin(channelId)
+        ));
+
+        allow update: if isAdmin() || (isSignedIn() && isNotBanned() && (
+          ((isChannelOwner(channelId) || isChannelAdmin(channelId)) &&
+           (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+           isValidChannelRoom(request.resource.data)) ||
+          (isActiveChannelMember(channelId) &&
            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membersCount']) &&
            request.resource.data.membersCount is int &&
            request.resource.data.membersCount >= 0 &&
-           (request.resource.data.membersCount == resource.data.get('membersCount', 0) + 1 ||
-            request.resource.data.membersCount == resource.data.get('membersCount', 0) - 1))
-        );
+           resource.data.get('membersCount', 0) is int &&
+           ((request.resource.data.membersCount == resource.data.get('membersCount', 0) + 1 &&
+             !exists(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid)) &&
+             existsAfter(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid))) ||
+            (request.resource.data.membersCount == resource.data.get('membersCount', 0) - 1 &&
+             exists(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid)) &&
+             !existsAfter(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid)))))
+        ));
 
         match /messages/{messageId} {
           allow read: if isSignedIn();
-          allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid &&
-            isActiveChannelMember(channelId);
-          allow update: if isSignedIn() && (
+          allow create: if isSignedIn() &&
+            isValidChannelMessagePayload(request.resource.data) &&
+            isValidInitialChannelReactionsMap(request.resource.data) && (
+              ((isAdmin() || isNotBanned()) &&
+                request.resource.data.senderId == request.auth.uid &&
+                (isActiveChannelMember(channelId) || isAdmin()) &&
+                (!(isChannelAnnouncementRestricted(channelId) ||
+                  isChannelRoomBroadcastRestricted(channelId, roomId)) ||
+                  isChannelPosterStaff(channelId)) &&
+                (!('isPinned' in request.resource.data) ||
+                  request.resource.data.isPinned == false ||
+                  isAdmin() || isChannelOwner(channelId) || isChannelAdmin(channelId))) ||
+              (request.resource.data.senderId == 'system_bot' &&
+                (isAdmin() || isChannelOwner(channelId) || isChannelAdmin(channelId)))
+            );
+          allow update: if isAdmin() || (isSignedIn() && isNotBanned() && (
             (isActiveChannelMember(channelId) && isValidChannelReactionUpdate()) ||
-            isOwner(resource.data.senderId) ||
+            (isOwner(resource.data.senderId) && isValidSenderChannelMessageUpdate()) ||
             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPinned']) &&
-              (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
-          );
-          allow delete: if isSignedIn() && (
+              'isPinned' in request.resource.data &&
+              request.resource.data.isPinned is bool &&
+              (isChannelOwner(channelId) || isChannelAdmin(channelId)))
+          ));
+          allow delete: if isAdmin() || (isSignedIn() && (
             isOwner(resource.data.senderId) ||
             isChannelAdmin(channelId) ||
             isChannelOwner(channelId)
-          );
+          ));
         }
 
         match /members/{uId} {
           allow read: if isSignedIn();
-          allow create, update: if isOwner(uId) &&
+          allow create, update: if isAdmin() || (isOwner(uId) &&
             request.resource.data.userId == request.auth.uid && (
               !('role' in request.resource.data) ||
               request.resource.data.role == 'member' ||
               (request.resource.data.role == 'owner' && (isChannelOwner(channelId) || isChannelAdmin(channelId)))
-            );
-          allow delete: if isOwner(uId) || isChannelAdmin(channelId) || isChannelOwner(channelId);
+            ));
+          allow delete: if isAdmin() || isOwner(uId) || isChannelAdmin(channelId) || isChannelOwner(channelId);
         }
 
         match /webrtc_signaling/{uId} {
@@ -1584,6 +3156,11 @@ service cloud.firestore {
             allow create: if isSignedIn() && request.resource.data.from == request.auth.uid;
             allow read, delete: if isOwner(uId);
           }
+        }
+
+        // Sunucu tarafı hashlenmiş oda şifreleri (yalnızca Cloud Functions / Admin SDK)
+        match /private/{docId} {
+          allow read, write: if false;
         }
       }
     }
@@ -1623,7 +3200,8 @@ service cloud.firestore {
 
     match /hashtags/{tag} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isCommunityOrModerationAdmin();
     }
 
     // --- 7. RAPORLAR (userId ve reporterId uyumlu) ---
@@ -1631,48 +3209,54 @@ service cloud.firestore {
       allow create: if isSignedIn() && (
         request.resource.data.get('userId', '') == request.auth.uid ||
         request.resource.data.get('reporterId', '') == request.auth.uid
-      );
-      allow read, update, delete: if isAdmin();
+      ) && isValidReportText(request.resource.data);
+      allow read: if isAdmin() || hasAdminRole('moderation_admin') || hasAdminRole('community_admin');
+      allow update, delete: if isAdmin() || hasAdminRole('moderation_admin');
+    }
+
+    match /moderation_archives/{archiveId} {
+      allow read: if isAdmin() || hasAdminRole('moderation_admin') || hasAdminRole('community_admin');
+      allow create, update, delete: if isAdmin() || hasAdminRole('moderation_admin');
     }
 
     // --- 8. FİNANS VE SİSTEM ---
     // Para çekme talepleri (oluşturma, iptal, onay, ret) yalnızca Cloud Functions (Admin SDK) üzerinden yapılır.
     match /withdrawal_requests/{requestId} {
-      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || hasAdminRole('finance_admin');
       allow create, update, delete: if false;
     }
 
     match /coin_packages/{packageId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if hasAdminRole('finance_admin');
     }
 
     match /store_sales/{saleId} {
-      allow read: if isAdmin();
-      allow create: if false;
+      allow read: if isAdmin() || hasAdminRole('finance_admin');
+      allow create, update, delete: if false;
     }
 
     match /transactions/{txId} {
-      allow read: if isSignedIn() && (
-        resource.data.get('userId', '') == request.auth.uid ||
-        resource.data.get('readerId', '') == request.auth.uid ||
-        resource.data.get('authorId', '') == request.auth.uid ||
-        isAdmin()
+      allow read: if hasAdminRole('finance_admin') || (
+        isSignedIn() && (
+          resource.data.get('userId', '') == request.auth.uid ||
+          resource.data.get('readerId', '') == request.auth.uid ||
+          resource.data.get('authorId', '') == request.auth.uid
+        )
       );
-      allow create: if false;
+      allow create, update, delete: if false;
     }
 
     // --- 9. SİSTEM LOGLARI ---
     match /system_logs/{logId} {
-      allow create: if isSignedIn() && (
-        !('userId' in request.resource.data) ||
-        request.resource.data.userId == request.auth.uid
-      );
-      allow read: if isAdmin();
+      allow read: if isSuperAdmin();
+      allow write: if false;
     }
 
+    // Değiştirilemez yönetici denetim kaydı (Immutable Admin Audit Trail — yalnızca Admin SDK / Cloud Functions)
     match /admin_logs/{logId} {
-      allow create, read: if isAdmin();
+      allow read: if isSuperAdmin();
+      allow create, update, delete: if false;
     }
 
     // --- 10. KULLANICI GERİ BİLDİRİMLERİ ---
@@ -1680,16 +3264,22 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.message is string
-        && request.resource.data.message.size() > 0;
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        && isValidOptionalText(request.resource.data, 'subject', 200)
+        && isValidOptionalText(request.resource.data, 'userName', 120)
+        && isValidOptionalText(request.resource.data, 'userEmail', 320)
+        && isValidOptionalText(request.resource.data, 'userProfilePic', 2048);
 
-      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || hasAdminRole('support_agent');
 
       allow update: if (
         isSignedIn() && resource.data.userId == request.auth.uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userRead'])
-      ) || isAdmin();
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userRead']) &&
+        request.resource.data.userRead is bool
+      ) || hasAdminRole('support_agent');
 
-      allow delete: if isAdmin();
+      allow delete: if hasAdminRole('support_agent');
     }
 
     // --- 12. ETKİNLİKLER ---
@@ -1710,65 +3300,120 @@ service cloud.firestore {
           !request.resource.data.participants.hasAny([request.auth.uid])))
       ) || isAdmin();
       allow delete: if isAdmin();
+
+      // Etkinlik katılımcıları (sunucu callables üzerinden yazılır)
+      match /participants/{uid} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
     }
 
     // --- 13. KİTAP KULÜPLERİ ---
+    // Assumed Data Model — book_clubs/{clubId}:
+    //   Reader book clubs. PII: NONE. Authenticated read only (billing shield against unauthenticated scrapers).
+    //   Fields:
+    //     - createdBy: string (required on create, matches request.auth.uid; immutable on update)
+    //     - name: string (required, 1..100 chars)
+    //     - description: optional nullable string (<= 600 chars)
+    //     - storyId: optional nullable string (<= 128 chars)
+    //     - storyTitle: optional nullable string (<= 200 chars)
+    //     - coverUrl / storyCoverUrl: optional nullable string (<= 2048 chars)
+    //     - currentWeek: optional nullable int (0..10000) or string (<= 80 chars)
+    //     - members: optional list<string> (<= 5000; self-UID array toggle on update)
+    //     - createdAt / updatedAt: optional nullable timestamp (createdAt immutable once set)
     match /book_clubs/{clubId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
-      allow update: if isSignedIn() && (
-        resource.data.createdBy == request.auth.uid ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
-          request.resource.data.members is list && resource.data.members is list &&
-          ((request.resource.data.members.size() == resource.data.members.size() + 1 &&
-            request.resource.data.members.hasAll(resource.data.members) &&
-            !resource.data.members.hasAny([request.auth.uid]) &&
-            request.resource.data.members.hasAny([request.auth.uid])) ||
-           (request.resource.data.members.size() == resource.data.members.size() - 1 &&
-            resource.data.members.hasAll(request.resource.data.members) &&
-            resource.data.members.hasAny([request.auth.uid]) &&
-            !request.resource.data.members.hasAny([request.auth.uid])))) ||
-        isAdmin()
+      function isValidBookClubData(data) {
+        return data.keys().size() <= 25 &&
+          'name' in data &&
+          data.name is string &&
+          data.name.size() >= 1 &&
+          data.name.size() <= 100 &&
+          isValidOptionalText(data, 'description', 600) &&
+          isValidOptionalText(data, 'storyTitle', 200) &&
+          isValidOptionalText(data, 'storyId', 128) &&
+          isValidOptionalText(data, 'coverUrl', 2048) &&
+          isValidOptionalText(data, 'storyCoverUrl', 2048) &&
+          (!('currentWeek' in data) || data.currentWeek == null ||
+            (data.currentWeek is int && data.currentWeek >= 0 && data.currentWeek <= 10000) ||
+            (data.currentWeek is string && data.currentWeek.size() <= 80)) &&
+          (!('members' in data) || (
+            data.members is list &&
+            data.members.size() <= 5000
+          )) &&
+          (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+          (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+      }
+
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        isValidBookClubData(request.resource.data) &&
+        (!('members' in request.resource.data) ||
+          request.resource.data.members.size() == 0 ||
+          (request.resource.data.members.size() == 1 &&
+            request.resource.data.members[0] == request.auth.uid));
+      allow update: if isCommunityOrModerationAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          (resource.data.createdBy == request.auth.uid &&
+            request.resource.data.createdBy == resource.data.createdBy &&
+            (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+            isValidBookClubData(request.resource.data)) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
+            request.resource.data.members is list && resource.data.members is list &&
+            request.resource.data.members.size() <= 5000 &&
+            ((request.resource.data.members.size() == resource.data.members.size() + 1 &&
+              request.resource.data.members.hasAll(resource.data.members) &&
+              !resource.data.members.hasAny([request.auth.uid]) &&
+              request.resource.data.members.hasAny([request.auth.uid])) ||
+             (request.resource.data.members.size() == resource.data.members.size() - 1 &&
+              resource.data.members.hasAll(request.resource.data.members) &&
+              resource.data.members.hasAny([request.auth.uid]) &&
+              !request.resource.data.members.hasAny([request.auth.uid]))))
+        )
       );
-      allow delete: if isSignedIn() && (resource.data.createdBy == request.auth.uid || isAdmin());
+      allow delete: if isCommunityOrModerationAdmin() || (isSignedIn() && resource.data.createdBy == request.auth.uid);
     }
 
     // --- 14. CANLI OKUMA OTURUMLARI ---
     match /live_sessions/{sessionId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.hostId == request.auth.uid;
-      allow update: if isSignedIn() && (
-        resource.data.hostId == request.auth.uid ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listeners', 'listenerCount']) &&
-          request.resource.data.listeners is list && resource.data.listeners is list &&
-          request.resource.data.listenerCount is int && resource.data.listenerCount is int &&
-          ((request.resource.data.listeners.size() == resource.data.listeners.size() + 1 &&
-            request.resource.data.listeners.hasAll(resource.data.listeners) &&
-            !resource.data.listeners.hasAny([request.auth.uid]) &&
-            request.resource.data.listeners.hasAny([request.auth.uid]) &&
-            request.resource.data.listenerCount == resource.data.listenerCount + 1) ||
-           (request.resource.data.listeners.size() == resource.data.listeners.size() - 1 &&
-            resource.data.listeners.hasAll(request.resource.data.listeners) &&
-            resource.data.listeners.hasAny([request.auth.uid]) &&
-            !request.resource.data.listeners.hasAny([request.auth.uid]) &&
-            request.resource.data.listenerCount == resource.data.listenerCount - 1))) ||
-        isAdmin()
+      allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+        request.resource.data.hostId == request.auth.uid;
+      allow update: if isAdmin() || (
+        isSignedIn() && isNotBanned() && (
+          resource.data.hostId == request.auth.uid ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listeners', 'listenerCount']) &&
+            request.resource.data.listeners is list && resource.data.listeners is list &&
+            request.resource.data.listenerCount is int && resource.data.listenerCount is int &&
+            ((request.resource.data.listeners.size() == resource.data.listeners.size() + 1 &&
+              request.resource.data.listeners.hasAll(resource.data.listeners) &&
+              !resource.data.listeners.hasAny([request.auth.uid]) &&
+              request.resource.data.listeners.hasAny([request.auth.uid]) &&
+              request.resource.data.listenerCount == resource.data.listenerCount + 1) ||
+             (request.resource.data.listeners.size() == resource.data.listeners.size() - 1 &&
+              resource.data.listeners.hasAll(request.resource.data.listeners) &&
+              resource.data.listeners.hasAny([request.auth.uid]) &&
+              !request.resource.data.listeners.hasAny([request.auth.uid]) &&
+              request.resource.data.listenerCount == resource.data.listenerCount - 1)))
+        )
       );
-      allow delete: if isSignedIn() && (resource.data.hostId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
 
       match /chat/{messageId} {
         allow read: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && (isAdmin() || isNotBanned()) &&
+          request.resource.data.userId == request.auth.uid;
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       }
     }
 
     // --- 15. BAHŞİŞLER (Yalnızca Cloud Function sendTip ile oluşturulur) ---
     match /tips/{tipId} {
-      allow read: if isSignedIn() && (
-        resource.data.senderId == request.auth.uid ||
-        resource.data.authorId == request.auth.uid ||
-        isAdmin()
+      allow read: if hasAdminRole('finance_admin') || (
+        isSignedIn() && (
+          resource.data.senderId == request.auth.uid ||
+          resource.data.authorId == request.auth.uid
+        )
       );
       allow create: if false;
       allow update, delete: if isAdmin();
@@ -1776,19 +3421,20 @@ service cloud.firestore {
 
     // --- 16. SATIN ALMALAR ---
     match /purchases/{purchaseId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == request.auth.uid ||
-        resource.data.authorId == request.auth.uid ||
-        isAdmin()
+      allow read: if hasAdminRole('finance_admin') || (
+        isSignedIn() && (
+          resource.data.userId == request.auth.uid ||
+          resource.data.authorId == request.auth.uid
+        )
       );
       allow create: if false;
       allow update, delete: if isAdmin();
     }
 
     match /subscriptions/{subId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == request.auth.uid ||
-        isAdmin()
+      allow read: if hasAdminRole('finance_admin') || (
+        isSignedIn() &&
+        resource.data.userId == request.auth.uid
       );
       allow create, update, delete: if false;
     }
@@ -1796,16 +3442,17 @@ service cloud.firestore {
     // --- 17. EDİTÖR SEÇKİSİ PLAYLIST'LERİ ---
     match /featured_playlists/{playlistId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if hasAdminRole('editorial_admin');
     }
 
     // --- 18. HEDİYE İŞLEMLERİ ---
     match /gift_transactions/{txId} {
-      allow read: if isSignedIn() && (
-        resource.data.get('senderId', '') == request.auth.uid ||
-        resource.data.get('receiverId', '') == request.auth.uid ||
-        resource.data.get('recipientId', '') == request.auth.uid ||
-        isAdmin()
+      allow read: if hasAdminRole('finance_admin') || (
+        isSignedIn() && (
+          resource.data.get('senderId', '') == request.auth.uid ||
+          resource.data.get('receiverId', '') == request.auth.uid ||
+          resource.data.get('recipientId', '') == request.auth.uid
+        )
       );
       allow create: if false;
       allow update, delete: if isAdmin();
@@ -1820,15 +3467,25 @@ service cloud.firestore {
 
     // --- 20. UYGULAMA YAPILANDIRMASI ---
     match /app_config/{configId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      // admin_stats dahili operasyonel metrikleri içerir: yalnızca personele açıktır ve istemciden yazılamaz.
+      // founding_authors (İlk 100 Kurucu Yazar kontenjanı): onboarding/drawer dahil herkes tek okumayla (get)
+      // kalan kontenjanı okuyabilir; atomik 100 kontenjan kilidi için YALNIZCA Cloud Functions (Admin SDK) yazabilir.
+      allow get: if configId == 'admin_stats' ? isAnyStaff() : true;
+      allow list: if isAnyStaff();
+      allow write: if configId in ['admin_stats', 'founding_authors']
+        ? false
+        : (configId == 'economy'
+          ? hasAdminRole('finance_admin')
+          : (configId in ['featured', 'daily_quote', 'home', 'home_sections']
+            ? hasAdminRole('editorial_admin')
+            : isAdmin()));
     }
 
     // --- 21. POP-UP VE DUYURULAR ---
     match /app_popups/{popupId} {
       allow read: if true;
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (
+      allow create, delete: if hasAdminRole('editorial_admin');
+      allow update: if hasAdminRole('editorial_admin') || (
         isSignedIn() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount', 'clickCount']) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['viewCount']) ||
@@ -1860,13 +3517,182 @@ service cloud.firestore {
     // --- 23. GÜNÜN ALINTILARI ---
     match /daily_quotes/{quoteId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if hasAdminRole('editorial_admin');
     }
 
     // --- 24. BİLDİRİM TEKRAR DENEME KUYRUĞU (SUNUCU YÖNETİMLİ) ---
     match /notification_retry_queue/{retryId} {
-      allow read: if isAdmin();
+      allow read: if isSuperAdmin();
       allow write: if false;
+    }
+
+    // --- 25. PLATFORM DUYURULARI VE GÜNCELLEMELERİ (60 DİL) ---
+    // Assumed Data Model — platform_announcements/{announcementId}:
+    //   Public release notes, platform updates, and news translated into up to 60 languages.
+    //   PII: NONE.
+    //   Fields:
+    //     - isPublished: bool (optional on draft, required == true for public get/list)
+    //     - createdAt: timestamp (optional on draft, used for descending ordering)
+    //     - updatedAt: timestamp (optional, nullable)
+    //     - localized titles/bodies/metadata: admin-managed public fields
+    //   Queries:
+    //     - Public mobile/web: where('isPublished', '==', true).orderBy('createdAt', 'desc').limit(<= 50)
+    //     - Admin Panel (editorial_admin / super_admin): unrestricted read/list/create/update/delete
+    match /platform_announcements/{announcementId} {
+      function isValidPlatformAnnouncement(data) {
+        return (!('isPublished' in data) || data.isPublished is bool) &&
+          (!('createdAt' in data) || data.createdAt is timestamp) &&
+          (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+      }
+
+      allow get: if (resource != null && resource.data.get('isPublished', false) == true) || hasAdminRole('editorial_admin');
+      allow list: if (
+        request.query.limit is int &&
+        request.query.limit > 0 &&
+        request.query.limit <= 50 &&
+        resource.data.isPublished == true
+      ) || hasAdminRole('editorial_admin');
+      allow create, update: if hasAdminRole('editorial_admin') && isValidPlatformAnnouncement(request.resource.data);
+      allow delete: if hasAdminRole('editorial_admin');
+    }
+
+    // --- 26. PERSONEL DİZİNİ (STAFF DIRECTORY — YALNIZCA ADMIN SDK YAZAR) ---
+    // Assumed Data Model — staff_directory/{staffUid}:
+    //   Compact staff routing directory maintained solely by `adminAssignStaffRoles`.
+    //   Fields: uid, name, username, profilePic, isSuperAdmin, adminRoles, supportCategories,
+    //           effectiveSupportCategories, active, updatedAt, updatedBy.
+    //   PII: NONE. Readable only by Super Admin or the staff member themselves.
+    match /staff_directory/{staffUid} {
+      allow read: if isSuperAdmin() || isOwner(staffUid);
+      allow write: if false;
+    }
+
+    // --- 27. AKTİF DESTEK ERİŞİM İNDEKSİ (ZERO-TRUST — YALNIZCA ADMIN SDK YAZAR) ---
+    // Assumed Data Model — support_active_access/{targetUid}:
+    //   Server-maintained ephemeral index of active support tickets per requester.
+    //   Support Agents inspect requester diagnostics exclusively via audited `getSupportTicketContext`.
+    match /support_active_access/{targetUid} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    // --- 28. CANLI DESTEK TALEPLERİ (ZERO-TRUST LIVE SUPPORT) ---
+    // Assumed Data Model — support_tickets/{ticketId}, messages/{messageId}, internal_notes/{noteId}:
+    //   All mutations go strictly through audited Cloud Functions (`createSupportTicket`,
+    //   `claimSupportTicket`, `sendSupportMessage`, `transferSupportTicket`,
+    //   `closeSupportTicket`, `rateSupportTicket`).
+    //   Fields (ticket): ticketId, userId, userName, userUsername, userProfilePic, userLanguage,
+    //     category, subject, status, assignedAdminId, assignedAdminName, lastMessageText,
+    //     lastSenderRole, lastMessageAt, unreadByAdmin, unreadByUser, messageCount,
+    //     platform, appVersion, rating, ratingComment, createdAt, updatedAt, closedAt.
+    //   Fields (message): senderId, senderRole, senderName, text, systemCode, createdAt.
+    //   Fields (internal_note): senderId, senderName, text, createdAt (staff-only; written by sendSupportMessage when isInternalNote == true).
+    //   Queries:
+    //     - Requester: where('userId', '==', uid).orderBy('updatedAt', 'desc').limit(<= 100)
+    //     - Scoped staff: where('category', '==' / 'in', ...).limit(<= 100)
+    //     - Staff internal notes: support_tickets/{ticketId}/internal_notes orderBy('createdAt', 'asc').limitToLast(30)
+    //     - Super Admin: unrestricted
+    match /support_tickets/{ticketId} {
+      function canStaffReadSupportTicketData(ticketData) {
+        return ticketData.get('userId', '') != request.auth.uid &&
+          'category' in ticketData &&
+          ticketData.category is string &&
+          hasSupportCategory(ticketData.category);
+      }
+
+      function canReadSupportTicketData(ticketData) {
+        return ticketData.get('userId', '') == request.auth.uid || (
+          'category' in ticketData &&
+          ticketData.category is string &&
+          hasSupportCategory(ticketData.category)
+        );
+      }
+
+      allow get: if isSuperAdmin() || (
+        isSignedIn() && resource != null && (
+          resource.data.userId == request.auth.uid ||
+          (resource.data.category is string && hasSupportCategory(resource.data.category))
+        )
+      );
+      allow list: if isSuperAdmin() || (
+        isSignedIn() &&
+        request.query.limit is int &&
+        request.query.limit > 0 &&
+        request.query.limit <= 100 && (
+          resource.data.userId == request.auth.uid ||
+          (resource.data.category is string && hasSupportCategory(resource.data.category))
+        )
+      );
+      allow create, update, delete: if false;
+
+      match /messages/{messageId} {
+        function canReadParentSupportTicket() {
+          return exists(/databases/$(database)/documents/support_tickets/$(ticketId)) &&
+            canReadSupportTicketData(
+              get(/databases/$(database)/documents/support_tickets/$(ticketId)).data
+            );
+        }
+
+        function canStaffReadParentSupportTicket() {
+          return exists(/databases/$(database)/documents/support_tickets/$(ticketId)) &&
+            canStaffReadSupportTicketData(
+              get(/databases/$(database)/documents/support_tickets/$(ticketId)).data
+            );
+        }
+
+        // İç notlar yalnızca `internal_notes` alt koleksiyonunda tutulur; tekil `get` okumasında
+        // savunma derinliği olarak `isInternalNote == true` mesajları normal okurlardan gizlenir.
+        allow get: if isSuperAdmin() || (
+          isSignedIn() && (
+            canStaffReadParentSupportTicket() || (
+              canReadParentSupportTicket() &&
+              (resource == null || resource.data.get('isInternalNote', false) != true)
+            )
+          )
+        );
+        allow list: if isSuperAdmin() || (isSignedIn() && canReadParentSupportTicket());
+        allow create, update, delete: if false;
+      }
+
+      // Personel içi gizli ekip notları (yalnızca sendSupportMessage Cloud Function yazar; talep sahibi kullanıcı ASLA okuyamaz).
+      match /internal_notes/{noteId} {
+        function canStaffReadParentSupportTicket() {
+          return exists(/databases/$(database)/documents/support_tickets/$(ticketId)) &&
+            canStaffReadSupportTicketData(
+              get(/databases/$(database)/documents/support_tickets/$(ticketId)).data
+            );
+        }
+
+        allow get, list: if isSuperAdmin() || (isSignedIn() && canStaffReadParentSupportTicket());
+        allow create, update, delete: if false;
+      }
+    }
+
+    // --- 29. İLK 100 KURUCU YAZAR BAŞVURULARI (FOUNDING AUTHOR APPLICATIONS) ---
+    // Assumed Data Model — founding_author_applications/{uid}:
+    //   Document ID: applicant's Firebase Auth UID (1 application document per user).
+    //   ALL mutations (create, update, delete) go strictly through server-authoritative Cloud Functions
+    //   (`submitFoundingAuthorApplication` and `adminReviewFoundingAuthorApplication`) to enforce the
+    //   atomic 100-slot cap, URL validation, and immutable audit logging.
+    //   Fields:
+    //     - uid: string (required, matches document ID)
+    //     - status: string ('pending' | 'approved' | 'rejected' | 'revoked')
+    //     - foundingAuthorNumber: optional int (1..100, assigned atomically on approval)
+    //     - displayName / username / profilePic / pitch / sampleLinks / portfolioUrls: applicant metadata
+    //     - submittedAt / updatedAt / reviewedAt: timestamp
+    //     - reviewedBy / reviewNote / rejectionReason: staff review metadata
+    //   Queries:
+    //     - Applicant: getDoc(doc(db, 'founding_author_applications', auth.uid))
+    //     - Super Admin & Editorial Admin (`hasAdminRole('editorial_admin')`): get & list/filter by status
+    match /founding_author_applications/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || hasAdminRole('editorial_admin'));
+      allow list: if hasAdminRole('editorial_admin');
+      allow create, update, delete: if false;
+    }
+
+    // Varsayılan Red (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

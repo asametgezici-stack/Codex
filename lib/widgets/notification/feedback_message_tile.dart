@@ -53,15 +53,19 @@ class FeedbackMessageTile extends StatelessWidget {
                   children: [
                     Icon(Icons.send_rounded, size: 15, color: t.signalCoral),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n.yourMessage,
-                      style: FolioTypography.mono(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                        color: t.signalCoral,
+                    Expanded(
+                      child: Text(
+                        l10n.yourMessage,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.mono(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          color: t.signalCoral,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     if (createdAt != null)
                       Text(
                         _formatDate(createdAt.toDate(), l10n),
@@ -102,15 +106,19 @@ class FeedbackMessageTile extends StatelessWidget {
                             color: t.statusSuccess,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            l10n.adminReply,
-                            style: FolioTypography.mono(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                              color: t.statusSuccess,
+                          Expanded(
+                            child: Text(
+                              l10n.adminReply,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.mono(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                                color: t.statusSuccess,
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           if (repliedAt != null)
                             Text(
                               _formatDate(repliedAt.toDate(), l10n),
@@ -139,11 +147,13 @@ class FeedbackMessageTile extends StatelessWidget {
                         color: t.inkMuted,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        l10n.waitingForReply,
-                        style: FolioTypography.body(
-                          fontSize: 12.5,
-                          color: t.inkMuted,
+                      Expanded(
+                        child: Text(
+                          l10n.waitingForReply,
+                          style: FolioTypography.body(
+                            fontSize: 12.5,
+                            color: t.inkMuted,
+                          ),
                         ),
                       ),
                     ],

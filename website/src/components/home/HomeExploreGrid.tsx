@@ -91,8 +91,10 @@ function mapClientStory(id: string, raw: Record<string, unknown>): Story {
     coAuthorNames: coNames,
     coAuthorColors: coColors,
     isDuet: coIds.length > 0 || raw.isDuet === true,
-    freeChapters: Number(raw.freeChapters ?? 3) || 3,
-    chapterPrice: Number(raw.chapterPrice ?? 15) || 15,
+    freeChapters: Number.isFinite(Number(raw.freeChapters))
+      ? Math.max(0, Number(raw.freeChapters))
+      : 3,
+    chapterPrice: Number(raw.customChapterPrice ?? raw.chapterPrice ?? 5) || 5,
     buyAllDiscount: Number(raw.buyAllDiscount ?? 0) || 0,
     copyright: String(raw.copyright || "allRightsReserved"),
     targetAudience: String(raw.targetAudience || ""),

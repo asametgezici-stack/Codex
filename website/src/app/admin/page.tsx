@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   addDoc,
@@ -9,20 +9,25 @@ import {
   collection,
   deleteDoc,
   doc,
+  DocumentData,
   getCountFromServer,
   getDoc,
   getDocs,
-  increment,
   limit,
   orderBy,
   query,
+  QueryDocumentSnapshot,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
   where,
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Award,
   BadgeCheck,
   Ban,
@@ -33,11 +38,15 @@ import {
   Coins,
   Crown,
   DollarSign,
+  Download,
+  Feather,
   Flag,
   Hash,
+  Headphones,
   LayoutDashboard,
   Megaphone,
   MessageSquareWarning,
+  Pencil,
   Pin,
   Plus,
   Quote,
@@ -45,17 +54,39 @@ import {
   Search,
   Send,
   Settings2,
+  Shield,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
   Users,
-  Wrench,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { AdminStoreTab } from "@/components/AdminStoreTab";
 import { useI18n } from "@/components/LocaleProvider";
+import { WebAdminNewsSection } from "@/components/WebAdminNewsSection";
+import { WebAdminPopupsManager } from "@/components/WebAdminPopupsManager";
+import { WebAdminReportsModerationPanel } from "@/components/WebAdminReportsModerationPanel";
+import { WebAdminCommandCenter } from "@/components/WebAdminCommandCenter";
+import { WebAdminLiveSupportDesk } from "@/components/admin/WebAdminLiveSupportDesk";
+import { WebAdminRbacRolesPanel } from "@/components/admin/WebAdminRbacRolesPanel";
+import { FoundingAuthorsTab } from "@/components/admin/FoundingAuthorsTab";
+import {
+  getAdminRoleLabel,
+  getSupportCategoryLabel,
+  hasAdminRole,
+  hasAnyAdminRole,
+} from "@/lib/admin-rbac";
+import {
+  WebAdminConfigExtras,
+  WebAdminDashboardExtras,
+  WebAdminEditorPicksExtras,
+  WebAdminFeaturedCleanup,
+  WebAdminLanguageSelect,
+  WebAdminUsersExtras,
+} from "@/components/WebAdminParityTools";
 import { UserBadges } from "@/components/UserBadges";
 import { isActivePremiumUser } from "@/lib/auth-helpers";
 import {
@@ -69,11 +100,14 @@ import { formatLocaleNumber, getTranslatedCategory } from "@/lib/i18n/helpers";
 
 type AdminTab =
   | "dashboard"
+  | "support"
+  | "roles"
   | "stats"
   | "users"
   | "sales"
   | "withdrawals"
   | "verifications"
+  | "founding_authors"
   | "subscriptions"
   | "featured"
   | "playlists"
@@ -82,11 +116,12 @@ type AdminTab =
   | "feedback"
   | "reports"
   | "store"
-  | "config";
+  | "config"
+  | "command";
 
 type UserFilterMode = "all" | "pioneers" | "pinned" | "verified" | "premium" | "admins";
 
-const FEATURED_LANGUAGES = [
+const FEATURED_QUICK_LANGUAGES = [
   { code: "tr", label: "Türkçe" },
   { code: "en", label: "English" },
   { code: "de", label: "Deutsch" },
@@ -124,15 +159,64 @@ const HOME_SECTION_KEYS = [
 
 type DocRow = Record<string, unknown> & { id: string };
 
+function isProtectedAdminUser(target: DocRow, currentUid?: string): boolean {
+  if (currentUid && target.id === currentUid) return true;
+  if (target.isAdmin === true || target.role === "admin") return true;
+  if (Array.isArray(target.adminRoles) && target.adminRoles.length > 0) return true;
+  return false;
+}
+
 export default function AdminConsolePage() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isStaff, isSuperAdmin, staffAccess, loading } = useAuth();
   const { locale, t } = useI18n();
   const [tab, setTab] = useState<AdminTab>("dashboard");
+  const [initialTicketId, setInitialTicketId] = useState("");
+  const [platformStats, setPlatformStats] = useState<Record<string, number>>({});
+  const [cachedTopStories, setCachedTopStories] = useState<DocRow[]>([]);
+  const [cachedTopWriters, setCachedTopWriters] = useState<DocRow[]>([]);
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tabLoading, setTabLoading] = useState<Record<string, boolean>>({});
+  const loadedTabsRef = useRef<Set<string>>(new Set());
 
-  // Data Collections
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const reqTab = params.get("tab") as AdminTab | null;
+    const reqTicket = params.get("ticket") || "";
+    if (reqTicket) {
+      setInitialTicketId(reqTicket);
+      setTab("support");
+    } else if (reqTab) {
+      setTab(reqTab);
+    }
+  }, []);
+
+  // RBAC capabilities
+  const canLiveSupport =
+    isSuperAdmin || staffAccess.effectiveSupportCategories.length > 0;
+  const canModeration = hasAdminRole(staffAccess, "moderation_admin");
+  const canFinance = hasAdminRole(staffAccess, "finance_admin");
+  const canEditorial = hasAdminRole(staffAccess, "editorial_admin");
+  const canCommunity = hasAdminRole(staffAccess, "community_admin");
+  const canUsers = hasAnyAdminRole(staffAccess, [
+    "super_admin",
+    "moderation_admin",
+    "finance_admin",
+    "editorial_admin",
+  ]);
+  const canFeedback = hasAnyAdminRole(staffAccess, ["support_agent", "super_admin"]);
+  const canBulkPush = isSuperAdmin || canEditorial;
+  const canFeedbackTab = canFeedback || canBulkPush;
+  const canConfig = isSuperAdmin || canFinance || canEditorial;
+  const canCommand =
+    isSuperAdmin || canCommunity || canFinance || canEditorial || canModeration;
+
+  // Lazy per-tab collections
   const [usersList, setUsersList] = useState<DocRow[]>([]);
+  const usersCursorRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [usersHasMore, setUsersHasMore] = useState(false);
+  const [isServerUserSearch, setIsServerUserSearch] = useState(false);
   const [storiesList, setStoriesList] = useState<DocRow[]>([]);
   const [salesList, setSalesList] = useState<DocRow[]>([]);
   const [withdrawals, setWithdrawals] = useState<DocRow[]>([]);
@@ -141,10 +225,7 @@ export default function AdminConsolePage() {
   const [featuredDoc, setFeaturedDoc] = useState<Record<string, string[]>>({});
   const [playlists, setPlaylists] = useState<DocRow[]>([]);
   const [quotes, setQuotes] = useState<DocRow[]>([]);
-  const [popups, setPopups] = useState<DocRow[]>([]);
   const [feedbacks, setFeedbacks] = useState<DocRow[]>([]);
-  const [reportsList, setReportsList] = useState<DocRow[]>([]);
-  const [reportFilter, setReportFilter] = useState<"pending" | "all">("pending");
   const [discussionsCount, setDiscussionsCount] = useState(0);
   const [codysCount, setCodysCount] = useState(0);
   const [generalCfg, setGeneralCfg] = useState<Record<string, unknown>>({});
@@ -158,11 +239,25 @@ export default function AdminConsolePage() {
   const [rankPinned, setRankPinned] = useState(false);
   const [coinModalUser, setCoinModalUser] = useState<DocRow | null>(null);
   const [coinGiftAmount, setCoinGiftAmount] = useState(50);
+  const [coinGiftReason, setCoinGiftReason] = useState("");
+  const [deleteUserModal, setDeleteUserModal] = useState<DocRow | null>(null);
   const [directNotifUser, setDirectNotifUser] = useState<{ uid: string; name: string } | null>(null);
   const [directNotifTitle, setDirectNotifTitle] = useState(() =>
     t("webAdminMessageDefaultTitle", "Codex Admin Message")
   );
   const [directNotifBody, setDirectNotifBody] = useState("");
+
+  // Inline Folio Modals for Withdrawals & Creator Application Rejection
+  const [withdrawalModal, setWithdrawalModal] = useState<{
+    action: "approve" | "reject";
+    item: DocRow;
+  } | null>(null);
+  const [withdrawalNote, setWithdrawalNote] = useState("");
+  const [rejectAppModal, setRejectAppModal] = useState<{
+    kind: "verification" | "subscription";
+    userRow: DocRow;
+  } | null>(null);
+  const [rejectAppReason, setRejectAppReason] = useState("");
 
   // Stats sub-view
   const [statsView, setStatsView] = useState<"overview" | "stories" | "users" | "demographics">("overview");
@@ -177,32 +272,24 @@ export default function AdminConsolePage() {
   const [featuredLang, setFeaturedLang] = useState("tr");
   const [featuredSearch, setFeaturedSearch] = useState("");
 
-  // Playlists controls
+  // Playlists controls (full create/edit/reorder)
   const [plTitle, setPlTitle] = useState("");
   const [plDesc, setPlDesc] = useState("");
+  const [plPriority, setPlPriority] = useState("1");
+  const [editingPlaylistMetaId, setEditingPlaylistMetaId] = useState<string | null>(null);
   const [editingPlaylistId, setEditingPlaylistId] = useState<string | null>(null);
   const [plStorySearch, setPlStorySearch] = useState("");
 
-  // Daily Quotes controls
+  // Daily Quotes controls (ALL 60 languages)
   const [quoteText, setQuoteText] = useState("");
   const [quoteAuthor, setQuoteAuthor] = useState("");
   const [quoteLang, setQuoteLang] = useState("tr");
-
-  // Popups controls
-  const [popupTitle, setPopupTitle] = useState("");
-  const [popupMsg, setPopupMsg] = useState("");
-  const [popupType, setPopupType] = useState<"info" | "warning" | "promo">("info");
-  const [popupLang, setPopupLang] = useState("all");
 
   // Bulk Notification & Feedback
   const [notifTitle, setNotifTitle] = useState(() =>
     t("webAnnouncementDefaultTitle", "Codex Announcement")
   );
   const [notifMsg, setNotifMsg] = useState("");
-  const [adBannerTitleDraft, setAdBannerTitleDraft] = useState("");
-  const [adBannerDescDraft, setAdBannerDescDraft] = useState("");
-  const [adBannerImgDraft, setAdBannerImgDraft] = useState("");
-  const [adBannerTargetDraft, setAdBannerTargetDraft] = useState("");
   const [notifLang, setNotifLang] = useState("all");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [smartNotifCfg, setSmartNotifCfg] = useState<Record<string, unknown>>({
@@ -215,101 +302,595 @@ export default function AdminConsolePage() {
   // Config
   const [maintenanceMsgDraft, setMaintenanceMsgDraft] = useState("");
 
-  const loadAll = useCallback(async () => {
+  const setLoadingFlag = useCallback((key: string, val: boolean) => {
+    setTabLoading((prev) => ({ ...prev, [key]: val }));
+  }, []);
+
+  // SINGLE-DOC KPI LOADER (1 read on mount — replaces 19-query loadAll!)
+  const loadPlatformStats = useCallback(async () => {
+    if (!isStaff) return;
     try {
-      const [
-        uSnap,
-        sSnap,
-        salesSnap,
-        wdSnap,
-        verSnap,
-        subSnap,
-        featSnap,
-        plSnap,
-        qSnap,
-        popSnap,
-        fbSnap,
-        repSnap,
-        discCountSnap,
-        codyCountSnap,
-        genSnap,
-        secSnap,
-        smartSnap,
-        econSnap,
-      ] = await Promise.all([
-        getDocs(query(collection(db, "users"), limit(300))),
-        getDocs(query(collection(db, "stories"), orderBy("stats.views", "desc"), limit(100))),
-        getDocs(query(collection(db, "purchases"), orderBy("createdAt", "desc"), limit(120))),
-        getDocs(query(collection(db, "withdrawal_requests"), orderBy("requestedAt", "desc"), limit(80))),
-        getDocs(query(collection(db, "users"), where("verificationRequested", "==", true))),
-        getDocs(query(collection(db, "users"), where("subscriptionRequested", "==", true))),
-        getDoc(doc(db, "app_config", "featured")),
-        getDocs(query(collection(db, "featured_playlists"), orderBy("priority", "desc"), limit(40))),
-        getDocs(query(collection(db, "daily_quotes"), limit(40))),
-        getDocs(query(collection(db, "app_popups"), orderBy("createdAt", "desc"), limit(30))),
-        getDocs(query(collection(db, "user_feedback"), orderBy("createdAt", "desc"), limit(60))),
-        getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(120))).catch(() =>
-          getDocs(query(collection(db, "reports"), limit(120))).catch(() => null)
-        ),
-        getCountFromServer(collection(db, "discussions")).catch(() => null),
-        getCountFromServer(collection(db, "story_teasers")).catch(() => null),
-        getDoc(doc(db, "app_config", "general")),
-        getDoc(doc(db, "app_config", "home_sections")),
-        getDoc(doc(db, "app_config", "smart_notifications")),
-        getDoc(doc(db, "app_config", "economy")),
-      ]);
-
-      setUsersList(uSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setStoriesList(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setSalesList(salesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setWithdrawals(wdSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setVerifUsers(verSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setSubUsers(subSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-
-      const featRaw = (featSnap.data() || {}) as Record<string, unknown>;
-      const mappedFeat: Record<string, string[]> = {};
-      for (const [k, v] of Object.entries(featRaw)) {
-        if (Array.isArray(v)) mappedFeat[k] = v.map(String);
+      const snap = await getDoc(doc(db, "app_config", "admin_stats"));
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        const c = (d.counts || {}) as Record<string, number>;
+        setPlatformStats(c);
+        setDiscussionsCount(Number(c.discussions || 0));
+        if (Array.isArray(d.topStories)) {
+          setCachedTopStories(d.topStories as DocRow[]);
+        }
+        if (Array.isArray(d.topWriters)) {
+          setCachedTopWriters(d.topWriters as DocRow[]);
+        }
       }
-      setFeaturedDoc(mappedFeat);
-
-      setPlaylists(plSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setQuotes(qSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setPopups(popSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setFeedbacks(fbSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setReportsList(repSnap ? repSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
-      setDiscussionsCount(discCountSnap ? Number(discCountSnap.data().count || 0) : 0);
-      setCodysCount(codyCountSnap ? Number(codyCountSnap.data().count || 0) : 0);
-      const genData = genSnap.data() || {};
-      setGeneralCfg(genData);
-      setMaintenanceMsgDraft(String(genData.maintenanceMessage || ""));
-      setAdBannerTitleDraft(String(genData.adBannerTitle || ""));
-      setAdBannerDescDraft(String(genData.adBannerDescription || ""));
-      setAdBannerImgDraft(String(genData.adBannerImageUrl || ""));
-      setAdBannerTargetDraft(String(genData.adBannerTargetUrl || ""));
-      setHomeSections((secSnap.data() as Record<string, boolean>) || {});
-      setSmartNotifCfg(
-        smartSnap.exists()
-          ? (smartSnap.data() as Record<string, unknown>)
-          : { enabled: true, intervalHours: 36 }
-      );
-      setEconomyDraft(
-        normalizeEconomyConfig(
-          econSnap.exists() ? (econSnap.data() as Record<string, unknown>) : null
-        )
-      );
     } catch {
-      setStatusMsg(t("webAdminLoadError", "An error occurred while reading some admin collections."));
+      // non-fatal
     }
-  }, [t]);
+  }, [isStaff]);
 
   useEffect(() => {
-    if (!isAdmin) return;
-    const id = setTimeout(() => {
-      void loadAll();
-    }, 0);
-    return () => clearTimeout(id);
-  }, [isAdmin, loadAll]);
+    if (!isStaff) return;
+    void loadPlatformStats();
+  }, [isStaff, loadPlatformStats]);
+
+  // --- LAZY PER-TAB LOADERS ---
+
+  const loadStories = useCallback(
+    async (force = false) => {
+      if (!force && loadedTabsRef.current.has("_stories")) return;
+      setLoadingFlag("_stories", true);
+      try {
+        const snap = await getDocs(
+          query(collection(db, "stories"), orderBy("stats.views", "desc"), limit(60))
+        ).catch(() => getDocs(query(collection(db, "stories"), limit(60))));
+        setStoriesList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        loadedTabsRef.current.add("_stories");
+      } catch {
+        setStatusMsg(t("webAdminLoadError", "Could not load stories."));
+      } finally {
+        setLoadingFlag("_stories", false);
+      }
+    },
+    [setLoadingFlag, t]
+  );
+
+  const loadUsersPage = useCallback(
+    async (opts?: { append?: boolean }) => {
+      if (!canUsers) return;
+      const append = opts?.append === true;
+      setLoadingFlag("users", true);
+      try {
+        const cursor = append ? usersCursorRef.current : null;
+        const baseQ = cursor
+          ? query(collection(db, "users"), startAfter(cursor), limit(30))
+          : query(collection(db, "users"), limit(30));
+        const snap = await getDocs(baseQ);
+        const mapped = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setUsersList((prev) => {
+          if (!append) return mapped;
+          const seen = new Set(prev.map((x) => x.id));
+          return [...prev, ...mapped.filter((x) => !seen.has(x.id))];
+        });
+        usersCursorRef.current = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+        setUsersHasMore(snap.docs.length === 30);
+        setIsServerUserSearch(false);
+        loadedTabsRef.current.add("users");
+      } catch {
+        setStatusMsg(t("webAdminLoadError", "Could not load users directory."));
+      } finally {
+        setLoadingFlag("users", false);
+      }
+    },
+    [canUsers, setLoadingFlag, t]
+  );
+
+  const searchUsersServer = useCallback(
+    async (rawTerm: string) => {
+      if (!canUsers) return;
+      const q = rawTerm.trim();
+      if (!q) {
+        await loadUsersPage({ append: false });
+        return;
+      }
+      setLoadingFlag("users", true);
+      try {
+        const fn = httpsCallable<
+          { target: "users"; query: string; limit: number },
+          { items?: DocRow[] }
+        >(functions, "adminSearchDirectory");
+        const res = await fn({ target: "users", query: q, limit: 30 });
+        setUsersList(Array.isArray(res.data?.items) ? res.data.items : []);
+        setUsersHasMore(false);
+        setIsServerUserSearch(true);
+        loadedTabsRef.current.add("users");
+      } catch (err) {
+        setStatusMsg(err instanceof Error ? err.message : String(err));
+      } finally {
+        setLoadingFlag("users", false);
+      }
+    },
+    [canUsers, loadUsersPage, setLoadingFlag]
+  );
+
+  const loadEconomyIfNeeded = useCallback(
+    async (force = false) => {
+      if (!(isSuperAdmin || canFinance)) return;
+      if (!force && loadedTabsRef.current.has("_economy")) return;
+      const econSnap = await getDoc(doc(db, "app_config", "economy")).catch(() => null);
+      setEconomyDraft(
+        normalizeEconomyConfig(
+          econSnap?.exists() ? (econSnap.data() as Record<string, unknown>) : null
+        )
+      );
+      loadedTabsRef.current.add("_economy");
+    },
+    [isSuperAdmin, canFinance]
+  );
+
+  const loadSales = useCallback(async () => {
+    if (!canFinance) return;
+    setLoadingFlag("sales", true);
+    try {
+      const [salesSnap] = await Promise.all([
+        getDocs(query(collection(db, "purchases"), orderBy("createdAt", "desc"), limit(80))).catch(
+          () => getDocs(query(collection(db, "purchases"), limit(80)))
+        ),
+        loadEconomyIfNeeded(false),
+      ]);
+      setSalesList(salesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      loadedTabsRef.current.add("sales");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load sales records."));
+    } finally {
+      setLoadingFlag("sales", false);
+    }
+  }, [canFinance, loadEconomyIfNeeded, setLoadingFlag, t]);
+
+  const loadWithdrawals = useCallback(async () => {
+    if (!canFinance) return;
+    setLoadingFlag("withdrawals", true);
+    try {
+      const wdSnap = await getDocs(
+        query(collection(db, "withdrawal_requests"), orderBy("requestedAt", "desc"), limit(60))
+      ).catch(() => getDocs(query(collection(db, "withdrawal_requests"), limit(60))));
+      setWithdrawals(wdSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      loadedTabsRef.current.add("withdrawals");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load withdrawal requests."));
+    } finally {
+      setLoadingFlag("withdrawals", false);
+    }
+  }, [canFinance, setLoadingFlag, t]);
+
+  const loadVerifications = useCallback(async () => {
+    if (!canEditorial) return;
+    setLoadingFlag("verifications", true);
+    try {
+      const verSnap = await getDocs(
+        query(collection(db, "users"), where("verificationRequested", "==", true), limit(50))
+      );
+      setVerifUsers(verSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      loadedTabsRef.current.add("verifications");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load verification applications."));
+    } finally {
+      setLoadingFlag("verifications", false);
+    }
+  }, [canEditorial, setLoadingFlag, t]);
+
+  const loadSubscriptions = useCallback(async () => {
+    if (!canEditorial) return;
+    setLoadingFlag("subscriptions", true);
+    try {
+      const subSnap = await getDocs(
+        query(collection(db, "users"), where("subscriptionRequested", "==", true), limit(50))
+      );
+      setSubUsers(subSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      loadedTabsRef.current.add("subscriptions");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load subscription applications."));
+    } finally {
+      setLoadingFlag("subscriptions", false);
+    }
+  }, [canEditorial, setLoadingFlag, t]);
+
+  const loadFeatured = useCallback(
+    async (forceStories = false) => {
+      if (!canEditorial) return;
+      setLoadingFlag("featured", true);
+      try {
+        const [featSnap] = await Promise.all([
+          getDoc(doc(db, "app_config", "featured")).catch(() => null),
+          loadStories(forceStories),
+        ]);
+        const featRaw = (featSnap?.data() || {}) as Record<string, unknown>;
+        const mappedFeat: Record<string, string[]> = {};
+        for (const [k, v] of Object.entries(featRaw)) {
+          if (Array.isArray(v)) mappedFeat[k] = v.map(String);
+        }
+        setFeaturedDoc(mappedFeat);
+        loadedTabsRef.current.add("featured");
+      } catch {
+        setStatusMsg(t("webAdminLoadError", "Could not load featured showcase."));
+      } finally {
+        setLoadingFlag("featured", false);
+      }
+    },
+    [canEditorial, loadStories, setLoadingFlag, t]
+  );
+
+  const loadPlaylists = useCallback(
+    async (forceStories = false) => {
+      if (!canEditorial) return;
+      setLoadingFlag("playlists", true);
+      try {
+        const [plSnap] = await Promise.all([
+          getDocs(
+            query(collection(db, "featured_playlists"), orderBy("priority", "desc"), limit(40))
+          ).catch(() => getDocs(query(collection(db, "featured_playlists"), limit(40)))),
+          loadStories(forceStories),
+        ]);
+        setPlaylists(plSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        loadedTabsRef.current.add("playlists");
+      } catch {
+        setStatusMsg(t("webAdminLoadError", "Could not load Editor's Pick playlists."));
+      } finally {
+        setLoadingFlag("playlists", false);
+      }
+    },
+    [canEditorial, loadStories, setLoadingFlag, t]
+  );
+
+  const loadDailyQuotes = useCallback(async () => {
+    if (!canEditorial) return;
+    setLoadingFlag("quotes", true);
+    try {
+      const qSnap = await getDocs(query(collection(db, "daily_quotes"), limit(40)));
+      setQuotes(qSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      loadedTabsRef.current.add("quotes");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load daily quotes."));
+    } finally {
+      setLoadingFlag("quotes", false);
+    }
+  }, [canEditorial, setLoadingFlag, t]);
+
+  const loadFeedback = useCallback(async () => {
+    if (!canFeedbackTab) return;
+    setLoadingFlag("feedback", true);
+    try {
+      const [fbSnap, smartSnap] = await Promise.all([
+        canFeedback
+          ? getDocs(
+              query(collection(db, "user_feedback"), orderBy("createdAt", "desc"), limit(60))
+            ).catch(() => getDocs(query(collection(db, "user_feedback"), limit(60))))
+          : Promise.resolve(null),
+        isSuperAdmin
+          ? getDoc(doc(db, "app_config", "smart_notifications")).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      if (fbSnap) {
+        setFeedbacks(fbSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }
+      if (smartSnap?.exists()) {
+        setSmartNotifCfg(smartSnap.data() as Record<string, unknown>);
+      }
+      loadedTabsRef.current.add("feedback");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load feedback / notifications."));
+    } finally {
+      setLoadingFlag("feedback", false);
+    }
+  }, [canFeedbackTab, canFeedback, isSuperAdmin, setLoadingFlag, t]);
+
+  const loadConfig = useCallback(async () => {
+    if (!canConfig) return;
+    setLoadingFlag("config", true);
+    try {
+      const [genSnap, secSnap] = await Promise.all([
+        isSuperAdmin ? getDoc(doc(db, "app_config", "general")).catch(() => null) : Promise.resolve(null),
+        isSuperAdmin || canEditorial
+          ? getDoc(doc(db, "app_config", "home_sections")).catch(() => null)
+          : Promise.resolve(null),
+        loadEconomyIfNeeded(true),
+      ]);
+      if (genSnap) {
+        const genData = genSnap.data() || {};
+        setGeneralCfg(genData);
+        setMaintenanceMsgDraft(String(genData.maintenanceMessage || ""));
+      }
+      if (secSnap) {
+        setHomeSections((secSnap.data() as Record<string, boolean>) || {});
+      }
+      loadedTabsRef.current.add("config");
+    } catch {
+      setStatusMsg(t("webAdminLoadError", "Could not load configuration."));
+    } finally {
+      setLoadingFlag("config", false);
+    }
+  }, [canConfig, isSuperAdmin, canEditorial, loadEconomyIfNeeded, setLoadingFlag, t]);
+
+  const loadStats = useCallback(async () => {
+    if (!canUsers) return;
+    setLoadingFlag("stats", true);
+    try {
+      await Promise.all([
+        loadStories(false),
+        !loadedTabsRef.current.has("users") ? loadUsersPage({ append: false }) : Promise.resolve(),
+        isSuperAdmin
+          ? getCountFromServer(collection(db, "story_teasers"))
+              .then((c) => setCodysCount(Number(c.data().count || 0)))
+              .catch(() => {})
+          : Promise.resolve(),
+      ]);
+      loadedTabsRef.current.add("stats");
+    } finally {
+      setLoadingFlag("stats", false);
+    }
+  }, [canUsers, isSuperAdmin, loadStories, loadUsersPage, setLoadingFlag]);
+
+  // Tab list (RBAC-scoped)
+  const tabs: Array<{
+    id: AdminTab;
+    label: string;
+    group: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      id: "dashboard",
+      group: "OPS",
+      label: t("adminV2ModOverview", "Overview & Health"),
+      icon: LayoutDashboard,
+    },
+    ...(canLiveSupport
+      ? [
+          {
+            id: "support" as const,
+            group: "SUPPORT",
+            label: `${t("adminV2ModLiveSupport", "Live Support Desk")}${
+              platformStats.waitingSupport ? ` (${platformStats.waitingSupport})` : ""
+            }`,
+            icon: Headphones,
+          },
+        ]
+      : []),
+    ...(canFeedbackTab
+      ? [
+          {
+            id: "feedback" as const,
+            group: "SUPPORT",
+            label: canFeedback && canBulkPush
+              ? `${t("webAdminTabFeedbackSupport", "Feedback & Push")} (${
+                  loadedTabsRef.current.has("feedback")
+                    ? feedbacks.length
+                    : platformStats.unreadFeedback || 0
+                })`
+              : canFeedback
+                ? `${t("webAdminUserFeedbackTitle", "User Feedback")} (${
+                    loadedTabsRef.current.has("feedback")
+                      ? feedbacks.length
+                      : platformStats.unreadFeedback || 0
+                  })`
+                : t("webAdminBulkSystemNotifHeading", "Bulk Notifications"),
+            icon: canFeedback ? MessageSquareWarning : BellRing,
+          },
+        ]
+      : []),
+    ...(canModeration
+      ? [
+          {
+            id: "reports" as const,
+            group: "TRUST",
+            label: `${t("adminV2ModModeration", "Trust & Moderation")}${
+              platformStats.pendingReports ? ` (${platformStats.pendingReports})` : ""
+            }`,
+            icon: Flag,
+          },
+        ]
+      : []),
+    ...(canFinance
+      ? [
+          {
+            id: "withdrawals" as const,
+            group: "FINANCE",
+            label: `${t("webAdminTabWithdrawals", "Withdrawals")} (${
+              loadedTabsRef.current.has("withdrawals")
+                ? withdrawals.filter((w) => w.status === "pending").length
+                : platformStats.pendingWithdrawals || 0
+            })`,
+            icon: Coins,
+          },
+          {
+            id: "sales" as const,
+            group: "FINANCE",
+            label: loadedTabsRef.current.has("sales")
+              ? `${t("webAdminTabSales", "Sales")} (${salesList.length})`
+              : t("webAdminTabSales", "Sales"),
+            icon: DollarSign,
+          },
+          { id: "store" as const, group: "FINANCE", label: t("coinStore", "Store"), icon: Coins },
+        ]
+      : []),
+    ...(canEditorial
+      ? [
+          {
+            id: "verifications" as const,
+            group: "EDITORIAL",
+            label: `${t("webAdminTabVerifications", "Verification")} (${
+              loadedTabsRef.current.has("verifications")
+                ? verifUsers.length
+                : platformStats.pendingVerifications || 0
+            })`,
+            icon: BadgeCheck,
+          },
+          {
+            id: "founding_authors" as const,
+            group: "EDITORIAL",
+            label: t("foundingAuthorAdminTabTitle", "Founding Authors"),
+            icon: Feather,
+          },
+          {
+            id: "subscriptions" as const,
+            group: "EDITORIAL",
+            label: `${t("webSubscriptionsTab", "Subscriptions")} (${
+              loadedTabsRef.current.has("subscriptions")
+                ? subUsers.length
+                : platformStats.pendingSubscriptions || 0
+            })`,
+            icon: Sparkles,
+          },
+          {
+            id: "featured" as const,
+            group: "EDITORIAL",
+            label: t("webAdminTabFeatured", "Featured"),
+            icon: Star,
+          },
+          {
+            id: "playlists" as const,
+            group: "EDITORIAL",
+            label: t("webAdminTabEditorPicks", "Editor Picks"),
+            icon: Award,
+          },
+          {
+            id: "quotes" as const,
+            group: "EDITORIAL",
+            label: t("webAdminTabDailyQuote", "Quote of the Day"),
+            icon: Quote,
+          },
+          {
+            id: "popups" as const,
+            group: "EDITORIAL",
+            label: t("webAdminTabAnnouncements", "Announcements & Popups"),
+            icon: Megaphone,
+          },
+        ]
+      : []),
+    ...(canUsers
+      ? [
+          {
+            id: "users" as const,
+            group: "DIRECTORY",
+            label: `${t("webAdminTabUsers", "Users")}${
+              platformStats.users ? ` (${platformStats.users})` : ""
+            }`,
+            icon: Users,
+          },
+          {
+            id: "stats" as const,
+            group: "DIRECTORY",
+            label: t("webAdminTabStats", "Analytics"),
+            icon: BarChart3,
+          },
+        ]
+      : []),
+    ...(canCommand
+      ? [
+          {
+            id: "command" as const,
+            group: "SYSTEM",
+            label: t("adminCmdCenterTitle", "Command Center"),
+            icon: Shield,
+          },
+        ]
+      : []),
+    ...(canConfig
+      ? [
+          {
+            id: "config" as const,
+            group: "SYSTEM",
+            label: isSuperAdmin
+              ? t("webAdminTabSystemConfig", "System & Sections")
+              : canFinance && !canEditorial
+                ? t("adminEconTitle", "Economy Settings")
+                : t("webAdminHomeSectionsTitle", "Home Sections"),
+            icon: Settings2,
+          },
+        ]
+      : []),
+    ...(isSuperAdmin
+      ? [
+          {
+            id: "roles" as const,
+            group: "SYSTEM",
+            label: t("adminV2AssignRolesTitle", "Staff Roles & RBAC"),
+            icon: ShieldCheck,
+          },
+        ]
+      : []),
+  ];
+
+  const allowedTabIds = new Set(tabs.map((x) => x.id));
+  const effectiveTab: AdminTab = allowedTabIds.has(tab) ? tab : "dashboard";
+
+  // Lazy trigger ONLY when switching to a tab that hasn't been loaded yet!
+  useEffect(() => {
+    if (!isStaff) return;
+    if (loadedTabsRef.current.has(effectiveTab)) return;
+    switch (effectiveTab) {
+      case "users":
+        void loadUsersPage({ append: false });
+        break;
+      case "sales":
+        void loadSales();
+        break;
+      case "withdrawals":
+        void loadWithdrawals();
+        break;
+      case "verifications":
+        void loadVerifications();
+        break;
+      case "subscriptions":
+        void loadSubscriptions();
+        break;
+      case "featured":
+        void loadFeatured(false);
+        break;
+      case "playlists":
+        void loadPlaylists(false);
+        break;
+      case "quotes":
+        void loadDailyQuotes();
+        break;
+      case "feedback":
+        void loadFeedback();
+        break;
+      case "config":
+        void loadConfig();
+        break;
+      case "stats":
+        void loadStats();
+        break;
+      default:
+        break;
+    }
+  }, [
+    isStaff,
+    effectiveTab,
+    loadUsersPage,
+    loadSales,
+    loadWithdrawals,
+    loadVerifications,
+    loadSubscriptions,
+    loadFeatured,
+    loadPlaylists,
+    loadDailyQuotes,
+    loadFeedback,
+    loadConfig,
+    loadStats,
+  ]);
+
+  // Debounced server-side user directory search via `adminSearchDirectory`
+  const lastSearchedTermRef = useRef("");
+  useEffect(() => {
+    if (effectiveTab !== "users" || !canUsers) return;
+    const trimmed = userFilter.trim();
+    if (trimmed === lastSearchedTermRef.current) return;
+    const timer = setTimeout(() => {
+      lastSearchedTermRef.current = trimmed;
+      void searchUsersServer(trimmed);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [userFilter, effectiveTab, canUsers, searchUsersServer]);
 
   const statsAnalytics = useMemo(() => {
     let totalViews = 0;
@@ -333,9 +914,12 @@ export default function AdminConsolePage() {
     }
     const topCategories = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const topLanguages = Object.entries(langMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const topFollowedUsers = [...usersList]
-      .sort((a, b) => Number(b.followerCount || 0) - Number(a.followerCount || 0))
-      .slice(0, 15);
+    const topFollowedUsers =
+      cachedTopWriters.length > 0
+        ? cachedTopWriters
+        : [...usersList]
+            .sort((a, b) => Number(b.followerCount || 0) - Number(a.followerCount || 0))
+            .slice(0, 15);
     const topLikedStories = [...storiesList]
       .sort(
         (a, b) =>
@@ -352,9 +936,21 @@ export default function AdminConsolePage() {
       topFollowedUsers,
       topLikedStories,
     };
-  }, [storiesList, usersList]);
+  }, [storiesList, usersList, cachedTopWriters]);
 
-  if (!loading && (!user || !isAdmin)) {
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-[1440px] px-4 py-12 space-y-4">
+        <div className="h-36 rounded-[24px] bg-elevated animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-3 h-96 rounded-[20px] bg-elevated animate-pulse" />
+          <div className="lg:col-span-9 h-96 rounded-[20px] bg-elevated animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !isStaff) {
     return (
       <div className="mx-auto max-w-[680px] px-4 py-16">
         <div className="folio-bento p-8 text-center space-y-4">
@@ -364,17 +960,19 @@ export default function AdminConsolePage() {
           </h1>
           <p className="text-sm text-ink-secondary">
             {t(
-              "webAdminAccessRequiredDesc",
-              "Only accounts with admin permissions can access this page."
+              "adminV2NoRoleAccess",
+              "You do not have permission to access this module."
             )}
           </p>
-          <Link href="/" className="folio-btn folio-btn-coral">
+          <Link prefetch={false} href="/" className="folio-btn folio-btn-coral">
             {t("webBackToHome", "Back to Home")}
           </Link>
         </div>
       </div>
     );
   }
+
+  // --- SERVER CALLABLE ACTIONS & OPTIMISTIC MUTATIONS ---
 
   const triggerRebuildFeeds = async () => {
     setBusy(true);
@@ -439,42 +1037,6 @@ export default function AdminConsolePage() {
     }
   };
 
-  const repairMissingAuthorUsernames = async () => {
-    setBusy(true);
-    setStatusMsg(t("webRepairingLinksStatus", "Repairing usernames and story URL links..."));
-    try {
-      const userSlugByUid = new Map<string, string>();
-      for (const u of usersList) {
-        const clean = String(u.username || "")
-          .trim()
-          .replace(/^@+/, "")
-          .replace(/[^a-zA-Z0-9._-]/g, "");
-        if (clean) userSlugByUid.set(u.id, clean);
-      }
-
-      let fixedCount = 0;
-      for (const st of storiesList) {
-        const existing = String(st.authorUsername || "").trim();
-        const aid = String(st.authorId || "").trim();
-        const slug = userSlugByUid.get(aid);
-        if (!existing && slug) {
-          await updateDoc(doc(db, "stories", st.id), { authorUsername: slug }).catch(() => {});
-          fixedCount++;
-        }
-      }
-      await loadAll();
-      setStatusMsg(
-        t("webRepairedLinksCountStatus", "Repaired URL username field on {count} stories.", {
-          count: fixedCount,
-        })
-      );
-    } catch {
-      setStatusMsg(t("webRepairFailedStatus", "Repair could not be completed."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const sendDirectNotification = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!directNotifUser || !directNotifBody.trim() || !user) return;
@@ -506,71 +1068,32 @@ export default function AdminConsolePage() {
 
   const saveUserRank = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rankModalUser) return;
+    if (!rankModalUser || !isSuperAdmin) return;
     const parsedRank = Number.parseInt(rankInput, 10);
     if (!Number.isFinite(parsedRank) || parsedRank < 1) return;
     setBusy(true);
     try {
-      await updateDoc(doc(db, "users", rankModalUser.id), {
+      const targetId = rankModalUser.id;
+      const isFounder = parsedRank <= 1000;
+      await updateDoc(doc(db, "users", targetId), {
         joinIndex: parsedRank,
         joinIndexPinned: rankPinned,
-        isFounder: parsedRank <= 1000,
+        isFounder,
       });
       await setDoc(
-        doc(db, "user_stats", rankModalUser.id),
-        { joinIndex: parsedRank, isFounder: parsedRank <= 1000 },
+        doc(db, "user_stats", targetId),
+        { joinIndex: parsedRank, isFounder },
         { merge: true }
       ).catch(() => {});
+      setUsersList((prev) =>
+        prev.map((x) =>
+          x.id === targetId
+            ? { ...x, joinIndex: parsedRank, joinIndexPinned: rankPinned, isFounder }
+            : x
+        )
+      );
       setRankModalUser(null);
-      await loadAll();
       setStatusMsg(t("webPioneerRankUpdated", "Pioneer rank updated."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const giftCoinsToUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!coinModalUser || !Number.isFinite(coinGiftAmount) || coinGiftAmount === 0) return;
-    setBusy(true);
-    try {
-      await updateDoc(doc(db, "users", coinModalUser.id), {
-        codexCoins: increment(coinGiftAmount),
-      });
-      setStatusMsg(
-        t("webCoinsGrantedToUser", "Applied {amount} Coins to {name}'s account.", {
-          amount: coinGiftAmount,
-          name: String(coinModalUser.name || coinModalUser.id),
-        })
-      );
-      setCoinModalUser(null);
-      await loadAll();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const approveWithdrawal = async (w: DocRow) => {
-    const transferRef = window.prompt(
-      "Dekont / Transfer Referans No (opsiyonel):",
-      ""
-    );
-    if (transferRef === null) return;
-    setBusy(true);
-    try {
-      const fn = httpsCallable<
-        { requestId: string; action: "approve"; transferRef?: string },
-        { success: boolean }
-      >(functions, "processWithdrawalRequest");
-      await fn({
-        requestId: w.id,
-        action: "approve",
-        ...(transferRef.trim() ? { transferRef: transferRef.trim() } : {}),
-      });
-      setStatusMsg(
-        t("webWithdrawalApprovedPaid", "Withdrawal request approved and marked as paid.")
-      );
-      await loadAll();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -578,22 +1101,172 @@ export default function AdminConsolePage() {
     }
   };
 
-  const rejectWithdrawal = async (id: string) => {
-    const reason = window.prompt("Ret sebebi (opsiyonel):", "");
-    if (reason === null) return;
+  // Server-backed Coin Gift / adjustment (`adminManageUserGovernance` — works for finance_admin & super_admin!)
+  const giftCoinsToUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!coinModalUser || !Number.isFinite(coinGiftAmount) || coinGiftAmount === 0) return;
+    setBusy(true);
+    try {
+      const targetId = coinModalUser.id;
+      const fn = httpsCallable<
+        { targetUid: string; action: "adjust_coins"; delta: number; reason?: string },
+        { success: boolean; nextBalance?: number }
+      >(functions, "adminManageUserGovernance");
+      const res = await fn({
+        targetUid: targetId,
+        action: "adjust_coins",
+        delta: Math.round(coinGiftAmount),
+        reason: coinGiftReason.trim() || "Admin coin adjustment",
+      });
+      const nextBal =
+        typeof res.data?.nextBalance === "number"
+          ? res.data.nextBalance
+          : Math.max(0, Number(coinModalUser.codexCoins || 0) + Math.round(coinGiftAmount));
+
+      setUsersList((prev) =>
+        prev.map((x) => (x.id === targetId ? { ...x, codexCoins: nextBal } : x))
+      );
+      setStatusMsg(
+        t("webCoinsGrantedToUser", "Applied {amount} Coins to {name}'s account.", {
+          amount: Math.round(coinGiftAmount),
+          name: String(coinModalUser.name || coinModalUser.id),
+        })
+      );
+      setCoinModalUser(null);
+      setCoinGiftReason("");
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Server-backed Creator Verification & Writer Subscription review (`adminReviewCreatorApplication` — works for editorial_admin & super_admin!)
+  const reviewCreatorApp = async (
+    targetRow: DocRow,
+    kind: "verification" | "subscription",
+    approve: boolean,
+    reason?: string
+  ) => {
     setBusy(true);
     try {
       const fn = httpsCallable<
-        { requestId: string; action: "reject"; adminNote?: string },
+        { targetUid: string; kind: "verification" | "subscription"; approve: boolean; reason?: string },
+        { success: boolean }
+      >(functions, "adminReviewCreatorApplication");
+      await fn({
+        targetUid: targetRow.id,
+        kind,
+        approve,
+        ...(reason?.trim() ? { reason: reason.trim() } : {}),
+      });
+
+      if (kind === "verification") {
+        setVerifUsers((prev) => prev.filter((x) => x.id !== targetRow.id));
+        setUsersList((prev) =>
+          prev.map((x) =>
+            x.id === targetRow.id
+              ? { ...x, isVerified: approve, verificationRequested: false }
+              : x
+          )
+        );
+        setPlatformStats((prev) => ({
+          ...prev,
+          pendingVerifications: Math.max(0, Number(prev.pendingVerifications || 0) - 1),
+        }));
+      } else {
+        setSubUsers((prev) => prev.filter((x) => x.id !== targetRow.id));
+        setUsersList((prev) =>
+          prev.map((x) =>
+            x.id === targetRow.id
+              ? { ...x, isSubscribedAuthor: approve, subscriptionRequested: false }
+              : x
+          )
+        );
+        setPlatformStats((prev) => ({
+          ...prev,
+          pendingSubscriptions: Math.max(0, Number(prev.pendingSubscriptions || 0) - 1),
+        }));
+      }
+
+      setStatusMsg(
+        approve
+          ? t("webAdminApplicationApproved", "Application approved, user notified & audited.")
+          : t("webAdminApplicationRejected", "Application rejected, user notified & audited.")
+      );
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmWithdrawalAction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!withdrawalModal) return;
+    const { action, item } = withdrawalModal;
+    setBusy(true);
+    try {
+      const fn = httpsCallable<
+        { requestId: string; action: "approve" | "reject"; transferRef?: string; adminNote?: string },
         { success: boolean }
       >(functions, "processWithdrawalRequest");
+      const trimmedNote = withdrawalNote.trim();
       await fn({
-        requestId: id,
-        action: "reject",
-        ...(reason.trim() ? { adminNote: reason.trim() } : {}),
+        requestId: item.id,
+        action,
+        ...(action === "approve" && trimmedNote ? { transferRef: trimmedNote } : {}),
+        ...(action === "reject" && trimmedNote ? { adminNote: trimmedNote } : {}),
       });
-      setStatusMsg(t("webWithdrawalRejectedStatus", "Withdrawal request rejected."));
-      await loadAll();
+
+      setWithdrawals((prev) =>
+        prev.map((x) =>
+          x.id === item.id
+            ? {
+                ...x,
+                status: action === "approve" ? "paid" : "rejected",
+                ...(action === "approve" && trimmedNote ? { transferRef: trimmedNote } : {}),
+                ...(action === "reject" && trimmedNote ? { rejectionReason: trimmedNote } : {}),
+              }
+            : x
+        )
+      );
+      setPlatformStats((prev) => ({
+        ...prev,
+        pendingWithdrawals: Math.max(0, Number(prev.pendingWithdrawals || 0) - 1),
+      }));
+      setStatusMsg(
+        action === "approve"
+          ? t("webWithdrawalApprovedPaid", "Withdrawal request approved and marked as paid.")
+          : t("webWithdrawalRejectedStatus", "Withdrawal request rejected.")
+      );
+      setWithdrawalModal(null);
+      setWithdrawalNote("");
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!deleteUserModal || !isSuperAdmin) return;
+    if (isProtectedAdminUser(deleteUserModal, user.uid)) {
+      setStatusMsg(
+        t(
+          "webAdminCannotDeleteProtectedUser",
+          "Blocked: Cannot delete your own account or any staff/admin account."
+        )
+      );
+      setDeleteUserModal(null);
+      return;
+    }
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "users", deleteUserModal.id));
+      setUsersList((prev) => prev.filter((x) => x.id !== deleteUserModal.id));
+      setStatusMsg(t("success", "User document deleted."));
+      setDeleteUserModal(null);
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -648,7 +1321,7 @@ export default function AdminConsolePage() {
 
   const sendBulkNotification = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!notifMsg.trim()) return;
+    if (!canBulkPush || !notifMsg.trim()) return;
     setBusy(true);
     try {
       const fn = httpsCallable(functions, "sendBulkSystemNotification");
@@ -676,6 +1349,7 @@ export default function AdminConsolePage() {
   };
 
   const updateSmartNotifSettings = async (patch: Record<string, unknown>) => {
+    if (!isSuperAdmin) return;
     setBusy(true);
     try {
       await setDoc(
@@ -752,20 +1426,46 @@ export default function AdminConsolePage() {
         targetSelfOnly
           ? sent > 0
             ? `✅ ${t("adminSmartSelfStorySent", "Smart story notification sent to your device!")}`
-            : `⚠️ ${t("adminSmartNoFcmToken", "Could not deliver (no FCM token: {noToken}).", { noToken })}`
+            : `⚠️ ${t("adminSmartNoFcmToken", "Could not deliver (no FCM token: {noToken}).", {
+                noToken,
+              })}`
           : `✅ ${t(
               "adminSmartWaveCompletedFull",
               "Smart wave completed: sent to {sent} users (quiet hours: {quiet}, cooldown: {cooldown}, no token: {noToken}).",
               { sent, quiet, cooldown, noToken }
             )}`
       );
-      await loadAll();
+      if (!targetSelfOnly) {
+        setSmartNotifCfg((prev) => ({
+          ...prev,
+          lastSentCount: sent,
+          totalSentAllTime: Number(prev.totalSentAllTime || 0) + sent,
+          lastSkippedNoToken: noToken,
+        }));
+      }
     } catch (err) {
       setPushDiagMsg(
         `❌ ${t("adminSmartError", "Smart notification error: {error}", {
           error: String(err),
         })}`
       );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const triggerRefreshAggregatedStats = async () => {
+    setBusy(true);
+    try {
+      const fn = httpsCallable<undefined, { counts: Record<string, number> }>(
+        functions,
+        "adminRefreshPlatformStats"
+      );
+      const res = await fn();
+      if (res.data?.counts) setPlatformStats(res.data.counts);
+      setStatusMsg(t("success", "Aggregated stats refreshed!"));
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -779,53 +1479,38 @@ export default function AdminConsolePage() {
     }
     return sum;
   }, 0);
-  const pendingWithdrawals = withdrawals.filter((w) => w.status === "pending");
-  const pendingReports = reportsList.filter((r) => {
-    const st = String(r.status || "pending").toLowerCase();
-    return st === "pending" || !st;
+
+  const filteredSales = salesList.filter((s) => {
+    const q = salesFilter.trim().toLowerCase();
+    if (!q) return true;
+    return [s.userName, s.userEmail, s.userId, s.productId, s.storyTitle, s.platform, s.type].some(
+      (v) => String(v || "").toLowerCase().includes(q)
+    );
   });
 
-  const tabs: Array<{
-    id: AdminTab;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
-    { id: "dashboard", label: t("overview", "Overview"), icon: LayoutDashboard },
-    { id: "stats", label: t("webAdminTabStats", "Analytics & Breakdown"), icon: BarChart3 },
-    { id: "users", label: `${t("webAdminTabUsers", "Users")} (${usersList.length})`, icon: Users },
-    { id: "sales", label: `${t("webAdminTabSales", "Sales")} (${salesList.length})`, icon: DollarSign },
-    {
-      id: "withdrawals",
-      label: `${t("webAdminTabWithdrawals", "Withdrawals")} (${pendingWithdrawals.length})`,
-      icon: Coins,
-    },
-    {
-      id: "verifications",
-      label: `${t("webAdminTabVerifications", "Verification")} (${verifUsers.length})`,
-      icon: BadgeCheck,
-    },
-    {
-      id: "subscriptions",
-      label: `${t("webSubscriptionsTab", "Subscriptions")} (${subUsers.length})`,
-      icon: Sparkles,
-    },
-    { id: "featured", label: t("webAdminTabFeatured", "Featured"), icon: Star },
-    { id: "playlists", label: t("webAdminTabEditorPicks", "Editor Picks"), icon: Award },
-    { id: "quotes", label: t("webAdminTabDailyQuote", "Quote of the Day"), icon: Quote },
-    { id: "popups", label: t("webAdminTabAnnouncements", "Announcements & Popups"), icon: Megaphone },
-    {
-      id: "feedback",
-      label: `${t("webAdminTabFeedbackSupport", "Notifications & Support")} (${feedbacks.length})`,
-      icon: MessageSquareWarning,
-    },
-    {
-      id: "reports",
-      label: `${t("report", "Report")} (${pendingReports.length})`,
-      icon: Flag,
-    },
-    { id: "store", label: t("coinStore", "Store"), icon: Coins },
-    { id: "config", label: t("webAdminTabSystemConfig", "System & Sections"), icon: Settings2 },
-  ];
+  const exportSalesCsv = () => {
+    const header = "id,userId,userName,type,amount,coinAmount,platform\n";
+    const rows = filteredSales
+      .map((s) =>
+        [
+          s.id,
+          s.userId ?? "",
+          String(s.userName ?? "").replace(/,/g, " "),
+          s.type ?? "",
+          s.amount ?? "",
+          s.coinAmount ?? "",
+          s.platform ?? "",
+        ].join(",")
+      )
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `codex_sales_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const filteredUsers = usersList.filter((u) => {
     if (userFilterMode === "pioneers") {
@@ -838,24 +1523,15 @@ export default function AdminConsolePage() {
     } else if (userFilterMode === "premium") {
       if (!isActivePremiumUser(u)) return false;
     } else if (userFilterMode === "admins") {
-      if (u.role !== "admin") return false;
+      if (
+        u.role !== "admin" &&
+        u.isAdmin !== true &&
+        !(Array.isArray(u.adminRoles) && u.adminRoles.length > 0)
+      ) {
+        return false;
+      }
     }
-
-    const q = userFilter.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      String(u.name || "").toLowerCase().includes(q) ||
-      String(u.username || "").toLowerCase().includes(q) ||
-      String(u.email || "").toLowerCase().includes(q) ||
-      u.id.toLowerCase().includes(q)
-    );
-  });
-
-  const filteredSales = salesList.filter((s) => {
-    const q = salesFilter.trim().toLowerCase();
-    if (!q) return true;
-    return [s.userName, s.userEmail, s.userId, s.productId, s.storyTitle, s.platform, s.type]
-      .some((v) => String(v || "").toLowerCase().includes(q));
+    return true;
   });
 
   const filteredWithdrawals = withdrawals.filter((w) =>
@@ -873,56 +1549,191 @@ export default function AdminConsolePage() {
 
   const activeEditingPlaylist = playlists.find((p) => p.id === editingPlaylistId) || null;
 
+  // Role-scoped localized KPI Cards (driven by single-doc `app_config/admin_stats`)
+  const roleScopedKpis: Array<{
+    key: string;
+    label: string;
+    value: string;
+    accent?: boolean;
+    targetTab: AdminTab;
+  }> = [
+    ...(canLiveSupport
+      ? [
+          {
+            key: "waitingSupport",
+            label: t("adminV2KpiWaitingSupport", "WAITING LIVE SUPPORT"),
+            value: formatLocaleNumber(Number(platformStats.waitingSupport || 0), locale),
+            accent: Number(platformStats.waitingSupport || 0) > 0,
+            targetTab: "support" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canFeedback
+      ? [
+          {
+            key: "unreadFeedback",
+            label: t("webAdminSupportMessagesUpper", "UNREAD FEEDBACK"),
+            value: formatLocaleNumber(Number(platformStats.unreadFeedback || 0), locale),
+            targetTab: "feedback" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canModeration
+      ? [
+          {
+            key: "pendingReports",
+            label: t("adminV2KpiPendingReports", "PENDING REPORTS"),
+            value: formatLocaleNumber(Number(platformStats.pendingReports || 0), locale),
+            accent: Number(platformStats.pendingReports || 0) > 0,
+            targetTab: "reports" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canFinance
+      ? [
+          {
+            key: "pendingWithdrawals",
+            label: t("webAdminPendingWithdrawalsUpper", "PENDING WITHDRAWALS"),
+            value: formatLocaleNumber(Number(platformStats.pendingWithdrawals || 0), locale),
+            accent: Number(platformStats.pendingWithdrawals || 0) > 0,
+            targetTab: "withdrawals" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canEditorial
+      ? [
+          {
+            key: "creatorApps",
+            label: t("webAdminBadgeRequestsUpper", "CREATOR APPLICATIONS"),
+            value: formatLocaleNumber(
+              Number(platformStats.pendingVerifications || 0) +
+                Number(platformStats.pendingSubscriptions || 0),
+              locale
+            ),
+            targetTab: "verifications" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canUsers
+      ? [
+          {
+            key: "usersCount",
+            label: t("adminV2KpiTotalUsers", "TOTAL USERS"),
+            value: formatLocaleNumber(Number(platformStats.users || 0), locale),
+            targetTab: "users" as AdminTab,
+          },
+          {
+            key: "storiesCount",
+            label: t("webAdminPublishedStoriesUpper", "PUBLISHED STORIES"),
+            value: formatLocaleNumber(
+              Number(platformStats.publishedStories ?? platformStats.stories ?? 0),
+              locale
+            ),
+            targetTab: "stats" as AdminTab,
+          },
+        ]
+      : []),
+    ...(canCommunity || isSuperAdmin
+      ? [
+          {
+            key: "communityCount",
+            label: t("adminV2KpiCommunity", "BOOK CLUBS & DISCUSSIONS"),
+            value: formatLocaleNumber(
+              Number(platformStats.bookClubs || 0) + Number(platformStats.discussions || 0),
+              locale
+            ),
+            targetTab: "command" as AdminTab,
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-      <div className="folio-bento p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <span className="folio-badge folio-badge-coral">
-            {t("webAdminConsoleBadge", "ADMIN CONSOLE")}
-          </span>
-          <h1 className="folio-display text-2xl sm:text-3xl font-bold">
-            {t("adminPanel", "Codex Admin Panel")}
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={triggerRebuildFeeds}
-            className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
-            <span>{t("webAdminRefreshDiscoveryBtn", "Refresh Discover Feed")}</span>
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={repairMissingAuthorUsernames}
-            className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-          >
-            <Wrench className="h-3.5 w-3.5 text-coral" />
-            <span>{t("webAdminRepairLinksDataBtn", "Repair Links & Data")}</span>
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={triggerMigratePaidChapters}
-            className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-          >
-            <span>{t("webAdminMovePaidToVaultBtn", "Move Paid Chapters to Vault")}</span>
-          </button>
-          <button
-            type="button"
-            onClick={loadAll}
-            className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-          >
-            {t("webAdminRefreshDataBtn", "Refresh Data")}
-          </button>
+    <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      {/* Nocturnal Literary Command Studio Header */}
+      <div className="rounded-[24px] border border-[#F97316]/35 bg-gradient-to-br from-[#0E1017] via-[#131722] to-[#1D1513] p-6 text-[#FAF7F2] shadow-lg space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#F97316]/45 bg-[#F97316]/15 px-2.5 py-0.5 folio-mono text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
+                <Shield className="h-3 w-3" />
+                {t("adminV2ConsoleTitle", "Codex Command Studio")}
+              </span>
+              {staffAccess.adminRoles.map((r) => (
+                <span
+                  key={r}
+                  className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 folio-mono text-[10px] font-bold text-[#FAF7F2]"
+                >
+                  {getAdminRoleLabel(r, t)}
+                </span>
+              ))}
+            </div>
+            <h1 className="folio-display text-2xl sm:text-3xl font-bold">
+              {t("adminV2ConsoleTitle", "Codex Command Studio")}
+            </h1>
+            {!isSuperAdmin && staffAccess.effectiveSupportCategories.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                {staffAccess.effectiveSupportCategories.map((c) => (
+                  <span
+                    key={c}
+                    className="rounded-full bg-[#0E4D64]/50 border border-[#3FA7B8]/40 px-2.5 py-0.5 folio-mono text-[10px] text-[#FAF7F2]/90"
+                  >
+                    {getSupportCategoryLabel(c, t)}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {canLiveSupport && (
+              <button
+                type="button"
+                onClick={() => setTab("support")}
+                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#F97316] hover:bg-[#EA580C] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                <Headphones className="h-3.5 w-3.5" />
+                <span>
+                  {t("adminV2ModLiveSupport", "Live Support Desk")}
+                  {platformStats.waitingSupport ? ` (${platformStats.waitingSupport})` : ""}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={triggerRefreshAggregatedStats}
+              className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 bg-white/10 hover:bg-white/15 px-3 py-2 text-xs font-bold text-[#FAF7F2] cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
+              <span>{t("adminV2RefreshStatsBtn", "Refresh Stats")}</span>
+            </button>
+            {(isSuperAdmin || canEditorial) && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={triggerRebuildFeeds}
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 bg-white/10 hover:bg-white/15 px-3 py-2 text-xs font-bold text-[#FAF7F2] cursor-pointer"
+              >
+                <span>{t("webAdminRefreshDiscoveryBtn", "Refresh Discover")}</span>
+              </button>
+            )}
+            {isSuperAdmin && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={triggerMigratePaidChapters}
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 bg-white/10 hover:bg-white/15 px-3 py-2 text-xs font-bold text-[#FAF7F2] cursor-pointer"
+              >
+                <span>{t("webAdminMovePaidToVaultBtn", "Vault Paid")}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {statusMsg && (
-        <div className="folio-bento p-4 text-sm font-semibold text-coral flex items-center justify-between">
+        <div className="folio-bento p-4 text-sm font-semibold text-coral flex items-center justify-between gap-2">
           <span>{statusMsg}</span>
           <button type="button" onClick={() => setStatusMsg("")} className="cursor-pointer">
             <X className="h-4 w-4" />
@@ -931,16 +1742,16 @@ export default function AdminConsolePage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-3 folio-bento p-3 space-y-1">
+        <aside className="lg:col-span-3 folio-bento p-3 space-y-1 lg:sticky lg:top-20">
           {tabs.map((tItem) => {
             const Icon = tItem.icon;
-            const active = tab === tItem.id;
+            const active = effectiveTab === tItem.id;
             return (
               <button
                 key={tItem.id}
                 type="button"
                 onClick={() => setTab(tItem.id)}
-                className={`w-full flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-xs sm:text-sm font-semibold text-left cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-xs sm:text-sm font-semibold text-left cursor-pointer transition-colors ${
                   active
                     ? "bg-[var(--signal-coral)]/12 text-coral border border-[var(--signal-coral)]/30"
                     : "text-ink-secondary hover:bg-elevated hover:text-ink-primary border border-transparent"
@@ -954,204 +1765,249 @@ export default function AdminConsolePage() {
         </aside>
 
         <section className="lg:col-span-9 space-y-5">
-          {/* 1. DASHBOARD */}
-          {tab === "dashboard" && (
+          {/* LIVE SUPPORT DESK */}
+          {effectiveTab === "support" && canLiveSupport && (
+            <WebAdminLiveSupportDesk
+              staffAccess={staffAccess}
+              initialTicketId={initialTicketId}
+            />
+          )}
+
+          {/* RBAC STAFF ROLES MANAGER (SUPER ADMIN ONLY) */}
+          {effectiveTab === "roles" && isSuperAdmin && <WebAdminRbacRolesPanel />}
+
+          {/* 1. DASHBOARD (1 single-doc read on mount + Role-scoped KPI cards) */}
+          {effectiveTab === "dashboard" && (
             <div className="space-y-6">
+              {isSuperAdmin && (
+                <WebAdminDashboardExtras
+                  initialRetryCount={Number(platformStats.retryQueue || 0)}
+                />
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setTab("sales")}
-                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
-                >
-                  <div className="folio-mono text-xs text-ink-muted">
-                    {t("webAdminTotalSalesUpper", "TOTAL SALES")}
-                  </div>
-                  <div className="folio-display text-2xl font-bold text-coral mt-1">
-                    ₺{formatLocaleNumber(totalRevenueTL, locale)}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("withdrawals")}
-                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
-                >
-                  <div className="folio-mono text-xs text-ink-muted">
-                    {t("webAdminPendingWithdrawalsUpper", "PENDING WITHDRAWALS")}
-                  </div>
-                  <div className="folio-display text-2xl font-bold mt-1">
-                    {pendingWithdrawals.length}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("verifications")}
-                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
-                >
-                  <div className="folio-mono text-xs text-ink-muted">
-                    {t("webAdminBadgeRequestsUpper", "BADGE REQUESTS")}
-                  </div>
-                  <div className="folio-display text-2xl font-bold mt-1">
-                    {verifUsers.length + subUsers.length}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("feedback")}
-                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
-                >
-                  <div className="folio-mono text-xs text-ink-muted">
-                    {t("webAdminSupportMessagesUpper", "SUPPORT MESSAGES")}
-                  </div>
-                  <div className="folio-display text-2xl font-bold mt-1">
-                    {feedbacks.length}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("reports")}
-                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
-                >
-                  <div className="folio-mono text-xs text-ink-muted uppercase">
-                    {t("report", "Report")}
-                  </div>
-                  <div className="folio-display text-2xl font-bold text-coral mt-1">
-                    {pendingReports.length}
-                  </div>
-                </button>
+                {roleScopedKpis.map((kpi) => (
+                  <button
+                    key={kpi.key}
+                    type="button"
+                    onClick={() => setTab(kpi.targetTab)}
+                    className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
+                  >
+                    <div className="folio-mono text-xs text-ink-muted uppercase">{kpi.label}</div>
+                    <div
+                      className={`folio-display text-2xl font-bold mt-1 ${
+                        kpi.accent ? "text-coral" : ""
+                      }`}
+                    >
+                      {kpi.value}
+                    </div>
+                  </button>
+                ))}
               </div>
 
-              {/* Quick Management Actions */}
+              {/* Role-Scoped Quick Management Actions */}
               <div className="folio-bento p-6 space-y-4">
                 <h2 className="folio-display text-lg font-bold">
                   {t("webAdminQuickActionsTitle", "Quick Admin Actions")}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setTab("feedback")}
-                    className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
-                  >
-                    <BellRing className="h-5 w-5 text-coral shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold">
-                        {t("webAdminSendBulkNotifCardTitle", "Send Bulk / Localized Notification")}
+                  {canBulkPush && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("feedback")}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <BellRing className="h-5 w-5 text-coral shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {t("webAdminSendBulkNotifCardTitle", "Send Bulk / Localized Notification")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t(
+                            "webAdminSendBulkNotifCardDesc",
+                            "Deliver instant system announcements to readers and writers"
+                          )}
+                        </div>
                       </div>
-                      <div className="text-xs text-ink-muted">
-                        {t(
-                          "webAdminSendBulkNotifCardDesc",
-                          "Deliver instant system announcements to readers and writers"
-                        )}
+                    </button>
+                  )}
+                  {canLiveSupport && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("support")}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <Headphones className="h-5 w-5 text-coral shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {t("adminV2ModLiveSupport", "Live Support Desk")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t(
+                            "webAdminQuickLiveSupportDesc",
+                            "Claim and resolve incoming reader & writer support tickets"
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab("featured")}
-                    className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
-                  >
-                    <Star className="h-5 w-5 text-petrol shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold">
-                        {t("webAdminFeaturedShowcaseTitle", "Featured Showcase")}
+                    </button>
+                  )}
+                  {canEditorial && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("featured")}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <Star className="h-5 w-5 text-petrol shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {t("webAdminFeaturedShowcaseTitle", "Featured Showcase")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t("webAdminFeaturedShowcaseDesc", "Curate showcase stories by language")}
+                        </div>
                       </div>
-                      <div className="text-xs text-ink-muted">
-                        {t("webAdminFeaturedShowcaseDesc", "Curate showcase stories by language")}
+                    </button>
+                  )}
+                  {(isSuperAdmin || canEditorial) && (
+                    <button
+                      type="button"
+                      onClick={triggerRebuildFeeds}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="h-5 w-5 text-coral shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {t("webAdminSyncFeedsTitle", "Sync Discover Feed & Usernames")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t("webAdminSyncFeedsDesc", "Re-index all stories and refresh cache")}
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={triggerRebuildFeeds}
-                    className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className="h-5 w-5 text-coral shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold">
-                        {t("webAdminSyncFeedsTitle", "Sync Discover Feed & Usernames")}
+                    </button>
+                  )}
+                  {canFinance && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("withdrawals")}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <Coins className="h-5 w-5 text-coral shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {t("webAdminWithdrawalRequestsTitle", "Withdrawal Requests")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t("webAdminQuickFinanceDesc", "Approve payouts, inspect store sales & economy")}
+                        </div>
                       </div>
-                      <div className="text-xs text-ink-muted">
-                        {t("webAdminSyncFeedsDesc", "Re-index all stories and refresh cache")}
+                    </button>
+                  )}
+                  {canConfig && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("config")}
+                      className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
+                    >
+                      <Settings2 className="h-5 w-5 text-petrol shrink-0" />
+                      <div>
+                        <div className="text-sm font-bold">
+                          {isSuperAdmin
+                            ? t("webAdminMaintenanceConfigTitle", "Maintenance Mode & Platform Settings")
+                            : canFinance
+                              ? t("adminEconTitle", "Codex Coin Economy Settings")
+                              : t("webAdminHomeSectionsTitle", "Homepage Showcase Sections")}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {t("webAdminMaintenanceConfigDesc", "Home sections, economy, and system switches")}
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab("config")}
-                    className="folio-bento-elevated p-4 flex items-center gap-3 text-left hover:border-coral transition-colors cursor-pointer"
-                  >
-                    <Settings2 className="h-5 w-5 text-petrol shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold">
-                        {t("webAdminMaintenanceConfigTitle", "Maintenance Mode & Platform Settings")}
-                      </div>
-                      <div className="text-xs text-ink-muted">
-                        {t("webAdminMaintenanceConfigDesc", "Home sections and system switches")}
-                      </div>
-                    </div>
-                  </button>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           )}
 
           {/* 2. ANALYTICS & STATS */}
-          {tab === "stats" && (
+          {effectiveTab === "stats" && canUsers && (
             <div className="space-y-5">
-              <div className="folio-bento p-3 flex flex-wrap gap-2">
-                {[
-                  { id: "overview", label: t("webAdminStatsOverview", "General Overview") },
-                  { id: "stories", label: t("webAdminStatsPopularStories", "Popular Stories") },
-                  { id: "users", label: t("webAdminStatsTopWriters", "Leading Writers") },
-                  { id: "demographics", label: t("webAdminStatsGenreLangDist", "Genre & Language Distribution") },
-                ].map((sub) => (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => setStatsView(sub.id as typeof statsView)}
-                    className={`folio-btn !py-1.5 !px-3.5 !text-xs ${
-                      statsView === sub.id ? "folio-btn-coral" : "folio-btn-outline"
-                    }`}
-                  >
-                    {sub.label}
-                  </button>
-                ))}
+              <div className="folio-bento p-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "overview", label: t("webAdminStatsOverview", "General Overview") },
+                    { id: "stories", label: t("webAdminStatsPopularStories", "Popular Stories") },
+                    { id: "users", label: t("webAdminStatsTopWriters", "Leading Writers") },
+                    {
+                      id: "demographics",
+                      label: t("webAdminStatsGenreLangDist", "Genre & Language Distribution"),
+                    },
+                  ].map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setStatsView(sub.id as typeof statsView)}
+                      className={`folio-btn !py-1.5 !px-3.5 !text-xs cursor-pointer ${
+                        statsView === sub.id ? "folio-btn-coral" : "folio-btn-outline"
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={tabLoading.stats}
+                  onClick={() => {
+                    loadedTabsRef.current.delete("_stories");
+                    void loadStats();
+                  }}
+                  className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer inline-flex items-center gap-1"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${tabLoading.stats ? "animate-spin" : ""}`} />
+                  {t("refresh", "Refresh")}
+                </button>
               </div>
 
               {statsView === "overview" && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {[
                     {
-                      label: t("webAdminRegisteredUsersSampleUpper", "REGISTERED USERS (FIRST 300)"),
-                      val: usersList.length,
+                      label: t("adminV2KpiTotalUsers", "TOTAL USERS"),
+                      val: formatLocaleNumber(
+                        Number(platformStats.users || usersList.length),
+                        locale
+                      ),
                     },
                     {
                       label: t("webAdminPublishedStoriesUpper", "PUBLISHED STORIES"),
-                      val: storiesList.length,
+                      val: formatLocaleNumber(
+                        Number(platformStats.publishedStories ?? storiesList.length),
+                        locale
+                      ),
                     },
                     {
-                      label: t("webAdminTotalReadsUpper", "TOTAL READS"),
+                      label: t("webAdminTotalReadsUpper", "TOP-60 READS"),
                       val: formatLocaleNumber(statsAnalytics.totalViews, locale),
                     },
                     {
-                      label: t("webAdminTotalLikesUpper", "TOTAL LIKES"),
+                      label: t("webAdminTotalLikesUpper", "TOP-60 LIKES"),
                       val: formatLocaleNumber(statsAnalytics.totalLikes, locale),
                     },
                     {
-                      label: t("webAdminTotalCommentsUpper", "TOTAL COMMENTS"),
+                      label: t("webAdminTotalCommentsUpper", "TOP-60 COMMENTS"),
                       val: formatLocaleNumber(statsAnalytics.totalComments, locale),
-                    },
-                    {
-                      label: t("webAdminActivePopupsQuotesUpper", "ACTIVE POPUPS / QUOTES"),
-                      val: `${popups.length} / ${quotes.length}`,
                     },
                     {
                       label: t("discussions", "Discussions").toUpperCase(),
                       val: formatLocaleNumber(discussionsCount, locale),
                     },
-                    {
-                      label: t("codyTitle", "Cody's").toUpperCase(),
-                      val: formatLocaleNumber(codysCount, locale),
-                    },
+                    ...(isSuperAdmin
+                      ? [
+                          {
+                            label: t("codyTitle", "Cody's").toUpperCase(),
+                            val: formatLocaleNumber(codysCount, locale),
+                          },
+                        ]
+                      : []),
                   ].map((item) => (
                     <div key={item.label} className="folio-bento p-5">
                       <div className="folio-mono text-[11px] text-ink-muted">{item.label}</div>
@@ -1168,14 +2024,25 @@ export default function AdminConsolePage() {
                       {t("webSortMostRead", "Most Read")}
                     </h2>
                     <div className="divide-y divide-border-subtle">
-                      {storiesList.slice(0, 15).map((s, i) => (
+                      {(cachedTopStories.length > 0
+                        ? cachedTopStories
+                        : storiesList.slice(0, 15)
+                      ).map((s, i) => (
                         <div key={s.id} className="py-2 flex justify-between text-sm gap-2">
-                          <Link href={`/story/${s.id}`} className="truncate hover:text-coral">
+                          <Link
+                            prefetch={false}
+                            href={`/story/${s.id}`}
+                            className="truncate hover:text-coral"
+                          >
                             {i + 1}. {String(s.title || "")}
                           </Link>
                           <span className="folio-mono text-xs text-coral shrink-0">
                             {formatLocaleNumber(
-                              Number((s.stats as Record<string, unknown>)?.views || 0),
+                              Number(
+                                s.views ??
+                                  (s.stats as Record<string, unknown>)?.views ??
+                                  0
+                              ),
                               locale
                             )}
                           </span>
@@ -1190,7 +2057,11 @@ export default function AdminConsolePage() {
                     <div className="divide-y divide-border-subtle">
                       {statsAnalytics.topLikedStories.map((s, i) => (
                         <div key={s.id} className="py-2 flex justify-between text-sm gap-2">
-                          <Link href={`/story/${s.id}`} className="truncate hover:text-coral">
+                          <Link
+                            prefetch={false}
+                            href={`/story/${s.id}`}
+                            className="truncate hover:text-coral"
+                          >
                             {i + 1}. {String(s.title || "")}
                           </Link>
                           <span className="folio-mono text-xs text-petrol shrink-0">
@@ -1215,12 +2086,19 @@ export default function AdminConsolePage() {
                   <div className="divide-y divide-border-subtle">
                     {statsAnalytics.topFollowedUsers.map((u, i) => (
                       <div key={u.id} className="py-2.5 flex justify-between items-center text-sm">
-                        <Link href={`/user/${u.id}`} className="font-semibold hover:text-coral">
+                        <Link
+                          prefetch={false}
+                          href={`/user/${u.id}`}
+                          className="font-semibold hover:text-coral"
+                        >
                           {i + 1}. {String(u.name || t("webUserDefault", "User"))}{" "}
                           {String(u.username || "")}
                         </Link>
                         <span className="folio-mono text-xs text-coral">
-                          {formatLocaleNumber(Number(u.followerCount || 0), locale)}{" "}
+                          {formatLocaleNumber(
+                            Number(u.followers ?? u.followerCount ?? 0),
+                            locale
+                          )}{" "}
                           {t("followers", "followers").toLowerCase()}
                         </span>
                       </div>
@@ -1266,230 +2144,371 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 3. USERS MANAGEMENT */}
-          {tab === "users" && (
+          {/* 3. USERS MANAGEMENT (Paginated limit(30) + `adminSearchDirectory` + RBAC Callables + Admin Delete Guard) */}
+          {effectiveTab === "users" && canUsers && (
             <div className="folio-bento p-6 space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { id: "all", label: t("all", "All") },
-                  { id: "pioneers", label: t("webAdminFilterPioneers", "Pioneers (#1-1000)") },
-                  { id: "pinned", label: t("webAdminFilterPinned", "Pinned") },
-                  { id: "verified", label: t("webAdminFilterVerified", "Verified") },
-                  { id: "premium", label: t("codexPremium1", "Codex Premium") },
-                  { id: "admins", label: t("webAdminFilterAdmins", "Admins") },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setUserFilterMode(f.id as UserFilterMode)}
-                    className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                      userFilterMode === f.id ? "folio-btn-coral" : "folio-btn-outline"
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
+              {isSuperAdmin && <WebAdminUsersExtras />}
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "all", label: t("all", "All") },
+                    { id: "pioneers", label: t("webAdminFilterPioneers", "Pioneers (#1-1000)") },
+                    { id: "pinned", label: t("webAdminFilterPinned", "Pinned") },
+                    { id: "verified", label: t("webAdminFilterVerified", "Verified") },
+                    { id: "premium", label: t("codexPremium1", "Codex Premium") },
+                    { id: "admins", label: t("webAdminFilterAdmins", "Admins") },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setUserFilterMode(f.id as UserFilterMode)}
+                      className={`folio-btn !py-1.5 !px-3 !text-xs cursor-pointer ${
+                        userFilterMode === f.id ? "folio-btn-coral" : "folio-btn-outline"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={tabLoading.users}
+                  onClick={() =>
+                    userFilter.trim()
+                      ? void searchUsersServer(userFilter)
+                      : void loadUsersPage({ append: false })
+                  }
+                  className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer inline-flex items-center gap-1"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${tabLoading.users ? "animate-spin" : ""}`} />
+                  {t("refresh", "Refresh")}
+                </button>
               </div>
 
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
-                <input
-                  type="search"
-                  value={userFilter}
-                  onChange={(e) => setUserFilter(e.target.value)}
-                  placeholder={t(
-                    "webAdminFilterUsersPlaceholder",
-                    "Filter by name, username, email, or UID..."
-                  )}
-                  className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-9 pr-3 text-sm"
-                />
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  lastSearchedTermRef.current = userFilter.trim();
+                  void searchUsersServer(userFilter);
+                }}
+                className="flex gap-2"
+              >
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
+                  <input
+                    type="search"
+                    value={userFilter}
+                    onChange={(e) => setUserFilter(e.target.value)}
+                    placeholder={t(
+                      "webAdminFilterUsersPlaceholder",
+                      "Search server directory by name, @username, or UID..."
+                    )}
+                    className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-9 pr-3 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={tabLoading.users}
+                  className="folio-btn folio-btn-coral h-10 !px-4 !text-xs cursor-pointer"
+                >
+                  {t("search", "Search")}
+                </button>
+              </form>
+
+              <div className="flex items-center justify-between text-[11px] folio-mono text-ink-muted">
+                <span>
+                  {isServerUserSearch
+                    ? `Server search (${filteredUsers.length} results)`
+                    : `Loaded ${filteredUsers.length} users (page size 30)`}
+                </span>
+                {isServerUserSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      lastSearchedTermRef.current = "";
+                      setUserFilter("");
+                      void loadUsersPage({ append: false });
+                    }}
+                    className="text-coral hover:underline cursor-pointer"
+                  >
+                    {t("webResetSearchBtn", "Reset Search")}
+                  </button>
+                )}
               </div>
 
               <div className="divide-y divide-border-subtle max-h-[620px] overflow-y-auto">
-                {filteredUsers.slice(0, 100).map((u) => (
-                  <div key={u.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <Link href={`/user/${u.id}`} className="font-bold hover:text-coral">
-                          {String(u.name || t("webUserDefault", "User"))}
-                        </Link>
-                        <UserBadges
-                          isVerified={u.isVerified === true}
-                          isFounder={u.isFounder === true}
-                          joinIndex={typeof u.joinIndex === "number" ? u.joinIndex : undefined}
-                          isPremium={u.isPremium === true}
-                          premiumExpiryDate={u.premiumExpiryDate}
-                          size="xs"
-                          t={t}
-                        />
-                        {u.isBanned === true && (
-                          <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-[var(--status-danger)] text-white">
-                            {t("webAdminBannedUpper", "BANNED")}
-                          </span>
+                {filteredUsers.map((u) => {
+                  const protectedAdmin = isProtectedAdminUser(u, user.uid);
+                  return (
+                    <div
+                      key={u.id}
+                      className="py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Link
+                            prefetch={false}
+                            href={`/user/${u.id}`}
+                            className="font-bold hover:text-coral"
+                          >
+                            {String(u.name || t("webUserDefault", "User"))}
+                          </Link>
+                          <UserBadges
+                            isVerified={u.isVerified === true}
+                            isFounder={u.isFounder === true}
+                            joinIndex={typeof u.joinIndex === "number" ? u.joinIndex : undefined}
+                            isPremium={u.isPremium === true}
+                            premiumExpiryDate={u.premiumExpiryDate}
+                            size="xs"
+                            t={t}
+                          />
+                          {protectedAdmin && (
+                            <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-petrol/15 text-petrol font-bold">
+                              STAFF
+                            </span>
+                          )}
+                          {u.isBanned === true && (
+                            <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-[var(--status-danger)] text-white">
+                              {t("webAdminBannedUpper", "BANNED")}
+                            </span>
+                          )}
+                        </div>
+                        <div className="folio-mono text-xs text-ink-muted">
+                          {String(u.username || "")} · {t("coin", "Coin")}:{" "}
+                          {Number(u.codexCoins || 0)}
+                          {u.joinIndex ? ` · #${Number(u.joinIndex)}` : ""}
+                          {u.joinIndexPinned ? ` (${t("webPinnedLabel", "Pinned")})` : ""} ·{" "}
+                          {String(u.role || "user")}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isSuperAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRankModalUser(u);
+                              setRankInput(u.joinIndex ? String(u.joinIndex) : "");
+                              setRankPinned(u.joinIndexPinned === true);
+                            }}
+                            className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
+                            title={t("webAdminPioneerRankTitle", "Pioneer Rank (joinIndex)")}
+                          >
+                            <Hash className="h-3 w-3" /> {t("webAdminRankBtn", "Rank")}
+                          </button>
+                        )}
+                        {(isSuperAdmin || canFinance) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCoinModalUser(u);
+                              setCoinGiftAmount(50);
+                              setCoinGiftReason("");
+                            }}
+                            className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
+                            title={t("webAdminAddRemoveCoinsTitle", "Add / Remove Coins")}
+                          >
+                            <Coins className="h-3 w-3 text-coral" /> {t("coin", "Coin")}
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDirectNotifUser({
+                                uid: u.id,
+                                name: String(u.name || u.username || u.id),
+                              })
+                            }
+                            className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
+                            title={t("webAdminSendNotificationBtn", "Send Notification")}
+                          >
+                            <Send className="h-3 w-3" /> {t("webAdminNotifyShortBtn", "Notify")}
+                          </button>
+                        )}
+                        {(isSuperAdmin || canEditorial) && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void reviewCreatorApp(u, "verification", u.isVerified !== true)
+                            }
+                            className={`folio-badge cursor-pointer ${
+                              u.isVerified ? "folio-badge-coral" : "hover:border-coral"
+                            }`}
+                          >
+                            {u.isVerified
+                              ? t("webAdminRemoveVerifyBtn", "Unverify")
+                              : t("webAdminVerifyBadgeBtn", "Verify")}
+                          </button>
+                        )}
+                        {(isSuperAdmin || canFinance) && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={async () => {
+                              const currentlyActive = isActivePremiumUser(u);
+                              const nextPremium = !currentlyActive;
+                              setBusy(true);
+                              try {
+                                const fn = httpsCallable(functions, "adminManageUserGovernance");
+                                await fn({
+                                  targetUid: u.id,
+                                  action: "set_premium",
+                                  isPremium: nextPremium,
+                                  days: 30,
+                                });
+                                const nextExp = nextPremium
+                                  ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                                  : null;
+                                setUsersList((prev) =>
+                                  prev.map((x) =>
+                                    x.id === u.id
+                                      ? { ...x, isPremium: nextPremium, premiumExpiryDate: nextExp }
+                                      : x
+                                  )
+                                );
+                                setStatusMsg(t("success", "Premium status updated."));
+                              } catch (err) {
+                                setStatusMsg(err instanceof Error ? err.message : String(err));
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                            className={`folio-badge cursor-pointer inline-flex items-center gap-1 ${
+                              isActivePremiumUser(u)
+                                ? "border-violet-500/50 bg-violet-500/15 text-violet-600 dark:text-violet-300"
+                                : "hover:border-violet-500"
+                            }`}
+                            title={
+                              isActivePremiumUser(u)
+                                ? t("webAdminDeactivateBtn", "Deactivate")
+                                : `${t("codexPremium1", "Codex Premium")} (+30d)`
+                            }
+                          >
+                            <Crown className="h-3 w-3" />
+                            <span>
+                              {isActivePremiumUser(u)
+                                ? `${t("codexPremium1", "Codex Premium")} ✓`
+                                : t("codexPremium1", "Codex Premium")}
+                            </span>
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setTab("roles")}
+                            className="folio-badge hover:border-coral cursor-pointer"
+                          >
+                            {t("adminV2AssignRolesTitle", "RBAC Roles")}
+                          </button>
+                        )}
+                        {(isSuperAdmin || canModeration) && !protectedAdmin && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={async () => {
+                              const nextBan = u.isBanned !== true;
+                              setBusy(true);
+                              try {
+                                const call = httpsCallable(functions, "adminSetUserBanStatus");
+                                await call({
+                                  targetUid: u.id,
+                                  isBanned: nextBan,
+                                  suspendDays: 0,
+                                  reason: nextBan ? "Admin action from Web Users panel" : "",
+                                });
+                                setUsersList((prev) =>
+                                  prev.map((x) =>
+                                    x.id === u.id ? { ...x, isBanned: nextBan } : x
+                                  )
+                                );
+                                setStatusMsg(
+                                  nextBan
+                                    ? t(
+                                        "webAdminUserSuspendedMsg",
+                                        "Account suspended & Auth revoked."
+                                      )
+                                    : t(
+                                        "webAdminUserUnbannedMsg",
+                                        "Suspension lifted & Auth restored."
+                                      )
+                                );
+                              } catch (err) {
+                                setStatusMsg(err instanceof Error ? err.message : String(err));
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                            className="text-amber-500 hover:opacity-80 cursor-pointer p-1"
+                            title={
+                              u.isBanned
+                                ? t("webAdminUnbanUserTitle", "Lift Ban")
+                                : t("webAdminSuspendAccountTitle", "Suspend Account")
+                            }
+                          >
+                            <Ban className="h-4 w-4" />
+                          </button>
+                        )}
+                        {isSuperAdmin && !protectedAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteUserModal(u)}
+                            className="text-[var(--status-danger)] cursor-pointer p-1"
+                            title={t("webAdminDeleteUserTitle", "Delete User")}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         )}
                       </div>
-                      <div className="folio-mono text-xs text-ink-muted">
-                        {String(u.username || "")} · {t("coin", "Coin")}: {Number(u.codexCoins || 0)}
-                        {u.joinIndex ? ` · #${Number(u.joinIndex)}` : ""}
-                        {u.joinIndexPinned ? ` (${t("webPinnedLabel", "Pinned")})` : ""} ·{" "}
-                        {String(u.role || "user")}
-                      </div>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRankModalUser(u);
-                          setRankInput(u.joinIndex ? String(u.joinIndex) : "");
-                          setRankPinned(u.joinIndexPinned === true);
-                        }}
-                        className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title={t("webAdminPioneerRankTitle", "Pioneer Rank (joinIndex)")}
-                      >
-                        <Hash className="h-3 w-3" /> {t("webAdminRankBtn", "Rank")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCoinModalUser(u);
-                          setCoinGiftAmount(50);
-                        }}
-                        className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title={t("webAdminAddRemoveCoinsTitle", "Add / Remove Coins")}
-                      >
-                        <Coins className="h-3 w-3 text-coral" /> {t("coin", "Coin")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDirectNotifUser({
-                            uid: u.id,
-                            name: String(u.name || u.username || u.id),
-                          })
-                        }
-                        className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title={t("webAdminSendNotificationBtn", "Send Notification")}
-                      >
-                        <Send className="h-3 w-3" /> {t("webAdminNotifyShortBtn", "Notify")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const nextVer = u.isVerified !== true;
-                          await updateDoc(doc(db, "users", u.id), { isVerified: nextVer });
-                          await setDoc(doc(db, "user_stats", u.id), { isVerified: nextVer }, { merge: true }).catch(() => {});
-                          await loadAll();
-                        }}
-                        className={`folio-badge cursor-pointer ${
-                          u.isVerified ? "folio-badge-coral" : "hover:border-coral"
-                        }`}
-                      >
-                        {u.isVerified
-                          ? t("webAdminRemoveVerifyBtn", "Unverify")
-                          : t("webAdminVerifyBadgeBtn", "Verify")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const currentlyActive = isActivePremiumUser(u);
-                          const nextPremium = !currentlyActive;
-                          const expiryDate = nextPremium
-                            ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-                            : null;
-                          await updateDoc(doc(db, "users", u.id), {
-                            isPremium: nextPremium,
-                            premiumExpiryDate: expiryDate,
-                          });
-                          await setDoc(
-                            doc(db, "user_stats", u.id),
-                            { isPremium: nextPremium, premiumExpiryDate: expiryDate },
-                            { merge: true }
-                          ).catch(() => {});
-                          await loadAll();
-                        }}
-                        className={`folio-badge cursor-pointer inline-flex items-center gap-1 ${
-                          isActivePremiumUser(u)
-                            ? "border-violet-500/50 bg-violet-500/15 text-violet-600 dark:text-violet-300"
-                            : "hover:border-violet-500"
-                        }`}
-                        title={
-                          isActivePremiumUser(u)
-                            ? t("webAdminDeactivateBtn", "Deactivate")
-                            : `${t("codexPremium1", "Codex Premium")} (+30d)`
-                        }
-                      >
-                        <Crown className="h-3 w-3" />
-                        <span>
-                          {isActivePremiumUser(u)
-                            ? `${t("codexPremium1", "Codex Premium")} ✓`
-                            : t("codexPremium1", "Codex Premium")}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const isCurrentlyAdmin = u.role === "admin" || u.isAdmin === true;
-                          const nextRole = isCurrentlyAdmin ? "user" : "admin";
-                          await updateDoc(doc(db, "users", u.id), {
-                            role: nextRole,
-                            isAdmin: nextRole === "admin",
-                          });
-                          await loadAll();
-                        }}
-                        className="folio-badge hover:border-coral cursor-pointer"
-                      >
-                        {u.role === "admin" || u.isAdmin === true
-                          ? t("webAdminRemoveAdminBtn", "Remove Admin")
-                          : t("webAdminMakeAdminBtn", "Make Admin")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const nextBan = u.isBanned !== true;
-                          await updateDoc(doc(db, "users", u.id), { isBanned: nextBan });
-                          await loadAll();
-                        }}
-                        className="text-amber-500 hover:opacity-80 cursor-pointer p-1"
-                        title={
-                          u.isBanned
-                            ? t("webAdminUnbanUserTitle", "Lift Ban")
-                            : t("webAdminSuspendAccountTitle", "Suspend Account")
-                        }
-                      >
-                        <Ban className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (
-                            !confirm(
-                              t("webAdminDeleteUserConfirm", "Permanently delete user data?")
-                            )
-                          )
-                            return;
-                          await deleteDoc(doc(db, "users", u.id));
-                          await loadAll();
-                        }}
-                        className="text-[var(--status-danger)] cursor-pointer p-1"
-                        title={t("webAdminDeleteUserTitle", "Delete User")}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
+
+              {usersHasMore && !isServerUserSearch && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    disabled={tabLoading.users}
+                    onClick={() => void loadUsersPage({ append: true })}
+                    className="folio-btn folio-btn-outline !py-2 !px-5 !text-xs cursor-pointer"
+                  >
+                    {tabLoading.users ? "..." : t("loadMore", "Load More Users (+30)")}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {/* 4. SALES */}
-          {tab === "sales" && (
+          {effectiveTab === "sales" && canFinance && (
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="folio-display text-xl font-bold">
-                  {t("webAdminSalesRecordsTitle", "Sales Records")} ({filteredSales.length})
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="folio-display text-xl font-bold">
+                    {t("webAdminSalesRecordsTitle", "Sales Records")} ({filteredSales.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={exportSalesCsv}
+                    className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{t("adminV2ExportCsvBtn", "Export CSV")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={tabLoading.sales}
+                    onClick={() => void loadSales()}
+                    className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${tabLoading.sales ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                </div>
                 <span className="folio-mono text-sm font-bold text-coral">
                   {t("webTotalLabel", "Total")}: ₺{formatLocaleNumber(totalRevenueTL, locale)}
                 </span>
@@ -1544,13 +2563,13 @@ export default function AdminConsolePage() {
           )}
 
           {/* 5. WITHDRAWALS */}
-          {tab === "withdrawals" && (
+          {effectiveTab === "withdrawals" && canFinance && (
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="folio-display text-xl font-bold">
                   {t("webAdminWithdrawalRequestsTitle", "Withdrawal Requests")}
                 </h2>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5 items-center">
                   {[
                     { id: "all", label: t("all", "All") },
                     { id: "pending", label: t("webStatusPending", "Pending") },
@@ -1561,13 +2580,23 @@ export default function AdminConsolePage() {
                       key={f.id}
                       type="button"
                       onClick={() => setWdFilter(f.id as typeof wdFilter)}
-                      className={`folio-btn !py-1 !px-3 !text-xs ${
+                      className={`folio-btn !py-1 !px-3 !text-xs cursor-pointer ${
                         wdFilter === f.id ? "folio-btn-coral" : "folio-btn-outline"
                       }`}
                     >
                       {f.label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    disabled={tabLoading.withdrawals}
+                    onClick={() => void loadWithdrawals()}
+                    className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-xs cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${tabLoading.withdrawals ? "animate-spin" : ""}`}
+                    />
+                  </button>
                 </div>
               </div>
               {filteredWithdrawals.length === 0 ? (
@@ -1588,7 +2617,10 @@ export default function AdminConsolePage() {
                             ? t("cancel", "Cancelled")
                             : t("webStatusPending", "Pending");
                   return (
-                    <div key={w.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
+                    <div
+                      key={w.id}
+                      className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3"
+                    >
                       <div className="text-sm space-y-0.5">
                         <div className="flex items-center gap-2">
                           <strong>{String(w.fullName || "")}</strong>
@@ -1598,7 +2630,9 @@ export default function AdminConsolePage() {
                             </span>
                           )}
                         </div>
-                        <div className="folio-mono text-xs">{String(w.iban || w.paymentInfo || "")}</div>
+                        <div className="folio-mono text-xs">
+                          {String(w.iban || w.paymentInfo || "")}
+                        </div>
                         <div className="folio-mono text-xs text-ink-muted">
                           {Number(w.amount || 0)} {String(w.currency || "TL")} ·{" "}
                           {t("webStatusLabel", "Status")}: {wStatusText}
@@ -1618,15 +2652,23 @@ export default function AdminConsolePage() {
                         <div className="flex gap-2">
                           <button
                             type="button"
-                            onClick={() => approveWithdrawal(w)}
-                            className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
+                            disabled={busy}
+                            onClick={() => {
+                              setWithdrawalModal({ action: "approve", item: w });
+                              setWithdrawalNote("");
+                            }}
+                            className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs cursor-pointer"
                           >
                             <Check className="h-3.5 w-3.5" /> {t("approve", "Approve")}
                           </button>
                           <button
                             type="button"
-                            onClick={() => rejectWithdrawal(w.id)}
-                            className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
+                            disabled={busy}
+                            onClick={() => {
+                              setWithdrawalModal({ action: "reject", item: w });
+                              setWithdrawalNote("");
+                            }}
+                            className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
                           >
                             <X className="h-3.5 w-3.5" /> {t("reject", "Reject")}
                           </button>
@@ -1639,21 +2681,45 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 6. VERIFICATIONS */}
-          {tab === "verifications" && (
+          {/* 6b. FOUNDING AUTHORS (FIRST 100 VERIFIED AUTHORS PROGRAM) */}
+          {effectiveTab === "founding_authors" && canEditorial && (
+            <FoundingAuthorsTab onStatus={setStatusMsg} />
+          )}
+
+          {/* 6. VERIFICATIONS (`adminReviewCreatorApplication` callable) */}
+          {effectiveTab === "verifications" && canEditorial && (
             <div className="folio-bento p-6 space-y-3">
-              <h2 className="folio-display text-xl font-bold">
-                {t("webAdminVerifiedAppsTitle", "Verified Writer Applications")}
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminVerifiedAppsTitle", "Verified Writer Applications")}
+                </h2>
+                <button
+                  type="button"
+                  disabled={tabLoading.verifications}
+                  onClick={() => void loadVerifications()}
+                  className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${tabLoading.verifications ? "animate-spin" : ""}`}
+                  />
+                </button>
+              </div>
               {verifUsers.length === 0 ? (
                 <p className="text-sm text-ink-muted">
                   {t("webAdminNoPendingApps", "No pending applications.")}
                 </p>
               ) : (
                 verifUsers.map((u) => (
-                  <div key={u.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
+                  <div
+                    key={u.id}
+                    className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3"
+                  >
                     <div>
-                      <Link href={`/user/${u.id}`} className="font-bold text-sm hover:text-coral">
+                      <Link
+                        prefetch={false}
+                        href={`/user/${u.id}`}
+                        className="font-bold text-sm hover:text-coral"
+                      >
                         {String(u.name || u.id)}
                       </Link>
                       <div className="folio-mono text-xs text-ink-muted">
@@ -1661,41 +2727,36 @@ export default function AdminConsolePage() {
                       </div>
                     </div>
                     <div className="flex gap-2">
+                      {isSuperAdmin && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDirectNotifUser({
+                              uid: u.id,
+                              name: String(u.name || u.username || u.id),
+                            })
+                          }
+                          className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
+                        >
+                          <Send className="h-3.5 w-3.5" /> {t("webAdminMessageBtn", "Message")}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() =>
-                          setDirectNotifUser({
-                            uid: u.id,
-                            name: String(u.name || u.username || u.id),
-                          })
-                        }
-                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
-                      >
-                        <Send className="h-3.5 w-3.5" /> {t("webAdminMessageBtn", "Message")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await updateDoc(doc(db, "users", u.id), {
-                            isVerified: true,
-                            verificationRequested: false,
-                          });
-                          await setDoc(doc(db, "user_stats", u.id), { isVerified: true }, { merge: true }).catch(() => {});
-                          await loadAll();
-                        }}
-                        className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
+                        disabled={busy}
+                        onClick={() => void reviewCreatorApp(u, "verification", true)}
+                        className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs cursor-pointer"
                       >
                         {t("webAdminApproveVerifyBtn", "Approve Verification")}
                       </button>
                       <button
                         type="button"
-                        onClick={async () => {
-                          await updateDoc(doc(db, "users", u.id), {
-                            verificationRequested: false,
-                          });
-                          await loadAll();
+                        disabled={busy}
+                        onClick={() => {
+                          setRejectAppModal({ kind: "verification", userRow: u });
+                          setRejectAppReason("");
                         }}
-                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
+                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
                       >
                         {t("reject", "Reject")}
                       </button>
@@ -1706,21 +2767,40 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 7. AUTHOR SUBSCRIPTIONS */}
-          {tab === "subscriptions" && (
+          {/* 7. AUTHOR SUBSCRIPTIONS (`adminReviewCreatorApplication` callable) */}
+          {effectiveTab === "subscriptions" && canEditorial && (
             <div className="folio-bento p-6 space-y-3">
-              <h2 className="folio-display text-xl font-bold">
-                {t("webAdminSubAppsTitle", "Writer Subscription Applications")}
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminSubAppsTitle", "Writer Subscription Applications")}
+                </h2>
+                <button
+                  type="button"
+                  disabled={tabLoading.subscriptions}
+                  onClick={() => void loadSubscriptions()}
+                  className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${tabLoading.subscriptions ? "animate-spin" : ""}`}
+                  />
+                </button>
+              </div>
               {subUsers.length === 0 ? (
                 <p className="text-sm text-ink-muted">
                   {t("webAdminNoPendingApps", "No pending applications.")}
                 </p>
               ) : (
                 subUsers.map((u) => (
-                  <div key={u.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
+                  <div
+                    key={u.id}
+                    className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3"
+                  >
                     <div>
-                      <Link href={`/user/${u.id}`} className="font-bold text-sm hover:text-coral">
+                      <Link
+                        prefetch={false}
+                        href={`/user/${u.id}`}
+                        className="font-bold text-sm hover:text-coral"
+                      >
                         {String(u.name || u.id)}
                       </Link>
                       <div className="folio-mono text-xs text-ink-muted">
@@ -1730,31 +2810,20 @@ export default function AdminConsolePage() {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={async () => {
-                          await updateDoc(doc(db, "users", u.id), {
-                            isSubscribedAuthor: true,
-                            subscriptionRequested: false,
-                          });
-                          await setDoc(
-                            doc(db, "user_stats", u.id),
-                            { isSubscribedAuthor: true, subscriptionRequested: false },
-                            { merge: true }
-                          ).catch(() => {});
-                          await loadAll();
-                        }}
-                        className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
+                        disabled={busy}
+                        onClick={() => void reviewCreatorApp(u, "subscription", true)}
+                        className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs cursor-pointer"
                       >
                         {t("approve", "Approve")}
                       </button>
                       <button
                         type="button"
-                        onClick={async () => {
-                          await updateDoc(doc(db, "users", u.id), {
-                            subscriptionRequested: false,
-                          });
-                          await loadAll();
+                        disabled={busy}
+                        onClick={() => {
+                          setRejectAppModal({ kind: "subscription", userRow: u });
+                          setRejectAppReason("");
                         }}
-                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
+                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
                       >
                         {t("reject", "Reject")}
                       </button>
@@ -1765,8 +2834,8 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 8. FEATURED STORIES BY LANGUAGE */}
-          {tab === "featured" && (
+          {/* 8. FEATURED STORIES BY LANGUAGE (60 languages supported) */}
+          {effectiveTab === "featured" && canEditorial && (
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="folio-display text-xl font-bold">
@@ -1775,21 +2844,45 @@ export default function AdminConsolePage() {
                     count: currentFeaturedIds.length,
                   })}
                 </h2>
+                <div className="flex items-center gap-2">
+                  <WebAdminFeaturedCleanup
+                    activeLang={featuredLang}
+                    onCleaned={(updated) => {
+                      if (updated) setFeaturedDoc(updated);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={tabLoading.featured}
+                    onClick={() => void loadFeatured(true)}
+                    className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${tabLoading.featured ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {FEATURED_LANGUAGES.map((lang) => (
+              <div className="flex flex-wrap items-center gap-2">
+                {FEATURED_QUICK_LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     type="button"
                     onClick={() => setFeaturedLang(lang.code)}
-                    className={`folio-btn !py-1.5 !px-3 !text-xs ${
+                    className={`folio-btn !py-1.5 !px-3 !text-xs cursor-pointer ${
                       featuredLang === lang.code ? "folio-btn-coral" : "folio-btn-outline"
                     }`}
                   >
                     {lang.label}
                   </button>
                 ))}
+                <WebAdminLanguageSelect
+                  value={featuredLang}
+                  onChange={setFeaturedLang}
+                  ariaLabel="All 60 Featured Languages"
+                  className="h-8 rounded-[10px] border border-border-subtle bg-canvas px-2.5 text-xs"
+                />
               </div>
 
               <div className="relative">
@@ -1810,7 +2903,10 @@ export default function AdminConsolePage() {
                 {filteredFeaturedStories.map((s) => {
                   const active = currentFeaturedIds.includes(s.id);
                   return (
-                    <div key={s.id} className="py-2.5 flex justify-between items-center text-sm gap-3">
+                    <div
+                      key={s.id}
+                      className="py-2.5 flex justify-between items-center text-sm gap-3"
+                    >
                       <div className="min-w-0">
                         <div className="font-semibold truncate">{String(s.title || "")}</div>
                         <div className="folio-mono text-xs text-ink-muted">
@@ -1820,7 +2916,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         onClick={() => toggleFeatured(s.id)}
-                        className={`folio-btn !py-1.5 !px-3 !text-xs shrink-0 ${
+                        className={`folio-btn !py-1.5 !px-3 !text-xs shrink-0 cursor-pointer ${
                           active ? "folio-btn-coral" : "folio-btn-outline"
                         }`}
                       >
@@ -1835,14 +2931,32 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 9. EDITOR PICKS / FEATURED PLAYLISTS */}
-          {tab === "playlists" && (
+          {/* 9. EDITOR PICKS / FEATURED PLAYLISTS (Full CRUD + Reorder) */}
+          {effectiveTab === "playlists" && canEditorial && (
             <div className="space-y-5">
+              <WebAdminEditorPicksExtras
+                onImported={(newPl) => {
+                  if (newPl) setPlaylists((prev) => [newPl, ...prev]);
+                }}
+              />
               <div className="folio-bento p-6 space-y-4">
-                <h2 className="folio-display text-xl font-bold">
-                  {t("webAdminEditorPicksTitle", "Editor's Pick Collections")}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="folio-display text-xl font-bold">
+                    {t("webAdminEditorPicksTitle", "Editor's Pick Collections")}
+                  </h2>
+                  <button
+                    type="button"
+                    disabled={tabLoading.playlists}
+                    onClick={() => void loadPlaylists(false)}
+                    className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${tabLoading.playlists ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                   <input
                     type="text"
                     value={plTitle}
@@ -1857,26 +2971,89 @@ export default function AdminConsolePage() {
                     placeholder={t("description", "Description")}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                   />
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!plTitle.trim()) return;
-                      await addDoc(collection(db, "featured_playlists"), {
-                        title: plTitle.trim(),
-                        description: plDesc.trim(),
-                        storyIds: [],
-                        priority: 1,
-                        isActive: true,
-                        createdAt: serverTimestamp(),
-                      });
-                      setPlTitle("");
-                      setPlDesc("");
-                      await loadAll();
-                    }}
-                    className="folio-btn folio-btn-coral h-10 !text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> {t("webAdminAddPickBtn", "Add Pick")}
-                  </button>
+                  <input
+                    type="number"
+                    value={plPriority}
+                    onChange={(e) => setPlPriority(e.target.value)}
+                    placeholder="Priority"
+                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
+                  />
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!plTitle.trim()) return;
+                        const prio = Number(plPriority) || 1;
+                        if (editingPlaylistMetaId) {
+                          await updateDoc(doc(db, "featured_playlists", editingPlaylistMetaId), {
+                            title: plTitle.trim(),
+                            description: plDesc.trim(),
+                            priority: prio,
+                            updatedAt: serverTimestamp(),
+                          });
+                          setPlaylists((prev) =>
+                            prev
+                              .map((x) =>
+                                x.id === editingPlaylistMetaId
+                                  ? {
+                                      ...x,
+                                      title: plTitle.trim(),
+                                      description: plDesc.trim(),
+                                      priority: prio,
+                                    }
+                                  : x
+                              )
+                              .sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0))
+                          );
+                          setEditingPlaylistMetaId(null);
+                        } else {
+                          const newItem = {
+                            title: plTitle.trim(),
+                            description: plDesc.trim(),
+                            storyIds: [] as string[],
+                            priority: prio,
+                            isActive: true,
+                          };
+                          const ref = await addDoc(collection(db, "featured_playlists"), {
+                            ...newItem,
+                            createdAt: serverTimestamp(),
+                          });
+                          setPlaylists((prev) =>
+                            [{ id: ref.id, ...newItem }, ...prev].sort(
+                              (a, b) => Number(b.priority || 0) - Number(a.priority || 0)
+                            )
+                          );
+                        }
+                        setPlTitle("");
+                        setPlDesc("");
+                        setPlPriority("1");
+                      }}
+                      className="folio-btn folio-btn-coral h-10 !text-xs flex-1 cursor-pointer"
+                    >
+                      {editingPlaylistMetaId ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5" />
+                      )}{" "}
+                      {editingPlaylistMetaId
+                        ? t("save", "Save")
+                        : t("webAdminAddPickBtn", "Add Pick")}
+                    </button>
+                    {editingPlaylistMetaId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPlaylistMetaId(null);
+                          setPlTitle("");
+                          setPlDesc("");
+                          setPlPriority("1");
+                        }}
+                        className="folio-btn folio-btn-outline h-10 !px-2.5 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="divide-y divide-border-subtle">
@@ -1884,9 +3061,17 @@ export default function AdminConsolePage() {
                     const storyCount = Array.isArray(pl.storyIds) ? pl.storyIds.length : 0;
                     const active = pl.isActive !== false;
                     return (
-                      <div key={pl.id} className="py-3 flex flex-wrap justify-between items-center gap-3 text-sm">
+                      <div
+                        key={pl.id}
+                        className="py-3 flex flex-wrap justify-between items-center gap-3 text-sm"
+                      >
                         <div>
-                          <div className="font-bold">{String(pl.title || "")}</div>
+                          <div className="font-bold">
+                            {String(pl.title || "")}{" "}
+                            <span className="folio-mono text-[10px] text-coral">
+                              (P:{Number(pl.priority || 0)})
+                            </span>
+                          </div>
                           <div className="folio-mono text-xs text-ink-muted">
                             {t("webListStoriesVisibilityCount", "{count} stories · {visibility}", {
                               count: storyCount,
@@ -1896,13 +3081,26 @@ export default function AdminConsolePage() {
                             })}
                           </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2 items-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingPlaylistMetaId(pl.id);
+                              setPlTitle(String(pl.title || ""));
+                              setPlDesc(String(pl.description || ""));
+                              setPlPriority(String(pl.priority ?? 1));
+                            }}
+                            className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-xs cursor-pointer"
+                            title={t("edit", "Edit")}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
                               setEditingPlaylistId((cur) => (cur === pl.id ? null : pl.id))
                             }
-                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
+                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs cursor-pointer"
                           >
                             <BookOpen className="h-3.5 w-3.5 text-coral" />{" "}
                             {t("webAdminManageStoriesBtn", "Manage Stories")}
@@ -1913,9 +3111,11 @@ export default function AdminConsolePage() {
                               await updateDoc(doc(db, "featured_playlists", pl.id), {
                                 isActive: !active,
                               });
-                              await loadAll();
+                              setPlaylists((prev) =>
+                                prev.map((x) => (x.id === pl.id ? { ...x, isActive: !active } : x))
+                              );
                             }}
-                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
+                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs cursor-pointer"
                           >
                             {active
                               ? t("webAdminMakeInactiveBtn", "Set Inactive")
@@ -1926,7 +3126,7 @@ export default function AdminConsolePage() {
                             onClick={async () => {
                               await deleteDoc(doc(db, "featured_playlists", pl.id));
                               if (editingPlaylistId === pl.id) setEditingPlaylistId(null);
-                              await loadAll();
+                              setPlaylists((prev) => prev.filter((x) => x.id !== pl.id));
                             }}
                             className="text-[var(--status-danger)] cursor-pointer p-1"
                           >
@@ -1943,7 +3143,7 @@ export default function AdminConsolePage() {
                 <div className="folio-bento p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="folio-display text-lg font-bold">
-                      {t("webAdminAddRemovePickStories", "Add / Remove Stories")}:{" "}
+                      {t("webAdminAddRemovePickStories", "Add / Remove / Reorder Stories")}:{" "}
                       {String(activeEditingPlaylist.title || "")}
                     </h3>
                     <button
@@ -1954,6 +3154,85 @@ export default function AdminConsolePage() {
                       <X className="h-4 w-4" />
                     </button>
                   </div>
+
+                  {/* Current ordered story IDs with Up/Down reorder */}
+                  {Array.isArray(activeEditingPlaylist.storyIds) &&
+                    activeEditingPlaylist.storyIds.length > 0 && (
+                      <div className="rounded-[12px] border border-border-subtle bg-elevated/40 divide-y divide-border-subtle">
+                        {activeEditingPlaylist.storyIds.map(String).map((sid, idx, arr) => {
+                          const found = storiesList.find((s) => s.id === sid);
+                          const moveStory = async (delta: -1 | 1) => {
+                            const target = idx + delta;
+                            if (target < 0 || target >= arr.length) return;
+                            const nextIds = [...arr];
+                            const [moved] = nextIds.splice(idx, 1);
+                            nextIds.splice(target, 0, moved);
+                            await updateDoc(
+                              doc(db, "featured_playlists", activeEditingPlaylist.id),
+                              { storyIds: nextIds }
+                            );
+                            setPlaylists((prev) =>
+                              prev.map((x) =>
+                                x.id === activeEditingPlaylist.id
+                                  ? { ...x, storyIds: nextIds }
+                                  : x
+                              )
+                            );
+                          };
+                          return (
+                            <div
+                              key={sid}
+                              className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                            >
+                              <span className="truncate font-semibold">
+                                #{idx + 1} · {found ? String(found.title || sid) : sid}
+                              </span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={() => void moveStory(-1)}
+                                  className="rounded border border-border-subtle p-1 disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ArrowUp className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === arr.length - 1}
+                                  onClick={() => void moveStory(1)}
+                                  className="rounded border border-border-subtle p-1 disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ArrowDown className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await updateDoc(
+                                      doc(db, "featured_playlists", activeEditingPlaylist.id),
+                                      { storyIds: arrayRemove(sid) }
+                                    );
+                                    setPlaylists((prev) =>
+                                      prev.map((x) =>
+                                        x.id === activeEditingPlaylist.id
+                                          ? {
+                                              ...x,
+                                              storyIds: arr.filter((id) => id !== sid),
+                                            }
+                                          : x
+                                      )
+                                    );
+                                  }}
+                                  className="rounded border border-red-500/30 p-1 text-red-500 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
                   <input
                     type="search"
                     value={plStorySearch}
@@ -1988,9 +3267,22 @@ export default function AdminConsolePage() {
                                     storyIds: inPl ? arrayRemove(s.id) : arrayUnion(s.id),
                                   }
                                 );
-                                await loadAll();
+                                setPlaylists((prev) =>
+                                  prev.map((x) => {
+                                    if (x.id !== activeEditingPlaylist.id) return x;
+                                    const cur = Array.isArray(x.storyIds)
+                                      ? x.storyIds.map(String)
+                                      : [];
+                                    return {
+                                      ...x,
+                                      storyIds: inPl
+                                        ? cur.filter((id) => id !== s.id)
+                                        : [...cur, s.id],
+                                    };
+                                  })
+                                );
                               }}
-                              className={`folio-btn !py-1 !px-3 !text-xs ${
+                              className={`folio-btn !py-1 !px-3 !text-xs cursor-pointer ${
                                 inPl ? "folio-btn-coral" : "folio-btn-outline"
                               }`}
                             >
@@ -2005,13 +3297,25 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 10. DAILY QUOTES */}
-          {tab === "quotes" && (
+          {/* 10. DAILY QUOTES (ALL 60 SUPPORTED LANGUAGES) */}
+          {effectiveTab === "quotes" && canEditorial && (
             <div className="folio-bento p-6 space-y-4">
-              <h2 className="folio-display text-xl font-bold">
-                {t("webAdminDailyQuotesTitle", "Quotes of the Day")}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminDailyQuotesTitle", "Quotes of the Day")} (60 Lang)
+                </h2>
+                <button
+                  type="button"
+                  disabled={tabLoading.quotes}
+                  onClick={() => void loadDailyQuotes()}
+                  className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${tabLoading.quotes ? "animate-spin" : ""}`}
+                  />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
                 <input
                   type="text"
                   value={quoteText}
@@ -2026,41 +3330,41 @@ export default function AdminConsolePage() {
                   placeholder={t("webAdminQuoteAuthorPlaceholder", "Author / Source...")}
                   className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                 />
-                <div className="flex gap-2">
-                  <select
-                    value={quoteLang}
-                    onChange={(e) => setQuoteLang(e.target.value)}
-                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
-                  >
-                    <option value="tr">TR</option>
-                    <option value="en">EN</option>
-                    <option value="de">DE</option>
-                    <option value="fr">FR</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!quoteText.trim()) return;
-                      await addDoc(collection(db, "daily_quotes"), {
-                        quote: quoteText.trim(),
-                        author: quoteAuthor.trim() || "Codex",
-                        language: quoteLang,
-                        isActive: true,
-                        createdAt: serverTimestamp(),
-                      });
-                      setQuoteText("");
-                      setQuoteAuthor("");
-                      await loadAll();
-                    }}
-                    className="folio-btn folio-btn-coral h-10 !text-xs flex-1"
-                  >
-                    {t("add", "Add")}
-                  </button>
-                </div>
+                <WebAdminLanguageSelect
+                  value={quoteLang}
+                  onChange={setQuoteLang}
+                  ariaLabel="Daily Quote Language (60 Languages)"
+                  className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!quoteText.trim()) return;
+                    const newQuote = {
+                      quote: quoteText.trim(),
+                      author: quoteAuthor.trim() || "Codex",
+                      language: quoteLang,
+                      isActive: true,
+                    };
+                    const ref = await addDoc(collection(db, "daily_quotes"), {
+                      ...newQuote,
+                      createdAt: serverTimestamp(),
+                    });
+                    setQuotes((prev) => [{ id: ref.id, ...newQuote }, ...prev]);
+                    setQuoteText("");
+                    setQuoteAuthor("");
+                  }}
+                  className="folio-btn folio-btn-coral h-10 !text-xs cursor-pointer"
+                >
+                  {t("add", "Add")}
+                </button>
               </div>
               <div className="divide-y divide-border-subtle">
                 {quotes.map((qItem) => (
-                  <div key={qItem.id} className="py-3 flex justify-between items-center text-sm gap-4">
+                  <div
+                    key={qItem.id}
+                    className="py-3 flex justify-between items-center text-sm gap-4"
+                  >
                     <span>
                       “{String(qItem.quote || "")}” —{" "}
                       <strong>{String(qItem.author || "")}</strong>{" "}
@@ -2072,7 +3376,7 @@ export default function AdminConsolePage() {
                       <button
                         type="button"
                         onClick={() => pinDailyQuote(qItem)}
-                        className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-xs"
+                        className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-xs cursor-pointer"
                         title={t("webAdminPinQuoteTooltip", "Pin as homepage Quote of the Day")}
                       >
                         <Pin className="h-3.5 w-3.5 text-coral" /> {t("webAdminPinBtn", "Pin")}
@@ -2081,7 +3385,7 @@ export default function AdminConsolePage() {
                         type="button"
                         onClick={async () => {
                           await deleteDoc(doc(db, "daily_quotes", qItem.id));
-                          await loadAll();
+                          setQuotes((prev) => prev.filter((x) => x.id !== qItem.id));
                         }}
                         className="text-[var(--status-danger)] cursor-pointer p-1"
                       >
@@ -2095,965 +3399,751 @@ export default function AdminConsolePage() {
           )}
 
           {/* 11. POPUPS & ANNOUNCEMENTS */}
-          {tab === "popups" && (
-            <div className="folio-bento p-6 space-y-4">
-              <h2 className="folio-display text-xl font-bold">
-                {t("webAdminPopupsHeading", "Platform Announcements & Popups")}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <input
-                  type="text"
-                  value={popupTitle}
-                  onChange={(e) => setPopupTitle(e.target.value)}
-                  placeholder={t("webFieldTitle", "Title")}
-                  className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
-                />
-                <input
-                  type="text"
-                  value={popupMsg}
-                  onChange={(e) => setPopupMsg(e.target.value)}
-                  placeholder={t("webAdminPopupMessagePlaceholder", "Announcement message")}
-                  className="sm:col-span-2 h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
-                />
-                <div className="flex gap-2">
-                  <select
-                    value={popupType}
-                    onChange={(e) => setPopupType(e.target.value as typeof popupType)}
-                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
-                  >
-                    <option value="info">{t("webTypeInfo", "Info")}</option>
-                    <option value="warning">{t("webTypeWarning", "Warning")}</option>
-                    <option value="promo">{t("webTypeAnnouncement", "Announcement")}</option>
-                  </select>
-                  <select
-                    value={popupLang}
-                    onChange={(e) => setPopupLang(e.target.value)}
-                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
-                  >
-                    <option value="all">{t("all", "All")}</option>
-                    <option value="tr">TR</option>
-                    <option value="en">EN</option>
-                  </select>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  if (!popupTitle.trim()) return;
-                  await addDoc(collection(db, "app_popups"), {
-                    title: popupTitle.trim(),
-                    message: popupMsg.trim(),
-                    targetLanguage: popupLang,
-                    isActive: true,
-                    announcementType: popupType,
-                    createdAt: serverTimestamp(),
-                  });
-                  setPopupTitle("");
-                  setPopupMsg("");
-                  await loadAll();
-                }}
-                className="folio-btn folio-btn-coral h-10 !text-xs"
-              >
-                {t("webAdminPublishAnnouncementBtn", "Publish Announcement")}
-              </button>
-
-              <div className="divide-y divide-border-subtle">
-                {popups.map((p) => {
-                  const active = p.isActive !== false;
-                  const pType = String(p.announcementType || "info");
-                  const pTypeLabel =
-                    pType === "warning"
-                      ? t("webTypeWarning", "Warning")
-                      : pType === "promo"
-                        ? t("webTypeAnnouncement", "Announcement")
-                        : t("webTypeInfo", "Info");
-                  return (
-                    <div key={p.id} className="py-3 flex flex-wrap justify-between items-center gap-3 text-sm">
-                      <div>
-                        <strong>{String(p.title || "")}</strong> —{" "}
-                        <span className="text-ink-secondary">{String(p.message || "")}</span>
-                        <div className="folio-mono text-[11px] text-ink-muted">
-                          {pTypeLabel} · {t("webAdminTargetLabel", "Target")}:{" "}
-                          {String(p.targetLanguage || "all").toUpperCase()}
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await updateDoc(doc(db, "app_popups", p.id), { isActive: !active });
-                            await loadAll();
-                          }}
-                          className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
-                        >
-                          {active
-                            ? t("webAdminDeactivateBtn", "Deactivate")
-                            : t("webAdminActivateBtn", "Activate")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await deleteDoc(doc(db, "app_popups", p.id));
-                            await loadAll();
-                          }}
-                          className="text-[var(--status-danger)] cursor-pointer p-1"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          {effectiveTab === "popups" && canEditorial && (
+            <div className="space-y-6">
+              <WebAdminNewsSection />
+              <WebAdminPopupsManager />
             </div>
           )}
 
-          {/* 12. FEEDBACK & NOTIFICATIONS */}
-          {tab === "feedback" && (
+          {/* 12. FEEDBACK & NOTIFICATIONS (Bulk Push HIDDEN from support_agent!) */}
+          {effectiveTab === "feedback" && canFeedbackTab && (
             <div className="space-y-6">
-              <div className="folio-bento p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-coral" />
-                    <div>
-                      <h2 className="folio-display text-lg font-bold">
-                        {t(
-                          "adminSmartPushTitleAuto",
-                          "Smart Curiosity Notification System (Multilingual • Auto)"
-                        )}
-                      </h2>
-                      <p className="text-xs text-ink-muted">
-                        {t(
-                          "adminSmartPushWebDesc",
-                          "Every 3 hours, sends new and rising stories in each user's own language with cover images between local 11:00–22:59."
-                        )}
-                      </p>
+              {/* Smart Curiosity Notification System (Super Admin only) */}
+              {isSuperAdmin && (
+                <div className="folio-bento p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-5 w-5 text-coral" />
+                      <div>
+                        <h2 className="folio-display text-lg font-bold">
+                          {t(
+                            "adminSmartPushTitleAuto",
+                            "Smart Curiosity Notification System (Multilingual • Auto)"
+                          )}
+                        </h2>
+                        <p className="text-xs text-ink-muted">
+                          {t(
+                            "adminSmartPushWebDesc",
+                            "Every 3 hours, sends new and rising stories in each user's own language with cover images between local 11:00–22:59."
+                          )}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      updateSmartNotifSettings({
-                        enabled: smartNotifCfg.enabled === false,
-                      })
-                    }
-                    className={`folio-badge cursor-pointer ${
-                      smartNotifCfg.enabled !== false ? "folio-badge-coral" : ""
-                    }`}
-                  >
-                    {smartNotifCfg.enabled !== false
-                      ? t("adminActiveUpper", "ACTIVE")
-                      : t("adminInactiveUpper", "INACTIVE")}
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-ink-muted font-semibold">
-                    {t("adminSmartIntervalLabel", "Delivery Interval:")}
-                  </span>
-                  {[24, 36, 48, 72].map((hrs) => (
                     <button
-                      key={hrs}
                       type="button"
                       disabled={busy}
-                      onClick={() => updateSmartNotifSettings({ intervalHours: hrs })}
-                      className={`folio-badge cursor-pointer ${
-                        Number(smartNotifCfg.intervalHours ?? 36) === hrs
-                          ? "folio-badge-coral"
-                          : ""
-                      }`}
-                    >
-                      {t("adminSmartHoursUnit", "{hours} Hours", { hours: hrs })}
-                    </button>
-                  ))}
-                  <span className="ml-auto folio-mono text-[11px] text-ink-muted">
-                    {t(
-                      "adminSmartStatsLine",
-                      "Last Wave: {last} • Total: {total} • No Token: {noToken}",
-                      {
-                        last: Number(smartNotifCfg.lastSentCount || 0),
-                        total: Number(smartNotifCfg.totalSentAllTime || 0),
-                        noToken: Number(smartNotifCfg.lastSkippedNoToken || 0),
+                      onClick={() =>
+                        updateSmartNotifSettings({
+                          enabled: smartNotifCfg.enabled === false,
+                        })
                       }
-                    )}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={runSelfPushDiagnostic}
-                    className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
-                  >
-                    {t("adminSmartTestPushDiagBtn", "Send Test Push to Me (Diagnostic)")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => triggerSmartWave(true)}
-                    className="folio-btn folio-btn-coral !py-2 !px-3.5 !text-xs cursor-pointer"
-                  >
-                    {t("adminSmartStoryTestSelfBtn", "Send Smart Story Test to Me")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => triggerSmartWave(false)}
-                    className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
-                  >
-                    {t("adminSmartLaunchWaveAllBtn", "Launch Smart Wave to All Users")}
-                  </button>
-                </div>
-
-                {pushDiagMsg && (
-                  <div className="rounded-[12px] border border-border-subtle bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink-primary">
-                    {pushDiagMsg}
-                  </div>
-                )}
-              </div>
-
-              <form onSubmit={sendBulkNotification} className="folio-bento p-6 space-y-3">
-                <div className="flex items-center gap-2">
-                  <BellRing className="h-5 w-5 text-coral" />
-                  <h2 className="folio-display text-lg font-bold">
-                    {t("webAdminBulkSystemNotifHeading", "Send Bulk System Notification")}
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    value={notifTitle}
-                    onChange={(e) => setNotifTitle(e.target.value)}
-                    placeholder={t("webFieldTitle", "Title")}
-                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={notifLang}
-                    onChange={(e) => setNotifLang(e.target.value)}
-                    placeholder={t("webAdminLangCodePlaceholder", "Language (tr, en, all...)")}
-                    className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
-                  />
-                  <button type="submit" disabled={busy} className="folio-btn folio-btn-coral h-10 !text-xs">
-                    {t("webAdminSendBulkBtn", "Send Bulk Notification")}
-                  </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {["all", "tr", "en", "de", "fr", "es", "ar", "ru"].map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => setNotifLang(code)}
                       className={`folio-badge cursor-pointer ${
-                        notifLang.toLowerCase() === code ? "folio-badge-coral" : ""
+                        smartNotifCfg.enabled !== false ? "folio-badge-coral" : ""
                       }`}
                     >
-                      {code.toUpperCase()}
+                      {smartNotifCfg.enabled !== false
+                        ? t("adminActiveUpper", "ACTIVE")
+                        : t("adminInactiveUpper", "INACTIVE")}
                     </button>
-                  ))}
-                </div>
-                <textarea
-                  rows={2}
-                  value={notifMsg}
-                  onChange={(e) => setNotifMsg(e.target.value)}
-                  placeholder={t(
-                    "webAdminBulkMsgPlaceholder",
-                    "Notification message to deliver to all target users..."
-                  )}
-                  className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs"
-                />
-              </form>
+                  </div>
 
-              <div className="folio-bento p-6 space-y-3">
-                <h2 className="folio-display text-lg font-bold">
-                  {t("webAdminUserFeedbackTitle", "User Feedback")}
-                </h2>
-                {feedbacks.length === 0 ? (
-                  <p className="text-sm text-ink-muted">
-                    {t("webAdminNoFeedbackMessages", "No feedback messages.")}
-                  </p>
-                ) : (
-                  feedbacks.map((f) => (
-                    <div key={f.id} className="folio-bento-elevated p-4 space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <strong>
-                          {String(f.userName || f.userId || t("webUserDefault", "User"))}
-                        </strong>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await deleteDoc(doc(db, "user_feedback", f.id));
-                            await loadAll();
-                          }}
-                          className="text-[var(--status-danger)] text-xs cursor-pointer"
-                        >
-                          {t("delete", "Delete")}
-                        </button>
-                      </div>
-                      <p className="text-ink-secondary">{String(f.message || "")}</p>
-                      {typeof f.reply === "string" && f.reply.trim() && (
-                        <p className="text-xs text-coral">
-                          {t("webAdminReplyGivenPrefix", "Reply sent")}: {f.reply}
-                        </p>
-                      )}
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={replyDrafts[f.id] || ""}
-                          onChange={(e) =>
-                            setReplyDrafts((prev) => ({ ...prev, [f.id]: e.target.value }))
-                          }
-                          placeholder={t("webWriteReplyPlaceholder", "Write a reply...")}
-                          className="h-9 flex-1 rounded-[10px] border border-border-subtle bg-card px-3 text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const r = (replyDrafts[f.id] || "").trim();
-                            if (!r) return;
-                            await updateDoc(doc(db, "user_feedback", f.id), {
-                              reply: r,
-                              isRead: true,
-                              repliedAt: serverTimestamp(),
-                            });
-                            if (typeof f.userId === "string" && f.userId && user) {
-                              await addDoc(
-                                collection(db, "users", f.userId, "notifications"),
-                                {
-                                  senderId: user.uid,
-                                  senderName: t("webCodexSupportSender", "Codex Support"),
-                                  title: t(
-                                    "webSupportRequestRepliedTitle",
-                                    "Your support request has been answered"
-                                  ),
-                                  body: r,
-                                  type: "system",
-                                  timestamp: serverTimestamp(),
-                                  isRead: false,
-                                  needsUnreadIncrement: true,
-                                }
-                              ).catch(() => {});
-                            }
-                            setReplyDrafts((prev) => ({ ...prev, [f.id]: "" }));
-                            await loadAll();
-                          }}
-                          className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
-                        >
-                          {t("webReplyAndNotifyBtn", "Reply & Notify")}
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* 12b. REPORTS MODERATION */}
-          {tab === "reports" && (
-            <div className="folio-bento p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="folio-display text-xl font-bold">
-                  {t("report", "Report")} ({pendingReports.length} / {reportsList.length})
-                </h2>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setReportFilter("pending")}
-                    className={`folio-btn !py-1.5 !px-3.5 !text-xs cursor-pointer ${
-                      reportFilter === "pending" ? "folio-btn-coral" : "folio-btn-outline"
-                    }`}
-                  >
-                    {t("webStatusPending", "Pending")} ({pendingReports.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setReportFilter("all")}
-                    className={`folio-btn !py-1.5 !px-3.5 !text-xs cursor-pointer ${
-                      reportFilter === "all" ? "folio-btn-coral" : "folio-btn-outline"
-                    }`}
-                  >
-                    {t("all", "All")} ({reportsList.length})
-                  </button>
-                </div>
-              </div>
-
-              {(reportFilter === "pending" ? pendingReports : reportsList).length === 0 ? (
-                <p className="text-sm text-ink-muted py-6 text-center">
-                  {t("noRecordFound", "No records found.")}
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {(reportFilter === "pending" ? pendingReports : reportsList).map((rep) => {
-                    const st = String(rep.status || "pending");
-                    const isPending = st.toLowerCase() === "pending" || !st;
-                    const targetType = String(rep.targetType || rep.type || "content");
-                    const targetId = String(
-                      rep.targetId || rep.postId || rep.reportedUserId || rep.storyId || ""
-                    );
-                    const reporterId = String(rep.reporterId || rep.userId || "");
-                    const reason = String(rep.reason || rep.details || "");
-                    return (
-                      <div
-                        key={rep.id}
-                        className="rounded-[14px] border border-border-subtle bg-canvas p-4 space-y-2.5"
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminSmartIntervalLabel", "Delivery Interval:")}
+                    </span>
+                    {[24, 36, 48, 72].map((hrs) => (
+                      <button
+                        key={hrs}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => updateSmartNotifSettings({ intervalHours: hrs })}
+                        className={`folio-badge cursor-pointer ${
+                          Number(smartNotifCfg.intervalHours ?? 36) === hrs
+                            ? "folio-badge-coral"
+                            : ""
+                        }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span
-                            className={`folio-badge !text-[10px] uppercase ${
-                              isPending ? "folio-badge-coral" : "folio-badge-petrol"
-                            }`}
-                          >
-                            {targetType} · {isPending ? t("webStatusPending", "Pending") : st}
-                          </span>
-                          <span className="folio-mono text-[11px] text-ink-muted">
-                            {t("webAdminTargetLabel", "Target")}: {targetId || "-"}
-                          </span>
-                        </div>
-                        {reason && <p className="text-sm font-semibold">{reason}</p>}
-                        <div className="folio-mono text-[11px] text-ink-muted">
-                          {t("user", "User")}: {reporterId || "-"}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {isPending && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await updateDoc(doc(db, "reports", rep.id), {
-                                    status: "resolved",
-                                    reviewedAt: serverTimestamp(),
-                                  });
-                                  await loadAll();
-                                }}
-                                className="folio-btn folio-btn-coral !py-1 !px-3 !text-xs cursor-pointer"
-                              >
-                                {t("webStatusApproved", "Approved")}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await updateDoc(doc(db, "reports", rep.id), {
-                                    status: "dismissed",
-                                    reviewedAt: serverTimestamp(),
-                                  });
-                                  await loadAll();
-                                }}
-                                className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs cursor-pointer"
-                              >
-                                {t("dismiss", "Dismiss")}
-                              </button>
-                            </>
-                          )}
+                        {t("adminSmartHoursUnit", "{hours} Hours", { hours: hrs })}
+                      </button>
+                    ))}
+                    <span className="ml-auto folio-mono text-[11px] text-ink-muted">
+                      {t(
+                        "adminSmartStatsLine",
+                        "Last Wave: {last} • Total: {total} • No Token: {noToken}",
+                        {
+                          last: Number(smartNotifCfg.lastSentCount || 0),
+                          total: Number(smartNotifCfg.totalSentAllTime || 0),
+                          noToken: Number(smartNotifCfg.lastSkippedNoToken || 0),
+                        }
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={runSelfPushDiagnostic}
+                      className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
+                    >
+                      {t("adminSmartTestPushDiagBtn", "Send Test Push to Me (Diagnostic)")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => triggerSmartWave(true)}
+                      className="folio-btn folio-btn-coral !py-2 !px-3.5 !text-xs cursor-pointer"
+                    >
+                      {t("adminSmartStoryTestSelfBtn", "Send Smart Story Test to Me")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => triggerSmartWave(false)}
+                      className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
+                    >
+                      {t("adminSmartLaunchWaveAllBtn", "Launch Smart Wave to All Users")}
+                    </button>
+                  </div>
+
+                  {pushDiagMsg && (
+                    <div className="rounded-[12px] border border-border-subtle bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink-primary">
+                      {pushDiagMsg}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Bulk Push Notification Composer — ONLY super_admin and editorial_admin (hidden from support_agent!) */}
+              {canBulkPush && (
+                <form onSubmit={sendBulkNotification} className="folio-bento p-6 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <BellRing className="h-5 w-5 text-coral" />
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webAdminBulkSystemNotifHeading", "Send Bulk System Notification")}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={notifTitle}
+                      onChange={(e) => setNotifTitle(e.target.value)}
+                      placeholder={t("webFieldTitle", "Title")}
+                      className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
+                    />
+                    <WebAdminLanguageSelect
+                      value={notifLang}
+                      onChange={setNotifLang}
+                      includeAll
+                      allLabel="ALL (All 60 Languages)"
+                      ariaLabel="Bulk Notification Target Language"
+                      className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="folio-btn folio-btn-coral h-10 !text-xs cursor-pointer"
+                    >
+                      {t("webAdminSendBulkBtn", "Send Bulk Notification")}
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={notifMsg}
+                    onChange={(e) => setNotifMsg(e.target.value)}
+                    placeholder={t(
+                      "webAdminBulkMsgPlaceholder",
+                      "Notification message to deliver to all target users..."
+                    )}
+                    className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs"
+                  />
+                </form>
+              )}
+
+              {/* User Feedback Inbox (support_agent & super_admin) */}
+              {canFeedback && (
+                <div className="folio-bento p-6 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webAdminUserFeedbackTitle", "User Feedback")} ({feedbacks.length})
+                    </h2>
+                    <button
+                      type="button"
+                      disabled={tabLoading.feedback}
+                      onClick={() => void loadFeedback()}
+                      className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${tabLoading.feedback ? "animate-spin" : ""}`}
+                      />
+                    </button>
+                  </div>
+                  {feedbacks.length === 0 ? (
+                    <p className="text-sm text-ink-muted">
+                      {t("webAdminNoFeedbackMessages", "No feedback messages.")}
+                    </p>
+                  ) : (
+                    feedbacks.map((f) => (
+                      <div key={f.id} className="folio-bento-elevated p-4 space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <strong>
+                            {String(f.userName || f.userId || t("webUserDefault", "User"))}
+                          </strong>
                           <button
                             type="button"
                             onClick={async () => {
-                              await deleteDoc(doc(db, "reports", rep.id));
-                              await loadAll();
+                              await deleteDoc(doc(db, "user_feedback", f.id));
+                              setFeedbacks((prev) => prev.filter((x) => x.id !== f.id));
                             }}
-                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs !text-[var(--status-danger)] cursor-pointer"
+                            className="text-[var(--status-danger)] text-xs cursor-pointer"
                           >
                             {t("delete", "Delete")}
                           </button>
                         </div>
+                        <p className="text-ink-secondary">{String(f.message || "")}</p>
+                        {typeof f.reply === "string" && f.reply.trim() && (
+                          <p className="text-xs text-coral">
+                            {t("webAdminReplyGivenPrefix", "Reply sent")}: {f.reply}
+                          </p>
+                        )}
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={replyDrafts[f.id] || ""}
+                            onChange={(e) =>
+                              setReplyDrafts((prev) => ({ ...prev, [f.id]: e.target.value }))
+                            }
+                            placeholder={t("webWriteReplyPlaceholder", "Write a reply...")}
+                            className="h-9 flex-1 rounded-[10px] border border-border-subtle bg-card px-3 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const r = (replyDrafts[f.id] || "").trim();
+                              if (!r) return;
+                              await updateDoc(doc(db, "user_feedback", f.id), {
+                                reply: r,
+                                isRead: true,
+                                userRead: false,
+                                repliedAt: serverTimestamp(),
+                              });
+                              if (typeof f.userId === "string" && f.userId && user) {
+                                await addDoc(
+                                  collection(db, "users", f.userId, "notifications"),
+                                  {
+                                    senderId: user.uid,
+                                    senderName: t("webCodexSupportSender", "Codex Support"),
+                                    title: t(
+                                      "webSupportRequestRepliedTitle",
+                                      "Your support request has been answered"
+                                    ),
+                                    body: r,
+                                    type: "feedback_reply",
+                                    relatedId: f.id,
+                                    timestamp: serverTimestamp(),
+                                    isRead: false,
+                                    needsUnreadIncrement: true,
+                                  }
+                                ).catch(() => {});
+                              }
+                              setFeedbacks((prev) =>
+                                prev.map((x) =>
+                                  x.id === f.id ? { ...x, reply: r, isRead: true } : x
+                                )
+                              );
+                              setReplyDrafts((prev) => ({ ...prev, [f.id]: "" }));
+                            }}
+                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs cursor-pointer"
+                          >
+                            {t("webReplyAndNotifyBtn", "Reply & Notify")}
+                          </button>
+                        </div>
                       </div>
-                    );
-                  })}
+                    ))
+                  )}
                 </div>
               )}
             </div>
           )}
 
+          {/* 12b. REPORTS MODERATION */}
+          {effectiveTab === "reports" && canModeration && (
+            <WebAdminReportsModerationPanel onMutated={loadPlatformStats} />
+          )}
+
           {/* 13. COIN STORE PACKAGES */}
-          {tab === "store" && <AdminStoreTab onStatus={setStatusMsg} />}
+          {effectiveTab === "store" && canFinance && <AdminStoreTab onStatus={setStatusMsg} />}
 
-          {/* 14. CONFIG & HOME SECTIONS */}
-          {tab === "config" && (
+          {/* 14. CONFIG, ECONOMY & HOME SECTIONS (Unlocked per RBAC role!) */}
+          {effectiveTab === "config" && canConfig && (
             <div className="space-y-6">
-              <div className="folio-bento p-6 space-y-5">
-                <h2 className="folio-display text-xl font-bold">
-                  {t("webAdminPlatformGeneralSettings", "Platform General Settings")}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-semibold">
-                  {[
-                    {
-                      key: "maintenanceMode",
-                      label: t("webAdminConfigMaintenanceMode", "Maintenance Mode (Restrict Access)"),
-                    },
-                    {
-                      key: "adsEnabled",
-                      label: t("webAdminConfigAdsEnabled", "Ad Slots Active"),
-                    },
-                    {
-                      key: "isAppleAuthEnabled",
-                      label: t("appleSignInAdminTitle", "Apple Sign-In Active"),
-                    },
-                  ].map((item) => {
-                    const defaultOn = item.key === "adsEnabled";
-                    const val =
-                      generalCfg[item.key] === undefined
-                        ? defaultOn
-                        : generalCfg[item.key] === true;
-                    return (
-                      <label
-                        key={item.key}
-                        className="folio-bento-elevated p-3.5 flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span>{item.label}</span>
-                        <input
-                          type="checkbox"
-                          checked={val}
-                          onChange={async (e) => {
-                            const checked = e.target.checked;
-                            setGeneralCfg((p) => ({ ...p, [item.key]: checked }));
-                            await setDoc(
-                              doc(db, "app_config", "general"),
-                              { [item.key]: checked },
-                              { merge: true }
-                            );
-                          }}
-                        />
-                      </label>
-                    );
-                  })}
-                </div>
+              {isSuperAdmin && <WebAdminConfigExtras />}
 
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    value={maintenanceMsgDraft}
-                    onChange={(e) => setMaintenanceMsgDraft(e.target.value)}
-                    placeholder={t("webAdminMaintenanceMsgPlaceholder", "Maintenance mode message...")}
-                    className="h-10 flex-1 min-w-[240px] rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await setDoc(
-                        doc(db, "app_config", "general"),
-                        { maintenanceMessage: maintenanceMsgDraft.trim() },
-                        { merge: true }
-                      );
-                      setStatusMsg(t("webAdminMaintenanceMsgSaved", "Maintenance message saved."));
-                    }}
-                    className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
-                  >
-                    {t("webAdminSaveMaintenanceMsgBtn", "Save Maintenance Message")}
-                  </button>
-                </div>
-
-                <div className="border-t border-border-subtle pt-4 space-y-3">
-                  <h3 className="text-sm font-bold">
-                    {t("ozelSponsorBannerAyarlari", "Custom Sponsor Banner (Web)")}
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input
-                      type="text"
-                      value={adBannerTitleDraft}
-                      onChange={(e) => setAdBannerTitleDraft(e.target.value)}
-                      placeholder={t("bannerBaslik", "Banner Title")}
-                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                    />
-                    <input
-                      type="text"
-                      value={adBannerDescDraft}
-                      onChange={(e) => setAdBannerDescDraft(e.target.value)}
-                      placeholder={t("bannerAciklama", "Banner Description")}
-                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                    />
-                    <input
-                      type="url"
-                      value={adBannerImgDraft}
-                      onChange={(e) => setAdBannerImgDraft(e.target.value)}
-                      placeholder={t("bannerGorselUrl", "Banner Image URL (https://...)")}
-                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                    />
-                    <input
-                      type="url"
-                      value={adBannerTargetDraft}
-                      onChange={(e) => setAdBannerTargetDraft(e.target.value)}
-                      placeholder={t("bannerHedefBaglanti", "Banner Target URL (https://...)")}
-                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await setDoc(
-                        doc(db, "app_config", "general"),
-                        {
-                          adBannerTitle: adBannerTitleDraft.trim(),
-                          adBannerDescription: adBannerDescDraft.trim(),
-                          adBannerImageUrl: adBannerImgDraft.trim(),
-                          adBannerTargetUrl: adBannerTargetDraft.trim(),
-                        },
-                        { merge: true }
-                      );
-                      setStatusMsg(t("ayarlarBasariylaKaydedildi", "Banner settings saved."));
-                    }}
-                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
-                  >
-                    {t("reklamAyarlariniKaydet", "Save Sponsor Banner")}
-                  </button>
-                </div>
-              </div>
-
-              <div className="folio-bento p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
+              {isSuperAdmin && (
+                <div className="folio-bento p-6 space-y-5">
+                  <div className="flex items-center justify-between gap-2">
                     <h2 className="folio-display text-xl font-bold">
-                      {t("adminEconTitle", "Codex Coin Economy & Profit Protection")}
+                      {t("webAdminPlatformGeneralSettings", "Platform General Settings")}
                     </h2>
-                    <p className="text-xs text-ink-muted">
-                      {t(
-                        "adminEconDescLine",
-                        "1 Coin = {coinTL} ₺ / ${coinUSD} • Author 1 Earned Coin = {payTL} ₺ / ${payUSD} • Worst-case net profit margin (20% VAT + 30% Store fee + cheapest pack):",
-                        {
-                          coinTL: economyDraft.baseCoinPriceTL.toFixed(2),
-                          coinUSD: economyDraft.baseCoinPriceUSD.toFixed(3),
-                          payTL: economyDraft.coinPayoutTL.toFixed(2),
-                          payUSD: economyDraft.coinPayoutUSD.toFixed(3),
-                        }
-                      )}
-                    </p>
+                    <button
+                      type="button"
+                      disabled={tabLoading.config}
+                      onClick={() => void loadConfig()}
+                      className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${tabLoading.config ? "animate-spin" : ""}`}
+                      />
+                    </button>
                   </div>
-                  {(() => {
-                    const margin = computeWorstCaseMarginPctTR(economyDraft);
-                    const safe = margin > 5;
-                    return (
-                      <span
-                        className={`folio-badge ${
-                          safe
-                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
-                            : "border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-300"
-                        }`}
-                      >
-                        {safe
-                          ? t("adminEconSafeMargin", "LOSS IMPOSSIBLE (+{margin}%)", { margin })
-                          : t("adminEconRiskMargin", "LOSS RISK ({margin}%)", { margin })}
-                      </span>
-                    );
-                  })()}
-                </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-semibold">
+                    {[
+                      {
+                        key: "maintenanceMode",
+                        label: t(
+                          "webAdminConfigMaintenanceMode",
+                          "Maintenance Mode (Restrict Access)"
+                        ),
+                      },
+                      {
+                        key: "adsEnabled",
+                        label: t("webAdminConfigAdsEnabled", "Ad Slots Active"),
+                      },
+                    ].map((item) => {
+                      const defaultOn = item.key === "adsEnabled";
+                      const val =
+                        generalCfg[item.key] === undefined
+                          ? defaultOn
+                          : generalCfg[item.key] === true;
+                      return (
+                        <label
+                          key={item.key}
+                          className="folio-bento-elevated p-3.5 flex items-center justify-between gap-2 cursor-pointer"
+                        >
+                          <span>{item.label}</span>
+                          <input
+                            type="checkbox"
+                            checked={val}
+                            onChange={async (e) => {
+                              const checked = e.target.checked;
+                              setGeneralCfg((p) => ({ ...p, [item.key]: checked }));
+                              await setDoc(
+                                doc(db, "app_config", "general"),
+                                { [item.key]: checked },
+                                { merge: true }
+                              );
+                            }}
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconOneEarnedCoinTL", "1 Earned Coin (₺)")}
-                    </span>
+                  <div className="flex flex-wrap gap-2">
                     <input
-                      type="number"
-                      step="0.05"
-                      value={economyDraft.coinPayoutTL}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          coinPayoutTL: Number(e.target.value) || 0,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      type="text"
+                      value={maintenanceMsgDraft}
+                      onChange={(e) => setMaintenanceMsgDraft(e.target.value)}
+                      placeholder={t(
+                        "webAdminMaintenanceMsgPlaceholder",
+                        "Maintenance mode message..."
+                      )}
+                      className="h-10 flex-1 min-w-[240px] rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                     />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconOneEarnedCoinUSD", "1 Earned Coin ($)")}
-                    </span>
-                    <input
-                      type="number"
-                      step="0.005"
-                      value={economyDraft.coinPayoutUSD}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          coinPayoutUSD: Number(e.target.value) || 0,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconAuthorSharePct", "Author Share (%)")}
-                    </span>
-                    <input
-                      type="number"
-                      step="5"
-                      value={Math.round(economyDraft.authorShare * 100)}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          authorShare: (Number(e.target.value) || 70) / 100,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconBonusSharePct", "Bonus Coin Share (%)")}
-                    </span>
-                    <input
-                      type="number"
-                      step="5"
-                      value={Math.round(economyDraft.bonusAuthorShare * 100)}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          bonusAuthorShare: (Number(e.target.value) || 0) / 100,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMinWithdrawTL", "Min. Withdrawal (₺)")}
-                    </span>
-                    <input
-                      type="number"
-                      step="50"
-                      value={economyDraft.minWithdrawTL}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          minWithdrawTL: Number(e.target.value) || 200,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMinWithdrawUSD", "Min. Withdrawal ($)")}
-                    </span>
-                    <input
-                      type="number"
-                      step="5"
-                      value={economyDraft.minWithdrawUSD}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          minWithdrawUSD: Number(e.target.value) || 25,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMinChapterCoins", "Min. Chapter (Coins)")}
-                    </span>
-                    <input
-                      type="number"
-                      value={economyDraft.minChapterPrice}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          minChapterPrice: Number(e.target.value) || 1,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMaxChapterCoins", "Max. Chapter (Coins)")}
-                    </span>
-                    <input
-                      type="number"
-                      value={economyDraft.maxChapterPrice}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          maxChapterPrice: Number(e.target.value) || 100,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMinWriterSubCoins", "Min. Writer Sub (Coins)")}
-                    </span>
-                    <input
-                      type="number"
-                      value={economyDraft.minWriterSubCoins}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          minWriterSubCoins: Number(e.target.value) || 5,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMaxWriterSubTL", "Max. Writer Sub (₺ Cap)")}
-                    </span>
-                    <input
-                      type="number"
-                      value={economyDraft.maxWriterSubTL}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          maxWriterSubTL: Number(e.target.value) || 150,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-ink-muted font-semibold">
-                      {t("adminEconMaxWriterSubCoins", "Max. Writer Sub (Coins)")}
-                    </span>
-                    <input
-                      type="number"
-                      value={economyDraft.maxWriterSubCoins}
-                      onChange={(e) =>
-                        setEconomyDraft((p) => ({
-                          ...p,
-                          maxWriterSubCoins: Number(e.target.value) || 75,
-                        }))
-                      }
-                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
-                    />
-                  </label>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={async () => {
-                      setBusy(true);
-                      try {
-                        const normalized = normalizeEconomyConfig(
-                          economyDraft as unknown as Record<string, unknown>
-                        );
+                    <button
+                      type="button"
+                      onClick={async () => {
                         await setDoc(
-                          doc(db, "app_config", "economy"),
-                          { ...normalized, updatedAt: serverTimestamp() },
+                          doc(db, "app_config", "general"),
+                          { maintenanceMessage: maintenanceMsgDraft.trim() },
                           { merge: true }
                         );
-                        setEconomyDraft(normalized);
-                        setStatusMsg(
-                          t(
-                            "adminEconSavedMsg",
-                            "Economy settings saved (synced across Mobile + Web + Functions)."
-                          )
-                        );
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                    className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs cursor-pointer"
-                  >
-                    {t("adminEconSaveBtn", "Save Economy Settings")}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={async () => {
-                      setBusy(true);
-                      try {
-                        const fn = httpsCallable(functions, "setupCoinPackages");
-                        await fn({});
-                        setEconomyDraft(DEFAULT_ECONOMY_CONFIG);
-                        setStatusMsg(
-                          t(
-                            "adminEconSyncPackagesSuccess",
-                            "Store packages and economy settings synced to Firestore."
-                          )
-                        );
-                      } catch {
-                        setStatusMsg(
-                          t("adminEconSyncPackagesFailed", "Package synchronization failed.")
-                        );
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs cursor-pointer"
-                  >
-                    {t("adminEconSyncPackagesBtn", "Sync Store Packages")}
-                  </button>
-                </div>
-              </div>
-
-              <div className="folio-bento p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="folio-display text-xl font-bold">
-                    {t("webAdminHomeSectionsTitle", "Homepage Showcase Sections")}
-                  </h2>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const allTrue: Record<string, boolean> = {};
-                        for (const k of HOME_SECTION_KEYS) allTrue[k] = true;
-                        setHomeSections(allTrue);
-                        await setDoc(doc(db, "app_config", "home_sections"), allTrue, {
-                          merge: true,
-                        });
-                        setStatusMsg(
-                          t("webAdminAllHomeSectionsShown", "All homepage sections enabled.")
-                        );
+                        setStatusMsg(t("webAdminMaintenanceMsgSaved", "Maintenance message saved."));
                       }}
-                      className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
+                      className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs cursor-pointer"
                     >
-                      {t("webAdminEnableAllBtn", "Enable All")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const allFalse: Record<string, boolean> = {};
-                        for (const k of HOME_SECTION_KEYS) allFalse[k] = false;
-                        setHomeSections(allFalse);
-                        await setDoc(doc(db, "app_config", "home_sections"), allFalse, {
-                          merge: true,
-                        });
-                        setStatusMsg(
-                          t("webAdminAllHomeSectionsHidden", "All homepage sections hidden.")
-                        );
-                      }}
-                      className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
-                    >
-                      {t("webAdminHideAllBtn", "Hide All")}
+                      {t("webAdminSaveMaintenanceMsgBtn", "Save Maintenance Message")}
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                  {HOME_SECTION_KEYS.map((k) => {
-                    const enabled = homeSections[k] !== false;
-                    return (
-                      <label
-                        key={k}
-                        className="folio-bento-elevated p-3 flex items-center justify-between text-xs font-mono cursor-pointer"
-                      >
-                        <span>{k}</span>
-                        <input
-                          type="checkbox"
-                          checked={enabled}
-                          onChange={async (e) => {
-                            const v = e.target.checked;
-                            setHomeSections((prev) => ({ ...prev, [k]: v }));
-                            await setDoc(
-                              doc(db, "app_config", "home_sections"),
-                              { [k]: v },
-                              { merge: true }
-                            );
-                          }}
-                        />
-                      </label>
-                    );
-                  })}
+              )}
+
+              {/* ECONOMY CONFIG — Unlocked for `finance_admin` AND `super_admin`! */}
+              {(isSuperAdmin || canFinance) && (
+                <div className="folio-bento p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="folio-display text-xl font-bold">
+                        {t("adminEconTitle", "Codex Coin Economy & Profit Protection")}
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        {t(
+                          "adminEconDescLine",
+                          "1 Coin = {coinTL} ₺ / ${coinUSD} • Author 1 Earned Coin = {payTL} ₺ / ${payUSD} • Worst-case net profit margin (20% VAT + 30% Store fee + cheapest pack):",
+                          {
+                            coinTL: economyDraft.baseCoinPriceTL.toFixed(2),
+                            coinUSD: economyDraft.baseCoinPriceUSD.toFixed(2),
+                            payTL: economyDraft.coinPayoutTL.toFixed(3),
+                            payUSD: economyDraft.coinPayoutUSD.toFixed(4),
+                          }
+                        )}
+                      </p>
+                    </div>
+                    {(() => {
+                      const margin = computeWorstCaseMarginPctTR(economyDraft);
+                      const safe = margin > 5;
+                      return (
+                        <span
+                          className={`folio-badge ${
+                            safe
+                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                              : "border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-300"
+                          }`}
+                        >
+                          {safe
+                            ? t("adminEconSafeMargin", "LOSS IMPOSSIBLE (+{margin}%)", { margin })
+                            : t("adminEconRiskMargin", "LOSS RISK ({margin}%)", { margin })}
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconOneEarnedCoinTL", "1 Earned Coin (₺)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="0.05"
+                        value={economyDraft.netCoinValueTL}
+                        onChange={(e) => {
+                          const netTL = Number(e.target.value) || 0;
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            netCoinValueTL: netTL,
+                            coinPayoutTL: Math.round(netTL * p.authorShare * 10000) / 10000,
+                            foundingPayoutTL:
+                              Math.round(netTL * p.foundingAuthorShare * 10000) / 10000,
+                          }));
+                        }}
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconOneEarnedCoinUSD", "1 Earned Coin ($)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="0.005"
+                        value={economyDraft.netCoinValueUSD}
+                        onChange={(e) => {
+                          const netUSD = Number(e.target.value) || 0;
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            netCoinValueUSD: netUSD,
+                            coinPayoutUSD: Math.round(netUSD * p.authorShare * 10000) / 10000,
+                            foundingPayoutUSD:
+                              Math.round(netUSD * p.foundingAuthorShare * 10000) / 10000,
+                          }));
+                        }}
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconAuthorSharePct", "Author Share (%)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={Math.round(economyDraft.authorShare * 100)}
+                        onChange={(e) => {
+                          const share = (Number(e.target.value) || 70) / 100;
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            authorShare: share,
+                            coinPayoutTL: Math.round(p.netCoinValueTL * share * 10000) / 10000,
+                            coinPayoutUSD: Math.round(p.netCoinValueUSD * share * 10000) / 10000,
+                          }));
+                        }}
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconBonusSharePct", "Bonus Coin Share (%)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={Math.round(economyDraft.bonusAuthorShare * 100)}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            bonusAuthorShare: (Number(e.target.value) || 0) / 100,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMinWithdrawTL", "Min. Withdrawal (₺)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="50"
+                        value={economyDraft.minWithdrawTL}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            minWithdrawTL: Number(e.target.value) || 250,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMinWithdrawUSD", "Min. Withdrawal ($)")}
+                      </span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={economyDraft.minWithdrawUSD}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            minWithdrawUSD: Number(e.target.value) || 25,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMinChapterCoins", "Min. Chapter (Coins)")}
+                      </span>
+                      <input
+                        type="number"
+                        value={economyDraft.minChapterPrice}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            minChapterPrice: Number(e.target.value) || 1,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMaxChapterCoins", "Max. Chapter (Coins)")}
+                      </span>
+                      <input
+                        type="number"
+                        value={economyDraft.maxChapterPrice}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            maxChapterPrice: Number(e.target.value) || 100,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMinWriterSubCoins", "Min. Writer Sub (Coins)")}
+                      </span>
+                      <input
+                        type="number"
+                        value={economyDraft.minWriterSubCoins}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            minWriterSubCoins: Number(e.target.value) || 5,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMaxWriterSubTL", "Max. Writer Sub (₺ Cap)")}
+                      </span>
+                      <input
+                        type="number"
+                        value={economyDraft.maxWriterSubTL}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            maxWriterSubTL: Number(e.target.value) || 225,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-ink-muted font-semibold">
+                        {t("adminEconMaxWriterSubCoins", "Max. Writer Sub (Coins)")}
+                      </span>
+                      <input
+                        type="number"
+                        value={economyDraft.maxWriterSubCoins}
+                        onChange={(e) =>
+                          setEconomyDraft((p) => ({
+                            ...p,
+                            maxWriterSubCoins: Number(e.target.value) || 75,
+                          }))
+                        }
+                        className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          const normalized = normalizeEconomyConfig(
+                            economyDraft as unknown as Record<string, unknown>
+                          );
+                          await setDoc(
+                            doc(db, "app_config", "economy"),
+                            { ...normalized, updatedAt: serverTimestamp() },
+                            { merge: true }
+                          );
+                          setEconomyDraft(normalized);
+                          setStatusMsg(
+                            t(
+                              "adminEconSavedMsg",
+                              "Economy settings saved (synced across Mobile + Web + Functions)."
+                            )
+                          );
+                        } catch (err) {
+                          setStatusMsg(err instanceof Error ? err.message : String(err));
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                      className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs cursor-pointer"
+                    >
+                      {t("adminEconSaveBtn", "Save Economy Settings")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          const fn = httpsCallable(functions, "setupCoinPackages");
+                          await fn({});
+                          setEconomyDraft(DEFAULT_ECONOMY_CONFIG);
+                          setStatusMsg(
+                            t(
+                              "adminEconSyncPackagesSuccess",
+                              "Store packages and economy settings synced to Firestore."
+                            )
+                          );
+                        } catch {
+                          setStatusMsg(
+                            t("adminEconSyncPackagesFailed", "Package synchronization failed.")
+                          );
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                      className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs cursor-pointer"
+                    >
+                      {t("adminEconSyncPackagesBtn", "Sync Store Packages")}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* HOME SECTIONS — Unlocked for `editorial_admin` AND `super_admin`! */}
+              {(isSuperAdmin || canEditorial) && (
+                <div className="folio-bento p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="folio-display text-xl font-bold">
+                      {t("webAdminHomeSectionsTitle", "Homepage Showcase Sections")}
+                    </h2>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const allTrue: Record<string, boolean> = {};
+                          for (const k of HOME_SECTION_KEYS) allTrue[k] = true;
+                          setHomeSections(allTrue);
+                          await setDoc(doc(db, "app_config", "home_sections"), allTrue, {
+                            merge: true,
+                          });
+                          setStatusMsg(
+                            t("webAdminAllHomeSectionsShown", "All homepage sections enabled.")
+                          );
+                        }}
+                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
+                      >
+                        {t("webAdminEnableAllBtn", "Enable All")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const allFalse: Record<string, boolean> = {};
+                          for (const k of HOME_SECTION_KEYS) allFalse[k] = false;
+                          setHomeSections(allFalse);
+                          await setDoc(doc(db, "app_config", "home_sections"), allFalse, {
+                            merge: true,
+                          });
+                          setStatusMsg(
+                            t("webAdminAllHomeSectionsHidden", "All homepage sections hidden.")
+                          );
+                        }}
+                        className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer"
+                      >
+                        {t("webAdminHideAllBtn", "Hide All")}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    {HOME_SECTION_KEYS.map((k) => {
+                      const enabled = homeSections[k] !== false;
+                      return (
+                        <label
+                          key={k}
+                          className="folio-bento-elevated p-3 flex items-center justify-between text-xs font-mono cursor-pointer"
+                        >
+                          <span>{k}</span>
+                          <input
+                            type="checkbox"
+                            checked={enabled}
+                            onChange={async (e) => {
+                              const v = e.target.checked;
+                              setHomeSections((prev) => ({ ...prev, [k]: v }));
+                              await setDoc(
+                                doc(db, "app_config", "home_sections"),
+                                { [k]: v },
+                                { merge: true }
+                              );
+                            }}
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
+
+          {effectiveTab === "command" && canCommand && <WebAdminCommandCenter />}
         </section>
       </div>
 
@@ -3066,7 +4156,11 @@ export default function AdminConsolePage() {
                 {t("webAdminPioneerRankLabel", "Pioneer Rank")}:{" "}
                 {String(rankModalUser.name || rankModalUser.id)}
               </h3>
-              <button type="button" onClick={() => setRankModalUser(null)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setRankModalUser(null)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -3097,10 +4191,14 @@ export default function AdminConsolePage() {
               </span>
             </label>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRankModalUser(null)} className="folio-btn folio-btn-outline">
+              <button
+                type="button"
+                onClick={() => setRankModalUser(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
                 {t("cancel", "Cancel")}
               </button>
-              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
+              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral cursor-pointer">
                 {t("save", "Save")}
               </button>
             </div>
@@ -3108,7 +4206,7 @@ export default function AdminConsolePage() {
         </div>
       )}
 
-      {/* Coin Gift Modal */}
+      {/* Coin Gift / Adjustment Modal (`adminManageUserGovernance`) */}
       {coinModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <form onSubmit={giftCoinsToUser} className="folio-bento w-full max-w-sm p-6 space-y-4">
@@ -3117,22 +4215,49 @@ export default function AdminConsolePage() {
                 {t("webAdminCoinActionLabel", "Coin Adjustment")}:{" "}
                 {String(coinModalUser.name || coinModalUser.id)}
               </h3>
-              <button type="button" onClick={() => setCoinModalUser(null)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setCoinModalUser(null)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <input
-              type="number"
-              required
-              value={coinGiftAmount}
-              onChange={(e) => setCoinGiftAmount(Number(e.target.value))}
-              className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm font-mono"
-            />
+            <div className="space-y-2.5 text-xs">
+              <label className="block space-y-1">
+                <span className="font-semibold text-ink-secondary">
+                  {t("webAdminCoinDeltaLabel", "Coin Delta (+/-)")}
+                </span>
+                <input
+                  type="number"
+                  required
+                  value={coinGiftAmount}
+                  onChange={(e) => setCoinGiftAmount(Number(e.target.value))}
+                  className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm font-mono"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="font-semibold text-ink-secondary">
+                  {t("reason", "Audit Reason")}
+                </span>
+                <input
+                  type="text"
+                  value={coinGiftReason}
+                  onChange={(e) => setCoinGiftReason(e.target.value)}
+                  placeholder="Reward / Support refund / Adjustment..."
+                  className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-xs"
+                />
+              </label>
+            </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setCoinModalUser(null)} className="folio-btn folio-btn-outline">
+              <button
+                type="button"
+                onClick={() => setCoinModalUser(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
                 {t("cancel", "Cancel")}
               </button>
-              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
+              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral cursor-pointer">
                 {t("apply", "Apply")}
               </button>
             </div>
@@ -3143,12 +4268,19 @@ export default function AdminConsolePage() {
       {/* Direct User Notification Modal */}
       {directNotifUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <form onSubmit={sendDirectNotification} className="folio-bento w-full max-w-md p-6 space-y-4">
+          <form
+            onSubmit={sendDirectNotification}
+            className="folio-bento w-full max-w-md p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="folio-display text-lg font-bold">
                 {t("webAdminSendNotificationBtn", "Send Notification")}: {directNotifUser.name}
               </h3>
-              <button type="button" onClick={() => setDirectNotifUser(null)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setDirectNotifUser(null)}
+                className="cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -3168,14 +4300,194 @@ export default function AdminConsolePage() {
               className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setDirectNotifUser(null)} className="folio-btn folio-btn-outline">
+              <button
+                type="button"
+                onClick={() => setDirectNotifUser(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
                 {t("cancel", "Cancel")}
               </button>
-              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
+              <button type="submit" disabled={busy} className="folio-btn folio-btn-coral cursor-pointer">
                 {t("send", "Send")}
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Withdrawal Approve / Reject Inline Folio Modal */}
+      {withdrawalModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={confirmWithdrawalAction}
+            className="folio-bento w-full max-w-md p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="folio-display text-lg font-bold">
+                {withdrawalModal.action === "approve"
+                  ? t("approve", "Approve Withdrawal")
+                  : t("reject", "Reject Withdrawal")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setWithdrawalModal(null)}
+                className="cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="rounded-[10px] border border-border-subtle bg-elevated/60 p-3 text-xs space-y-1">
+              <div className="font-bold">{String(withdrawalModal.item.fullName || "")}</div>
+              <div className="folio-mono text-ink-muted">
+                {Number(withdrawalModal.item.amount || 0)}{" "}
+                {String(withdrawalModal.item.currency || "TL")} ·{" "}
+                {String(withdrawalModal.item.iban || withdrawalModal.item.paymentInfo || "")}
+              </div>
+            </div>
+            <input
+              type="text"
+              value={withdrawalNote}
+              onChange={(e) => setWithdrawalNote(e.target.value)}
+              placeholder={
+                withdrawalModal.action === "approve"
+                  ? t(
+                      "webAdminTransferRefPlaceholder",
+                      "Transfer / Receipt reference number (optional)"
+                    )
+                  : t("webAdminRejectionReasonPlaceholder", "Rejection reason (optional)")
+              }
+              className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setWithdrawalModal(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className={`folio-btn cursor-pointer ${
+                  withdrawalModal.action === "reject"
+                    ? "!bg-red-600 !text-white"
+                    : "folio-btn-coral"
+                }`}
+              >
+                {busy
+                  ? "..."
+                  : withdrawalModal.action === "approve"
+                    ? t("approve", "Approve & Pay")
+                    : t("reject", "Reject")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Creator Application Reject Inline Folio Modal */}
+      {rejectAppModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const target = rejectAppModal;
+              setRejectAppModal(null);
+              await reviewCreatorApp(target.userRow, target.kind, false, rejectAppReason);
+            }}
+            className="folio-bento w-full max-w-md p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="folio-display text-lg font-bold">
+                {t("reject", "Reject Application")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRejectAppModal(null)}
+                className="cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-ink-secondary">
+              {String(rejectAppModal.userRow.name || rejectAppModal.userRow.id)} (
+              {rejectAppModal.kind})
+            </p>
+            <input
+              type="text"
+              value={rejectAppReason}
+              onChange={(e) => setRejectAppReason(e.target.value)}
+              placeholder={t("webAdminRejectionReasonPlaceholder", "Reason (optional)")}
+              className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setRejectAppModal(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="folio-btn !bg-red-600 !text-white cursor-pointer"
+              >
+                {t("reject", "Reject")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete User Confirmation Inline Folio Modal (never window.confirm) */}
+      {deleteUserModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="folio-bento w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[var(--status-danger)]">
+                <AlertTriangle className="h-5 w-5" />
+                <h3 className="folio-display text-lg font-bold">
+                  {t("webAdminDeleteUserTitle", "Delete User")}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteUserModal(null)}
+                className="cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-ink-secondary">
+              {t("webAdminDeleteUserConfirm", "Permanently delete user data?")}
+            </p>
+            <div className="rounded-[10px] border border-border-subtle bg-elevated/60 p-3 text-xs space-y-0.5">
+              <div className="font-bold">
+                {String(deleteUserModal.name || deleteUserModal.username || deleteUserModal.id)}
+              </div>
+              <div className="folio-mono text-ink-muted">{deleteUserModal.id}</div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setDeleteUserModal(null)}
+                className="folio-btn folio-btn-outline cursor-pointer"
+              >
+                {t("cancel", "Cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={confirmDeleteUser}
+                className="folio-btn !bg-red-600 !text-white hover:!bg-red-700 cursor-pointer"
+              >
+                {busy ? "..." : t("delete", "Delete")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

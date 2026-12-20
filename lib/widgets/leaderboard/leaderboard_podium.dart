@@ -32,23 +32,40 @@ class LeaderboardPodium extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (topThree.length >= 2)
+          if (topThree.length >= 2) ...[
             Expanded(child: _buildPodiumItem(context, topThree[1], 2, t.petrolTeal, l10n)),
-          const SizedBox(width: 6),
+            const SizedBox(width: 6),
+          ],
           Expanded(child: _buildPodiumItem(context, topThree[0], 1, t.signalCoral, l10n)),
-          const SizedBox(width: 6),
-          if (topThree.length >= 3)
+          if (topThree.length >= 3) ...[
+            const SizedBox(width: 6),
             Expanded(child: _buildPodiumItem(context, topThree[2], 3, t.inkSecondary, l10n)),
+          ],
         ],
       ),
     );
+  }
+
+  String _formatCompact(int score) {
+    if (score >= 1000000) return '${(score / 1000000).toStringAsFixed(1)}M';
+    if (score >= 1000) return '${(score / 1000).toStringAsFixed(1)}K';
+    return '$score';
   }
 
   Widget _buildPodiumItem(
       BuildContext context, CachedUser user, int rank, Color accent, AppLocalizations l10n) {
     final t = context.folio;
     final score = LeaderboardService.getScore(user, selectedMetricKey);
-    final String scoreFormatted = score > 10000 ? "${(score / 1000).toStringAsFixed(1)}K" : "$score";
+    final String scoreFormatted = _formatCompact(score);
+    final int? delta = (user.stats?['rankDelta'] as num?)?.toInt();
+    final String laurelTier = (user.stats?['weeklyLaurelTier'] ?? '').toString();
+    final Color ringColor = laurelTier == 'gold'
+        ? const Color(0xFFFBBF24)
+        : laurelTier == 'silver'
+            ? const Color(0xFFCBD5E1)
+            : laurelTier == 'bronze'
+                ? const Color(0xFFD97706)
+                : accent;
     final double avatarRadius = rank == 1 ? 36 : 28;
     final bool isFirst = rank == 1;
 
@@ -66,7 +83,7 @@ class LeaderboardPodium extends StatelessWidget {
               if (isFirst)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Icon(Icons.emoji_events_rounded, color: t.signalCoral, size: 24),
+                  child: Icon(Icons.emoji_events_rounded, color: ringColor, size: 24),
                 ),
               Padding(
                 padding: EdgeInsets.only(top: isFirst ? 24 : 0),
@@ -74,7 +91,10 @@ class LeaderboardPodium extends StatelessWidget {
                   padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: accent, width: isFirst ? 2.5 : 1.5),
+                    border: Border.all(
+                      color: ringColor,
+                      width: (isFirst || laurelTier.isNotEmpty) ? 2.5 : 1.5,
+                    ),
                   ),
                   child: CodexAvatar(
                     imageUrl: user.photoURL,
@@ -125,6 +145,18 @@ class LeaderboardPodium extends StatelessWidget {
             borderColor: t.borderSubtle,
             fontSize: 9.5,
           ),
+          if (delta != null && delta != 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                delta > 0 ? '▲ +$delta' : '▼ $delta',
+                style: FolioTypography.mono(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  color: delta > 0 ? t.statusSuccess : t.statusDanger,
+                ),
+              ),
+            ),
           const SizedBox(height: 10),
           Container(
             width: double.infinity,

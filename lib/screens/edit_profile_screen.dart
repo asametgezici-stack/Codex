@@ -89,7 +89,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isPickingImage = false;
 
   bool _isGettingLocation = false;
-  Position? _currentPosition;
 
   bool get isDark => Theme.of(context).brightness == Brightness.dark;
 
@@ -190,8 +189,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         String district = place.subAdministrativeArea ?? place.locality ?? "";
 
         _locationController.text = "$district, $city";
-
-        _currentPosition = position;
       }
     } catch (e) {
       debugPrint("Konum hatası: $e");
@@ -383,7 +380,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           FolioTactileButton(
-            label: l10n.galeriyiAc,
+            label: l10n.continueAction,
             height: 40,
             onPressed: () => Navigator.pop(ctx, true),
           ),
@@ -584,8 +581,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         "title": newUsername,
         "genres": _selectedGenres,
         "location": _locationController.text,
-        "latitude": _currentPosition?.latitude,
-        "longitude": _currentPosition?.longitude,
         "birthDate": _birthDateController.text,
         "writingStyle": _styleController.text,
         "instagram": _instagramController.text,
@@ -730,7 +725,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 14, top: 9, bottom: 9),
               child: FolioTactileButton(
-                label: l10n.save.toUpperCase(),
+                label: folioUpper(context, l10n.save),
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 onPressed: _saveProfile,
@@ -765,18 +760,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image(
-                          image: _selectedCoverImage != null
-                              ? (kIsWeb
-                                  ? NetworkImage(_selectedCoverImage.path)
-                                  : FileImage(_selectedCoverImage as File))
-                                  as ImageProvider
-                              : NetworkImage(widget.currentCoverPicUrl)
-                                  as ImageProvider,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              Container(color: t.surfaceElevated),
-                        ),
+                        if (_selectedCoverImage != null ||
+                            widget.currentCoverPicUrl.trim().isNotEmpty)
+                          Image(
+                            image: _selectedCoverImage != null
+                                ? (kIsWeb
+                                    ? NetworkImage(_selectedCoverImage.path)
+                                    : FileImage(_selectedCoverImage as File))
+                                    as ImageProvider
+                                : NetworkImage(widget.currentCoverPicUrl.trim())
+                                    as ImageProvider,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                Container(color: t.surfaceElevated),
+                          )
+                        else
+                          Container(color: t.surfaceElevated),
                         Container(color: Colors.black.withValues(alpha: 0.14)),
                         Positioned(
                           top: 12,
@@ -831,8 +830,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     ? NetworkImage(_selectedProfileImage.path)
                                     : FileImage(_selectedProfileImage as File))
                                     as ImageProvider
-                                : NetworkImage(widget.currentProfilePicUrl)
-                                    as ImageProvider,
+                                : (widget.currentProfilePicUrl.trim().isNotEmpty
+                                    ? NetworkImage(
+                                            widget.currentProfilePicUrl.trim())
+                                        as ImageProvider
+                                    : null),
+                            child: (_selectedProfileImage == null &&
+                                    widget.currentProfilePicUrl.trim().isEmpty)
+                                ? Icon(Icons.person_rounded,
+                                    size: 46, color: t.inkMuted)
+                                : null,
                           ),
                         ),
                         Positioned(
@@ -994,8 +1001,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           selected: selected,
                           onSelected: (val) {
                             setState(() {
-                              _selectedGenres.clear();
-                              _selectedGenres.add(genre);
+                              if (selected) {
+                                _selectedGenres.remove(genre);
+                              } else if (_selectedGenres.length < 4) {
+                                _selectedGenres.add(genre);
+                              }
                             });
                           },
                           selectedColor: t.contrastBlock,
@@ -1018,7 +1028,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 // Save Button
                 const SizedBox(height: 8),
                 FolioTactileButton(
-                  label: l10n.save.toUpperCase(),
+                  label: folioUpper(context, l10n.save),
                   leadingIcon: Icons.check_rounded,
                   expanded: true,
                   height: 52,

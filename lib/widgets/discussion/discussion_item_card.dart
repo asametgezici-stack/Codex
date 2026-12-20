@@ -134,40 +134,40 @@ class DiscussionItemCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Row(
+                              child: Wrap(
+                                spacing: 4,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Flexible(
-                                    child: GestureDetector(
-                                      onTap: () => onProfileTap(authorId),
-                                      child: Text(
-                                        resolvedName,
-                                        style: FolioTypography.display(
-                                          fontSize: 15,
-                                          color: t.inkPrimary,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
+                                  GestureDetector(
+                                    onTap: () => onProfileTap(authorId),
+                                    child: Text(
+                                      resolvedName,
+                                      style: FolioTypography.display(
+                                        fontSize: 15,
+                                        color: t.inkPrimary,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   UserBadgeWidget(userData: resolved),
-                                  if (formattedHandle.isNotEmpty) ...[
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        formattedHandle,
-                                        style: FolioTypography.mono(
-                                          color: t.inkMuted,
-                                          fontSize: 11,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
+                                  if (formattedHandle.isNotEmpty)
+                                    Text(
+                                      formattedHandle,
+                                      style: FolioTypography.mono(
+                                        color: t.inkMuted,
+                                        fontSize: 11,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ],
                                   Container(
                                     margin: const EdgeInsets.symmetric(
-                                        horizontal: 4),
+                                        horizontal: 2),
                                     width: 3,
                                     height: 3,
                                     decoration: BoxDecoration(
@@ -410,7 +410,7 @@ class DiscussionItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   FolioMonoBadge(
-                    label: l10n.readButton.toUpperCase(),
+                    label: folioUpper(context, l10n.readButton),
                     backgroundColor: t.signalCoral,
                     textColor: Colors.white,
                     borderColor: t.signalCoral,

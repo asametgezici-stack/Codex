@@ -20,6 +20,8 @@ export interface Story {
   authorImage?: string;
   authorIsVerified?: boolean;
   authorIsFounder?: boolean;
+  authorIsFoundingAuthor?: boolean;
+  authorFoundingNumber?: number;
   authorIsPremium?: boolean;
   authorJoinIndex?: number;
   categories: string[];
@@ -37,6 +39,7 @@ export interface Story {
   language: string;
   isPublished: boolean;
   isOriginal: boolean;
+  isPaid?: boolean;
   isFeatured: boolean;
   isCompleted: boolean;
   isMature: boolean;
@@ -78,7 +81,9 @@ export interface Chapter {
   isPaidLocked: boolean;
   isPremiumOnly?: boolean;
   authorNoteAudioUrl?: string;
+  isRoot?: boolean;
   isEndNode?: boolean;
+  endingType?: "good" | "bad" | "secret" | "neutral";
   options?: ChapterOption[];
   views: number;
   likes: number;
@@ -162,6 +167,8 @@ export interface PublicProfileBundle {
   coverPic?: string;
   isVerified: boolean;
   isFounder: boolean;
+  isFoundingAuthor?: boolean;
+  foundingAuthorNumber?: number;
   isPremium?: boolean;
   joinIndex?: number;
   isSubscribedAuthor?: boolean;

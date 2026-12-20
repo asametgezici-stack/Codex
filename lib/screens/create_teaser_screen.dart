@@ -320,17 +320,20 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
               child: Column(
                 children: [
                   FolioMonoBadge(
-                    label: l10n.livePreview.toUpperCase(),
+                    label: folioUpper(context, l10n.livePreview),
                     backgroundColor: t.surfaceCard,
                     textColor: t.inkMuted,
                     borderColor: t.borderSubtle,
                   ),
                   const SizedBox(height: 14),
                   Center(
-                    child: Container(
-                      width: MediaQuery.of(context).size.width * 0.65,
-                      height:
-                          (MediaQuery.of(context).size.width * 0.65) * (16 / 9),
+                    child: Builder(builder: (context) {
+                      final double previewWidth =
+                          (MediaQuery.of(context).size.width * 0.65)
+                              .clamp(180.0, 290.0);
+                      return Container(
+                        width: previewWidth,
+                        height: previewWidth * (16 / 9),
                       decoration: BoxDecoration(
                         borderRadius:
                             BorderRadius.circular(FolioMetrics.outerRadius),
@@ -449,7 +452,8 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                           ],
                         ),
                       ),
-                    ),
+                      );
+                    }),
                   ),
                 ],
               ),
@@ -749,7 +753,7 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    l10n.gradientPresets.toUpperCase(),
+                    folioUpper(context, l10n.gradientPresets),
                     style: FolioTypography.mono(
                       fontSize: 10.5,
                       color: t.inkMuted,

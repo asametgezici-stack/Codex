@@ -112,7 +112,7 @@ class ReaderAnalyticsService {
       });
       if (dwellByParagraph.isEmpty) return;
 
-      await FirebaseFunctions.instance
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('recordReaderAnalytics')
           .call({
         'storyId': storyId,

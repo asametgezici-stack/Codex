@@ -146,7 +146,11 @@ export function StudioQuizEditor({
     }
   };
 
+  const hydratedForStoryRef = React.useRef<string>("");
+
   useEffect(() => {
+    if (hydratedForStoryRef.current === storyId) return;
+    hydratedForStoryRef.current = storyId;
     let active = true;
     const raw = initialRawQuiz || {};
 
@@ -629,7 +633,7 @@ export function StudioQuizEditor({
                     key={oIdx}
                     className="flex flex-wrap sm:flex-nowrap items-center gap-2"
                   >
-                    <span className="folio-mono inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-contrast text-[10px] font-bold text-contrast-ink">
+                    <span className="folio-mono inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-contrast-block text-[10px] font-bold text-contrast-ink">
                       {String.fromCharCode(65 + oIdx)}
                     </span>
                     <input

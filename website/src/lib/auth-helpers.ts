@@ -32,6 +32,10 @@ export interface UserProfileDoc {
   premiumExpiryDate?: unknown;
   isVerified?: boolean;
   isFounder?: boolean;
+  isFoundingAuthor?: boolean;
+  foundingAuthorNumber?: number | null;
+  foundingAuthorStatus?: "none" | "pending" | "approved" | "rejected" | "revoked" | string;
+  foundingAuthorApprovedAt?: unknown;
   isSubscribedAuthor?: boolean;
   verificationRequested?: boolean;
   subscriptionRequested?: boolean;
@@ -40,8 +44,15 @@ export interface UserProfileDoc {
   subscriptionBenefits?: string[];
   xp?: number;
   isDeleted?: boolean;
+  isBanned?: boolean;
+  bannedReason?: string;
+  bannedUntil?: unknown;
+  hideFollowLists?: boolean;
+  isMinor?: boolean;
   isProfileSetupDone?: boolean;
   codexCoins?: number;
+  trPaidCoins?: number;
+  usdPaidCoins?: number;
   bonusCoins?: number;
   unreadCount?: number;
   unreadMessagesCount?: number;
@@ -118,6 +129,36 @@ export function isPioneerMember(
   if (data.isFounder === true) return true;
   const idx = Number(data.joinIndex ?? 0);
   return Number.isFinite(idx) && idx > 0 && idx <= 1000;
+}
+
+/**
+ * Verified Founding Author (First 100 Verified Authors Program).
+ * Strictly separate from legacy `isFounder` / `isPioneerMember` (first 1,000 members).
+ */
+export function isFoundingAuthorUser(
+  data?:
+    | { isFoundingAuthor?: unknown }
+    | Record<string, unknown>
+    | null,
+): boolean {
+  return Boolean(data && data.isFoundingAuthor === true);
+}
+
+/**
+ * Returns true if the user enjoys an ad-free browsing experience across Codex Web:
+ * active Codex Premium subscribers OR Verified Founding Authors (First 100).
+ */
+export function isAdFreeUser(
+  data?:
+    | {
+        isPremium?: unknown;
+        premiumExpiryDate?: unknown;
+        isFoundingAuthor?: unknown;
+      }
+    | Record<string, unknown>
+    | null,
+): boolean {
+  return isActivePremiumUser(data) || isFoundingAuthorUser(data);
 }
 
 export function generateKeywords(name: string): string[] {

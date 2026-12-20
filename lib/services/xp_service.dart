@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -40,18 +41,18 @@ class ReaderLevel {
     required this.color,
   });
 
-  /// All defined levels
+  /// All defined levels (unified with backend XP_LEVELS)
   static const List<ReaderLevel> levels = [
     ReaderLevel(level: 1, name: 'Novice', nameTr: 'Çaylak', framePath: 'novice', requiredXp: 0, color: 0xFF9E9E9E),
-    ReaderLevel(level: 2, name: 'Reader', nameTr: 'Okuyucu', framePath: 'reader', requiredXp: 100, color: 0xFF8D6E63),
-    ReaderLevel(level: 3, name: 'Bookworm', nameTr: 'Kitap Kurdu', framePath: 'bookworm', requiredXp: 500, color: 0xFF66BB6A),
-    ReaderLevel(level: 4, name: 'Scholar', nameTr: 'Bilgin', framePath: 'scholar', requiredXp: 1500, color: 0xFF42A5F5),
-    ReaderLevel(level: 5, name: 'Silver', nameTr: 'Gümüş', framePath: 'silver', requiredXp: 3000, color: 0xFFB0BEC5),
-    ReaderLevel(level: 6, name: 'Gold', nameTr: 'Altın', framePath: 'gold', requiredXp: 6000, color: 0xFFFFD54F),
-    ReaderLevel(level: 7, name: 'Platinum', nameTr: 'Platin', framePath: 'platinum', requiredXp: 12000, color: 0xFF80DEEA),
-    ReaderLevel(level: 8, name: 'Diamond', nameTr: 'Elmas', framePath: 'diamond', requiredXp: 25000, color: 0xFFB388FF),
-    ReaderLevel(level: 9, name: 'Legend', nameTr: 'Efsane', framePath: 'legend', requiredXp: 50000, color: 0xFFFF8A65),
-    ReaderLevel(level: 10, name: 'Mythic', nameTr: 'Mitik', framePath: 'mythic', requiredXp: 100000, color: 0xFFE040FB),
+    ReaderLevel(level: 2, name: 'Reader', nameTr: 'Okuyucu', framePath: 'reader', requiredXp: 150, color: 0xFF8D6E63),
+    ReaderLevel(level: 3, name: 'Bookworm', nameTr: 'Kitap Kurdu', framePath: 'bookworm', requiredXp: 450, color: 0xFF66BB6A),
+    ReaderLevel(level: 4, name: 'Scholar', nameTr: 'Bilgin', framePath: 'scholar', requiredXp: 1000, color: 0xFF42A5F5),
+    ReaderLevel(level: 5, name: 'Silver', nameTr: 'Gümüş', framePath: 'silver', requiredXp: 2000, color: 0xFFB0BEC5),
+    ReaderLevel(level: 6, name: 'Gold', nameTr: 'Altın', framePath: 'gold', requiredXp: 3800, color: 0xFFFFD54F),
+    ReaderLevel(level: 7, name: 'Platinum', nameTr: 'Platin', framePath: 'platinum', requiredXp: 6500, color: 0xFF80DEEA),
+    ReaderLevel(level: 8, name: 'Diamond', nameTr: 'Elmas', framePath: 'diamond', requiredXp: 10500, color: 0xFFB388FF),
+    ReaderLevel(level: 9, name: 'Legend', nameTr: 'Efsane', framePath: 'legend', requiredXp: 16500, color: 0xFFFF8A65),
+    ReaderLevel(level: 10, name: 'Mythic', nameTr: 'Mitik', framePath: 'mythic', requiredXp: 25000, color: 0xFFE040FB),
   ];
 
   /// Get level for a given XP total
@@ -122,61 +123,47 @@ class XpService {
 
   final _firestore = FirebaseFirestore.instance;
 
-  /// Award XP for an action
+  /// Award XP for an action via tamper-proof server Cloud Function
   Future<XpResult?> awardXp(XpAction action) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
 
+    const supportedActivities = <XpAction, String>{
+      XpAction.focusReading: 'focusReading',
+      XpAction.readChapter: 'readChapter',
+      XpAction.writeComment: 'writeComment',
+      XpAction.likeStory: 'likeStory',
+      XpAction.publishChapter: 'publishChapter',
+    };
+    final activityKey = supportedActivities[action];
+    if (activityKey == null) return null;
+
     try {
-      final userRef = _firestore.collection('users').doc(uid);
-
-      // Transaction: only update the user stats (atomic read-modify-write)
-      final result = await _firestore.runTransaction((tx) async {
-        final userDoc = await tx.get(userRef);
-        if (!userDoc.exists) return null;
-
-        final data = userDoc.data()!;
-        final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
-        final statsXp = ((stats['xp'] as num?) ?? 0).toInt();
-        final topXp = ((data['xp'] as num?) ?? 0).toInt();
-        final currentXp = statsXp > topXp ? statsXp : topXp;
-        final newXp = currentXp + action.points;
-
-        final oldLevel = ReaderLevel.fromXp(currentXp);
-        final newLevel = ReaderLevel.fromXp(newXp);
-        final leveledUp = newLevel.level > oldLevel.level;
-
-        tx.update(userRef, {
-          'xp': newXp,
-          'stats.xp': newXp,
-          'stats.level': newLevel.level,
-          'stats.levelName': newLevel.name,
-        });
-
-        return XpResult(
-          pointsEarned: action.points,
-          totalXp: newXp,
-          currentLevel: newLevel,
-          leveledUp: leveledUp,
-          previousLevel: leveledUp ? oldLevel : null,
-        );
+      final now = DateTime.now();
+      final dateKey =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final response = await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('awardActivityXp')
+          .call({
+        'activity': activityKey,
+        'dateKey': dateKey,
       });
+      final data = response.data as Map?;
+      if (data == null || data['success'] != true) return null;
+      final awarded = ((data['awarded'] as num?) ?? 0).toInt();
+      if (awarded <= 0) return null;
+      final newXp = ((data['newXp'] as num?) ?? 0).toInt();
+      final leveledUp = data['leveledUp'] == true;
+      final newLevel = ReaderLevel.fromXp(newXp);
+      final oldLevel = ReaderLevel.fromXp((newXp - awarded).clamp(0, newXp));
 
-      // Record XP history outside the transaction (non-critical, best-effort)
-      if (result != null) {
-        userRef.collection('xp_history').add({
-          'action': action.name,
-          'points': action.points,
-          'totalXp': result.totalXp,
-          'level': result.currentLevel.level,
-          'timestamp': FieldValue.serverTimestamp(),
-        }).then<void>(
-          (_) {},
-          onError: (e) => debugPrint('XP history write failed: $e'),
-        );
-      }
-
-      return result;
+      return XpResult(
+        pointsEarned: awarded,
+        totalXp: newXp,
+        currentLevel: newLevel,
+        leveledUp: leveledUp,
+        previousLevel: leveledUp ? oldLevel : null,
+      );
     } catch (e) {
       debugPrint('XpService.awardXp error: $e');
       return null;

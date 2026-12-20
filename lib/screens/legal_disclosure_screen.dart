@@ -5,13 +5,97 @@ import '../utils/codex_links.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 
-class LegalDisclosureScreen extends StatelessWidget {
+class LegalDisclosureScreen extends StatefulWidget {
   const LegalDisclosureScreen({super.key});
+
+  @override
+  State<LegalDisclosureScreen> createState() => _LegalDisclosureScreenState();
+}
+
+class _LegalDisclosureScreenState extends State<LegalDisclosureScreen> {
+  final List<GlobalKey> _sectionKeys = List.generate(9, (_) => GlobalKey());
+
+  void _scrollToSection(int index) {
+    final ctx = _sectionKeys[index].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
+
+    final sections = [
+      (
+        '01',
+        Icons.monetization_on_rounded,
+        t.statusSuccess,
+        l10n.legalEarningMechTitle,
+        l10n.legalEarningMechContent,
+      ),
+      (
+        '02',
+        Icons.card_giftcard_rounded,
+        t.signalCoral,
+        l10n.legalGiftSystemTitle,
+        l10n.legalGiftSystemContent,
+      ),
+      (
+        '03',
+        Icons.lock_rounded,
+        t.signalCoral,
+        l10n.legalLockedContentTitle,
+        l10n.legalLockedContentContent,
+      ),
+      (
+        '04',
+        Icons.stars_rounded,
+        t.statusWarning,
+        l10n.legalSubscriptionTitle,
+        l10n.legalSubscriptionContent,
+      ),
+      (
+        '05',
+        Icons.percent_rounded,
+        t.petrolTeal,
+        l10n.legalCommissionTitle,
+        l10n.legalCommissionContent,
+      ),
+      (
+        '06',
+        Icons.gavel_rounded,
+        t.statusDanger,
+        l10n.legalDisclaimerTitle,
+        l10n.legalDisclaimerContent,
+      ),
+      (
+        '07',
+        Icons.account_balance_rounded,
+        t.signalCoral,
+        l10n.legalTaxTitle,
+        l10n.legalTaxContent,
+      ),
+      (
+        '08',
+        Icons.refresh_rounded,
+        t.petrolTeal,
+        l10n.legalRefundTitle,
+        l10n.legalRefundContent,
+      ),
+      (
+        '09',
+        Icons.shield_rounded,
+        t.inkPrimary,
+        l10n.legalUserRightsTitle,
+        l10n.legalUserRightsContent,
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: t.bgCanvas,
@@ -36,10 +120,8 @@ class LegalDisclosureScreen extends StatelessWidget {
               child: FolioMonoBadge(
                 label: folioUpper(context, l10n.legalDisclosureTitle),
                 fontSize: 12,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 5,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
               ),
             ),
           ],
@@ -53,82 +135,23 @@ class LegalDisclosureScreen extends StatelessWidget {
           children: [
             _buildHeaderCard(context, l10n),
             const SizedBox(height: 16),
-            _buildTableOfContents(context, l10n),
+            _buildTableOfContents(context, l10n, sections),
             const SizedBox(height: 20),
-
-            _buildSection(
-              context: context,
-              index: "01",
-              icon: Icons.monetization_on_rounded,
-              iconColor: t.statusSuccess,
-              title: l10n.legalEarningMechTitle,
-              content: l10n.legalEarningMechContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "02",
-              icon: Icons.card_giftcard_rounded,
-              iconColor: t.signalCoral,
-              title: l10n.legalGiftSystemTitle,
-              content: l10n.legalGiftSystemContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "03",
-              icon: Icons.lock_rounded,
-              iconColor: t.signalCoral,
-              title: l10n.legalLockedContentTitle,
-              content: l10n.legalLockedContentContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "04",
-              icon: Icons.stars_rounded,
-              iconColor: t.statusWarning,
-              title: l10n.legalSubscriptionTitle,
-              content: l10n.legalSubscriptionContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "05",
-              icon: Icons.percent_rounded,
-              iconColor: t.petrolTeal,
-              title: l10n.legalCommissionTitle,
-              content: l10n.legalCommissionContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "06",
-              icon: Icons.gavel_rounded,
-              iconColor: t.statusDanger,
-              title: l10n.legalDisclaimerTitle,
-              content: l10n.legalDisclaimerContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "07",
-              icon: Icons.account_balance_rounded,
-              iconColor: t.signalCoral,
-              title: l10n.legalTaxTitle,
-              content: l10n.legalTaxContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "08",
-              icon: Icons.refresh_rounded,
-              iconColor: t.petrolTeal,
-              title: l10n.legalRefundTitle,
-              content: l10n.legalRefundContent,
-            ),
-            _buildSection(
-              context: context,
-              index: "09",
-              icon: Icons.shield_rounded,
-              iconColor: t.inkPrimary,
-              title: l10n.legalUserRightsTitle,
-              content: l10n.legalUserRightsContent,
-            ),
-
+            ...sections.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final (numStr, icon, color, title, content) = entry.value;
+              return Container(
+                key: _sectionKeys[idx],
+                child: _buildSection(
+                  context: context,
+                  index: numStr,
+                  icon: icon,
+                  iconColor: color,
+                  title: title,
+                  content: content,
+                ),
+              );
+            }),
             const SizedBox(height: 10),
             _buildFooter(context, l10n),
           ],
@@ -155,13 +178,15 @@ class LegalDisclosureScreen extends StatelessWidget {
                   color: t.signalCoral,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
+                child: const Icon(Icons.info_outline_rounded,
+                    color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   l10n.onemliBilgilendirme,
-                  style: FolioTypography.display(color: t.contrastInk, fontSize: 18),
+                  style: FolioTypography.display(
+                      color: t.contrastInk, fontSize: 18),
                 ),
               ),
             ],
@@ -180,20 +205,12 @@ class LegalDisclosureScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTableOfContents(BuildContext context, AppLocalizations l10n) {
+  Widget _buildTableOfContents(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<(String, IconData, Color, String, String)> sections,
+  ) {
     final t = context.folio;
-    final items = [
-      {'icon': Icons.monetization_on_rounded, 'title': l10n.legalEarningMechTitle, 'color': t.statusSuccess},
-      {'icon': Icons.card_giftcard_rounded, 'title': l10n.legalGiftSystemTitle, 'color': t.signalCoral},
-      {'icon': Icons.lock_rounded, 'title': l10n.legalLockedContentTitle, 'color': t.signalCoral},
-      {'icon': Icons.stars_rounded, 'title': l10n.legalSubscriptionTitle, 'color': t.statusWarning},
-      {'icon': Icons.percent_rounded, 'title': l10n.legalCommissionTitle, 'color': t.petrolTeal},
-      {'icon': Icons.gavel_rounded, 'title': l10n.legalDisclaimerTitle, 'color': t.statusDanger},
-      {'icon': Icons.account_balance_rounded, 'title': l10n.legalTaxTitle, 'color': t.signalCoral},
-      {'icon': Icons.refresh_rounded, 'title': l10n.legalRefundTitle, 'color': t.petrolTeal},
-      {'icon': Icons.shield_rounded, 'title': l10n.legalUserRightsTitle, 'color': t.inkPrimary},
-    ];
-
     return FolioBentoCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -203,35 +220,40 @@ class LegalDisclosureScreen extends StatelessWidget {
             title: l10n.legalTableOfContents,
             padding: const EdgeInsets.only(bottom: 12),
           ),
-          ...items.asMap().entries.map((entry) {
+          ...sections.asMap().entries.map((entry) {
             final index = entry.key;
-            final item = entry.value;
-            final color = item['color'] as Color;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+            final (_, icon, color, title, _) = entry.value;
+            return InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _scrollToSection(index),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, size: 16, color: color),
                     ),
-                    child: Icon(item['icon'] as IconData, size: 16, color: color),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${index + 1}. ${item['title']}',
-                      style: FolioTypography.body(
-                        color: t.inkPrimary,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${index + 1}. $title',
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Icon(Icons.arrow_downward_rounded,
+                        size: 14, color: t.inkMuted),
+                  ],
+                ),
               ),
             );
           }),
@@ -264,7 +286,8 @@ class LegalDisclosureScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: iconColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: iconColor.withValues(alpha: 0.25)),
+                    border:
+                        Border.all(color: iconColor.withValues(alpha: 0.25)),
                   ),
                   child: Icon(icon, color: iconColor, size: 20),
                 ),
@@ -359,6 +382,87 @@ class LegalDisclosureScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Full-screen readable Monofolio legal document screen (replaces cramped AlertDialogs).
+class LegalDocumentViewerScreen extends StatelessWidget {
+  final String title;
+  final String content;
+  final String? webUrl;
+
+  const LegalDocumentViewerScreen({
+    super.key,
+    required this.title,
+    required this.content,
+    this.webUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
+    return Scaffold(
+      backgroundColor: t.bgCanvas,
+      appBar: AppBar(
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, title),
+                fontSize: 11.5,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          if (webUrl != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: FolioIconButton(
+                  icon: Icons.open_in_new_rounded,
+                  tooltip: l10n.openOnWebBtn,
+                  iconColor: t.signalCoral,
+                  onPressed: () => CodexLinks.openExternal(webUrl!),
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.all(20),
+          child: SelectableText(
+            content,
+            style: FolioTypography.body(
+              color: t.inkPrimary,
+              fontSize: 14.2,
+              height: 1.72,
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -2294,7 +2294,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Egy történet részletező oldalán';
 
   @override
-  String get birKanalSecin => 'Válasszon ki egy csatornát';
+  String get birKanalSecin => 'Válassz könyvklubot';
 
   @override
   String get birKullanici => 'egy felhasználó';
@@ -3005,47 +3005,47 @@ class AppLocalizationsHu extends AppLocalizations {
   String get changeProfilePhoto => 'Profilfotó módosítása';
 
   @override
-  String get channelCreated => 'A csatorna sikeresen létrehozva';
+  String get channelCreated => 'A könyvklub sikeresen létrejött';
 
   @override
-  String get channelDeleted => 'Csatorna törölve';
+  String get channelDeleted => 'A könyvklub törölve lett';
 
   @override
   String get channelDesc => 'Leírás';
 
   @override
-  String get channelDescription => 'Csatorna leírása';
+  String get channelDescription => 'Klub leírása';
 
   @override
-  String get channelId => 'Csatornaazonosító';
+  String get channelId => 'Könyvklub azonosítója';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'A csatornaazonosító a vágólapra másolva';
+      'A könyvklub azonosítója a vágólapra másolva';
 
   @override
   String get channelMembers => 'tagok';
 
   @override
-  String get channelName => 'Csatorna neve';
+  String get channelName => 'Klub neve';
 
   @override
   String get channelNameHint => 'Pl.: Könyvklub';
 
   @override
-  String get channelNameOnProfile => 'Csatorna neve a profilban';
+  String get channelNameOnProfile => 'Könyvklub neve a profilon';
 
   @override
-  String get channelOwner => 'CSATORNATULAJDONOS';
+  String get channelOwner => 'KLUBALAPÍTÓ';
 
   @override
-  String get channelTitle => 'A csatorna Csatorna';
+  String get channelTitle => 'Könyvklub';
 
   @override
-  String get channelType => 'Csatorna típusa';
+  String get channelType => 'Könyvklub típusa';
 
   @override
-  String get channels => 'Csatornák';
+  String get channels => 'Könyvklubok';
 
   @override
   String get chapter => 'fejezet';
@@ -3549,7 +3549,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nA Codex alkalmazásban fedeztem fel ezt a nagyszerű Cody-t! ✨\nLetöltés most: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nA Codex alkalmazásban fedeztem fel ezt a nagyszerű Cody-t! ✨\nLetöltés most: https://codexstories.com';
   }
 
   @override
@@ -4065,10 +4065,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createButton => 'Létrehozása';
 
   @override
-  String get createChannel => 'Csatorna létrehozása';
+  String get createChannel => 'Könyvklub létrehozása';
 
   @override
-  String get createChannelTitle => 'Csatorna létrehozása';
+  String get createChannelTitle => 'Könyvklub létrehozása';
 
   @override
   String get createCody => 'Cody létrehozása';
@@ -4107,7 +4107,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createTestData => 'TESZTADATOK LÉTREHOZÁSA (50 FELHASZNÁLÓ)';
 
   @override
-  String get createTextChannel => 'Szöveges csatorna létrehozása';
+  String get createTextChannel => 'Szöveges szoba létrehozása';
 
   @override
   String get createdBoards => 'Létrehozott táblák';
@@ -4319,14 +4319,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az összes értesítés törlődik. Biztos vagy benne?';
 
   @override
-  String get deleteChannel => 'Csatorna törlése';
+  String get deleteChannel => 'Könyvklub törlése';
 
   @override
-  String get deleteChannel1 => 'Törli a csatornát?';
+  String get deleteChannel1 => 'Törlöd a könyvklubot?';
 
   @override
   String get deleteChannelConfirm =>
-      'Biztosan törlöd ezt a csatornát? Nem vonható vissza.';
+      'Biztosan törölni szeretnéd ezt a könyvklubot? Ez a művelet nem vonható vissza.';
 
   @override
   String get deleteChapter => 'fejezet törlése';
@@ -4846,10 +4846,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get editAudioChapter => 'Fejezet szerkesztése';
 
   @override
-  String get editChannel => 'Csatorna szerkesztése';
+  String get editChannel => 'Könyvklub szerkesztése';
 
   @override
-  String get editChannel1 => 'Csatorna szerkesztése';
+  String get editChannel1 => 'Könyvklub szerkesztése';
 
   @override
   String get editChapter => 'Fejezet szerkesztése';
@@ -6570,7 +6570,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Egyenként beszélgethet más felhasználókkal az alkalmazáson belüli üzenetküldés funkciójával, valamint csatlakozhat a közösségi csatornákhoz, ahol a csoportos beszélgetések konkrét témákra kerülnek.';
+      'Az alkalmazáson belüli üzenetküldéssel négyszemközt cseveghetsz más felhasználókkal. Emellett csatlakozhatsz meghatározott történetek és témák köré szerveződő könyvklubokhoz is csoportos beszélgetésekhez.';
 
   @override
   String get helpFaq21Q => 'Hogyan működik a csevegés/üzenetek küldése?';
@@ -7390,7 +7390,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get join => 'Csatlakozz';
 
   @override
-  String get joinChannel => 'Csatlakozz a csatornához';
+  String get joinChannel => 'Csatlakozás a klubhoz';
 
   @override
   String get joinRoom => 'Csatlakozz a szobához';
@@ -7441,17 +7441,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get kalpCarpintisi => 'Szívdobogás';
 
   @override
-  String get kanalBulunamadi => 'A csatorna nem található.';
+  String get kanalBulunamadi => 'A könyvklub nem található.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Még nem érkezett üzenet a csatornára.';
+      'Ebbe a könyvklubba még nem érkezett üzenet.';
 
   @override
-  String get kanallar => 'Csatornák';
+  String get kanallar => 'Könyvklubok';
 
   @override
-  String get kanallardaAra => 'Keresés a csatornákban...';
+  String get kanallardaAra => 'Keresés a könyvklubokban...';
 
   @override
   String get kapagiDegistir => 'Helyezze vissza a fedelet';
@@ -7557,7 +7557,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGÓRIA *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategóriák és csatornák';
+  String get kategorilerVeKanallar => 'Kategóriák és szobák';
 
   @override
   String get kategorisiz => 'Kategorizálatlan';
@@ -7873,14 +7873,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Legjobb írók, felkapott művek és a Codex legaktívabb olvasói';
 
   @override
-  String get leaveChannel => 'Hagyja el a csatornát';
+  String get leaveChannel => 'Kilépés a könyvklubból';
 
   @override
-  String get leaveChannel1 => 'Kilép a csatornából?';
+  String get leaveChannel1 => 'Kilépsz a könyvklubból?';
 
   @override
   String get leaveChannelConfirm =>
-      'Biztos, hogy ki akarod hagyni ezt a csatornát?';
+      'Biztosan ki szeretnél lépni ebből a könyvklubból?';
 
   @override
   String get legalAndDisclaimer => 'Jogi és felelősségmentes nyilatkozat';
@@ -8153,7 +8153,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get locked => 'ZÁRVA';
 
   @override
-  String get lockedChannel => 'Zárolt csatorna (titkosított)';
+  String get lockedChannel => 'Zárt szoba (jelszóval védett)';
 
   @override
   String get lockedChapter => 'Lezárt fejezet';
@@ -8966,7 +8966,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noBookmarks => 'Még nincsenek könyvjelzők.';
 
   @override
-  String get noChannels => 'Még nincsenek csatornák. Hozz létre egyet!';
+  String get noChannels => 'Még nincsenek könyvklubok.';
 
   @override
   String get noChapters => 'Még nincsenek fejezetek.';
@@ -9512,7 +9512,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Csak adminisztrátorok írhatnak.';
+  String get onlyAdminsCanPost =>
+      'Ebben a szobában csak a klub adminisztrátorai tehetnek közzé bejegyzést.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9937,7 +9938,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pleaseRecordAudio => 'Kérjük, rögzítsen hangot';
 
   @override
-  String get pleaseSelectAChannel => 'Kérjük, válasszon egy csatornaképet';
+  String get pleaseSelectAChannel => 'Kérjük, válassz képet a könyvklubhoz';
 
   @override
   String get podcastAudioStudioHeader => 'Audio stúdió // rec';
@@ -10344,7 +10345,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Csatorna neve a profilban';
+  String get profildekiKanalAdi => 'Könyvklub neve a profilban';
 
   @override
   String get profile => 'Profil';
@@ -11364,7 +11365,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get searchByUsername => 'Keresés felhasználónév alapján...';
 
   @override
-  String get searchChannels => 'Csatornák keresése';
+  String get searchChannels => 'Könyvklubok keresése...';
 
   @override
   String get searchChapterHint => 'Keresd meg a fejezet nevét vagy számát...';
@@ -11751,7 +11752,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get shareAtTime => 'Megosztás időben';
 
   @override
-  String get shareChannel => 'Csatorna megosztása';
+  String get shareChannel => 'Könyvklub megosztása';
 
   @override
   String get shareImage => 'Kép megosztása';
@@ -11803,7 +11804,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Megosztás a csatornán';
+  String get shareToChannel => 'Megosztás könyvklubban';
 
   @override
   String get shareVideo => 'Videó megosztása';
@@ -13035,10 +13036,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get termsOfUseTitle => 'Felhasználási feltételek';
 
   @override
-  String get textChannel => 'Szöveges csatorna';
+  String get textChannel => 'Szöveges szoba';
 
   @override
-  String get textChannels => 'SZÖVEG CSATORNÁK';
+  String get textChannels => 'SZÖVEGES SZOBÁK';
 
   @override
   String get theme => 'téma';
@@ -13972,7 +13973,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Alkalmazáson belüli üzenetküldéssel személyesen cseveghet más felhasználókkal. Csoportos csevegésben is részt vehet, ha csatlakozik a közösségi csatornákhoz. A csatornák meghatározott témák köré szerveződnek.';
+      'Az alkalmazáson belüli üzenetküldéssel négyszemközt cseveghetsz más felhasználókkal. Történetek és témák köré szervezett könyvklubokhoz csatlakozva csoportos beszélgetésekben is részt vehetsz.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14237,7 +14238,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Tartsa a kapcsolatot a könyvklubbok, a vitatások, az üzenetküldő csatornák és a hetente megjelenő vezetői listák révén.';
+      'Maradj kapcsolatban könyvklubokon, vitafórumokon, üzeneteken és heti ranglistákon keresztül.';
 
   @override
   String get webAboutCard4Title => 'Életközösség';
@@ -14983,10 +14984,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A számla jelszóját biztonságosan frissítse meg.';
 
   @override
-  String get webChannelDefault => 'A csatorna Csatorna';
+  String get webChannelDefault => 'Könyvklub';
 
   @override
-  String get webChannelImageSelected => 'A kiválasztott kép a csatorna';
+  String get webChannelImageSelected => 'Könyvklub képe kiválasztva';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15147,7 +15148,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get webCommentsUpper => 'A megjegyzések';
 
   @override
-  String get webCommunityChannelsFeature => 'Közösségi csatornák';
+  String get webCommunityChannelsFeature => 'Könyvklubok';
 
   @override
   String get webCommunityUpper => 'KÖZÖSSÉG';
@@ -15973,7 +15974,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Jelentkezzen be, hogy beszélgetjen olvasókkal és írókkal, és csatlakozzon a csatornákhoz.';
+      'Jelentkezz be, hogy cseveghess olvasókkal és írókkal, és csatlakozhass könyvklubokhoz.';
 
   @override
   String get webMicPermissionDenied => 'A mikrofon engedélyét elutasították.';
@@ -16496,7 +16497,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'A gyűlöletbeszéd, zaklatás, fenyegetés és a személyes adatok jogosulatlan megosztása szigorúan tilos a beszélgetésekben, a kommentekben és az üzenetküldő csatornákban.';
+      'A gyűlöletbeszéd, zaklatás, fenyegetés és a személyes adatok jogosulatlan megosztása szigorúan tilos a beszélgetésekben, hozzászólásokban és könyvklubokban.';
 
   @override
   String get webRule1Title => '1. tiszteletbeli kommunikáció & biztonság';
@@ -16565,7 +16566,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Válassza ki egy csevegést vagy csatornát a bal oldalon lévő listából.';
+      'Válassz egy csevegést vagy könyvklubot a listából.';
 
   @override
   String get webSelectCover => 'Válassza ki a borítékot';
@@ -17091,7 +17092,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get webUploadAudioBtn => 'Felvessük a hangot';
 
   @override
-  String get webUploadChannelImage => 'Upload channel image';
+  String get webUploadChannelImage => 'Könyvklub képének feltöltése';
 
   @override
   String get webUploadCoverImage => 'Felhelyezd a fedőképet';
@@ -17451,10 +17452,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Író pénztárca & érmék bolt';
 
   @override
-  String get webWritingCalendar => 'Írás naptár';
+  String get webWritingCalendar => 'Írási naptár';
 
   @override
-  String get webWritingStreak => 'Íráscsatornák';
+  String get webWritingStreak => 'Írási sorozat';
 
   @override
   String get webWritingStyleFieldLabel => 'Írásstílus';
@@ -17683,7 +17684,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wrappedWriterSoul => 'Írói lélek';
 
   @override
-  String get wrappedWriterSoulDesc => 'írt szavak';
+  String get wrappedWriterSoulDesc => 'leírt szó';
 
   @override
   String wrappedYourYear(int year) {
@@ -18219,7 +18220,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Már van csatornád. Csak egy csatornát hozhat létre.';
+      'Már van egy könyvklubod. Csak egy ingyenes klubot hozhatsz létre.';
 
   @override
   String get zirveOdakClimax => 'CSÚCSFÓKUSZ (CLIMAX)';
@@ -18472,7 +18473,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get webManageInApp => 'Manage plan';
 
   @override
-  String get webMessages => 'Üzenetek és csatornák';
+  String get webMessages => 'Üzenetek és könyvklubok';
 
   @override
   String get webMoodLabel => 'Olvasó hangulat';
@@ -19820,7 +19821,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noDescriptionProvided => 'Nincs megadva leírás.';
 
   @override
-  String get unnamedChannel => 'Névtelen csatorna';
+  String get unnamedChannel => 'Névtelen könyvklub';
 
   @override
   String get noDescriptionShort => 'Nincs leírás';
@@ -20286,4 +20287,2472 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Nem kötelező';
+
+  @override
+  String get ageDeclarationTitle => 'Erősítsd meg az életkorodat';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Válaszd ki a rád vonatkozó egyetlen nyilatkozatot. A folytatáshoz választanod kell egyet.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Kijelentem, hogy betöltöttem a 13. életévemet.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Használhatod az alkalmazást, de a 18+ jelölésű történetek zárolva maradnak.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Kijelentem, hogy betöltöttem a 18. életévemet.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Ezzel feloldod a 18+ jelölésű történeteket. Csak akkor válaszd, ha igaz rád.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'A történet felnőtteknek szóló nyelvezetet tartalmazhat, ezért 18+-os jelölésre lehet szükség. Jelöld 18+-osként vagy szerkeszd a szöveget közzététel előtt.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Elrejted ezt a bejelentett tartalmat az olvasók elől? Egy fejezet bejelentése az egész történetet elrejti. Később visszaállíthatod.';
+
+  @override
+  String get adminModerationRestore => 'Tartalom visszaállítása';
+
+  @override
+  String get minorFollowListPrivateTitle => 'A List Protected követése';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'A 13-17 éves felhasználók biztonsága érdekében a követői és követői listák privátak, és csak a fióktulajdonos láthatják.';
+
+  @override
+  String get updatesAndNews => 'Frissítések és hírek';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platform változásnapló, kiadások és hivatalos bejelentések';
+
+  @override
+  String get updatesFilterAll => 'Mind';
+
+  @override
+  String get updatesCategoryUpdate => 'Frissítés';
+
+  @override
+  String get updatesCategoryFeature => 'Új funkció';
+
+  @override
+  String get updatesCategoryNews => 'Hírek';
+
+  @override
+  String get updatesCategoryMaintenance => 'Megjegyzés';
+
+  @override
+  String get updatesEmptyTitle => 'Mindannyian elkaptak';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Itt jelennek meg az új platformfrissítések, funkciók és hivatalos közlemények.';
+
+  @override
+  String get updatesNewBadge => 'ÚJ';
+
+  @override
+  String get updatesPinnedBadge => 'TŰZVE';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Automatikus fordítás az Ön nyelvére';
+
+  @override
+  String get updatesMarkAllRead => 'Jelölje meg az összeset olvasottnak';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Leküldéses értesítés küldése minden felhasználónak';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Lokalizált push értesítést biztosít mind a 60 nyelven';
+
+  @override
+  String get updatesPublishButton => 'Közzététel és fordítás (60 nyelven)';
+
+  @override
+  String get updatesTranslatingProgress => 'Fordítás 60 nyelvre...';
+
+  @override
+  String get updatesAdminTabFeed => 'Hírek és frissítések';
+
+  @override
+  String get updatesAdminTabPopups => 'Felugró bannerek';
+
+  @override
+  String get updatesVersionTagHint => 'Verziócímke (nem kötelező, pl. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Rögzítés a tetejére';
+
+  @override
+  String get updatesPushSentLabel => 'Push elküldve';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'A közvetlen üzenetküldést a gyermekbiztonsági szabályok vagy a felhasználói adatvédelmi beállítások korlátozzák.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Adatvédelem és biztonság';
+
+  @override
+  String get dmPolicyTitle => 'Ki küldhet Önnek közvetlen üzeneteket?';
+
+  @override
+  String get dmPolicyEveryone => 'Mindenki';
+
+  @override
+  String get dmPolicyFollowing => 'Akiket követek';
+
+  @override
+  String get dmPolicyNone => 'Senki';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Követőim és követő listáim elrejtése';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Csak Ön tekintheti meg követői listáit (13-17 éves korosztály számára mindig engedélyezve van).';
+
+  @override
+  String get mutedTagsTitle => 'Elnémított címkék';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Az ezeket a címkéket tartalmazó történetek elrejtése a felfedezési hírcsatornákból.';
+
+  @override
+  String get mutedTagsInputHint => 'Címke hozzáadása (pl. horror, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderációs archívum';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTOMATIKUS KARANTÉN';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Elrejtés és archiválás';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Visszaállítás a karanténból';
+
+  @override
+  String get adminContentHiddenArchived => 'A tartalom elrejtve és archiválva.';
+
+  @override
+  String get adminContentRestored => 'A tartalom visszaállítva a karanténból.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'A ranglisták újjáépítése';
+
+  @override
+  String get adminLeaderboardRebuilt => 'A ranglisták tisztán frissültek.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Közvetlen felhasználói értesítés és profiljavítás';
+
+  @override
+  String get adminRepairProfilesBtn => 'Javítsa ki a hiányzó profilokat';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Tisztítsa meg az érvénytelen kiemelt azonosítókat';
+
+  @override
+  String get adminFeaturedCleanupDone => 'A kiemelt tisztítás befejeződött';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'A szerkesztő ajánlatai szakasz megjelenítése a Kezdőlapon';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Importálás a felhasználói olvasási listákból';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Alkalmazásverzió, áruházi linkek és márkaépítés';
+
+  @override
+  String get adminEconomySettingsTitle => 'Gazdasági beállítások';
+
+  @override
+  String get adminSetupDefaultPackagesBtn =>
+      'Alapértelmezett csomagok beállítása';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Fizetett fejezetek migrálása';
+
+  @override
+  String get accountSuspendedTitle => 'Fiók felfüggesztve';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Fiókját felfüggesztettük a Codex közösségi irányelveinek megsértése miatt.';
+
+  @override
+  String get adminCmdCenterTitle => 'Vezérlőközpont';
+
+  @override
+  String get adminCmdStories => 'Történetek';
+
+  @override
+  String get adminCmdCommunity => 'közösség';
+
+  @override
+  String get adminCmdRegistries => 'Felhasználónevek és címkék';
+
+  @override
+  String get adminCmdLedger => 'Érme főkönyv';
+
+  @override
+  String get adminCmdAuditLogs => 'Ellenőrzési naplók';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Felhasználói szankciók és életkor biztonsága';
+
+  @override
+  String get adminDeletedUsersTab => 'Törölt felhasználók';
+
+  @override
+  String get adminManageUserBtn => 'Kezelése';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Fiók felfüggesztve és hitelesítés visszavonva.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'A felfüggesztés feloldva és az hitelesítés visszaállítva.';
+
+  @override
+  String get storePackDesc50 =>
+      'Nyisd meg első fizetett fejezeteidet, és támogasd kedvenc szerzőit.';
+
+  @override
+  String get storePackDesc100 =>
+      'A folyamatban lévő sorozatok zökkenőmentes olvasása 5%-os érménkénti megtakarítással.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideális teljes regényekhez és írói előfizetésekhez 10%-os megtakarítással.';
+
+  @override
+  String get storePackDesc1000 =>
+      'A legjobb értékű gyűjtőcsomag lelkes olvasóknak 15%-os megtakarítással.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Hirdetésmentes olvasás, +45 havi bónusz érme és exkluzív PRO-jutalmak.';
+
+  @override
+  String get storePerMonth => '/ hónap';
+
+  @override
+  String get chatV2PrimaryTab => 'Elsődleges';
+
+  @override
+  String get chatV2RequestsTab => 'Kérések';
+
+  @override
+  String get chatV2UnreadFilter => 'Olvasatlan';
+
+  @override
+  String get chatV2ArchivedFilter => 'Archivált';
+
+  @override
+  String get chatV2SearchChatsHint => 'Csevegések vagy személyek keresése...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Keresés a beszélgetésben...';
+
+  @override
+  String get chatV2Online => 'Most aktív';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Utoljára aktív: $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Csevegés rögzítése';
+
+  @override
+  String get chatV2UnpinChat => 'Rögzítés feloldása';
+
+  @override
+  String get chatV2MuteChat => 'Némítás';
+
+  @override
+  String get chatV2UnmuteChat => 'Némítás feloldása';
+
+  @override
+  String get chatV2ArchiveChat => 'Archiválás';
+
+  @override
+  String get chatV2UnarchiveChat => 'Kivétel az archívumból';
+
+  @override
+  String get chatV2MarkRead => 'Megjelölés olvasottként';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Üzenetkérés';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Fogadd el, hogy áthelyezd ezt a csevegést az Elsődleges fülre, és megoszd az olvasási visszaigazolásokat.';
+
+  @override
+  String get chatV2AcceptRequest => 'Elfogadás';
+
+  @override
+  String get chatV2DeclineRequest => 'Elutasítás';
+
+  @override
+  String get chatV2DeleteForMe => 'Törlés nekem';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Törlés mindenkinek';
+
+  @override
+  String get chatV2ShareStory => 'Történet megosztása';
+
+  @override
+  String get chatV2ShareQuote => 'Idézet megosztása';
+
+  @override
+  String get chatV2PickStoryTitle => 'Válassz egy megosztandó történetet';
+
+  @override
+  String get chatV2QuoteHint => 'Írj egy kedvenc sort vagy idézetet...';
+
+  @override
+  String get chatV2CaptionHint => 'Adj hozzá képaláírást...';
+
+  @override
+  String get chatV2RecordingVoice => 'Felvétel...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'A hangüzenetekhez mikrofonengedély szükséges.';
+
+  @override
+  String get chatV2ChatInfo => 'Csevegés adatai';
+
+  @override
+  String get chatV2SharedMedia => 'Megosztott média és történetek';
+
+  @override
+  String get chatV2NoSharedMedia => 'Még nincs megosztott média.';
+
+  @override
+  String get chatV2Copied => 'Vágólapra másolva';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count új';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'A közvetlen üzenetküldés nem érhető el a fiók biztonsági vagy adatvédelmi beállításai miatt.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'A biztonságod érdekében nem engedélyezett telefonszámok vagy külső csevegési hivatkozások megosztása.';
+
+  @override
+  String get chatV2LoadOlder => 'Régebbi üzenetek betöltése';
+
+  @override
+  String get audioV2StudioTitle => 'Hangstúdió';
+
+  @override
+  String get audioV2StepRecord => 'Felvétel';
+
+  @override
+  String get audioV2StepMaster => 'Stúdiómix';
+
+  @override
+  String get audioV2StepPublish => 'Közzététel';
+
+  @override
+  String get audioV2ImportAudio => 'Hang importálása';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — szerkesztés és maszterelés közzététel előtt';
+
+  @override
+  String get audioV2PresetsTitle => 'Egyérintéses stúdióbeállítások';
+
+  @override
+  String get audioV2PresetOriginal => 'Eredeti';
+
+  @override
+  String get audioV2PresetBroadcast => 'Adás Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Meleg hangoskönyv';
+
+  @override
+  String get audioV2PresetDeepClean => 'Mélytisztítás';
+
+  @override
+  String get audioV2PresetCinematic => 'Filmszerű';
+
+  @override
+  String get audioV2CompareOriginal => 'Eredeti';
+
+  @override
+  String get audioV2CompareMastered => 'Maszterelt';
+
+  @override
+  String get audioV2NoiseLevel => 'Háttérzaj tisztítása';
+
+  @override
+  String get audioV2NoiseOff => 'Ki';
+
+  @override
+  String get audioV2NoiseLight => 'Enyhe';
+
+  @override
+  String get audioV2NoiseStudio => 'Stúdió';
+
+  @override
+  String get audioV2NoiseMax => 'Max';
+
+  @override
+  String get audioV2LoudnessNorm => 'Automatikus hangerő (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Műsorszórási hangerő-szintezés és túlvezérlés-gátló limiter';
+
+  @override
+  String get audioV2TrimSection => 'Eleje és vége vágása';
+
+  @override
+  String get audioV2TrimStart => 'Kezdet';
+
+  @override
+  String get audioV2TrimEnd => 'Vége';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Bemeneti szint';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Stúdiómaszterelés alkalmazva';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'A hangfeldolgozás sikertelen: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Hang';
+
+  @override
+  String get audioV2ReadAlongMode => 'Együttolvasás';
+
+  @override
+  String get audioV2SleepTimer => 'Elalvásidőzítő';
+
+  @override
+  String get audioV2NarratorSelect => 'Narrátor';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Hangstúdió';
+
+  @override
+  String get audioV2ResetEffects => 'Visszaállítás';
+
+  @override
+  String get audioV2RenderPreview => 'Feldolgozás és előnézet';
+
+  @override
+  String get commentV2Title => 'Hozzászólások';
+
+  @override
+  String get commentV2FilterAll => 'Összes';
+
+  @override
+  String get commentV2FilterQuoted => 'Idézett';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return '$number. bekezdés';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Jelölj ki szöveget a fejezetben az idézéshez, vagy oszd meg a gondolatod...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Írj hozzászólást...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Válasz neki: $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Válasz neki: $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Kijelölt részlet';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Hozzászólás';
+
+  @override
+  String get commentV2ActionLike => 'Tetszik';
+
+  @override
+  String get commentV2ActionReply => 'Válasz';
+
+  @override
+  String get commentV2ActionReport => 'Jelentés';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Válaszok megtekintése ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Válaszok elrejtése';
+
+  @override
+  String get commentV2LoadMore => 'Régebbi hozzászólások betöltése';
+
+  @override
+  String get commentV2AuthorBadge => 'Szerző';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Kérjük, várj egy pillanatot az újabb közzététel előtt.';
+
+  @override
+  String get commentV2ReportTitle => 'Hozzászólás jelentése';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam vagy reklám';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Zaklatás vagy gyűlöletbeszéd';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Jelöletlen spoiler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Nem megfelelő tartalom';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Köszönjük. A hozzászólást jelentettük felülvizsgálatra.';
+
+  @override
+  String get clubV2TabTitle => 'Könyvklub';
+
+  @override
+  String get clubV2MyClubs => 'Csatlakozva';
+
+  @override
+  String get clubV2Discover => 'Felfedezés';
+
+  @override
+  String get clubV2CatAll => 'Összes';
+
+  @override
+  String get clubV2CatGeneral => 'Általános';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasy';
+
+  @override
+  String get clubV2CatRomance => 'Romantikus';
+
+  @override
+  String get clubV2CatSciFi => 'Sci-fi';
+
+  @override
+  String get clubV2CatMystery => 'Rejtély';
+
+  @override
+  String get clubV2CatWriters => 'Írók';
+
+  @override
+  String get clubV2CategoryLabel => 'Klub kategória';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Nem található könyvklub a következőre: „$query”.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Csatlakozva';
+
+  @override
+  String get clubV2LoadMore => 'További klubok betöltése';
+
+  @override
+  String get clubV2CurrentBook => 'Jelenleg olvasott';
+
+  @override
+  String get clubV2SetBook => 'Klubkönyv kitűzése';
+
+  @override
+  String get clubV2ClearBook => 'Könyv eltávolítása';
+
+  @override
+  String get clubV2BookPlaceholder => 'Történet címének keresése...';
+
+  @override
+  String get clubV2RoomsTitle => 'Szobák';
+
+  @override
+  String get clubV2CreateRoom => 'Új szoba';
+
+  @override
+  String get clubV2RoomGeneral => 'általános';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Kérjük, várjon 2 másodpercet az üzenetek között.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Az Ön biztonsága érdekében a külső hivatkozások és telefonszámok le vannak tiltva a klubcsevegésben.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Régebbi üzenetek betöltése';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Nem érkezett hang a mikrofonból (néma felvétel). Ellenőrizze a rendszer mikrofonját, vagy válasszon másik mikrofont a Hangstúdióban.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Nem észlelhető hang erről a mikrofonról. Próbáljon másik mikrofonra váltani fent, vagy ellenőrizze a rendszer mikrofonbeállításait.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Jelenetek';
+
+  @override
+  String get interactiveV2MapTab => 'Folyamatábra';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Tesztjáték';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Készítse el interaktív történetét';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Írjon jeleneteket, adjon hozzá legfeljebb 4 olvasói választást, és kösse össze mindegyiket a következő jelenettel vagy egy befejezéssel.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Gyors 3 jelenetes kezdés';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Létrehoz egy kész kezdő jelenetet 2 választással és 2 befejezéssel, amelyeket azonnal szerkeszthet.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Első jelenet megírása';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Új jelenet';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Közzétételre kész';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count összekapcsolatlan választás';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Adjon hozzá legalább 1 befejező jelenetet';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Jelenet szerepe';
+
+  @override
+  String get interactiveV2RoleStart => 'Kezdet';
+
+  @override
+  String get interactiveV2RoleScene => 'Jelenet';
+
+  @override
+  String get interactiveV2RoleEnding => 'Befejezés';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Befejezés típusa';
+
+  @override
+  String get interactiveV2EndingGood => 'Jó befejezés';
+
+  @override
+  String get interactiveV2EndingBad => 'Sötét befejezés';
+
+  @override
+  String get interactiveV2EndingSecret => 'Titkos befejezés';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klasszikus befejezés';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Létrehozás és következő jelenet írása';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Meglévő összekapcsolása';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Jelenet megnyitása';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total befejezés felfedezve';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return '$step. lépés';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Összekapcsolatlan jelenetek';
+
+  @override
+  String get interactiveV2MaxFourChoices =>
+      'Legfeljebb 4 választás jelenetenként';
+
+  @override
+  String get settingsV2SearchHint => 'Keresés a beállításokban...';
+
+  @override
+  String get settingsV2SectionAccount => 'Fiók és profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Nyelv és tartalom';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Megjelenés és olvasás';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Adatvédelem, biztonság és értesítések';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Tárhely, súgó és jogi információk';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Alkalmazás nyelve';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Eszköz nyelve (Automatikus)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Történetek tartalmi nyelve';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Minden nyelv';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '13–17 évesek számára védett. A felnőtt (+18) tartalom véglegesen el van rejtve.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Értesítési beállítások';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Válassza ki, milyen értesítéseket szeretne kapni';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Új fejezetek és frissítések';
+
+  @override
+  String get settingsV2NotifComments => 'Hozzászólások és válaszok';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Közvetlen üzenetek';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Könyvklubok';
+
+  @override
+  String get settingsV2NotifFollowers => 'Új követők és kedvelések';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Platformhírek és frissítések';
+
+  @override
+  String get settingsV2NotifStreak => 'Olvasási és írási emlékeztetők';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Alapértelmezett olvasási betűméret';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Minden történet egy új univerzumot nyit meg.';
+
+  @override
+  String get settingsV2CacheTitle => 'Tárhely és gyorsítótár';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Gyorsítótárazott képek és ideiglenes fájlok törlése';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Gyorsítótár törlése';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'A gyorsítótár sikeresen törölve.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Adataim letöltése (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Profil és beállítások exportálása JSON-ként';
+
+  @override
+  String get settingsV2ExportDataDone => 'A fiókadatok exportálása elkészült.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Támogatási kérelem vagy hibajelentés küldése';
+
+  @override
+  String get settingsV2SupportSubjectHint => 'Tárgy (pl. Hanglejátszás, Fiók)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Írja le részletesen a problémát vagy javaslatot...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Támogatási jegye elküldve. Hamarosan válaszolunk!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Keresés a 30 gyakori kérdés között...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'E-mail másolása';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Jelszava frissítve lett.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'OLVASÓASZTAL';
+
+  @override
+  String get libraryV2ResumeReading => 'Olvasás folytatása';
+
+  @override
+  String get libraryV2ResumeAudio => 'Hang folytatása';
+
+  @override
+  String get libraryV2StatSaved => 'Mentve';
+
+  @override
+  String get libraryV2StatInProgress => 'Folyamatban';
+
+  @override
+  String get libraryV2StatCompleted => 'Befejezve';
+
+  @override
+  String get libraryV2TabSaved => 'Mentve';
+
+  @override
+  String get libraryV2TabHistory => 'Előzmények';
+
+  @override
+  String get libraryV2TabLists => 'Listák';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Összes';
+
+  @override
+  String get libraryV2FilterAudio => 'Hangos';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktív';
+
+  @override
+  String get libraryV2SortRecent => 'Legutóbb olvasott';
+
+  @override
+  String get libraryV2SortAdded => 'Legutóbb hozzáadott';
+
+  @override
+  String get libraryV2SortTitle => 'Cím A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'MA';
+
+  @override
+  String get libraryV2GroupThisWeek => 'EZEN A HÉTEN';
+
+  @override
+  String get libraryV2GroupEarlier => 'KORÁBBAN';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Eltávolítás az előzményekből';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Olvasási előzmények törlése';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Ez törli az olvasási előzményeidet, miközben a könyvtáradba mentett könyvek megmaradnak.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Nem található egyező történet a könyvtáradban.';
+
+  @override
+  String get libraryV2ResetFilters => 'Szűrők visszaállítása';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Letöltött fejezetek';
+
+  @override
+  String get helpV2Badge => 'SÚGÓKÖZPONT';
+
+  @override
+  String get helpV2Headline => 'Miben segíthetünk ma?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Útmutatók, funkciók vagy kérdések keresése...';
+
+  @override
+  String get helpV2CatAll => 'Minden téma';
+
+  @override
+  String get helpV2CatReading => 'Olvasás és könyvtár';
+
+  @override
+  String get helpV2CatWriting => 'Írás és Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Hang és interaktív';
+
+  @override
+  String get helpV2CatMonetization => 'Érmék és kifizetések';
+
+  @override
+  String get helpV2CatAccountSafety => 'Fiók és védelem (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Klubok és közösség';
+
+  @override
+  String get helpV2CatTechnical => 'Technika és moderálás';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Hogyan működnek az interaktív, elágazó történetek?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'A Studióban válaszd az Interaktív formátumot, hogy választási lehetőségekkel teli elágazó jeleneteket, élő folyamatábrát, Playtest-előnézetet és többféle befejezést (Jó, Sötét, Titkos vagy Klasszikus) készíts.';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Mik azok a Könyvklubok, és hogyan csatlakozhatok?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'A Könyvklubokban az olvasók szavazhatnak a Hét könyvére, együtt beszélhetik meg a fejezeteket, és követhetik a klubhíreket a Könyvklubok menüből.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Hogyan védi a Codex a 13–17 éves felhasználókat?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 éves kor között a felnőtt (+18) tartalmak véglegesen le vannak tiltva, a követői és követett listák szigorúan privátok, a 18+ fiókokkal folytatott közvetlen üzenetváltás pedig blokkolva van.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Hogyan működnek az írói előfizetések és az egyedi fejezetárak?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'A jogosult szerzők a Történet beállításaiban bekapcsolhatják a fizetős fejezeteket csomagkedvezményekkel, és havi írói előfizetésekre jelentkezhetnek egyedi érmeárakkal és korai hozzáféréssel.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Hogyan vehetek fel vagy tölthetek fel hangos narrációkat?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Nyisd meg az Audio Studiót a fejezetszerkesztőben a stúdióminőségű zajszűréssel és élő hullámformával történő felvételhez, vagy tölts fel saját MP3/WAV/M4A fájlt.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ => 'Írhat több író közösen egy történetet?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Igen! Hívj meg társszerzőket a Studio Társszerzők lapján, hogy segíthessenek a fejezetek megírásában, miközben a tulajdonjog és a verzióelőzmények felügyelete nálad marad.';
+
+  @override
+  String get liveSupportTitle => 'Élő támogatás';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Lépj kapcsolatba közvetlenül a megfelelő szakértői csapattal';
+
+  @override
+  String get liveSupportStartBtn => 'Élő támogatás indítása';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Aktív élő támogatási beszélgetésed van';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Élő chat megnyitása';
+
+  @override
+  String get liveSupportSelectCategory => 'Válassz támogatási kategóriát';
+
+  @override
+  String get liveSupportCatAccount => 'Fiók, belépés és biztonság';
+
+  @override
+  String get liveSupportCatBilling => 'Érmék, előfizetések és kifizetések';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Jelentések, szerzői jog (DMCA) és fellebbezések';
+
+  @override
+  String get liveSupportCatTechnical => 'Technikai hiba és Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Könyvklubok, beszélgetések és jelvények';
+
+  @override
+  String get liveSupportCatGeneral => 'Általános kérdés és javaslat';
+
+  @override
+  String get liveSupportStatusWaiting => 'Várakozás szakértőre';
+
+  @override
+  String get liveSupportStatusInProgress => 'Ügyintéző csatlakozott';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Megválaszolva — rád vár';
+
+  @override
+  String get liveSupportStatusClosed => 'Lezárva';
+
+  @override
+  String get liveSupportStatusResolved => 'Megoldva';
+
+  @override
+  String get liveSupportMessageHint => 'Írd meg üzeneted a támogatásnak...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Chat befejezése';
+
+  @override
+  String get liveSupportRatePrompt =>
+      'Milyen volt a támogatással szerzett tapasztalatod?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Jegyeim';
+
+  @override
+  String get liveSupportFaqTab => 'Tudásbázis';
+
+  @override
+  String get liveSupportEmptyTickets => 'Még nincs támogatási jegyed.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Áttekintés és állapot';
+
+  @override
+  String get adminV2ModLiveSupport => 'Élő támogatási pult';
+
+  @override
+  String get adminV2ModModeration => 'Bizalom és moderálás';
+
+  @override
+  String get adminV2ModFinance => 'Pénzügy és áruház';
+
+  @override
+  String get adminV2ModEditorial => 'Szerkesztőség és jóváhagyások';
+
+  @override
+  String get adminV2ModCommunity => 'Közösség és klubok';
+
+  @override
+  String get adminV2ModUsers => 'Felhasználók és elemzések';
+
+  @override
+  String get adminV2ModSystemRbac => 'Rendszer, szerepkörök és naplózás';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Szuperadmin';
+
+  @override
+  String get adminV2RoleSupport => 'Támogatási szakértő';
+
+  @override
+  String get adminV2RoleModeration => 'Moderációs admin';
+
+  @override
+  String get adminV2RoleFinance => 'Pénzügyi és kifizetési admin';
+
+  @override
+  String get adminV2RoleEditorial => 'Szerkesztőségi admin';
+
+  @override
+  String get adminV2RoleCommunity => 'Közösségi admin';
+
+  @override
+  String get adminV2ClaimTicket => 'Jegy átvétele';
+
+  @override
+  String get adminV2TransferTicket => 'Kategória áthelyezése';
+
+  @override
+  String get adminV2ResolveTicket => 'Megoldottnak jelölés';
+
+  @override
+  String get adminV2InspectRequester => 'Kérelmező diagnosztikája';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Korlátozott hozzáférés: csak addig látható, amíg ezt az aktív jegyet kezeled. Minden megtekintés naplózásra kerül.';
+
+  @override
+  String get adminV2WaitingQueue => 'Várólista';
+
+  @override
+  String get adminV2MyActiveTickets => 'Saját aktívak';
+
+  @override
+  String get adminV2ClosedTickets => 'Megoldva / Lezárva';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Munkatársi szerepkörök és támogatási kategóriák';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Rendelj minimális jogosultságú szerepköröket, hogy minden admin csak a jogosult munkaterületét lássa.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Szerepkörök mentése';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'A munkatársi szerepkörök frissítve, a biztonsági tokenek szinkronizálva.';
+
+  @override
+  String get adminV2NoRoleAccess => 'Nincs jogosultságod ehhez a modulhoz.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Összesített statisztikák frissítése';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV exportálása';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Havi';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Éves';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Olvasói archetípus';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Éjféli faló';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Fejezetmaratonista';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Világépítő';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Lángőrző';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Műfajpolihisztor';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Történetfelfedező';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count teljes regénynek felel meg';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Támogatott alkotók';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return '$authors alkotót támogattál $coins Codex Coinnal';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Oszd meg és kérj +5 bónusz érmét';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Wrapped megosztási bónusz begyűjtve';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Kedvenc szerző';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Történet-DNS';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'p';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'ó';
+
+  @override
+  String get ecoV2LbWeekly => 'Ezen a héten';
+
+  @override
+  String get ecoV2LbMonthly => 'Ebben a hónapban';
+
+  @override
+  String get ecoV2LbAllTime => 'Mindenkori';
+
+  @override
+  String get ecoV2LbTabXp => 'XP és szint';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Legjobb sorozatok';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Kiemelt támogatók';
+
+  @override
+  String get ecoV2LbYourRank => 'Helyezésed';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'A heti Top 10 minden vasárnap bónusz érméket és 7 napos babérkoszorú keretet nyer';
+
+  @override
+  String get ecoV2LbNewBadge => 'ÚJ';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Fejlődés és motiváció';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Napi küldetések';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Napi láda kinyitása (+2 bónusz érme)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Olvass ma 10 percet';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Fejezz be ma 1 fejezetet';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Írj 150 szót vagy szólj hozzá 1 alkalommal';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Olvasási sorozat';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Írási sorozat';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Ingyenes sorozatfagyasztás ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48 órás 2x XP-gyorsító (15 érme)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Napi cél';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Maraton létrehozása';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Élő olvasási sprint';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Sprint indítása';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Bejelentkezés (+1 bónusz érme)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klubszavazások';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Szavazás létrehozása';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'A hónap könyve szavazás';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Koppints a spoiler felfedéséhez';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Add meg a szoba jelszavát a feloldáshoz';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Hibás szobajelszó';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Borravaló a kiemelt szerzőnek';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Közzététel a Cody\'s-on';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Mentés a Fotókba';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Könyvborító háttér';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Történet';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Hírfolyam';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Négyzet';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody kiemelése';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'KIEMELT';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody jelentése';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Szerző támogatása';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Követett';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Neked';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Hang- és hangjegyzetek';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Fejezetek átrendezése';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Közzététel ütemezése';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Társszerzői bevételmegosztás (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bónusz háttértörténet (PRO / Bérlet)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Feloldás ennél a fejezetnél: #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Kapcsolati háló';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Térkép eltávolítása';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'VALÓS ANALITIKA 1 OLVASÁSTÓL';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Korábbi adatok szinkronizálása';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Befejezési arány';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Átl. olvasási idő';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Nettó érmebevétel';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Fejezetmegtartás és paywall tölcsér';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Fizetett érmék (70%) vs. bónusz érmék (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platformok és olvasási módok';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Olvasási csúcsórák (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Tárca megnyitása';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Élő támogatási kérelem várakozik!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Csatlakozott egy élő ügyfélszolgálati munkatárs';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName mostantól segít a kérésed megoldásában.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Élő támogatási válasz';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Élő támogatási üzenet';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Átirányított élő támogatási jegy';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Ellenőrzött írói jelvény jóváhagyva!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Írói előfizetések engedélyezve!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Gratulálunk! A jelentkezésedet jóváhagytuk és aktiváltuk.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Jelentkezés állapota';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'A jelentkezésedet jelenleg nem tudtuk jóváhagyni.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Heti ranglista #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Gratulálunk! Nyertél +$coins bónusz érmét és egy 7 napos babérkeretet.';
+  }
+
+  @override
+  String get active => 'Aktív';
+
+  @override
+  String get adminV2CannedChecking => 'Jelenleg vizsgáljuk a fiókod adatait.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Meg tudnál osztani egy képernyőképet vagy a hiba pontos reprodukálási lépéseit?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'A hibát a mi oldalunkon kijavítottuk — kérjük, frissíts és ellenőrizd.';
+
+  @override
+  String get adminV2KpiCommunity => 'KÖNYVKLUBOK ÉS BESZÉLGETÉSEK';
+
+  @override
+  String get adminV2KpiPendingReports => 'FÜGGŐBEN LÉVŐ JELENTÉSEK';
+
+  @override
+  String get adminV2KpiTotalUsers => 'ÖSSZES FELHASZNÁLÓ';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'VÁRAKOZÓ ÉLŐ TÁMOGATÁS';
+
+  @override
+  String get adultContentLabel => 'Teljes hozzáférés';
+
+  @override
+  String get audioEqMid => 'Közép';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 visszaszámlálás';
+
+  @override
+  String get audioV2DefaultMic => 'Alapértelmezett mikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return '$n. mikrofon';
+  }
+
+  @override
+  String get audioVolume => 'Hangerő';
+
+  @override
+  String get block => 'Tiltás';
+
+  @override
+  String get codexWrappedTitle => 'Irodalmi éved összefoglalója';
+
+  @override
+  String get commentV2LoadMoreReplies => 'További válaszok betöltése';
+
+  @override
+  String get contents => 'Tartalomjegyzék';
+
+  @override
+  String get currentBalance => 'Aktuális egyenleg';
+
+  @override
+  String get deletedAccount => 'Törölt fiók';
+
+  @override
+  String get dismissed => 'Jelentés elutasítva és naplózva.';
+
+  @override
+  String get followersRequirement => 'Követők';
+
+  @override
+  String get free => 'Ingyenes';
+
+  @override
+  String get girisYap => 'Bejelentkezés';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Lépj közvetlen kapcsolatba szakértő ügyfélszolgálati munkatársakkal kategória szerint, és kövesd valós időben a jegyeidet.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex Súgó és Élő Támogatási Központ';
+
+  @override
+  String get helpCenterLiveBadge => 'ÉLŐ TÁMOGATÁS';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Élő támogatás indítása';
+
+  @override
+  String get hidePassword => 'Jelszó elrejtése';
+
+  @override
+  String get leaderboardKeepReading =>
+      'Csak így tovább, hogy bekerülj a Top 25-be!';
+
+  @override
+  String get libraryV2SavedTab => 'Mentett';
+
+  @override
+  String get liveSupport => 'Élő Támogatási Központ';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Biztonságos mód';
+
+  @override
+  String get myFeedback => 'Legutóbbi üzeneteid';
+
+  @override
+  String get noReadingHistory => 'Még nincs olvasási előzmény';
+
+  @override
+  String get optional => 'Opcionális';
+
+  @override
+  String get paid => 'Fizetős';
+
+  @override
+  String get pending => 'Függőben';
+
+  @override
+  String get profileUnavailable => 'A profil nem érhető el';
+
+  @override
+  String get refresh => 'Frissítés';
+
+  @override
+  String get resolved => 'Jelentés megoldva és naplózva.';
+
+  @override
+  String get retry => 'Újra';
+
+  @override
+  String get showPassword => 'Jelszó megjelenítése';
+
+  @override
+  String get storyRequirement => 'Közzétett történetek';
+
+  @override
+  String get topUp => 'Feltöltés';
+
+  @override
+  String get updatesSubtitle =>
+      'Hivatalos Codex platformfrissítések, új funkciók, kiadási megjegyzések és közösségi bejelentések 60 nyelven.';
+
+  @override
+  String get updatesTitle => 'Frissítések és hírek';
+
+  @override
+  String get viewsRequirement => 'Összes megtekintés';
+
+  @override
+  String get webAddedLabel => 'Hozzáadva';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'A történet már szerepel ennek a nyelvnek a Szerkesztői ajánlójában.';
+
+  @override
+  String get webAdminAppVersionTab => 'Alkalmazásverzió és üzemeltetés';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Jelentkezés jóváhagyva, felhasználó értesítve és naplózva.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Jelentkezés elutasítva, felhasználó értesítve és naplózva.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Ehhez a régi archív bejegyzéshez nem tartozik reportId a szerveroldali visszaállításhoz.';
+
+  @override
+  String get webAdminBanAppealTag => 'Tiltási fellebbezés';
+
+  @override
+  String get webAdminBanUserBtn => 'Felhasználó kitiltása';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Jelentett felhasználó kitiltása / felfüggesztése';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Futtatod a szerveroldali migrateBookClubsToChannels műveletet? Az azonos azonosítójú meglévő klubok biztonságosan át lesznek ugorva.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Migrált könyvklubok száma: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Régi könyvklubok migrálása';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Tiltva: Saját fiókod, illetve munkatársi/adminisztrátori fiók nem törölhető.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Érmeváltozás (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Törlöd ezt a moderálási archív rekordot?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Véglegesen törlöd ezt a jelentést (szerveroldalon naplózva)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Írómaraton esemény létrehozása';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Biztosan véglegesen eltávolítod ezt az áruházi csomagot?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Újrapróbálkozási sor elemének törlése';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'A történet hozzáadva a Szerkesztői ajánlóhoz.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'A történet eltávolítva a Szerkesztői ajánlóból.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'A Szerkesztői ajánló sorrendje mentve.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Nyelvenkénti Szerkesztői ajánló';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Kötelező frissítés (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Sor megtekintése';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Maraton létrehozása';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Olvasási listák betöltése';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Írómaraton esemény létrehozva ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratonok';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Könyvklubok migrálása';
+
+  @override
+  String get webAdminModerationNote => 'Megjegyzés';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Opcionális moderálási megjegyzés / figyelmeztetés oka...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Ehhez a nyelvhez még nincs beállítva Szerkesztői ajánló történet-azonosító.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Nem található célfelhasználói UID ezen a jelentésen.';
+
+  @override
+  String get webAdminPackageUpdated => 'Érmecsomag frissítve.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Illeszd be a hozzáadni kívánt történet azonosítóját...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Elindítod a szerveroldali migratePrivateProfileData függvényt?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'A privát PII adatok migrálása befejeződött a szerveroldalon.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Privát profil PII adatainak migrálása';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push újrapróbálkozási sor';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Kifizetések jóváhagyása, áruházi eladások és gazdaság áttekintése';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Beérkező olvasói és írói támogatási jegyek átvétele és megoldása';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Bruttó nyilvántartott bevétel (áruházi eladások + vásárlások) mínusz kifizetett és függőben lévő kifizetések:';
+
+  @override
+  String get webAdminReconciliationTab => 'Pénzügyi egyeztetés';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Elutasítás oka (opcionális)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Alkalmazásverzió és kötelező frissítés kapcsoló';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'A notification_retry_queue közvetlen törlését Firestore-szabályok tiltják (szerver által kezelt sor).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'A közvetlen sorba írás szerveroldalon zárolva van; új push értesítés lett kiküldve a felhasználónak.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Az újrapróbálkozási sort a szerver kezeli (30 percenként automatikusan feldolgozva).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push újrapróbálkozási sor (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'A sorban lévő elem újrapróbálkozásra ütemezve.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Migráció futtatása';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Történetek keresése a szerveren cím vagy azonosító alapján...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'A saját fiókodat nem tilthatod ki.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Szerveroldali migrációs függvények (Szuperadmin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Felfüggesztés időtartama';
+
+  @override
+  String get webAdminSystemLogsTab => 'Rendszernaplók (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Átutalási / bizonylati hivatkozási szám (opcionális)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'A felhasználó véglegesen kitiltva, a jelentés megoldva.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Figyelmeztetés elküldve a felhasználónak és naplózva.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Az alkalmazásverzió és a mustUpdate beállítás mentve.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Felhasználó figyelmeztetése';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Ezt a profilt jelenleg nem tekintheted meg.';
+
+  @override
+  String get webCoinStoreTab => 'Érmeáruház';
+
+  @override
+  String get webDailyViewsTitle => '30 napos teljesítménytrend';
+
+  @override
+  String get webDeletedAccountDesc => 'Ez a Codex-fiók már nem aktív.';
+
+  @override
+  String get webExploreStoriesCta => 'Történetek felfedezése';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Jelentkezz be a mentett történeteid, olvasási listáid és olvasási előrehaladásod minden eszközön történő szinkronizálásához.';
+
+  @override
+  String get webLoadError =>
+      'Nem sikerült betölteni a könyvtáradat. Kérjük, próbáld újra.';
+
+  @override
+  String get webLockedRoomBadge => 'ZÁRT SZOBA';
+
+  @override
+  String get webNoChaptersYet => 'Még nincs fejezettelemetria.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Ez az olvasási lista privát vagy már nem elérhető. A privát listák megtekintéséhez jelentkezz be tulajdonosként.';
+
+  @override
+  String get webResetSearchBtn => 'Keresés visszaállítása';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Hozzáférés megtagadva, vagy ki vagy tiltva ebből a klubból.';
+
+  @override
+  String get webRoomNotFound => 'Ez a szoba nem található.';
+
+  @override
+  String get webRoomUnlocked => 'Szoba feloldva!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Nem sikerült ellenőrizni a jelszót. Kérjük, próbáld újra.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Exkluzív előfizetői támogatói jelvény a hozzászólásoknál és klubokban.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Azonnali hozzáférés a csak előfizetőknek szóló és korai hozzáférésű fejezetekhez.';
+
+  @override
+  String get webSubBenefitSupport => 'Támogasd közvetlenül a szerzőt';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Olvass el egy történetet a Codex Wrapped feloldásához!';
+
+  @override
+  String get writeYourScript =>
+      'Írd meg vagy illeszd be ide a fejezet szövegét...';
+
+  @override
+  String get writer => 'megírva';
+
+  @override
+  String get yourRank => 'Helyezésed';
+
+  @override
+  String get getCoins => 'Érmék szerzése';
+
+  @override
+  String get webAudioPlaybackError => 'Nem sikerült lejátszani a hangklipet.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Emeld előrébb az idézetedet a felfedezési hírfolyamban.';
+
+  @override
+  String get webBoostShort => 'Kiemelés';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'A Cody-d mostantól kiemelve jelenik meg $duration időtartamra!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody törölve.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Történet: $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Nem sikerült további Cody-kat betölteni.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Még egyetlen Cody sem felel meg ennek a szűrőnek.';
+
+  @override
+  String get webPauseAudioCody => 'Hang szüneteltetése';
+
+  @override
+  String get webPlayAudioCody => 'Hangos Cody meghallgatása';
+
+  @override
+  String get webTipShort => 'Borravaló';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Bónusz háttértörténet hozzáadása';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Exkluzív kulisszatitkok, kimaradt jelenetek vagy titkos háttértörténet *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bónusz háttértörténet törölve.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'A szerzői kulisszatitkok, kimaradt jelenetek és titkos világépítő háttéranyagok kizárólag az író előfizetői, a Codex PRO tagok és a Lore Pass tulajdonosai számára érhetők el.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Exkluzív bónusz háttértörténet';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass ára (5–25 érme)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bónusz háttértörténet mentve.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ELŐFIZETŐ · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Cím *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return '$chapter. fej.+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Karakter törölve.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Bónusz háttértörténet szerkesztése';
+
+  @override
+  String get worldHideSpoilerBtn => 'Spoiler elrejtése';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price érme';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed =>
+      'Nem sikerült feloldani a Lore Pass-t.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'A Lore Pass feloldva! Mostantól hozzáférsz az exkluzív háttértörténetekhez.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Új bónusz háttértörténet';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Még nincs bónusz háttértörténet. Tégy közzé kulisszatitkokat az előfizetők és Lore Pass tulajdonosok számára!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'A szerző még nem tett közzé bónusz háttértörténetet.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return '$chapter. fejezetnél tart';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Hozzáférés frissítése';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Spoiler megjelenítése';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Jelentkezz be a Lore Pass feloldásához';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Hagyd 0-n vagy üresen, hogy minden olvasó azonnal láthassa.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Spoilerpajzs · $chapter. fej.';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass feloldása ($price érme)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Feloldás...';
+
+  @override
+  String get foundingAuthorBadge => 'Igazolt alapító szerző';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Alapító szerző #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Alapító szerzői pályázat';
+
+  @override
+  String get foundingAuthorMenuSub => 'Első 100 · 0% jutalék';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'ELSŐ 100 SZERZŐ PROGRAM';
+
+  @override
+  String get foundingAuthorHeroTitle => 'Legyen ellenőrzött alapító szerző';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Csatlakozzon a Codex első 100 ellenőrzött szerzőjéhez. Tartsa meg a nettó bolti és adóbevétel 100%-át 0%-os Codex platform jutalékkal, élvezze a reklámmentes élményt, és viseljen állandó alapító szerzői pecsétet a profilján.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining/$max bővítőhely maradt';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Ellenőrzött';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Mind a 100 alapító szerzői hely megtelt';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Köszönjük érdeklődését. Mind a 100 alapító szerzői helyet igényelték.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex platformdíj';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'A kötelező bolti (Apple/Google) és a törvényi adók után a fennmaradó nettó bevétel 100%-a az Öné.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Hirdetésmentes élmény';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Olvasson és írjon mobilon és interneten, teljesen hirdetések nélkül.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Ellenőrzött alapító pecsét (#1-#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Tűnjön ki egy számozott arany alapító szerző jelvénnyel a profiljában és a történeteiben.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Jelentkezzen alapító szerzőnek (első 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% platform jutalék az üzlet/adó után, hirdetésmentes élmény és ellenőrzött alapítói jelvény.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Korábban írt könyv(ek) / történetek *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Sorolja fel kiadott vagy folyamatban lévő könyveinek/regényeinek címét...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Közösségi média fiókok *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube vagy webhelyhivatkozások (soronként egy vagy vesszővel elválasztva)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platformok, ahol könyveit kiadják *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Más platform vagy kiadó neve (nem kötelező)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Nyomtatott könyvértékesítési link (ha nyomtatásban megjelent)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble stb.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'A szerző rövid életrajza / megjegyzés (opcionális)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Meséljen röviden a szerkesztőségnek az írási útjáról...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Az alapító szerzői pályázat benyújtása';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'A jelentkezés frissítése és újbóli beküldése';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Az Ön alapító szerzői jelentkezése megérkezett! Szerkesztőségünk áttekinti és ellenőrzi adatait.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle =>
+      'Alkalmazás felülvizsgálat alatt';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Szerkesztői csapatunk ellenőrzi könyveit, közösségi linkjeit és közzétételi előzményeit. A felülvizsgálat után értesítést kap.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Ön ellenőrzött alapító szerző!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Üdvözöljük a Founding 100-ban (#$num). A 0%-os Codex platform jutalék, a hirdetésmentes hozzáférés és az alapító szerző jelvénye aktív.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'A pályázat nem jóváhagyva';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Frissítheti ellenőrző linkjeit, és újra jelentkezhet, amíg a helyek nyitva maradnak.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Kérjük, adjon meg legalább egy könyv vagy történet címét.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Kérjük, adjon meg legalább egy közösségi média fiókot.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Kérjük, válasszon vagy adjon meg legalább egy közzétételi platformot.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Az értékesítési linknek https:// vagy http:// előtaggal kell kezdődnie';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Alapító szerzők';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Nincsenek alapító szerzői alkalmazások ebben a szűrőben.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Ellenőrzés és jóváhagyás';
+
+  @override
+  String get foundingAuthorAdminReject => 'Elutasítás';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Állapot visszavonása';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Választható indoklás a kérelmezőnek...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Forrás: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Jóváhagyja ezt a szerzőt ellenőrzött alapító szerzőként? Állandó slotot (100-ból), 0% Codex platform jutalékot és hirdetésmentes hozzáférést kapnak.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Visszavonja az alapító szerző státuszt ettől a felhasználótól, és felszabadítja a helyet?';
+
+  @override
+  String get walletV3Eyebrow => 'SZERZŐI KINCSTÁR ÉS KERESÉSEK';
+
+  @override
+  String get walletV3Title => 'Szerző Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'ALAPÍTÁS #$num · 0% PLATFORMA DÍJ';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% SZERZŐI RÉSZESEDÉS';
+
+  @override
+  String get walletV3WithdrawableLabel => 'KIVEHETŐ NETTÓ EGYENLEG';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimális kifizetési cél: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Készen áll a visszavonásra';
+
+  @override
+  String get walletV3WithdrawCta => 'Kifizetés kérése';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Alapító szerző Előny: Megspórolta a $amount-et a Codex platformdíjakon!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Élettartamra szóló nettó bevétel';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Kifizetés függőben';
+
+  @override
+  String get walletV3StatPaidOut => 'Teljes kifizetett';
+
+  @override
+  String get walletV3StatReaderCoins => 'Olvasó érme pénztárca';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid fizetett · $bonus bónusz';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Átlátszó egységgazdaságtan';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Áruház: 1 érme = 3,00 ₺ → Utóbolt/adó nettó 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Globális áruház: 1 érme = 0,25 USD → bolt utáni/adó nettó 0,145 USD';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Ellenőrzött alapító szerzőként a Codex 0% platformdíjat számít fel. A kötelező Apple/Google bolti jutalék és a törvényes adók után a nettó bevétel 100%-a Önt kapja.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'A kötelező Apple/Google bolti jutalék és a törvényes adók után a nettó bevétel 70%-a a szerzőt illeti, 30%-a pedig a Codex platform díját fedezi. 0% extra felvételi díj.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Élettartamra szóló bevételek bontása';
+
+  @override
+  String get walletV3CatSales => 'Fejezet és történet értékesítés';
+
+  @override
+  String get walletV3CatSubs => 'Írói előfizetések';
+
+  @override
+  String get walletV3CatTips => 'Tippek és mecénás';
+
+  @override
+  String get walletV3CatCoAuthor => 'Társszerzői megosztások';
+
+  @override
+  String get walletV3CatLegacy => 'A v3 előtti zárolt egyenleg';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Globális USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Kifizetési kérelmek';
+
+  @override
+  String get walletV3LedgerTitle => 'Tranzakciós főkönyv';
+
+  @override
+  String get walletV3FilterAll => 'Mind';
+
+  @override
+  String get walletV3FilterSales => 'Értékesítés';
+
+  @override
+  String get walletV3FilterSubs => 'Előfizetések';
+
+  @override
+  String get walletV3FilterTips => 'Tippek';
+
+  @override
+  String get walletV3FilterPayouts => 'Kifizetések';
+
+  @override
+  String get walletV3OriginTr => 'TR medence';
+
+  @override
+  String get walletV3OriginUsd => 'Globális USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bónusz';
+
+  @override
+  String get walletV3OriginMixed => 'Vegyes';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex díj';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex díj ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise e-mail, PayPal e-mail vagy SWIFT / IBAN adatok';
+
+  @override
+  String get walletV3CancelRequest => 'Kérelem visszavonása';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Átvitel Ref.: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Ennek a szűrőnek még egyetlen pénzügyi tranzakció sem felel meg.';
 }

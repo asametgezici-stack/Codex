@@ -214,17 +214,24 @@ class XpProgressBar extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (next != null)
-                Text(
-                  l10n.readerLevelNextXp(
-                    next.localizedName(l10n),
-                    next.requiredXp.toString(),
-                  ),
-                  style: FolioTypography.mono(
-                    color: t.inkMuted,
-                    fontSize: 10.5,
+              if (next != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l10n.readerLevelNextXp(
+                      next.localizedName(l10n),
+                      next.requiredXp.toString(),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: FolioTypography.mono(
+                      color: t.inkMuted,
+                      fontSize: 10.5,
+                    ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 6),
@@ -265,17 +272,24 @@ class XpProgressBar extends StatelessWidget {
                 color: color,
               ),
             ),
-            if (next != null)
-              Text(
-                l10n.readerLevelNextXp(
-                  next.localizedName(l10n),
-                  next.requiredXp.toString(),
-                ),
-                style: GoogleFonts.outfit(
-                  fontSize: 11,
-                  color: isDark ? Colors.white54 : Colors.black45,
+            if (next != null) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.readerLevelNextXp(
+                    next.localizedName(l10n),
+                    next.requiredXp.toString(),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: GoogleFonts.outfit(
+                    fontSize: 11,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                  ),
                 ),
               ),
+            ],
           ],
         ),
         const SizedBox(height: 6),

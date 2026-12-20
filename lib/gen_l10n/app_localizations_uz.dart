@@ -2314,7 +2314,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'Hikoyaning batafsil sahifasida';
 
   @override
-  String get birKanalSecin => 'Kanalni tanlang';
+  String get birKanalSecin => 'Kitob klubini tanlang';
 
   @override
   String get birKullanici => 'foydalanuvchi';
@@ -3026,47 +3026,47 @@ class AppLocalizationsUz extends AppLocalizations {
   String get changeProfilePhoto => 'Profil fotosuratini o\'zgartirish';
 
   @override
-  String get channelCreated => 'Kanal muvaffaqiyatli yaratildi';
+  String get channelCreated => 'Kitob klubi muvaffaqiyatli yaratildi';
 
   @override
-  String get channelDeleted => 'Kanal oʻchirildi';
+  String get channelDeleted => 'Kitob klubi o\'chirildi';
 
   @override
   String get channelDesc => 'Tavsif';
 
   @override
-  String get channelDescription => 'Kanal tavsifi';
+  String get channelDescription => 'Klub tavsifi';
 
   @override
-  String get channelId => 'Kanal identifikatori';
+  String get channelId => 'Kitob klubi IDsi';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Kanal identifikatori vaqtinchalik xotiraga nusxalandi';
+      'Kitob klubi IDsi buferga nusxalandi';
 
   @override
   String get channelMembers => 'A\'zolar';
 
   @override
-  String get channelName => 'Kanal nomi';
+  String get channelName => 'Klub nomi';
 
   @override
   String get channelNameHint => 'Masalan: Kitob klubi';
 
   @override
-  String get channelNameOnProfile => 'Profildagi kanal nomi';
+  String get channelNameOnProfile => 'Profildagi kitob klubi nomi';
 
   @override
-  String get channelOwner => 'KANAL SOG\'I';
+  String get channelOwner => 'KLUB ASOSCHISI';
 
   @override
-  String get channelTitle => 'Channel';
+  String get channelTitle => 'Kitob klubi';
 
   @override
-  String get channelType => 'Kanal turi';
+  String get channelType => 'Kitob klubi turi';
 
   @override
-  String get channels => 'Kanallar';
+  String get channels => 'Kitob klublari';
 
   @override
   String get chapter => 'Bob';
@@ -3570,7 +3570,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nMen bu ajoyib Kodini Codex ilovasida topdim! ✨\nHozir yuklab oling: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nMen bu ajoyib Kodini Codex ilovasida topdim! ✨\nHozir yuklab oling: https://codexstories.com';
   }
 
   @override
@@ -4087,10 +4087,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get createButton => 'Yaratish';
 
   @override
-  String get createChannel => 'Kanal yaratish';
+  String get createChannel => 'Kitob klubi yaratish';
 
   @override
-  String get createChannelTitle => 'Kanal yaratish';
+  String get createChannelTitle => 'Kitob klubi yaratish';
 
   @override
   String get createCody => 'Cody yarating';
@@ -4129,7 +4129,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get createTestData => 'TEST MA\'LUMOTLARI YARATISH (50 FOYDALANUVCHI)';
 
   @override
-  String get createTextChannel => 'Matnli kanal yaratish';
+  String get createTextChannel => 'Matn xonasi yaratish';
 
   @override
   String get createdBoards => 'Yaratilgan kengashlar';
@@ -4341,14 +4341,14 @@ class AppLocalizationsUz extends AppLocalizations {
       'Barcha bildirishnomalar o\'chiriladi. Ishonchingiz komilmi?';
 
   @override
-  String get deleteChannel => 'Kanalni o\'chirish';
+  String get deleteChannel => 'Kitob klubini o\'chirish';
 
   @override
-  String get deleteChannel1 => 'Kanal oʻchirilsinmi?';
+  String get deleteChannel1 => 'Kitob klubini o\'chirasizmi?';
 
   @override
   String get deleteChannelConfirm =>
-      'Haqiqatan ham bu kanalni oʻchirib tashlamoqchimisiz? Qaytarib bo‘lmaydi.';
+      'Ushbu kitob klubini o\'chirishga ishonchingiz komilmi? Bu amalni bekor qilib bo\'lmaydi.';
 
   @override
   String get deleteChapter => 'Bo\'limni o\'chirish';
@@ -4874,10 +4874,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get editAudioChapter => 'Bo\'limni tahrirlash';
 
   @override
-  String get editChannel => 'Kanalni tahrirlash';
+  String get editChannel => 'Kitob klubini tahrirlash';
 
   @override
-  String get editChannel1 => 'Kanalni tahrirlash';
+  String get editChannel1 => 'Kitob klubini tahrirlash';
 
   @override
   String get editChapter => 'Bo\'limni tahrirlash';
@@ -6604,7 +6604,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Siz dasturdagi xabarlar xususiyatidan foydalangan holda boshqa foydalanuvchilar bilan bir-biringiz bilan suhbatlashishingiz mumkin.Siz shuningdek, muayyan mavzular atrofida tashkil etilgan guruh suhbatlari uchun jamoa kanallariga qo\'shilishingiz mumkin.';
+      'Ilova ichidagi xabarlar orqali boshqa foydalanuvchilar bilan yakka-yakka suhbatlashishingiz mumkin. Shuningdek, muayyan hikoyalar va mavzular atrofidagi guruh suhbatlari uchun Kitob klublariga qo\'shilishingiz mumkin.';
 
   @override
   String get helpFaq21Q => 'Chat/xabar yuborish qanday ishlaydi?';
@@ -7428,7 +7428,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get join => 'Qo\'shilish';
 
   @override
-  String get joinChannel => 'Kanalga qo\'shiling';
+  String get joinChannel => 'Klubga qo\'shilish';
 
   @override
   String get joinRoom => 'Xonaga kirish';
@@ -7479,17 +7479,17 @@ class AppLocalizationsUz extends AppLocalizations {
   String get kalpCarpintisi => 'Yurak urishi';
 
   @override
-  String get kanalBulunamadi => 'Kanal topilmadi.';
+  String get kanalBulunamadi => 'Kitob klubi topilmadi.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Kanalga hali hech qanday xabar yuborilmagan.';
+      'Bu kitob klubiga hali hech qanday xabar yuborilmagan.';
 
   @override
-  String get kanallar => 'Kanallar';
+  String get kanallar => 'Kitob klublari';
 
   @override
-  String get kanallardaAra => 'Kanallardan qidirish...';
+  String get kanallardaAra => 'Kitob klublarida qidirish...';
 
   @override
   String get kapagiDegistir => 'Qopqoqni almashtiring';
@@ -7595,7 +7595,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get kategoriZorunlu => 'CATEGORIYA *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategoriyalar va kanallar';
+  String get kategorilerVeKanallar => 'Kategoriyalar va xonalar';
 
   @override
   String get kategorisiz => 'Toifasiz';
@@ -7913,14 +7913,14 @@ class AppLocalizationsUz extends AppLocalizations {
       'Top reyting yozuvchilar, eng mashhur asarlar va Codexning eng faol o\'quvchilari';
 
   @override
-  String get leaveChannel => 'Kanalni tark etish';
+  String get leaveChannel => 'Kitob klubidan chiqish';
 
   @override
-  String get leaveChannel1 => 'Kanalni tark etasizmi?';
+  String get leaveChannel1 => 'Kitob klubidan chiqasizmi?';
 
   @override
   String get leaveChannelConfirm =>
-      'Haqiqatan ham bu kanalni tark etmoqchimisiz?';
+      'Ushbu kitob klubidan chiqishga ishonchingiz komilmi?';
 
   @override
   String get legalAndDisclaimer =>
@@ -8195,7 +8195,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get locked => 'QULFLANGAN';
 
   @override
-  String get lockedChannel => 'Bloklangan kanal (shifrlangan)';
+  String get lockedChannel => 'Qulflangan xona (parol bilan himoyalangan)';
 
   @override
   String get lockedChapter => 'Qulflangan bo\'lim';
@@ -9008,7 +9008,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get noBookmarks => 'Hozircha xatcho‘plar yo‘q.';
 
   @override
-  String get noChannels => 'Hozircha kanal yo‘q. Bir yarating!';
+  String get noChannels => 'Hali kitob klublari yo\'q.';
 
   @override
   String get noChapters => 'Hali boblar yo\'q.';
@@ -9558,7 +9558,8 @@ class AppLocalizationsUz extends AppLocalizations {
   String get onlineStatus => 'Onlayn';
 
   @override
-  String get onlyAdminsCanPost => 'Faqat adminlar yozishi mumkin.';
+  String get onlyAdminsCanPost =>
+      'Bu xonada faqat klub administratorlari xabar joylashi mumkin.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9981,7 +9982,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get pleaseRecordAudio => 'Iltimos, audio yozib oling';
 
   @override
-  String get pleaseSelectAChannel => 'Iltimos, kanal rasmini tanlang';
+  String get pleaseSelectAChannel => 'Iltimos, kitob klubi uchun rasm tanlang';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studiyasi // rec';
@@ -10389,7 +10390,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Profildagi kanal nomi';
+  String get profildekiKanalAdi => 'Profildagi kitob klubi nomi';
 
   @override
   String get profile => 'Profil';
@@ -11415,7 +11416,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get searchByUsername => 'Foydalanuvchi nomi bo\'yicha qidirish...';
 
   @override
-  String get searchChannels => 'Kanallarni qidirish';
+  String get searchChannels => 'Kitob klublarini qidirish...';
 
   @override
   String get searchChapterHint => 'Ibora nomini yoki sonini qidiring...';
@@ -11804,7 +11805,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get shareAtTime => 'Vaqtida ulashing';
 
   @override
-  String get shareChannel => 'Kanalni ulashish';
+  String get shareChannel => 'Kitob klubini ulashish';
 
   @override
   String get shareImage => 'Rasmni ulashish';
@@ -11856,7 +11857,7 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Kanalga ulashing';
+  String get shareToChannel => 'Kitob klubida ulashish';
 
   @override
   String get shareVideo => 'Videoni ulashing';
@@ -13086,10 +13087,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get termsOfUseTitle => 'Foydalanish shartlari';
 
   @override
-  String get textChannel => 'Matn kanali';
+  String get textChannel => 'Matn xonasi';
 
   @override
-  String get textChannels => 'MATNLI KANALLAR';
+  String get textChannels => 'MATN XONALARI';
 
   @override
   String get theme => 'Mavzu';
@@ -14026,7 +14027,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Siz ilova ichidagi xabarlar orqali boshqa foydalanuvchilar bilan yakkama-yakka suhbat qilishingiz mumkin. Siz hamjamiyat kanallariga qoʻshilish orqali guruh suhbatlarida ishtirok etishingiz mumkin. Kanallar muayyan mavzular atrofida tashkil etilgan.';
+      'Ilova ichidagi xabarlar orqali boshqa foydalanuvchilar bilan yakka tartibda suhbatlashishingiz mumkin. Shuningdek, hikoyalar va mavzular bo\'yicha tuzilgan Kitob klublariga qo\'shilib guruh suhbatlarida qatnashishingiz mumkin.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14291,7 +14292,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Kitob klublari, muhokamalar, xabarlar va haftalik reytinglar orqali muloqotni davom ettiring.';
+      'Kitob klublari, muhokama mavzulari, xabarlar va haftalik yetakchilar jadvali orqali muloqotda bo\'ling.';
 
   @override
   String get webAboutCard4Title => 'To\'g\'ridan-to\'g\'ri jamoatchilik';
@@ -15038,10 +15039,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Hisobvaraqingizning maxfiy so\'zini xavfsiz ravishda yangilashingiz mumkin';
 
   @override
-  String get webChannelDefault => 'Channel';
+  String get webChannelDefault => 'Kitob klubi';
 
   @override
-  String get webChannelImageSelected => 'Tanlangan rasmni tanlang Channel';
+  String get webChannelImageSelected => 'Kitob klubi rasmi tanlandi';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15203,7 +15204,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get webCommentsUpper => 'QOʻShIQLAR';
 
   @override
-  String get webCommunityChannelsFeature => 'Ijtimoiy kanallar';
+  String get webCommunityChannelsFeature => 'Kitob klublari';
 
   @override
   String get webCommunityUpper => 'JAMIYAT';
@@ -16042,7 +16043,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'O\'quvchilar va yozuvchilar bilan suhbatlashish uchun kirish uchun kirish va kanallarga qo\'shilish.';
+      'O\'quvchilar va yozuvchilar bilan suhbatlashish hamda kitob klublariga qo\'shilish uchun tizimga kiring.';
 
   @override
   String get webMicPermissionDenied =>
@@ -16576,7 +16577,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Muloyimlik nutqi, ta\'qib, tahdid va shaxsiy ma\'lumotlarni ruxsatsiz almashish suhbatlarda, sharhlarda va xabar berish kanallarida qat\'iy taqiqlanadi.';
+      'Muhokamalar, izohlar va kitob klublarida nafrat uyg\'otuvchi so\'zlar, ta\'qib, tahdid va shaxsiy ma\'lumotlarni ruxsatsiz tarqatish qat\'iyan taqiqlanadi.';
 
   @override
   String get webRule1Title => '1. hurmatli muloqot va xavfsizlik';
@@ -16643,7 +16644,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Chap ro\'yxatdan chat yoki kanalni tanlang.';
+      'Ro\'yxatdan suhbat yoki kitob klubini tanlang.';
 
   @override
   String get webSelectCover => 'Qo\'rquvni tanlang';
@@ -17171,7 +17172,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get webUploadAudioBtn => 'Audio yuklab olish';
 
   @override
-  String get webUploadChannelImage => 'Kanal tasvirini yuklab olish';
+  String get webUploadChannelImage => 'Kitob klubi rasmini yuklash';
 
   @override
   String get webUploadCoverImage => 'Qopishma tasvirini yuklab olish';
@@ -17531,10 +17532,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Yozish taqvim';
+  String get webWritingCalendar => 'Yozish taqvimi';
 
   @override
-  String get webWritingStreak => 'Yozish xarakteri';
+  String get webWritingStreak => 'Yozish seriyasi';
 
   @override
   String get webWritingStyleFieldLabel => 'Yozish uslubi';
@@ -18306,7 +18307,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Sizda allaqachon kanal bor. Siz faqat bitta kanal yaratishingiz mumkin.';
+      'Sizda allaqachon kitob klubi bor. Faqat bitta bepul klub yaratishingiz mumkin.';
 
   @override
   String get zirveOdakClimax => 'Sammit fokus (klimax)';
@@ -18560,7 +18561,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get webManageInApp => 'Planni boshqarish';
 
   @override
-  String get webMessages => 'Xabarlar va kanallar';
+  String get webMessages => 'Xabarlar va Kitob klublari';
 
   @override
   String get webMoodLabel => 'O\'qish ruhini o\'qish';
@@ -19913,7 +19914,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get noDescriptionProvided => 'Tavsif berilmagan.';
 
   @override
-  String get unnamedChannel => 'Nomsiz kanal';
+  String get unnamedChannel => 'Nomsiz kitob klubi';
 
   @override
   String get noDescriptionShort => 'Tavsif yoʻq';
@@ -20376,4 +20377,2475 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Ixtiyoriy';
+
+  @override
+  String get ageDeclarationTitle => 'Yoshingizni tasdiqlang';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Sizga tegishli faqat bitta bayonotni tanlang. Davom etish uchun bittasini tanlashingiz kerak.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      '13 yosh yoki undan katta ekanimni tasdiqlayman.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Ilovadan foydalanishingiz mumkin, ammo 18+ deb belgilangan hikoyalar qulflangan bo‘lib qoladi.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      '18 yosh yoki undan katta ekanimni tasdiqlayman.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Bu 18+ hikoyalarni ochadi. Faqat siz uchun rost bo‘lsa tanlang.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Bu hikoyada 18+ belgisi talab qilinadigan kattalar uchun so‘zlar bo‘lishi mumkin. Nashr qilishdan oldin uni 18+ deb belgilang yoki matnni tahrirlang.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Bu xabar qilingan kontent o‘quvchilardan yashirilsinmi? Bob haqidagi shikoyat butun hikoyani yashiradi. Uni keyin tiklashingiz mumkin.';
+
+  @override
+  String get adminModerationRestore => 'Kontentni tiklash';
+
+  @override
+  String get minorFollowListPrivateTitle =>
+      'Himoyalangan roʻyxatga rioya qiling';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      '13-17 yoshdagi foydalanuvchilar xavfsizligi uchun obunachilar va keyingi roʻyxatlar shaxsiy va faqat hisob egasiga koʻrinadi.';
+
+  @override
+  String get updatesAndNews => 'Yangilanishlar va yangiliklar';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platformani o\'zgartirish jurnali, relizlar va rasmiy e\'lonlar';
+
+  @override
+  String get updatesFilterAll => 'Hammasi';
+
+  @override
+  String get updatesCategoryUpdate => 'Yangilash';
+
+  @override
+  String get updatesCategoryFeature => 'Yangi xususiyat';
+
+  @override
+  String get updatesCategoryNews => 'Yangiliklar';
+
+  @override
+  String get updatesCategoryMaintenance => 'Eslatma';
+
+  @override
+  String get updatesEmptyTitle => 'Hammangiz qo\'lga tushdingiz';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Yangi platforma yangilanishlari, funksiyalar va rasmiy eʼlonlar shu yerda paydo boʻladi.';
+
+  @override
+  String get updatesNewBadge => 'YANGI';
+
+  @override
+  String get updatesPinnedBadge => 'QASHQALANGAN';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Sizning tilingiz uchun avtomatik tarjima qilingan';
+
+  @override
+  String get updatesMarkAllRead => 'Hamma o\'qilgan deb belgilang';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Barcha foydalanuvchilarga push-bildirishnoma yuborish';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Barcha 60 tilda mahalliylashtirilgan push-bildirishnomalarni taqdim etadi';
+
+  @override
+  String get updatesPublishButton =>
+      'Nashr qilish va tarjima qilish (60 ta til)';
+
+  @override
+  String get updatesTranslatingProgress => '60 ta tilga tarjima qilinmoqda...';
+
+  @override
+  String get updatesAdminTabFeed => 'Yangiliklar va yangilanishlar';
+
+  @override
+  String get updatesAdminTabPopups => 'Qalqib chiquvchi bannerlar';
+
+  @override
+  String get updatesVersionTagHint =>
+      'Versiya yorlig‘i (ixtiyoriy, masalan, v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Yuqoriga mahkamlang';
+
+  @override
+  String get updatesPushSentLabel => 'Push yuborildi';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'To\'g\'ridan-to\'g\'ri xabarlar bolalar uchun xavfsizlik qoidalari yoki foydalanuvchi maxfiylik sozlamalari bilan cheklangan.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Maxfiylik va xavfsizlik';
+
+  @override
+  String get dmPolicyTitle =>
+      'Sizga to\'g\'ridan-to\'g\'ri xabarlarni kim yuborishi mumkin?';
+
+  @override
+  String get dmPolicyEveryone => 'Hamma';
+
+  @override
+  String get dmPolicyFollowing => 'Men kuzatadigan odamlar';
+
+  @override
+  String get dmPolicyNone => 'Hech kim';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Mening kuzatuvchilarim va quyidagi roʻyxatlarimni yashirish';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Kuzatuv roʻyxatlaringizni faqat siz koʻrishingiz mumkin (har doim 13-17 yoshdagilar uchun yoqilgan).';
+
+  @override
+  String get mutedTagsTitle => 'Ovozsiz teglar';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Ushbu teglarni oʻz ichiga olgan hikoyalarni kashfiyotlar tasmangizdan yashiring.';
+
+  @override
+  String get mutedTagsInputHint => 'Teg qo‘shish (masalan, dahshat, spoyler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderatsiya arxivi';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AVTO-KARANTIN';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Yashirish va arxivlash';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Karantindan tiklang';
+
+  @override
+  String get adminContentHiddenArchived => 'Kontent yashirin va arxivlangan.';
+
+  @override
+  String get adminContentRestored => 'Kontent karantindan tiklandi.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn =>
+      'Peshqadamlar jadvalini qayta tiklash';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Peshqadamlar jadvali toza yangilandi.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'To\'g\'ridan-to\'g\'ri foydalanuvchi bildirishnomasi va profilni tuzatish';
+
+  @override
+  String get adminRepairProfilesBtn => 'Yo\'qolgan profillarni ta\'mirlash';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Noto\'g\'ri tanlangan identifikatorlarni tozalang';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Tavsiya etilgan tozalash tugallandi';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Bosh sahifada muharrirning tanlovlari bo\'limini ko\'rsating';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Foydalanuvchi oʻqish roʻyxatidan import qilish';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Ilova versiyasi, doʻkon havolalari va brending';
+
+  @override
+  String get adminEconomySettingsTitle => 'Iqtisodiyot sozlamalari';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Standart paketlarni sozlash';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Pulli bo\'limlarni ko\'chiring';
+
+  @override
+  String get accountSuspendedTitle => 'Hisob to\'xtatildi';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Kodeks hamjamiyat koʻrsatmalarini buzgani uchun hisobingiz toʻxtatildi.';
+
+  @override
+  String get adminCmdCenterTitle => 'Buyruqlar markazi';
+
+  @override
+  String get adminCmdStories => 'Hikoyalar';
+
+  @override
+  String get adminCmdCommunity => 'Jamiyat';
+
+  @override
+  String get adminCmdRegistries => 'Foydalanuvchi nomlari va teglar';
+
+  @override
+  String get adminCmdLedger => 'Tanga kitobi';
+
+  @override
+  String get adminCmdAuditLogs => 'Audit jurnallari';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Foydalanuvchi sanktsiyalari va yosh xavfsizligi';
+
+  @override
+  String get adminDeletedUsersTab => 'O\'chirilgan foydalanuvchilar';
+
+  @override
+  String get adminManageUserBtn => 'Boshqarish';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Hisob to‘xtatildi va avtorizatsiya bekor qilindi.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Toʻxtatib turish bekor qilindi va avtorizatsiya tiklandi.';
+
+  @override
+  String get storePackDesc50 =>
+      'Birinchi pullik bo\'limlaringizni oching va sevimli mualliflarni qo\'llab-quvvatlang.';
+
+  @override
+  String get storePackDesc100 =>
+      'Har bir tanga uchun 5% tejash bilan davom etayotgan seriallarni muammosiz o\'qing.';
+
+  @override
+  String get storePackDesc500 =>
+      '10% tejash bilan to\'liq romanlar va yozuvchi obunalari uchun ideal.';
+
+  @override
+  String get storePackDesc1000 =>
+      '15% tejamkorlik bilan ishtiyoqli kitobxonlar uchun eng yaxshi kollektor to\'plami.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Reklamasiz o\'qish, +45 oylik bonus tangalar va eksklyuziv PRO imtiyozlari.';
+
+  @override
+  String get storePerMonth => '/ oy';
+
+  @override
+  String get chatV2PrimaryTab => 'Asosiy';
+
+  @override
+  String get chatV2RequestsTab => 'So\'rovlar';
+
+  @override
+  String get chatV2UnreadFilter => 'O\'qilmagan';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arxivlangan';
+
+  @override
+  String get chatV2SearchChatsHint => 'Chatlar yoki odamlarni qidirish...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Suhbat ichidan qidirish...';
+
+  @override
+  String get chatV2Online => 'Hozir faol';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Oxirgi marta: $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Chatni qadash';
+
+  @override
+  String get chatV2UnpinChat => 'Chatni yechish';
+
+  @override
+  String get chatV2MuteChat => 'Ovozini o\'chirish';
+
+  @override
+  String get chatV2UnmuteChat => 'Ovozini yoqish';
+
+  @override
+  String get chatV2ArchiveChat => 'Arxivlash';
+
+  @override
+  String get chatV2UnarchiveChat => 'Arxivdan chiqarish';
+
+  @override
+  String get chatV2MarkRead => 'O\'qilgan deb belgilash';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Xabar so\'rovi';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Ushbu chatni Asosiy bo\'limga o\'tkazish va o\'qilganlik bildirishnomalarini ulashish uchun qabul qiling.';
+
+  @override
+  String get chatV2AcceptRequest => 'Qabul qilish';
+
+  @override
+  String get chatV2DeclineRequest => 'Rad etish';
+
+  @override
+  String get chatV2DeleteForMe => 'O\'zim uchun o\'chirish';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Hamma uchun o\'chirish';
+
+  @override
+  String get chatV2ShareStory => 'Hikoya ulashish';
+
+  @override
+  String get chatV2ShareQuote => 'Iqtibos ulashish';
+
+  @override
+  String get chatV2PickStoryTitle => 'Ulashish uchun hikoya tanlang';
+
+  @override
+  String get chatV2QuoteHint => 'Sevimli satr yoki iqtibos yozing...';
+
+  @override
+  String get chatV2CaptionHint => 'Izoh qo\'shish...';
+
+  @override
+  String get chatV2RecordingVoice => 'Yozib olinmoqda...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Ovozli xabarlar uchun mikrofon ruxsati talab qilinadi.';
+
+  @override
+  String get chatV2ChatInfo => 'Chat ma\'lumotlari';
+
+  @override
+  String get chatV2SharedMedia => 'Ulashilgan media va hikoyalar';
+
+  @override
+  String get chatV2NoSharedMedia => 'Hali ulashilgan media yo\'q.';
+
+  @override
+  String get chatV2Copied => 'Vaqtinchalik xotiraga nusxalandi';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count ta yangi';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Hisob xavfsizligi yoki maxfiylik sozlamalari sababli shaxsiy xabar almashish mavjud emas.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Xavfsizligingiz uchun telefon raqamlari yoki tashqi chat havolalarini ulashishga ruxsat berilmaydi.';
+
+  @override
+  String get chatV2LoadOlder => 'Oldingi xabarlarni yuklash';
+
+  @override
+  String get audioV2StudioTitle => 'Audio studiya';
+
+  @override
+  String get audioV2StepRecord => 'Yozish';
+
+  @override
+  String get audioV2StepMaster => 'Studiya miksi';
+
+  @override
+  String get audioV2StepPublish => 'Chop etish';
+
+  @override
+  String get audioV2ImportAudio => 'Audio import qilish';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — chop etishdan oldin tahrirlang va mastering qiling';
+
+  @override
+  String get audioV2PresetsTitle => 'Bir bosishda studiya sozlamalari';
+
+  @override
+  String get audioV2PresetOriginal => 'Asl nusxa';
+
+  @override
+  String get audioV2PresetBroadcast => 'Efir Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Iliq audiokitob';
+
+  @override
+  String get audioV2PresetDeepClean => 'Chuqur tozalash';
+
+  @override
+  String get audioV2PresetCinematic => 'Kinematografik';
+
+  @override
+  String get audioV2CompareOriginal => 'Asl nusxa';
+
+  @override
+  String get audioV2CompareMastered => 'Mastering qilingan';
+
+  @override
+  String get audioV2NoiseLevel => 'Fon shovqinini tozalash';
+
+  @override
+  String get audioV2NoiseOff => 'O‘chiq';
+
+  @override
+  String get audioV2NoiseLight => 'Yengil';
+
+  @override
+  String get audioV2NoiseStudio => 'Studiya';
+
+  @override
+  String get audioV2NoiseMax => 'Maks';
+
+  @override
+  String get audioV2LoudnessNorm => 'Avto balandlik (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Efir balandligini tekislash va buzilishga qarshi cheklagich';
+
+  @override
+  String get audioV2TrimSection => 'Boshi va oxirini kesish';
+
+  @override
+  String get audioV2TrimStart => 'Boshi';
+
+  @override
+  String get audioV2TrimEnd => 'Oxiri';
+
+  @override
+  String get audioV2ClipWarning => 'KLIP';
+
+  @override
+  String get audioV2InputLevel => 'Kirish darajasi';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Studiya masteringi qo‘llandi';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Audioni qayta ishlash muvaffaqiyatsiz tugadi: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Birga o‘qish';
+
+  @override
+  String get audioV2SleepTimer => 'Uyqu taymeri';
+
+  @override
+  String get audioV2NarratorSelect => 'Hikoyachi';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Audio studiya';
+
+  @override
+  String get audioV2ResetEffects => 'Tiklash';
+
+  @override
+  String get audioV2RenderPreview => 'Qayta ishlash va tinglash';
+
+  @override
+  String get commentV2Title => 'Izohlar';
+
+  @override
+  String get commentV2FilterAll => 'Barchasi';
+
+  @override
+  String get commentV2FilterQuoted => 'Iqtibosli';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return '$number-xatboshi';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Iqtibos olish uchun bobdan matn tanlang yoki fikringiz bilan bo\'lishing...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Izoh yozing...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return '${name}ga javob yozing...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return '${name}ga javob berilmoqda';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Tanlangan parcha';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Izoh qoldirish';
+
+  @override
+  String get commentV2ActionLike => 'Yoqdi';
+
+  @override
+  String get commentV2ActionReply => 'Javob berish';
+
+  @override
+  String get commentV2ActionReport => 'Shikoyat qilish';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Javoblarni ko\'rish ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Javoblarni yashirish';
+
+  @override
+  String get commentV2LoadMore => 'Eski izohlarni yuklash';
+
+  @override
+  String get commentV2AuthorBadge => 'Muallif';
+
+  @override
+  String get commentV2CooldownNotice => 'Qayta joylashdan oldin biroz kuting.';
+
+  @override
+  String get commentV2ReportTitle => 'Izoh ustidan shikoyat qilish';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam yoki reklama';
+
+  @override
+  String get commentV2ReportReasonHarassment => 'Ta\'qib yoki nafrat nutqi';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Belgilanmagan spoyler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Nomunosib kontent';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Rahmat. Izoh ko\'rib chiqish uchun yuborildi.';
+
+  @override
+  String get clubV2TabTitle => 'Kitob klubi';
+
+  @override
+  String get clubV2MyClubs => 'Qo\'shilganlar';
+
+  @override
+  String get clubV2Discover => 'Kashf etish';
+
+  @override
+  String get clubV2CatAll => 'Hammasi';
+
+  @override
+  String get clubV2CatGeneral => 'Umumiy';
+
+  @override
+  String get clubV2CatFantasy => 'Fantaziya';
+
+  @override
+  String get clubV2CatRomance => 'Romantika';
+
+  @override
+  String get clubV2CatSciFi => 'Ilmiy fantastika';
+
+  @override
+  String get clubV2CatMystery => 'Sirli';
+
+  @override
+  String get clubV2CatWriters => 'Yozuvchilar';
+
+  @override
+  String get clubV2CategoryLabel => 'Klub toifasi';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return '\"$query\" bo\'yicha kitob klublari topilmadi.';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Qo\'shilgan';
+
+  @override
+  String get clubV2LoadMore => 'Ko\'proq klublarni yuklash';
+
+  @override
+  String get clubV2CurrentBook => 'Hozir o\'qilmoqda';
+
+  @override
+  String get clubV2SetBook => 'Klub kitobini mahkamlash';
+
+  @override
+  String get clubV2ClearBook => 'Kitobni olib tashlash';
+
+  @override
+  String get clubV2BookPlaceholder => 'Hikoya sarlavhasini qidirish...';
+
+  @override
+  String get clubV2RoomsTitle => 'Xonalar';
+
+  @override
+  String get clubV2CreateRoom => 'Yangi xona';
+
+  @override
+  String get clubV2RoomGeneral => 'umumiy';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Iltimos, xabarlar orasida 2 soniya kuting.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Xavfsizligingiz uchun klub chatida tashqi havolalar va telefon raqamlari bloklangan.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Eski xabarlarni yuklash';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Mikrofondan hech qanday ovoz yozib olinmadi (jim yozuv). Iltimos, tizim mikrofoningizni tekshiring yoki Audio studiyada boshqa mikrofonni tanlang.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Bu mikrofondan ovoz aniqlanmadi. Yuqorida boshqa Mikrofonga o\'tishga harakat qiling yoki tizim mikrofon sozlamalarini tekshiring.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Sahnalar';
+
+  @override
+  String get interactiveV2MapTab => 'Oqim xaritasi';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Sinov o\'yini';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Interaktiv hikoyangizni yarating';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Sahnalarni yozing, o\'quvchi uchun 4 tagacha tanlov qo\'shing va har bir tanlovni keyingi sahnaga yoki yakunga bog\'lang.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Tezkor 3 sahnali boshlanish';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Darhol tahrirlashingiz mumkin bo\'lgan 2 ta tanlov va 2 ta yakun bilan tayyor Boshlanish sahnasini yaratadi.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Birinchi sahnani yozish';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Yangi sahna';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Nashr qilishga tayyor';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count ta bog\'lanmagan tanlov';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Kamida 1 ta yakuniy sahna qo\'shing';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Sahna roli';
+
+  @override
+  String get interactiveV2RoleStart => 'Boshlanish';
+
+  @override
+  String get interactiveV2RoleScene => 'Sahna';
+
+  @override
+  String get interactiveV2RoleEnding => 'Yakun';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Yakun turi';
+
+  @override
+  String get interactiveV2EndingGood => 'Yaxshi yakun';
+
+  @override
+  String get interactiveV2EndingBad => 'Qorong\'u yakun';
+
+  @override
+  String get interactiveV2EndingSecret => 'Sirli yakun';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klassik yakun';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Yaratish va keyingi sahnani yozish';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Mavjudini bog\'lash';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Sahnani ochish';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total yakun topildi';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return '$step-qadam';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Bog\'lanmagan sahnalar';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Har bir sahnada 4 tagacha tanlov';
+
+  @override
+  String get settingsV2SearchHint => 'Sozlamalarni qidirish...';
+
+  @override
+  String get settingsV2SectionAccount => 'Hisob va Profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Til va Kontent';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Koʻrinish va Oʻqish';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Maxfiylik, Xavfsizlik va Bildirishnomalar';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Xotira, Yordam va Huquqiy';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Ilova tili';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Qurilma tili (Avto)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Hikoya kontenti tili';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Barcha tillar';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      '13–17 yoshdagilar uchun himoyalangan. Kattalar (+18) uchun kontent butunlay yashirilgan.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Bildirishnoma sozlamalari';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Qaysi ogohlantirishlarni olishni tanlang';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Yangi boblar va yangilanishlar';
+
+  @override
+  String get settingsV2NotifComments => 'Izohlar va javoblar';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Shaxsiy xabarlar';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Kitob klublari';
+
+  @override
+  String get settingsV2NotifFollowers => 'Yangi obunachilar va yoqtirishlar';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Platforma yangiliklari va yangilanishlari';
+
+  @override
+  String get settingsV2NotifStreak => 'Oʻqish va yozish eslatmalari';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Oʻqish shriftining standart oʻlchami';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Har bir hikoya yangi olamni ochadi.';
+
+  @override
+  String get settingsV2CacheTitle => 'Xotira va Kesh';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Keshlangan rasmlar va vaqtinchalik fayllarni tozalash';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Keshni tozalash';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Kesh muvaffaqiyatli tozalandi.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Maʼlumotlarimni yuklab olish (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Profilingiz va sozlamalaringizni JSON sifatida eksport qiling';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Hisobingiz maʼlumotlari eksporti tayyor.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Qoʻllab-quvvatlash soʻrovi yoki xatolik haqida xabar yuborish';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Mavzu (masalan, Audio ijro, Hisob)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Muammo yoki taklifingizni batafsil yozing...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Qoʻllab-quvvatlash murojaatingiz yuborildi. Tez orada javob beramiz!';
+
+  @override
+  String get settingsV2FaqSearchHint =>
+      'Tez-tez soʻraladigan 30 ta savoldan qidirish...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Emaildan nusxa olish';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Parolingiz yangilandi.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'KITOBXON STOLI';
+
+  @override
+  String get libraryV2ResumeReading => 'Oʻqishni davom ettirish';
+
+  @override
+  String get libraryV2ResumeAudio => 'Audioni davom ettirish';
+
+  @override
+  String get libraryV2StatSaved => 'Saqlangan';
+
+  @override
+  String get libraryV2StatInProgress => 'Jarayonda';
+
+  @override
+  String get libraryV2StatCompleted => 'Tugallangan';
+
+  @override
+  String get libraryV2TabSaved => 'Saqlangan';
+
+  @override
+  String get libraryV2TabHistory => 'Tarix';
+
+  @override
+  String get libraryV2TabLists => 'Roʻyxatlar';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Oflayn';
+
+  @override
+  String get libraryV2FilterAll => 'Barchasi';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktiv';
+
+  @override
+  String get libraryV2SortRecent => 'Yaqinda oʻqilgan';
+
+  @override
+  String get libraryV2SortAdded => 'Yaqinda qoʻshilgan';
+
+  @override
+  String get libraryV2SortTitle => 'Sarlavha A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'BUGUN';
+
+  @override
+  String get libraryV2GroupThisWeek => 'SHU HAFTA';
+
+  @override
+  String get libraryV2GroupEarlier => 'AVVALROQ';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Tarixdan olib tashlash';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Oʻqish tarixini tozalash';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Bu kutubxonangizdagi saqlangan kitoblarni saqlab qolgan holda oʻqish tarixingizni tozalaydi.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Kutubxonangizda mos hikoyalar topilmadi.';
+
+  @override
+  String get libraryV2ResetFilters => 'Filtrlarni tiklash';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Yuklab olingan boblar';
+
+  @override
+  String get helpV2Badge => 'YORDAM MARKAZI';
+
+  @override
+  String get helpV2Headline => 'Bugun sizga qanday yordam bera olamiz?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Qoʻllanmalar, funksiyalar yoki savollarni qidiring...';
+
+  @override
+  String get helpV2CatAll => 'Barcha mavzular';
+
+  @override
+  String get helpV2CatReading => 'Oʻqish & Kutubxona';
+
+  @override
+  String get helpV2CatWriting => 'Yozish & Studiya';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio & Interaktiv';
+
+  @override
+  String get helpV2CatMonetization => 'Tangalar & Toʻlovlar';
+
+  @override
+  String get helpV2CatAccountSafety => 'Hisob & 13–17 Xavfsizlik';
+
+  @override
+  String get helpV2CatCommunity => 'Klublar & Hamjamiyat';
+
+  @override
+  String get helpV2CatTechnical => 'Texnik & Moderatsiya';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Interaktiv tarmoqlangan hikoyalar qanday ishlaydi?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Studiyada tanlovlar, jonli oqim xaritasi, sinov koʻrigi va bir nechta yakunlar (Yaxshi, Qorongʻi, Sirli yoki Klassik) bilan tarmoqlangan sahnalar yaratish uchun Interaktiv formatni tanlang.';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Kitob klublari nima va ularga qanday qoʻshilaman?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Kitob klublari oʻquvchilarga Hafta kitobiga ovoz berish, boblarni birga muhokama qilish va Kitob klublari menyusidan klub eʼlonlarini kuzatish imkonini beradi.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Codex 13–17 yoshli foydalanuvchilarni qanday himoya qiladi?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      '13–17 yoshdagilar uchun kattalar (+18) kontenti butunlay yopib qoʻyiladi, obunachilar va obunalar roʻyxati qatʼiy maxfiy saqlanadi hamda 18+ hisoblar bilan shaxsiy xabarlar bloklanadi.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Yozuvchi obunalari va maxsus bob narxlari qanday ishlaydi?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Mos keluvchi mualliflar Hikoya sozlamalarida ommaviy ochish chegirmalari bilan pullik boblarni yoqishi hamda maxsus tanga narxi va erta kirish imtiyozlariga ega oylik Yozuvchi obunasiga ariza topshirishi mumkin.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Audio hikoyalarni qanday yozib olaman yoki yuklayman?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Shovqinni tozalash va jonli toʻlqin shakli bilan yozib olish uchun bob muharriri ichida Audio Studiyani oching yoki oʻzingizning MP3/WAV/M4A faylingizni yuklang.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Bir nechta yozuvchi bir hikoyani hammualliflikda yozishi mumkinmi?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ha! Studiyadagi Hammualliflar yorligʻidan hammualliflarni taklif qiling — taklif etilgan yozuvchilar bob qoralamalarini tayyorlashi mumkin, siz esa egalik va versiya tarixi nazoratini saqlab qolasiz.';
+
+  @override
+  String get liveSupportTitle => 'Jonli yordam';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Toʻgʻridan-toʻgʻri kerakli mutaxassislar jamoasi bilan bogʻlaning';
+
+  @override
+  String get liveSupportStartBtn => 'Jonli yordamni boshlash';
+
+  @override
+  String get liveSupportActiveBanner => 'Sizda faol jonli yordam suhbati bor';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Jonli chatni ochish';
+
+  @override
+  String get liveSupportSelectCategory => 'Yordam toifasini tanlang';
+
+  @override
+  String get liveSupportCatAccount => 'Hisob, Kirish & Xavfsizlik';
+
+  @override
+  String get liveSupportCatBilling => 'Tangalar, Obunalar & Toʻlovlar';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Shikoyatlar, Mualliflik huquqi (DMCA) & Apellyatsiyalar';
+
+  @override
+  String get liveSupportCatTechnical => 'Texnik xato & Audio Studiya';
+
+  @override
+  String get liveSupportCatCommunity =>
+      'Kitob klublari, Muhokamalar & Nishonlar';
+
+  @override
+  String get liveSupportCatGeneral => 'Umumiy savol & Taklif';
+
+  @override
+  String get liveSupportStatusWaiting => 'Mutaxassis kutilmoqda';
+
+  @override
+  String get liveSupportStatusInProgress => 'Mutaxassis ulandi';
+
+  @override
+  String get liveSupportStatusWaitingUser =>
+      'Javob berildi — Sizning javobingiz kutilmoqda';
+
+  @override
+  String get liveSupportStatusClosed => 'Yopilgan';
+
+  @override
+  String get liveSupportStatusResolved => 'Hal qilingan';
+
+  @override
+  String get liveSupportMessageHint =>
+      'Yordam xizmatiga xabaringizni yozing...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Chatni yakunlash';
+
+  @override
+  String get liveSupportRatePrompt =>
+      'Yordam xizmati tajribangiz qanday boʻldi?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Murojaatlarim';
+
+  @override
+  String get liveSupportFaqTab => 'Bilimlar bazasi';
+
+  @override
+  String get liveSupportEmptyTickets => 'Sizda hali yordam murojaatlari yoʻq.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Boshqaruv Studiyasi';
+
+  @override
+  String get adminV2ModOverview => 'Umumiy koʻrinish & Holat';
+
+  @override
+  String get adminV2ModLiveSupport => 'Jonli yordam stoli';
+
+  @override
+  String get adminV2ModModeration => 'Ishonch & Moderatsiya';
+
+  @override
+  String get adminV2ModFinance => 'Moliya & Doʻkon';
+
+  @override
+  String get adminV2ModEditorial => 'Tahririyat & Tasdiqlashlar';
+
+  @override
+  String get adminV2ModCommunity => 'Hamjamiyat & Klublar';
+
+  @override
+  String get adminV2ModUsers => 'Foydalanuvchilar & Tahlil';
+
+  @override
+  String get adminV2ModSystemRbac => 'Tizim, Rollar & Audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Super admin';
+
+  @override
+  String get adminV2RoleSupport => 'Yordam mutaxassisi';
+
+  @override
+  String get adminV2RoleModeration => 'Moderatsiya admini';
+
+  @override
+  String get adminV2RoleFinance => 'Moliya va toʻlovlar admini';
+
+  @override
+  String get adminV2RoleEditorial => 'Tahririyat admini';
+
+  @override
+  String get adminV2RoleCommunity => 'Hamjamiyat admini';
+
+  @override
+  String get adminV2ClaimTicket => 'Murojaatni olish';
+
+  @override
+  String get adminV2TransferTicket => 'Toifani oʻtkazish';
+
+  @override
+  String get adminV2ResolveTicket => 'Hal qilingan deb belgilash';
+
+  @override
+  String get adminV2InspectRequester => 'Murojaatchi diagnostikasi';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Cheklangan kirish: Faqat ushbu faol murojaat bilan ishlayotganingizda koʻrinadi. Har bir koʻrish qayd etiladi.';
+
+  @override
+  String get adminV2WaitingQueue => 'Kutish navbati';
+
+  @override
+  String get adminV2MyActiveTickets => 'Faol murojaatlarim';
+
+  @override
+  String get adminV2ClosedTickets => 'Hal qilingan / Yopilgan';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Xodimlar rollari & Yordam toifalari';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Har bir admin faqat oʻziga ruxsat etilgan ish maydonini koʻrishi uchun eng kam imtiyozli rollarni tayinlang.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Xodimlar rollarini saqlash';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Xodimlar rollari yangilandi va xavfsizlik tokenlari sinxronlashtirildi.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Ushbu modulga kirish uchun ruxsatingiz yoʻq.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Umumiy statistikani yangilash';
+
+  @override
+  String get adminV2ExportCsvBtn => 'CSV eksport qilish';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Oylik';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Yillik';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'O\'quvchi arxetipi';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Yarim tun sahifa varaqlovchisi';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Boblar marafonchisi';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Olam me\'mori';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Alanga saqlovchisi';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Janr bilimdoni';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Hikoya tadqiqotchisi';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return '$count ta to\'liq romanga teng';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Qo\'llab-quvvatlangan mualliflar';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Siz $authors ta muallifni $coins Codex Coin bilan qo\'llab-quvvatladingiz';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Ulashing va +5 Bonus Coin oling';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped ulashish bonusi olindi';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Sevimli muallif';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Hikoya DNKsi';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'daq';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'soat';
+
+  @override
+  String get ecoV2LbWeekly => 'Shu hafta';
+
+  @override
+  String get ecoV2LbMonthly => 'Shu oy';
+
+  @override
+  String get ecoV2LbAllTime => 'Barcha vaqt';
+
+  @override
+  String get ecoV2LbTabXp => 'XP va Daraja';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Eng uzun seriyalar';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Top homiylar';
+
+  @override
+  String get ecoV2LbYourRank => 'Sizning o\'rningiz';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Har yakshanba haftalik Top 10 Bonus Coin va 7 kunlik Dafna ramkasini qo\'lga kiritadi';
+
+  @override
+  String get ecoV2LbNewBadge => 'YANGI';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'O\'sish va motivatsiya';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Kunlik vazifalar';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Kunlik sandiqni olish (+2 Bonus Coin)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Bugun 10 daqiqa o\'qing';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Bugun 1 ta bobni tugating';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      '150 ta so\'z yozing yoki 1 ta izoh qoldiring';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'O\'qish seriyasi';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Yozish seriyasi';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Bepul seriyani muzlatishdan foydalanish ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48s 2x XP kuchaytirish (15 Coin)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Kunlik maqsad';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Marafon tadbirini yaratish';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Jonli o\'qish sprinti';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Sprintni boshlash';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Belgilash (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klub so\'rovnomalari';
+
+  @override
+  String get ecoV2ClubPollCreate => 'So\'rovnoma yaratish';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Oy kitobi ovoz berishi';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Spoylerni ko\'rish uchun bosing';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt => 'Ochish uchun xona parolini kiriting';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Xona paroli noto\'g\'ri';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Tanlangan muallifga hadya berish';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Cody\'s-da e\'lon qilish';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Rasmlarga saqlash';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Kitob muqovasi foni';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Storis';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Lenta';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Kvadrat';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Cody-ni ko\'tarish';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'TANLANGAN';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Cody ustidan shikoyat';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Muallifga hadya';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Obunalar';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Siz uchun';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio va ovozli qaydlar';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Boblarni tartiblash';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Nashrni rejalashtirish';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Hammuallif daromad ulushi (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus tarix (PRO / Chipta)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Ochiladigan bob #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Munosabatlar tarmog\'i';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Xaritani olib tashlash';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1 O\'QISH HAQIQIY ANALITIKA';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Tarixiy ma\'lumotlarni sinxronlash';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Tugatish ko\'rsatkichi';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'O\'rt. o\'qish vaqti';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Sof Coin daromadi';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Bobda ushlab qolish va to\'lov voronkasi';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Pullik Coin (70%) va Bonus Coin (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Platformalar va o\'qish rejimlari';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Eng faol o\'qish soatlari (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Hamyonni ochish';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Jonli yordam so\'rovi kutmoqda!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Jonli yordam operatori qo\'shildi';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName hozir so\'rovingiz bo\'yicha yordam bermoqda.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Jonli yordam javobi';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Jonli yordam xabari';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Jonli yordam murojaati o\'tkazildi';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Tasdiqlangan yozuvchi nishoni ma\'qullandi!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle => 'Yozuvchi obunalari yoqildi!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Tabriklaymiz! Arizangiz tasdiqlandi va faollashtirildi.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Ariza yangilanishi';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Hozircha arizangiz tasdiqlanmadi.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Haftalik yetakchilar #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Tabriklaymiz! Siz +$coins bonus tanga va 7 kunlik Dafna ramkasini yutib oldingiz.';
+  }
+
+  @override
+  String get active => 'Faol';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Hozir hisobingiz tafsilotlarini ko\'rib chiqyapmiz.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Muammoni takrorlash uchun skrinshot yoki aniq qadamlarni ulasha olasizmi?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Bu biz tomondan tuzatildi — iltimos, sahifani yangilab tekshirib ko\'ring.';
+
+  @override
+  String get adminV2KpiCommunity => 'KITOB KLUBLARI VA MUHOKAMALAR';
+
+  @override
+  String get adminV2KpiPendingReports => 'KUTILAYOTGAN SHIKOYATLAR';
+
+  @override
+  String get adminV2KpiTotalUsers => 'JAMI FOYDALANUVCHILAR';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'KUTILAYOTGAN JONLI YORDAM';
+
+  @override
+  String get adultContentLabel => 'To\'liq kirish';
+
+  @override
+  String get audioEqMid => 'O\'rta';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 teskari sanash';
+
+  @override
+  String get audioV2DefaultMic => 'Standart mikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofon $n';
+  }
+
+  @override
+  String get audioVolume => 'Ovoz balandligi';
+
+  @override
+  String get block => 'Bloklash';
+
+  @override
+  String get codexWrappedTitle => 'Adabiy yilingiz yakunlari';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Ko\'proq javoblarni yuklash';
+
+  @override
+  String get contents => 'Mundarija';
+
+  @override
+  String get currentBalance => 'Joriy balans';
+
+  @override
+  String get deletedAccount => 'O\'chirilgan hisob';
+
+  @override
+  String get dismissed => 'Shikoyat rad etildi va auditga yozildi.';
+
+  @override
+  String get followersRequirement => 'Obunachilar';
+
+  @override
+  String get free => 'Bepul';
+
+  @override
+  String get girisYap => 'Kirish';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Kategoriya bo\'yicha mutaxassis yordam operatorlari bilan bevosita bog\'laning va murojaatlaringizni real vaqtda kuzating.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Codex Yordam va Jonli qo\'llab-quvvatlash markazi';
+
+  @override
+  String get helpCenterLiveBadge => 'JONLI YORDAM';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Jonli yordamni boshlash';
+
+  @override
+  String get hidePassword => 'Parolni yashirish';
+
+  @override
+  String get leaderboardKeepReading => 'Top 25 ga kirish uchun davom eting!';
+
+  @override
+  String get libraryV2SavedTab => 'Saqlangan';
+
+  @override
+  String get liveSupport => 'Jonli yordam markazi';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Xavfsiz rejim';
+
+  @override
+  String get myFeedback => 'So\'nggi xabarlaringiz';
+
+  @override
+  String get noReadingHistory => 'Hali o\'qish tarixi yo\'q';
+
+  @override
+  String get optional => 'Ixtiyoriy';
+
+  @override
+  String get paid => 'Pullik';
+
+  @override
+  String get pending => 'Kutilmoqda';
+
+  @override
+  String get profileUnavailable => 'Profil mavjud emas';
+
+  @override
+  String get refresh => 'Yangilash';
+
+  @override
+  String get resolved => 'Shikoyat hal qilindi va auditga yozildi.';
+
+  @override
+  String get retry => 'Qayta urinish';
+
+  @override
+  String get showPassword => 'Parolni ko\'rsatish';
+
+  @override
+  String get storyRequirement => 'Nashr etilgan hikoyalar';
+
+  @override
+  String get topUp => 'To\'ldirish';
+
+  @override
+  String get updatesSubtitle =>
+      '60 tilda Codex platformasining rasmiy yangilanishlari, yangi funksiyalar, reliz qaydnomalari va hamjamiyat e\'lonlari.';
+
+  @override
+  String get updatesTitle => 'Yangilanishlar va yangiliklar';
+
+  @override
+  String get viewsRequirement => 'Jami ko\'rishlar';
+
+  @override
+  String get webAddedLabel => 'Qo\'shildi';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Hikoya allaqachon ushbu tilning Muharrir tanlovida mavjud.';
+
+  @override
+  String get webAdminAppVersionTab => 'Ilova versiyasi va operatsiyalar';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Ariza tasdiqlandi, foydalanuvchi xabardor qilindi va auditga yozildi.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Ariza rad etildi, foydalanuvchi xabardor qilindi va auditga yozildi.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Ushbu eski arxiv yozuvida serverda tiklash uchun bog\'langan reportId mavjud emas.';
+
+  @override
+  String get webAdminBanAppealTag => 'Bloklashga apellyatsiya';
+
+  @override
+  String get webAdminBanUserBtn => 'Foydalanuvchini bloklash';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'Shikoyat qilingan foydalanuvchini bloklash / vaqtincha to\'xtatish';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Server tomonida migrateBookClubsToChannels ishga tushirilsinmi? Bir xil IDga ega mavjud klublar xavfsiz tarzda o\'tkazib yuboriladi.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Ko\'chirilgan kitob klublari: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Eski kitob klublarini ko\'chirish';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Bloklandi: O\'z hisobingizni yoki xodim/admin hisobini o\'chira olmaysiz.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Tanga o\'zgarishi (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Ushbu moderatsiya arxivi yozuvini o\'chirasizmi?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Ushbu shikoyatni butunlay o\'chirasizmi (server tomonida audit qilinadi)?';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Yozish marafoni tadbirini yaratish';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Ushbu do\'kon paketini butunlay olib tashlashga ishonchingiz komilmi?';
+
+  @override
+  String get webAdminDeleteRetryTitle =>
+      'Qayta urinish navbati elementini o\'chirish';
+
+  @override
+  String get webAdminEditorPickAdded => 'Hikoya Muharrir tanloviga qo\'shildi.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Hikoya Muharrir tanlovidan olib tashlandi.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Muharrir tanlovi tartibi saqlandi.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle =>
+      'Tillar bo\'yicha Muharrir tanlovi';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Majburiy yangilash (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Navbatni tekshirish';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Marafon tadbirini yaratish';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'O\'qish ro\'yxatlarini yuklash';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Yozish marafoni tadbiri yaratildi ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Marafonlar';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Kitob klublarini ko\'chirish';
+
+  @override
+  String get webAdminModerationNote => 'Izoh';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Ixtiyoriy moderatsiya izohi / ogohlantirish sababi...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Ushbu til uchun hali Muharrir tanlovi hikoya IDlari sozlanmagan.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Ushbu shikoyatda maqsadli foydalanuvchi UIDsi topilmadi.';
+
+  @override
+  String get webAdminPackageUpdated => 'Tanga paketi yangilandi.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Qo\'shish uchun hikoya IDsini joylashtiring...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Server tomonidagi migratePrivateProfileData funksiyasini ishga tushirasizmi?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Shaxsiy PII ma\'lumotlarini ko\'chirish server tomonida yakunlandi.';
+
+  @override
+  String get webAdminPiiMigrationTitle =>
+      'Shaxsiy profil PII ma\'lumotlarini ko\'chirish';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push qayta urinish navbati';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'To\'lovlarni tasdiqlang, do\'kon savdolari va iqtisodiyotni tekshiring';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'O\'quvchi va yozuvchilarning kelgan yordam murojaatlarini qabul qiling va hal qiling';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Qayd etilgan yalpi daromad (Do\'kon savdolari + Xaridlar) minus To\'langan va kutilayotgan to\'lovlar:';
+
+  @override
+  String get webAdminReconciliationTab => 'Moliyaviy solishtirish';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Rad etish sababi (ixtiyoriy)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Ilova versiyasi va majburiy yangilash kaliti';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'notification_retry_queue jadvalida bevosita o\'chirish Firestore qoidalari bilan qulflangan (server boshqaradigan navbat).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Navbatga bevosita yozish server tomonidan qulflangan; foydalanuvchiga yangi push bildirishnoma yuborildi.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Qayta urinish navbati server tomonidan boshqariladi (har 30 daqiqada avtomatik qayta ishlanadi).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push qayta urinish navbati (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Navbatdagi element qayta urinish uchun rejalashtirildi.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Ko\'chirishni ishga tushirish';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Serverda hikoyalarni sarlavha yoki ID bo\'yicha qidirish...';
+
+  @override
+  String get webAdminSelfActionBlocked => 'O\'z hisobingizni bloklay olmaysiz.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Server tomonidagi ko\'chirish funksiyalari (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Vaqtincha to\'xtatish muddati';
+
+  @override
+  String get webAdminSystemLogsTab => 'Tizim jurnallari (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'O\'tkazma / kvitansiya ma\'lumot raqami (ixtiyoriy)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Foydalanuvchi butunlay bloklandi va shikoyat hal qilindi.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Foydalanuvchiga ogohlantirish yuborildi va qayd etildi.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Ilova versiyasi va mustUpdate sozlamasi saqlandi.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Foydalanuvchini ogohlantirish';
+
+  @override
+  String get webBlockedProfileDesc => 'Hozircha bu profilni ko\'ra olmaysiz.';
+
+  @override
+  String get webCoinStoreTab => 'Tangalar do\'koni';
+
+  @override
+  String get webDailyViewsTitle => '30 kunlik samaradorlik tendensiyasi';
+
+  @override
+  String get webDeletedAccountDesc => 'Ushbu Codex hisobi endi faol emas.';
+
+  @override
+  String get webExploreStoriesCta => 'Hikoyalarni kashf etish';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Saqlangan hikoyalar, o\'qish ro\'yxatlari va o\'qish jarayonini barcha qurilmalarda sinxronlash uchun tizimga kiring.';
+
+  @override
+  String get webLoadError =>
+      'Kutubxonangizni yuklab bo\'lmadi. Iltimos, qayta urinib ko\'ring.';
+
+  @override
+  String get webLockedRoomBadge => 'QULFLANGAN XONA';
+
+  @override
+  String get webNoChaptersYet => 'Hali bob telemetriyasi yo\'q.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Bu o\'qish ro\'yxati shaxsiy yoki endi mavjud emas. Shaxsiy ro\'yxatlarni ko\'rish uchun egasi sifatida kiring.';
+
+  @override
+  String get webResetSearchBtn => 'Qidiruvni tiklash';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Kirish rad etildi yoki ushbu klubdan chetlatilgansiz.';
+
+  @override
+  String get webRoomNotFound => 'Bu xona topilmadi.';
+
+  @override
+  String get webRoomUnlocked => 'Xona qulfi ochildi!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Parolni tekshirib bo\'lmadi. Iltimos, qayta urinib ko\'ring.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Izohlar va klublarda maxsus obunachi qo\'llab-quvvatlovchi nishoni.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Faqat obunachilar va erta kirish boblarga darhol kirish.';
+
+  @override
+  String get webSubBenefitSupport => 'Muallifni bevosita qo\'llab-quvvatlang';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Codex Wrapped\'ingizni ochish uchun biror hikoya o\'qing!';
+
+  @override
+  String get writeYourScript =>
+      'Bobingiz matnini bu yerga yozing yoki joylashtiring...';
+
+  @override
+  String get writer => 'yozilgan';
+
+  @override
+  String get yourRank => 'Sizning o\'rningiz';
+
+  @override
+  String get getCoins => 'Tanga olish';
+
+  @override
+  String get webAudioPlaybackError => 'Audio klipni ijro etib bo\'lmadi.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Iqtibosingizni kashfiyot lentasida yuqoriga ko\'taring.';
+
+  @override
+  String get webBoostShort => 'Ko\'tarish';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Cody\'ingiz endi $duration muddatga ko\'tarildi!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody o\'chirildi.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return '$author hikoyasi';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Ko\'proq Codylarni yuklab bo\'lmadi.';
+
+  @override
+  String get webNoCodysInFilter => 'Bu filtrga mos keladigan Cody hali yo\'q.';
+
+  @override
+  String get webPauseAudioCody => 'Audioni pauza qilish';
+
+  @override
+  String get webPlayAudioCody => 'Audio Cody tinglash';
+
+  @override
+  String get webTipShort => 'Hadya';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Bonus dunyo ma\'lumoti qo\'shish';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Maxsus sahna orti qaydlari, o\'chirilgan sahnalar yoki yashirin dunyo tarixi *';
+
+  @override
+  String get worldBonusLoreDeleted =>
+      'Bonus dunyo ma\'lumoti yozuvi o\'chirildi.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Muallifning sahna orti qaydlari, o\'chirilgan sahnalar va yashirin dunyo tarixi faqat yozuvchi obunachilari, Codex PRO a\'zolari va Lore Pass egalari uchun mo\'ljallangan.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Maxsus bonus dunyo ma\'lumoti';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Lore Pass narxi (5–25 tanga)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus dunyo ma\'lumoti yozuvi saqlandi.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'OBUNACHI · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Sarlavha *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Bob $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Qahramon o\'chirildi.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Bonus dunyo ma\'lumotini tahrirlash';
+
+  @override
+  String get worldHideSpoilerBtn => 'Spoylerni yashirish';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price tanga';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Lore Pass\'ni ochib bo\'lmadi.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass ochildi! Endi maxsus dunyo ma\'lumotlariga kirish huquqiga egasiz.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Yangi bonus dunyo ma\'lumoti';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Hali bonus dunyo ma\'lumoti yo\'q. Obunachilar va Lore Pass egalari uchun sahna orti qaydlarini nashr eting!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Muallif hali bonus dunyo ma\'lumotini nashr etmagan.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Jarayon: Bob $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Kirishni yangilash';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Spoylerni ko\'rsatish';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Lore Pass\'ni ochish uchun tizimga kiring';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Barcha o\'quvchilarga darhol ko\'rsatish uchun 0 yoki bo\'sh qoldiring.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Spoyler qalqoni · Bob $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lore Pass\'ni ochish ($price tanga)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Ochilmoqda...';
+
+  @override
+  String get foundingAuthorBadge => 'Tasdiqlangan asoschi muallif';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Asos muallifi #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Ta\'sischi mualliflik arizasi';
+
+  @override
+  String get foundingAuthorMenuSub => 'Birinchi 100 · 0% komissiya';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'BIRINCHI 100 MUALTAR DASTURI';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Tasdiqlangan asoschi muallifga aylaning';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Codex ning birinchi 100 ta tasdiqlangan mualliflariga qoʻshiling. 0% Codex platformasi komissiyasi bilan doʻkondan keyingi va soliq sof daromadining 100% ni saqlang, reklamasiz tajribadan bahramand boʻling va profilingizda doimiy asoschi muallif muhrini olib yuring.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$max uyasidan $remaining qoldi';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max tasdiqlangan';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Barcha 100 ta asoschi muallif o\'rni to\'ldirilgan';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Qiziqishingiz uchun rahmat. Barcha 100 ta asoschi muallif o‘rinlari da’vo qilingan.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Codex platformasi toʻlovi';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Majburiy do\'kon (Apple/Google) va qonuniy soliqlardan so\'ng, qolgan sof daromadning 100% sizniki bo\'ladi.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Reklamasiz tajriba';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Mobil va internetda reklamasiz o\'qing va yozing.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Tasdiqlangan asos muhri (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Profilingiz va hikoyalaringizdagi oltin raqamlangan “Asos muallifi” nishoni bilan ajralib turing.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Ta\'sischi muallif bo\'lish uchun ariza berish (birinchi 100 ta)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      'Doʻkon/soliqlardan keyin 0% platforma komissiyasi, reklamasiz tajriba va tasdiqlangan Taʼsischi muallif nishoni.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Ilgari yozilgan kitob(lar) / hikoyalar *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Chop etilgan yoki davom etayotgan kitoblaringiz/romanlaringiz sarlavhalarini yozing...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Ijtimoiy tarmoq hisoblari *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube yoki veb-sayt havolalari (har bir satrda bitta yoki vergul bilan ajratilgan)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Kitoblaringiz chop etiladigan platformalar *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Boshqa platforma yoki nashriyot nomi (ixtiyoriy)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Bosma kitoblarni sotish havolasi (agar chop etilgan bo\'lsa)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble va boshqalar)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Muallifning qisqacha tarjimai holi / Eslatma (ixtiyoriy)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Tahririyat jamoasiga yozma sayohatingiz haqida qisqacha aytib bering...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Ta\'sischi mualliflik arizasini yuboring';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Ilovani yangilang va qayta yuboring';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Ta\'sischi muallifligi uchun arizangiz qabul qilindi! Tahririyatimiz maʼlumotlaringizni koʻrib chiqadi va tekshiradi.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Ilova koʻrib chiqilmoqda';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Bizning tahririyatimiz kitoblaringiz, ijtimoiy havolalaringiz va nashriyot tarixingizni tekshirmoqda. Ko\'rib chiqilgandan so\'ng sizga xabar beriladi.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Siz tasdiqlangan asoschi muallifsiz!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Ta\'sischi 100 (#$num) ga xush kelibsiz. 0% Codex platformasi komissiyasi, reklamasiz kirish va Taʼsischi muallif nishoni faol.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Ilova Tasdiqlanmagan';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Tasdiqlash havolalarini yangilashingiz va slotlar ochiq qolganda qayta murojaat qilishingiz mumkin.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Iltimos, kamida bitta kitob yoki hikoya nomini kiriting.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Kamida bitta ijtimoiy tarmoq hisobini kiriting.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Kamida bitta nashriyot platformasini tanlang yoki kiriting.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Savdo havolasi https:// yoki http:// bilan boshlanishi kerak';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Asos mualliflari';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Ushbu filtrda asoschi muallif ilovalari mavjud emas.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Tasdiqlash va tasdiqlash';
+
+  @override
+  String get foundingAuthorAdminReject => 'Rad etish';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Maqomini bekor qilish';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Ariza beruvchiga ko\'rsatilgan ixtiyoriy sabab...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Manba: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Ushbu muallifni tasdiqlangan asoschi muallif sifatida tasdiqlaysizmi? Ular doimiy slot (100 tadan), 0% Codex platforma komissiyasi va reklamasiz kirish huquqiga ega bo‘ladilar.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Bu foydalanuvchidan asoschi muallif maqomi bekor qilinsinmi va o‘z joyi bo‘shatilsinmi?';
+
+  @override
+  String get walletV3Eyebrow => 'Muallif G\'aznachilik va daromad';
+
+  @override
+  String get walletV3Title => 'Muallif hamyon';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'ASOS QILISh #$num · 0% PLATFORM TO\'LOMI';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDART · 70% MUVALFLAR ulushi';
+
+  @override
+  String get walletV3WithdrawableLabel => 'OLIB OLiladigan SOF BALANS';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimal to\'lov maqsadi: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Chiqib ketishga tayyor';
+
+  @override
+  String get walletV3WithdrawCta => 'To\'lovni talab qilish';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Ta\'sischi muallifning afzalligi: Siz $amount-ni Codex platformasi to\'lovlarida saqladingiz!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Bir umrlik sof daromad';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Toʻlov kutilmoqda';
+
+  @override
+  String get walletV3StatPaidOut => 'Jami to\'langan';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Pulli · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Shaffof birlik iqtisodiyoti';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR doʻkoni: 1 tanga = 3.00 ₺ → Doʻkondan keyingi/soliq toʻlovi 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Global do\'kon: 1 tanga = \$0,25 → Do\'kondan keyingi/soliq solig\'i \$0,145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Tasdiqlangan asoschi muallif sifatida Codex 0% platforma toʻlovini oladi. Apple/Google doʻkonining majburiy komissiyasi va qonuniy soliqlardan soʻng sof tushumning 100% sizga oʻtadi.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Majburiy Apple/Google doʻkon komissiyasi va qonuniy soliqlardan soʻng sof tushumning 70% muallifga oʻtadi va 30% Codex platformasi toʻlovini qoplaydi. 0% qo\'shimcha yechib olish komissiyasi.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Hayot bo\'yi daromadlar taqsimoti';
+
+  @override
+  String get walletV3CatSales => 'Bo\'lim va hikoya sotuvi';
+
+  @override
+  String get walletV3CatSubs => 'Yozuvchi obunalari';
+
+  @override
+  String get walletV3CatTips => 'Maslahatlar va homiylik';
+
+  @override
+  String get walletV3CatCoAuthor => 'Hammuallif aktsiyalari';
+
+  @override
+  String get walletV3CatLegacy => 'Pre-v3 Qulflangan balans';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'To\'lov talablari';
+
+  @override
+  String get walletV3LedgerTitle => 'Tranzaksiya kitobi';
+
+  @override
+  String get walletV3FilterAll => 'Hammasi';
+
+  @override
+  String get walletV3FilterSales => 'Sotish';
+
+  @override
+  String get walletV3FilterSubs => 'Obunalar';
+
+  @override
+  String get walletV3FilterTips => 'Maslahatlar';
+
+  @override
+  String get walletV3FilterPayouts => 'To\'lovlar';
+
+  @override
+  String get walletV3OriginTr => 'TR basseyni';
+
+  @override
+  String get walletV3OriginUsd => 'Global USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Aralash';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex toʻlovi';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex to\'lovi ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Maks';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise elektron pochta, PayPal elektron pochta yoki SWIFT / IBAN tafsilotlari';
+
+  @override
+  String get walletV3CancelRequest => 'So\'rovni bekor qilish';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Transfer Ref: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Bu filtrga hali hech qanday moliyaviy tranzaksiya kiritilmagan.';
 }

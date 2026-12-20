@@ -168,40 +168,51 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     return Scaffold(
       backgroundColor: t.bgCanvas,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              Row(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: (constraints.maxHeight - 32).clamp(0.0, double.infinity)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Flexible(
-                    child: FolioMonoBadge(
-                      label: folioUpper(context, l10n.epostaniziDogrulayin),
-                      backgroundColor: t.contrastBlock,
-                      textColor: t.contrastInk,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton.icon(
-                    onPressed: _logout,
-                    icon: Icon(
-                      Icons.logout_rounded,
-                      size: 16,
-                      color: t.statusDanger,
-                    ),
-                    label: Text(
-                      l10n.farkliHesaplaGirisYap,
-                      style: FolioTypography.body(
-                        fontSize: 12.5,
-                        color: t.statusDanger,
-                        fontWeight: FontWeight.w600,
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FolioMonoBadge(
+                            label: folioUpper(context, l10n.epostaniziDogrulayin),
+                            backgroundColor: t.contrastBlock,
+                            textColor: t.contrastInk,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: TextButton.icon(
+                          onPressed: _logout,
+                          icon: Icon(
+                            Icons.logout_rounded,
+                            size: 16,
+                            color: t.statusDanger,
+                          ),
+                          label: Text(
+                            l10n.farkliHesaplaGirisYap,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FolioTypography.body(
+                              fontSize: 12.5,
+                              color: t.statusDanger,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const Spacer(),
+                  const SizedBox(height: 20),
               FolioBentoCard(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -309,12 +320,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

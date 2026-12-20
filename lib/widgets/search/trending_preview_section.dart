@@ -274,7 +274,7 @@ class _FolioTrendingCard extends StatelessWidget {
                 left: 12,
                 child: FolioMonoBadge(
                   label:
-                      '#${(index + 1).toString().padLeft(2, '0')} // ${l10n.trendingRankBadge.toUpperCase()}',
+                      '#${(index + 1).toString().padLeft(2, '0')} // ${folioUpper(context, l10n.trendingRankBadge)}',
                   backgroundColor: index == 0 ? t.signalCoral : t.contrastBlock,
                   textColor: index == 0 ? Colors.white : t.contrastInk,
                   borderColor: Colors.transparent,

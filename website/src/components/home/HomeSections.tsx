@@ -62,6 +62,7 @@ export function WritersOfTheDaySection({
       <div className="flex gap-3.5 overflow-x-auto folio-scroll pb-2">
         {writers.map((w, idx) => (
           <Link
+            prefetch={false}
             key={w.uid}
             href={`/user/${w.uid}`}
             className="folio-bento folio-bento-interactive w-[132px] shrink-0 p-3 flex flex-col items-center text-center gap-2 group"
@@ -116,6 +117,7 @@ export function CodyEntranceBanner({
   return (
     <section>
       <Link
+        prefetch={false}
         href="/codys"
         className="block rounded-[22px] bg-[var(--contrast-block)] text-[var(--contrast-ink)] border border-coral/35 p-5 sm:p-6 hover:border-coral transition-colors group"
       >
@@ -196,6 +198,7 @@ export function InteractiveSpotlightSection({
         const Icon = card.icon;
         return (
           <Link
+            prefetch={false}
             key={card.href}
             href={card.href}
             className="folio-bento folio-bento-interactive p-5 flex items-center justify-between gap-4 group"
@@ -283,6 +286,7 @@ export function NumberedRankingShelf({
           </p>
         </div>
         <Link
+          prefetch={false}
           href={actionHref}
           className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#FF623D] hover:bg-[#FF623D]/20 transition-colors"
         >
@@ -296,6 +300,7 @@ export function NumberedRankingShelf({
           const isTop3 = idx < 3;
           return (
             <Link
+              prefetch={false}
               key={story.id}
               href={getStoryHref(story)}
               className="w-[178px] sm:w-[196px] shrink-0 group flex flex-col gap-2.5"
@@ -412,6 +417,7 @@ export function MoodDiscoverySection({ t }: { t: TranslateFn }) {
           const Icon = m.icon;
           return (
             <Link
+              prefetch={false}
               key={m.id}
               href={m.href}
               className={`relative overflow-hidden rounded-[20px] bg-gradient-to-br ${m.gradient} p-4 text-white flex flex-col justify-between min-h-[136px] border border-white/15 shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-xl group`}
@@ -472,6 +478,7 @@ export function BookOfTheWeekSpotlight({
       <div className="relative z-10 flex flex-col md:flex-row items-center md:items-stretch gap-6 sm:gap-9">
         {/* Large 3D Bookplate Cover */}
         <Link
+          prefetch={false}
           href={getStoryHref(story)}
           className="folio-cover-wrap folio-book-3d !border-white/20 w-44 sm:w-52 lg:w-56 aspect-[2/3] shrink-0 block group transition-transform duration-300 hover:-translate-y-1"
         >
@@ -500,6 +507,7 @@ export function BookOfTheWeekSpotlight({
               </span>
               {cat && (
                 <Link
+                  prefetch={false}
                   href={`/explore?category=${encodeURIComponent(cat)}`}
                   className="inline-flex items-center rounded-[7px] bg-[#3FA7B8]/20 border border-[#3FA7B8]/35 px-2.5 py-1 folio-mono text-[10px] font-bold uppercase text-[#8EE4F2] hover:bg-[#3FA7B8]/30"
                 >
@@ -510,6 +518,7 @@ export function BookOfTheWeekSpotlight({
 
             <h2 className="folio-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
               <Link
+                prefetch={false}
                 href={getStoryHref(story)}
                 className="hover:text-[#FF7E5F] transition-colors"
               >
@@ -558,6 +567,7 @@ export function BookOfTheWeekSpotlight({
 
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
             <Link
+              prefetch={false}
               href={getStoryHref(story)}
               className="folio-btn !bg-[#FF623D] !text-white hover:brightness-110 !px-6 !py-3 shadow-lg shadow-[#FF623D]/25"
             >
@@ -610,6 +620,7 @@ export function CodysReelsStrip({
       <div className="flex gap-3.5 overflow-x-auto folio-scroll pb-2">
         {teasers.slice(0, 10).map((ts) => (
           <Link
+            prefetch={false}
             key={ts.id}
             href={ts.storyId ? `/story/${ts.storyId}` : "/codys"}
             className="relative w-[200px] sm:w-[220px] aspect-[9/14] shrink-0 overflow-hidden rounded-[20px] border border-white/15 bg-[#111319] text-white p-4 flex flex-col justify-between shadow-lg group hover:-translate-y-1 transition-all duration-200"
@@ -660,6 +671,7 @@ export function CodysReelsStrip({
 
         {/* End Reel CTA Card */}
         <Link
+          prefetch={false}
           href="/codys"
           className="w-[180px] aspect-[9/14] shrink-0 rounded-[20px] bg-gradient-to-br from-[#FF623D] to-[#B83214] p-5 text-white flex flex-col items-center justify-center text-center gap-3 shadow-lg hover:brightness-110 transition-all group"
         >
@@ -728,6 +740,7 @@ export function HorizontalStoryShelf({
           </div>
           {actionHref && (
             <Link
+              prefetch={false}
               href={actionHref}
               className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#3FA7B8] hover:bg-white/15 transition-colors"
             >
@@ -786,6 +799,7 @@ export function EditorialSynopsisShelf({
           const cat = story.categories[0] || story.category;
           return (
             <Link
+              prefetch={false}
               key={story.id}
               href={getStoryHref(story)}
               className="folio-bento folio-bento-interactive w-[320px] sm:w-[360px] shrink-0 p-3.5 flex gap-3.5 group relative overflow-hidden"
@@ -867,6 +881,7 @@ export function FeaturedPlaylistsShelf({
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {playlists.slice(0, 6).map((pl) => (
           <Link
+            prefetch={false}
             key={pl.id}
             href={`/playlist/${encodeURIComponent(pl.id)}`}
             className="folio-bento folio-bento-interactive p-4 flex items-center gap-4 group"
@@ -945,6 +960,7 @@ export function StaggeredDuoShowcase({
           >
             {/* Large Left Card */}
             <Link
+              prefetch={false}
               href={getStoryHref(big)}
               className="col-span-6 folio-bento folio-bento-interactive p-3 flex flex-col gap-2.5 group"
             >
@@ -969,6 +985,7 @@ export function StaggeredDuoShowcase({
             <div className="col-span-6 flex flex-col gap-3">
               {[s1, s2].map((sm) => (
                 <Link
+                  prefetch={false}
                   key={sm.id}
                   href={getStoryHref(sm)}
                   className="flex-1 folio-bento folio-bento-interactive p-2.5 flex items-center gap-2.5 group"
@@ -1025,6 +1042,7 @@ export function FolioDispatchGrid({
           const isContrast = idx % 2 === 1;
           return (
             <Link
+              prefetch={false}
               key={story.id}
               href={getStoryHref(story)}
               className={`rounded-[18px] p-3.5 flex items-center gap-3.5 border transition-colors group ${
@@ -1092,6 +1110,7 @@ export function CompactFreshAuthorsList({
       <div className="folio-bento divide-y divide-border-subtle overflow-hidden">
         {stories.slice(0, 8).map((story, idx) => (
           <Link
+            prefetch={false}
             key={story.id}
             href={getStoryHref(story)}
             className="flex items-center gap-4 p-3.5 sm:px-5 hover:bg-elevated/60 transition-colors group"

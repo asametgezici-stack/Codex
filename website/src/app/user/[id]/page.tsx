@@ -13,7 +13,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo";
 
-export const revalidate = 120;
+export const revalidate = 600;
 
 export async function generateMetadata({
   params,
@@ -150,6 +150,8 @@ export default async function PublicProfilePage({
             discussions={profile.discussions}
             initialStats={profile.stats}
             isFounder={profile.isFounder}
+            isFoundingAuthor={profile.isFoundingAuthor}
+            foundingAuthorNumber={profile.foundingAuthorNumber}
             joinIndex={profile.joinIndex}
             followersCount={profile.followersCount}
             totalLikes={profile.totalLikes}

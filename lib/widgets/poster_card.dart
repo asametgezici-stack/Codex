@@ -51,7 +51,7 @@ class PosterCard extends StatelessWidget {
     final outsideTitleColor = isDark ? Colors.white : Colors.black87;
     final outsideAuthorColor = isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54;
 
-    final bool isValidUrl = imageUrl.isNotEmpty && imageUrl.startsWith('http');
+    final bool isValidUrl = CodexCachedImage.isValidUrl(imageUrl);
     final String safeImageUrl = isValidUrl ? imageUrl : FirestoreConstants.placeholderImage;
 
     return Column(

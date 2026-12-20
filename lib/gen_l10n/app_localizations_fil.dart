@@ -2306,7 +2306,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'Sa pahina ng detalye ng isang kuwento';
 
   @override
-  String get birKanalSecin => 'Pumili ng Channel';
+  String get birKanalSecin => 'Pumili ng Klab ng Aklat';
 
   @override
   String get birKullanici => 'isang gumagamit';
@@ -3025,47 +3025,47 @@ class AppLocalizationsFil extends AppLocalizations {
   String get changeProfilePhoto => 'Baguhin ang Larawan sa Profile';
 
   @override
-  String get channelCreated => 'Matagumpay na nagawa ang channel';
+  String get channelCreated => 'Matagumpay na nagawa ang Klab ng Aklat';
 
   @override
-  String get channelDeleted => 'Tinanggal ang channel';
+  String get channelDeleted => 'Nabura ang Klab ng Aklat';
 
   @override
   String get channelDesc => 'Paglalarawan';
 
   @override
-  String get channelDescription => 'Paglalarawan ng Channel';
+  String get channelDescription => 'Paglalarawan ng Club';
 
   @override
-  String get channelId => 'ID ng Channel Channel ID';
+  String get channelId => 'ID ng Klab ng Aklat';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Nakopya ang Channel ID sa clipboard';
+      'Nakopya sa clipboard ang ID ng Klab ng Aklat';
 
   @override
   String get channelMembers => 'Mga miyembro';
 
   @override
-  String get channelName => 'Pangalan ng Channel';
+  String get channelName => 'Pangalan ng Club';
 
   @override
   String get channelNameHint => 'Hal: Book Club';
 
   @override
-  String get channelNameOnProfile => 'Pangalan ng Channel sa Profile';
+  String get channelNameOnProfile => 'Pangalan ng Klab ng Aklat sa Profile';
 
   @override
-  String get channelOwner => 'MAY-ARI NG CHANNEL';
+  String get channelOwner => 'TAGAPAGTATAG NG CLUB';
 
   @override
-  String get channelTitle => 'Ang Channel Channel';
+  String get channelTitle => 'Book Club';
 
   @override
-  String get channelType => 'Uri ng Channel';
+  String get channelType => 'Uri ng Klab ng Aklat';
 
   @override
-  String get channels => 'Mga channel';
+  String get channels => 'Mga Book Club';
 
   @override
   String get chapter => 'Kabanata';
@@ -3569,7 +3569,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nNatuklasan ko ang mahusay na Cody na ito sa Codex app! ✨\nI-download ngayon: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nNatuklasan ko ang mahusay na Cody na ito sa Codex app! ✨\nI-download ngayon: https://codexstories.com';
   }
 
   @override
@@ -4093,10 +4093,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get createButton => 'Lumikha';
 
   @override
-  String get createChannel => 'Lumikha ng Channel';
+  String get createChannel => 'Gumawa ng Book Club';
 
   @override
-  String get createChannelTitle => 'Lumikha ng Channel';
+  String get createChannelTitle => 'Gumawa ng Book Club';
 
   @override
   String get createCody => 'Gumawa ng Cody';
@@ -4135,7 +4135,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get createTestData => 'GUMAWA NG TEST DATA (50 USER)';
 
   @override
-  String get createTextChannel => 'Lumikha ng Text Channel';
+  String get createTextChannel => 'Gumawa ng Silid ng Teksto';
 
   @override
   String get createdBoards => 'Mga Nilikhang Lupon';
@@ -4217,7 +4217,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String dailyReadingStreak(int count) {
-    return '${count}day reading streak';
+    return '$count Araw na Sunod-sunod na Pagbabasa';
   }
 
   @override
@@ -4348,14 +4348,14 @@ class AppLocalizationsFil extends AppLocalizations {
       'Ang lahat ng mga notification ay tatanggalin. Sigurado ka ba?';
 
   @override
-  String get deleteChannel => 'Tanggalin ang Channel';
+  String get deleteChannel => 'Tanggalin ang Book Club';
 
   @override
-  String get deleteChannel1 => 'Tanggalin ang Channel?';
+  String get deleteChannel1 => 'Burahin ang Klab ng Aklat?';
 
   @override
   String get deleteChannelConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang channel na ito? Hindi maaaring i-undo.';
+      'Sigurado ka bang gusto mong burahin ang klab ng aklat na ito? Hindi na ito maibabalik.';
 
   @override
   String get deleteChapter => 'Tanggalin ang Kabanata';
@@ -4883,10 +4883,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get editAudioChapter => 'I-edit ang Kabanata';
 
   @override
-  String get editChannel => 'I-edit ang Channel';
+  String get editChannel => 'I-edit ang Book Club';
 
   @override
-  String get editChannel1 => 'I-edit ang Channel';
+  String get editChannel1 => 'I-edit ang Book Club';
 
   @override
   String get editChapter => 'I-edit ang Kabanata';
@@ -6619,7 +6619,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Maaari kang magkaroon ng one-on-one chats sa iba pang mga gumagamit gamit ang tampok na pag-messaging sa loob ng app. maaari mo ring sumali sa mga Channel ng komunidad para sa mga pag-uusap ng grupo na inorganisa sa paligid ng mga tiyak na paksa.';
+      'Maaari kang makipag-chat nang isahan sa ibang user gamit ang pagmemensahe sa loob ng app. Maaari ka ring sumali sa mga Klab ng Aklat para sa pangkatang usapan tungkol sa mga partikular na kwento at paksa.';
 
   @override
   String get helpFaq21Q => 'Paano gumagana ang chat/messaging?';
@@ -7446,7 +7446,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get join => 'Sumali';
 
   @override
-  String get joinChannel => 'Sumali sa Channel';
+  String get joinChannel => 'Sumali sa Club';
 
   @override
   String get joinRoom => 'Join room';
@@ -7497,17 +7497,17 @@ class AppLocalizationsFil extends AppLocalizations {
   String get kalpCarpintisi => 'Mga Palpitations sa Puso';
 
   @override
-  String get kanalBulunamadi => 'Hindi nahanap ang channel.';
+  String get kanalBulunamadi => 'Hindi nahanap ang Klab ng Aklat.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Wala pang mensaheng naipadala sa channel.';
+      'Wala pang mensaheng naipadala sa klab ng aklat na ito.';
 
   @override
-  String get kanallar => 'Mga channel';
+  String get kanallar => 'Mga Klab ng Aklat';
 
   @override
-  String get kanallardaAra => 'Maghanap sa mga channel...';
+  String get kanallardaAra => 'Maghanap sa mga klab ng aklat...';
 
   @override
   String get kapagiDegistir => 'Palitan ang Cover';
@@ -7615,7 +7615,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get kategoriZorunlu => '*Kategoriya';
 
   @override
-  String get kategorilerVeKanallar => 'Mga Kategorya at Channel';
+  String get kategorilerVeKanallar => 'Mga Kategorya at Silid';
 
   @override
   String get kategorisiz => 'Walang Kategorya';
@@ -7934,14 +7934,14 @@ class AppLocalizationsFil extends AppLocalizations {
       'Mga nangungunang manunulat, nagte-trend na mga gawa, at pinaka-aktibong mambabasa sa Codex';
 
   @override
-  String get leaveChannel => 'Umalis sa Channel';
+  String get leaveChannel => 'Umalis sa Klab ng Aklat';
 
   @override
-  String get leaveChannel1 => 'Umalis sa Channel?';
+  String get leaveChannel1 => 'Umalis sa Klab ng Aklat?';
 
   @override
   String get leaveChannelConfirm =>
-      'Sigurado ka bang gusto mong umalis sa channel na ito?';
+      'Sigurado ka bang gusto mong umalis sa klab ng aklat na ito?';
 
   @override
   String get legalAndDisclaimer => 'Legal at disclaimer';
@@ -8214,7 +8214,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get locked => 'NAKA-LOCK';
 
   @override
-  String get lockedChannel => 'Naka-lock na Channel (Naka-encrypt)';
+  String get lockedChannel => 'Nakakandadong Silid (May Password)';
 
   @override
   String get lockedChapter => 'Naka-lock na Kabanata';
@@ -9038,7 +9038,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get noBookmarks => 'Wala pang bookmark.';
 
   @override
-  String get noChannels => 'Wala pang channel. Lumikha ng isa!';
+  String get noChannels => 'Wala pang mga book club.';
 
   @override
   String get noChapters => 'Wala pang chapters.';
@@ -9588,7 +9588,8 @@ class AppLocalizationsFil extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Mga admin lang ang makakapagpost.';
+  String get onlyAdminsCanPost =>
+      'Mga admin ng klab lang ang maaaring mag-post sa silid na ito.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -10015,7 +10016,8 @@ class AppLocalizationsFil extends AppLocalizations {
   String get pleaseRecordAudio => 'Mangyaring mag-record ng audio';
 
   @override
-  String get pleaseSelectAChannel => 'Mangyaring pumili ng larawan ng channel';
+  String get pleaseSelectAChannel =>
+      'Mangyaring pumili ng larawan para sa klab ng aklat';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10424,7 +10426,7 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Pangalan ng Channel sa Profile';
+  String get profildekiKanalAdi => 'Pangalan ng Klab ng Aklat sa Profile';
 
   @override
   String get profile => 'Profile';
@@ -11453,7 +11455,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get searchByUsername => 'Maghanap sa pamamagitan ng username...';
 
   @override
-  String get searchChannels => 'Maghanap ng Mga Channel';
+  String get searchChannels => 'Maghanap ng mga book club...';
 
   @override
   String get searchChapterHint =>
@@ -11842,7 +11844,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get shareAtTime => 'Ibahagi sa Oras';
 
   @override
-  String get shareChannel => 'Ibahagi ang Channel';
+  String get shareChannel => 'Ibahagi ang Klab ng Aklat';
 
   @override
   String get shareImage => 'Ibahagi ang Larawan';
@@ -11894,7 +11896,7 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Ibahagi sa Channel';
+  String get shareToChannel => 'Ibahagi sa Klab ng Aklat';
 
   @override
   String get shareVideo => 'Ibahagi ang Video';
@@ -13131,10 +13133,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get termsOfUseTitle => 'Mga Tuntunin sa Paggamit';
 
   @override
-  String get textChannel => 'Text channel';
+  String get textChannel => 'Silid ng Teksto';
 
   @override
-  String get textChannels => 'MGA TEXT CHANNELS';
+  String get textChannels => 'MGA SILID NG TEKSTO';
 
   @override
   String get theme => 'Tema';
@@ -14075,7 +14077,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Maaari kang makipag-chat nang one-on-one sa iba pang mga user sa pamamagitan ng in-app na pagmemensahe. Maaari ka ring lumahok sa mga panggrupong chat sa pamamagitan ng pagsali sa mga channel ng komunidad. Ang mga channel ay nakaayos ayon sa mga partikular na paksa.';
+      'Maaari kang makipag-chat nang isahan sa ibang user sa pamamagitan ng in-app na pagmemensahe. Maaari ka ring makilahok sa pangkatang chat sa pamamagitan ng pagsali sa mga Klab ng Aklat na nakaayos ayon sa mga kwento at paksa.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14340,7 +14342,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Magpatuloy sa pakikipag-ugnayan sa pamamagitan ng mga book club, mga thread ng talakayan, mga channel ng pagmesej at mga lingguhang leaderboard.';
+      'Patuloy na makipag-ugnayan sa pamamagitan ng mga klab ng aklat, talakayan, pagmemensahe, at lingguhang leaderboard.';
 
   @override
   String get webAboutCard4Title => 'Live community';
@@ -15089,10 +15091,10 @@ class AppLocalizationsFil extends AppLocalizations {
       'Maligtas na i-update ang password ng iyong account';
 
   @override
-  String get webChannelDefault => 'Ang Channel Channel';
+  String get webChannelDefault => 'Klab ng Aklat';
 
   @override
-  String get webChannelImageSelected => 'Ang larawan na pinili ay Channel';
+  String get webChannelImageSelected => 'Napili ang Larawan ng Klab ng Aklat';
 
   @override
   String get webChapterContentPlaceholder =>
@@ -15254,7 +15256,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get webCommentsUpper => 'COMMENTS';
 
   @override
-  String get webCommunityChannelsFeature => 'Mga channel ng komunidad';
+  String get webCommunityChannelsFeature => 'Mga Klab ng Aklat';
 
   @override
   String get webCommunityUpper => 'KOMUNIDAD';
@@ -16093,7 +16095,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Mag-sign in upang makipag-chat sa mga mambabasa at manunulat at sumali sa mga channel.';
+      'Mag-sign in upang makipag-chat sa mga mambabasa at manunulat at sumali sa mga klab ng aklat.';
 
   @override
   String get webMicPermissionDenied => 'Pinapagod ng pahintulot sa mikropono.';
@@ -16627,7 +16629,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Ang mga pananalita ng pagmamahalan, pag-aabuso, pang-aatras at hindi awtorisadong pagbabahagi ng personal na impormasyon ay mahigpit na ipinagbabawal sa mga talakayan, komento at mga channel ng mensahe.';
+      'Mahigpit na ipinagbabawal ang mapoot na pananalita, panliligalig, pagbabanta, at hindi awtorisadong pagbabahagi ng personal na impormasyon sa mga talakayan, komento, at klab ng aklat.';
 
   @override
   String get webRule1Title => '1. mapaggalang na komunikasyon & seguridad';
@@ -16694,7 +16696,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get webSelectChatOrChannel =>
-      'Piliin ang isang chat o channel mula sa kaliwang listahan.';
+      'Pumili ng chat o klab ng aklat mula sa listahan.';
 
   @override
   String get webSelectCover => 'Pumili ng cover';
@@ -17222,7 +17224,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get webUploadAudioBtn => 'I-upload ang audio';
 
   @override
-  String get webUploadChannelImage => 'Mag-upload ng channel image';
+  String get webUploadChannelImage => 'Mag-upload ng Larawan ng Klab ng Aklat';
 
   @override
   String get webUploadCoverImage => 'I-upload ang cover image';
@@ -17583,10 +17585,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Writing calendar';
+  String get webWritingCalendar => 'Kalendaryo ng Pagsusulat';
 
   @override
-  String get webWritingStreak => 'Writing streak';
+  String get webWritingStreak => 'Sunod-sunod na Pagsusulat';
 
   @override
   String get webWritingStyleFieldLabel => 'Writing style';
@@ -17818,7 +17820,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get wrappedWriterSoul => 'Kaluluwa ng Manunulat';
 
   @override
-  String get wrappedWriterSoulDesc => 'mga salitang nakasulat';
+  String get wrappedWriterSoulDesc => 'salitang naisulat';
 
   @override
   String wrappedYourYear(int year) {
@@ -18362,7 +18364,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'May channel ka na. Maaari ka lang gumawa ng isang channel.';
+      'Mayroon ka nang klab ng aklat. Isang libreng klab lang ang maaari mong gawin.';
 
   @override
   String get zirveOdakClimax => 'Summit focus (climax)';
@@ -18616,7 +18618,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get webManageInApp => 'Manage plan';
 
   @override
-  String get webMessages => 'Mga Mensahe at Channel';
+  String get webMessages => 'Mga Mensahe at Klab ng Aklat';
 
   @override
   String get webMoodLabel => 'Pagbabasa mood';
@@ -19978,7 +19980,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get noDescriptionProvided => 'Walang ibinigay na paglalarawan.';
 
   @override
-  String get unnamedChannel => 'Walang Pangalang Channel';
+  String get unnamedChannel => 'Klab ng Aklat na Walang Pangalan';
 
   @override
   String get noDescriptionShort => 'Walang paglalarawan';
@@ -20444,4 +20446,2488 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Opsyonal';
+
+  @override
+  String get ageDeclarationTitle => 'Kumpirmahin ang iyong edad';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Pumili ng iisang pahayag na naaangkop sa iyo. Kailangan mong pumili ng isa upang magpatuloy.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Kinukumpirma kong 13 taong gulang ako o mas matanda.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Magagamit mo ang app, pero mananatiling naka-lock ang mga kuwentong may markang 18+.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Kinukumpirma kong 18 taong gulang ako o mas matanda.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Ina-unlock nito ang mga kuwentong may markang 18+. Piliin lang ito kung totoo ito sa iyo.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Maaaring may pananalitang pang-adult ang kuwentong ito at kailangan ng 18+ na label. Lagyan ito ng 18+ o baguhin ang teksto bago ilathala.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Itatago ba sa mga mambabasa ang iniulat na content na ito? Itinatago ng ulat sa kabanata ang buong kuwento. Maaari mo itong ibalik sa ibang pagkakataon.';
+
+  @override
+  String get adminModerationRestore => 'Ibalik ang content';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Sundin ang Listahan na Protektado';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Para sa kaligtasan ng mga user na may edad 13-17, ang mga sumusunod at sumusunod na listahan ay pribado at makikita lamang ng may-ari ng account.';
+
+  @override
+  String get updatesAndNews => 'Mga Update at Balita';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platform changelog, release at opisyal na anunsyo';
+
+  @override
+  String get updatesFilterAll => 'Lahat';
+
+  @override
+  String get updatesCategoryUpdate => 'Update';
+
+  @override
+  String get updatesCategoryFeature => 'Bagong Tampok';
+
+  @override
+  String get updatesCategoryNews => 'Balita';
+
+  @override
+  String get updatesCategoryMaintenance => 'Pansinin';
+
+  @override
+  String get updatesEmptyTitle => 'Nahuli kayong lahat';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Lalabas dito ang mga bagong update sa platform, feature, at opisyal na anunsyo.';
+
+  @override
+  String get updatesNewBadge => 'BAGO';
+
+  @override
+  String get updatesPinnedBadge => 'PINNED';
+
+  @override
+  String get updatesAutoTranslatedHint =>
+      'Awtomatikong isinalin para sa iyong wika';
+
+  @override
+  String get updatesMarkAllRead => 'Markahan ang lahat ng nabasa';
+
+  @override
+  String get updatesSendPushToggleTitle =>
+      'Magpadala ng push notification sa lahat ng user';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Naghahatid ng naka-localize na push notification sa lahat ng 60 wika';
+
+  @override
+  String get updatesPublishButton => 'I-publish at Isalin (60 Wika)';
+
+  @override
+  String get updatesTranslatingProgress => 'Nagsasalin sa 60 wika...';
+
+  @override
+  String get updatesAdminTabFeed => 'Mga Balita at Update';
+
+  @override
+  String get updatesAdminTabPopups => 'Mga Pop-up na Banner';
+
+  @override
+  String get updatesVersionTagHint => 'Tag ng bersyon (opsyonal, hal. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'I-pin sa itaas';
+
+  @override
+  String get updatesPushSentLabel => 'Ipinadala ang push';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Ang direktang pagmemensahe ay pinaghihigpitan ng mga panuntunan sa kaligtasan ng bata o mga setting ng privacy ng user.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Privacy at Kaligtasan';
+
+  @override
+  String get dmPolicyTitle =>
+      'Sino ang maaaring magpadala sa iyo ng mga direktang mensahe?';
+
+  @override
+  String get dmPolicyEveryone => 'lahat';
+
+  @override
+  String get dmPolicyFollowing => 'Mga taong sinusundan ko';
+
+  @override
+  String get dmPolicyNone => 'walang tao';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Itago ang aking mga tagasunod at mga sumusunod na listahan';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Ikaw lang ang makakatingin sa iyong mga listahan ng subaybayan (palaging naka-enable para sa edad na 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Mga Naka-mute na Tag';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Itago ang mga kwentong naglalaman ng mga tag na ito mula sa iyong mga discovery feed.';
+
+  @override
+  String get mutedTagsInputHint => 'Magdagdag ng tag (hal. horror, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderation Archive';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-QUARANTINE';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Itago at I-archive';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Ibalik mula sa Quarantine';
+
+  @override
+  String get adminContentHiddenArchived =>
+      'Nakatago at naka-archive ang content.';
+
+  @override
+  String get adminContentRestored =>
+      'Na-restore ang content mula sa quarantine.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Buuin muli ang mga Leaderboard';
+
+  @override
+  String get adminLeaderboardRebuilt =>
+      'Malinis na na-refresh ang mga leaderboard.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Direktang Abiso ng User at Pag-aayos ng Profile';
+
+  @override
+  String get adminRepairProfilesBtn => 'Ayusin ang mga Nawawalang Profile';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Linisin ang mga Invalid na Itinatampok na ID';
+
+  @override
+  String get adminFeaturedCleanupDone =>
+      'Kumpleto na ang itinatampok na paglilinis';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Ipakita ang seksyong Mga Pinili ng Editor sa Home';
+
+  @override
+  String get adminImportReadingListsTitle =>
+      'Mag-import mula sa Mga Listahan ng Babasahin ng User';
+
+  @override
+  String get adminVersionBrandingTitle =>
+      'Bersyon ng App, Mga Link sa Tindahan at Pagba-brand';
+
+  @override
+  String get adminEconomySettingsTitle => 'Mga Setting ng Ekonomiya';
+
+  @override
+  String get adminSetupDefaultPackagesBtn =>
+      'I-setup ang Mga Default na Package';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Ilipat ang mga Bayad na Kabanata';
+
+  @override
+  String get accountSuspendedTitle => 'Nasuspinde ang Account';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Nasuspinde ang iyong account dahil sa isang paglabag sa mga alituntunin ng komunidad ng Codex.';
+
+  @override
+  String get adminCmdCenterTitle => 'Command Center';
+
+  @override
+  String get adminCmdStories => 'Mga kwento';
+
+  @override
+  String get adminCmdCommunity => 'Komunidad';
+
+  @override
+  String get adminCmdRegistries => 'Mga Username at Tag';
+
+  @override
+  String get adminCmdLedger => 'Coin Ledger';
+
+  @override
+  String get adminCmdAuditLogs => 'Mga Log ng Audit';
+
+  @override
+  String get adminUserGovernanceTitle =>
+      'Mga Sanction ng User at Kaligtasan sa Edad';
+
+  @override
+  String get adminDeletedUsersTab => 'Mga Tinanggal na User';
+
+  @override
+  String get adminManageUserBtn => 'Pamahalaan';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Nasuspinde ang account at binawi ang Auth.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Inalis ang pagsususpinde at naibalik ang Auth.';
+
+  @override
+  String get storePackDesc50 =>
+      'I-unlock ang iyong mga unang binabayarang kabanata at suportahan ang mga paboritong may-akda.';
+
+  @override
+  String get storePackDesc100 =>
+      'Basahin nang maayos ang mga patuloy na serial na may 5% per-coin savings.';
+
+  @override
+  String get storePackDesc500 =>
+      'Tamang-tama para sa buong mga nobela at mga subscription ng manunulat na may 10% na matitipid.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Pinakamahusay na value collector pack para sa mga masugid na mambabasa na may 15% na matitipid.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Pagbabasa na walang ad, +45 buwanang bonus na barya at eksklusibong PRO perk.';
+
+  @override
+  String get storePerMonth => '/ buwan';
+
+  @override
+  String get chatV2PrimaryTab => 'Pangunahin';
+
+  @override
+  String get chatV2RequestsTab => 'Mga Kahilingan';
+
+  @override
+  String get chatV2UnreadFilter => 'Hindi pa nababasa';
+
+  @override
+  String get chatV2ArchivedFilter => 'Naka-archive';
+
+  @override
+  String get chatV2SearchChatsHint => 'Maghanap ng mga chat o tao...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Maghanap sa pag-uusap...';
+
+  @override
+  String get chatV2Online => 'Aktibo ngayon';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Huling nakita $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'I-pin ang chat';
+
+  @override
+  String get chatV2UnpinChat => 'I-unpin ang chat';
+
+  @override
+  String get chatV2MuteChat => 'I-mute';
+
+  @override
+  String get chatV2UnmuteChat => 'I-unmute';
+
+  @override
+  String get chatV2ArchiveChat => 'I-archive';
+
+  @override
+  String get chatV2UnarchiveChat => 'I-unarchive';
+
+  @override
+  String get chatV2MarkRead => 'Markahan bilang nabasa';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Kahilingan sa Mensahe';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Tanggapin upang ilipat ang chat na ito sa Pangunahin at magbahagi ng mga read receipt.';
+
+  @override
+  String get chatV2AcceptRequest => 'Tanggapin';
+
+  @override
+  String get chatV2DeclineRequest => 'Tanggihan';
+
+  @override
+  String get chatV2DeleteForMe => 'Tanggalin para sa akin';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Tanggalin para sa lahat';
+
+  @override
+  String get chatV2ShareStory => 'Ibahagi ang Kuwento';
+
+  @override
+  String get chatV2ShareQuote => 'Ibahagi ang Sipi';
+
+  @override
+  String get chatV2PickStoryTitle => 'Pumili ng kuwentong ibabahagi';
+
+  @override
+  String get chatV2QuoteHint => 'Magsulat ng paboritong linya o sipi...';
+
+  @override
+  String get chatV2CaptionHint => 'Magdagdag ng caption...';
+
+  @override
+  String get chatV2RecordingVoice => 'Nagre-record...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Kinakailangan ang pahintulot sa mikropono para sa mga voice message.';
+
+  @override
+  String get chatV2ChatInfo => 'Impormasyon ng Chat';
+
+  @override
+  String get chatV2SharedMedia => 'Ibinahaging Media at Mga Kuwento';
+
+  @override
+  String get chatV2NoSharedMedia => 'Wala pang ibinahaging media.';
+
+  @override
+  String get chatV2Copied => 'Nakopya sa clipboard';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count bago';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Hindi available ang direktang pagmemensahe dahil sa mga setting ng kaligtasan o privacy ng account.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Para sa iyong kaligtasan, hindi pinapayagan ang pagbabahagi ng mga numero ng telepono o panlabas na link ng chat.';
+
+  @override
+  String get chatV2LoadOlder => 'I-load ang mas lumang mga mensahe';
+
+  @override
+  String get audioV2StudioTitle => 'Audio Studio';
+
+  @override
+  String get audioV2StepRecord => 'I-record';
+
+  @override
+  String get audioV2StepMaster => 'Studio Mix';
+
+  @override
+  String get audioV2StepPublish => 'I-publish';
+
+  @override
+  String get audioV2ImportAudio => 'Mag-import ng Audio';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — i-edit at i-master bago i-publish';
+
+  @override
+  String get audioV2PresetsTitle => 'Isang-Tap na Studio Presets';
+
+  @override
+  String get audioV2PresetOriginal => 'Orihinal';
+
+  @override
+  String get audioV2PresetBroadcast => 'Broadcast Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Mainit na Audiobook';
+
+  @override
+  String get audioV2PresetDeepClean => 'Malalim na Linis';
+
+  @override
+  String get audioV2PresetCinematic => 'Sinematiko';
+
+  @override
+  String get audioV2CompareOriginal => 'Orihinal';
+
+  @override
+  String get audioV2CompareMastered => 'Na-master';
+
+  @override
+  String get audioV2NoiseLevel => 'Linis ng Ingay sa Background';
+
+  @override
+  String get audioV2NoiseOff => 'Naka-off';
+
+  @override
+  String get audioV2NoiseLight => 'Banayad';
+
+  @override
+  String get audioV2NoiseStudio => 'Studio';
+
+  @override
+  String get audioV2NoiseMax => 'Pinakamataas';
+
+  @override
+  String get audioV2LoudnessNorm => 'Auto Volume (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Pagpantay ng lakas pang-broadcast at limiter laban sa clipping';
+
+  @override
+  String get audioV2TrimSection => 'Gupitin ang Simula at Dulo';
+
+  @override
+  String get audioV2TrimStart => 'Simula';
+
+  @override
+  String get audioV2TrimEnd => 'Dulo';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Antas ng Input';
+
+  @override
+  String get audioV2SelectMic => 'Mikropono';
+
+  @override
+  String get audioV2MasteringApplied => 'Nailapat na ang studio mastering';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Nabigo ang pagproseso ng audio: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Audio';
+
+  @override
+  String get audioV2ReadAlongMode => 'Magbasa Habang Nakikinig';
+
+  @override
+  String get audioV2SleepTimer => 'Sleep Timer';
+
+  @override
+  String get audioV2NarratorSelect => 'Tagapagsalaysay';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Audio Studio';
+
+  @override
+  String get audioV2ResetEffects => 'I-reset';
+
+  @override
+  String get audioV2RenderPreview => 'Iproseso at I-preview';
+
+  @override
+  String get commentV2Title => 'Mga Komento';
+
+  @override
+  String get commentV2FilterAll => 'Lahat';
+
+  @override
+  String get commentV2FilterQuoted => 'May Sipi';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Talata $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Pumili ng teksto sa kabanata upang sipiin, o magbahagi ng saloobin...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Sumulat ng komento...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Sumagot kay $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Sumasagot kay $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Napiling sipi';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Komento';
+
+  @override
+  String get commentV2ActionLike => 'I-like';
+
+  @override
+  String get commentV2ActionReply => 'Sumagot';
+
+  @override
+  String get commentV2ActionReport => 'I-report';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Tingnan ang mga sagot ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Itago ang mga sagot';
+
+  @override
+  String get commentV2LoadMore => 'Mag-load ng mas lumang komento';
+
+  @override
+  String get commentV2AuthorBadge => 'May-akda';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Mangyaring maghintay sandali bago mag-post muli.';
+
+  @override
+  String get commentV2ReportTitle => 'I-report ang Komento';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam o patalastas';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Panggigipit o mapoot na pananalita';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Spoiler na walang babala';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Hindi angkop na nilalaman';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Salamat. Na-report ang komento para masuri.';
+
+  @override
+  String get clubV2TabTitle => 'Book Club';
+
+  @override
+  String get clubV2MyClubs => 'Sinalihan';
+
+  @override
+  String get clubV2Discover => 'Tuklasin';
+
+  @override
+  String get clubV2CatAll => 'Lahat';
+
+  @override
+  String get clubV2CatGeneral => 'Pangkalahatan';
+
+  @override
+  String get clubV2CatFantasy => 'Pantasya';
+
+  @override
+  String get clubV2CatRomance => 'Romansa';
+
+  @override
+  String get clubV2CatSciFi => 'Sci-Fi';
+
+  @override
+  String get clubV2CatMystery => 'Misteryo';
+
+  @override
+  String get clubV2CatWriters => 'Mga Manunulat';
+
+  @override
+  String get clubV2CategoryLabel => 'Kategorya ng Club';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Walang nahanap na book club para sa \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Sumali';
+
+  @override
+  String get clubV2LoadMore => 'Mag-load ng higit pang club';
+
+  @override
+  String get clubV2CurrentBook => 'Kasalukuyang Binabasa';
+
+  @override
+  String get clubV2SetBook => 'I-pin ang Aklat ng Club';
+
+  @override
+  String get clubV2ClearBook => 'Alisin ang Aklat';
+
+  @override
+  String get clubV2BookPlaceholder => 'Maghanap ng pamagat ng kuwento...';
+
+  @override
+  String get clubV2RoomsTitle => 'Mga Kuwarto';
+
+  @override
+  String get clubV2CreateRoom => 'Bagong Kuwarto';
+
+  @override
+  String get clubV2RoomGeneral => 'pangkalahatan';
+
+  @override
+  String get clubV2FloodCooldown =>
+      'Mangyaring maghintay ng 2 segundo sa pagitan ng mga mensahe.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Para sa iyong kaligtasan, naka-block ang mga panlabas na link at numero ng telepono sa chat ng club.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Mag-load ng mga mas lumang mensahe';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Walang tunog na nakuha mula sa mikropono (tahimik na pag-record). Pakisuri ang mikropono ng iyong system o pumili ng ibang mikropono sa Audio Studio.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Walang tunog na na-detect mula sa mikroponong ito. Subukang lumipat sa ibang Mikropono sa itaas o suriin ang mga setting ng mikropono ng iyong system.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Mga Eksena';
+
+  @override
+  String get interactiveV2MapTab => 'Mapa ng Daloy';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Playtest';
+
+  @override
+  String get interactiveV2QuickStartTitle =>
+      'Buuin ang Iyong Interactive na Kuwento';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Sumulat ng mga eksena, magdagdag ng hanggang 4 na pagpipilian para sa mambabasa, at iugnay ang bawat pagpipilian sa susunod na eksena o sa isang wakas.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn =>
+      'Mabilisang 3-Eksenang Panimula';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Gumagawa ng handang Panimulang eksena na may 2 pagpipilian at 2 wakas na maaari mong i-edit kaagad.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Isulat ang Unang Eksena';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Bagong Eksena';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Handa nang i-publish';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count (mga) pagpipiliang walang kaugnay';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning =>
+      'Magdagdag ng kahit 1 eksenang wakas';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Papel ng Eksena';
+
+  @override
+  String get interactiveV2RoleStart => 'Simula';
+
+  @override
+  String get interactiveV2RoleScene => 'Eksena';
+
+  @override
+  String get interactiveV2RoleEnding => 'Wakas';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Uri ng Wakas';
+
+  @override
+  String get interactiveV2EndingGood => 'Magandang Wakas';
+
+  @override
+  String get interactiveV2EndingBad => 'Madilim na Wakas';
+
+  @override
+  String get interactiveV2EndingSecret => 'Lihim na Wakas';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klasikong Wakas';
+
+  @override
+  String get interactiveV2CreateAndWriteNext =>
+      'Gumawa at Isulat ang Susunod na Eksena';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Iugnay sa Umiiral';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Buksan ang Eksena';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total Wakas ang Natuklasan';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Hakbang $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Mga Eksenang Walang Kaugnayan';
+
+  @override
+  String get interactiveV2MaxFourChoices =>
+      'Hanggang 4 na pagpipilian bawat eksena';
+
+  @override
+  String get settingsV2SearchHint => 'Maghanap sa mga setting...';
+
+  @override
+  String get settingsV2SectionAccount => 'Account at Profile';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Wika at Nilalaman';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Hitsura at Pagbabasa';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Privacy, Kaligtasan at Mga Alerto';
+
+  @override
+  String get settingsV2SectionStorageSupport => 'Imbakan, Tulong at Legal';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'Wika ng App';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Wika ng Device (Auto)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Wika ng Nilalaman ng Kuwento';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Lahat ng Wika';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Protektado para sa edad 13–17. Permanenteng nakatago ang nilalamang pang-matanda (+18).';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Mga Kagustuhan sa Abiso';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Piliin kung aling mga alerto ang matatanggap mo';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Mga Bagong Kabanata at Update';
+
+  @override
+  String get settingsV2NotifComments => 'Mga Komento at Tugon';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Mga Direktang Mensahe';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Mga Book Club';
+
+  @override
+  String get settingsV2NotifFollowers => 'Mga Bagong Tagasubaybay at Like';
+
+  @override
+  String get settingsV2NotifAnnouncements => 'Mga Balita at Update ng Platform';
+
+  @override
+  String get settingsV2NotifStreak => 'Mga Paalala sa Pagbabasa at Pagsusulat';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Default na Laki ng Font sa Pagbabasa';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Bawat kuwento ay nagbubukas ng bagong uniberso.';
+
+  @override
+  String get settingsV2CacheTitle => 'Imbakan at Cache';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'I-clear ang mga naka-cache na larawan at pansamantalang file';
+
+  @override
+  String get settingsV2CacheClearBtn => 'I-clear ang Cache';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Matagumpay na na-clear ang cache.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'I-download ang Aking Data (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'I-export ang iyong profile at mga kagustuhan bilang JSON';
+
+  @override
+  String get settingsV2ExportDataDone =>
+      'Handa na ang pag-export ng data ng iyong account.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Magpadala ng Kahilingan sa Suporta o Ulat ng Bug';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Paksa (hal. Pag-playback ng audio, Account)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Ilarawan nang detalyado ang iyong isyu o mungkahi...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Naipadala na ang iyong support ticket. Sasagot kami sa lalong madaling panahon!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Maghanap sa 30 madalas itanong...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopyahin ang Email';
+
+  @override
+  String get settingsV2PasswordUpdated => 'Na-update na ang iyong password.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'MESA NG MAMBABASA';
+
+  @override
+  String get libraryV2ResumeReading => 'Ipagpatuloy ang Pagbabasa';
+
+  @override
+  String get libraryV2ResumeAudio => 'Ipagpatuloy ang Audio';
+
+  @override
+  String get libraryV2StatSaved => 'Nai-save';
+
+  @override
+  String get libraryV2StatInProgress => 'Binabasa';
+
+  @override
+  String get libraryV2StatCompleted => 'Tapos na';
+
+  @override
+  String get libraryV2TabSaved => 'Nai-save';
+
+  @override
+  String get libraryV2TabHistory => 'Kasaysayan';
+
+  @override
+  String get libraryV2TabLists => 'Mga Listahan';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Lahat';
+
+  @override
+  String get libraryV2FilterAudio => 'Audio';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktibo';
+
+  @override
+  String get libraryV2SortRecent => 'Kamakailang Binasa';
+
+  @override
+  String get libraryV2SortAdded => 'Kamakailang Idinagdag';
+
+  @override
+  String get libraryV2SortTitle => 'Pamagat A–Z';
+
+  @override
+  String get libraryV2GroupToday => 'NGAYON';
+
+  @override
+  String get libraryV2GroupThisWeek => 'NGAYONG LINGGO';
+
+  @override
+  String get libraryV2GroupEarlier => 'MAS MAAGA';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Alisin sa Kasaysayan';
+
+  @override
+  String get libraryV2ClearHistoryTitle =>
+      'I-clear ang Kasaysayan ng Pagbabasa';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Tinatanggal nito ang iyong kasaysayan ng pagbabasa habang pinapanatili ang mga naka-save na libro sa iyong aklatan.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Walang nahanap na tugmang kuwento sa iyong aklatan.';
+
+  @override
+  String get libraryV2ResetFilters => 'I-reset ang mga Filter';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Mga Na-download na Kabanata';
+
+  @override
+  String get helpV2Badge => 'SENTRO NG TULONG';
+
+  @override
+  String get helpV2Headline => 'Paano kami makakatulong sa iyo ngayon?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Maghanap ng mga gabay, feature, o tanong...';
+
+  @override
+  String get helpV2CatAll => 'Lahat ng Paksa';
+
+  @override
+  String get helpV2CatReading => 'Pagbabasa at Aklatan';
+
+  @override
+  String get helpV2CatWriting => 'Pagsusulat at Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Audio at Interaktibo';
+
+  @override
+  String get helpV2CatMonetization => 'Mga Barya at Payout';
+
+  @override
+  String get helpV2CatAccountSafety => 'Account at Kaligtasan para sa 13–17';
+
+  @override
+  String get helpV2CatCommunity => 'Mga Club at Komunidad';
+
+  @override
+  String get helpV2CatTechnical => 'Teknikal at Moderasyon';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Paano gumagana ang mga Interaktibong Sangang Kuwento?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'Sa Studio, piliin ang Interaktibong format upang makabuo ng mga eksenang may sangang pagpipilian, live na Mapa ng Daloy, preview ng Playtest, at maraming katapusan (Mabuti, Madilim, Lihim, o Klasiko).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Ano ang mga Book Club at paano ako sasali?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Pinapayagan ng mga Book Club ang mga mambabasa na bumoto sa Libro ng Linggo, magtalakayan tungkol sa mga kabanata, at sumubaybay sa mga anunsyo ng club mula sa menu ng Book Clubs.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Paano pinoprotektahan ng Codex ang mga user na may edad 13–17?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'Para sa edad 13–17, permanenteng naka-lock ang pang-adultong (+18) nilalaman, mahigpit na pribado ang mga listahan ng tagasunod at sinusundan, at naka-block ang mga direktang mensahe sa mga account na 18+.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Paano gumagana ang mga Subscription sa Manunulat at custom na presyo ng kabanata?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Maaaring i-enable ng mga kuwalipikadong may-akda ang mga bayad na kabanata na may maramihang diskwento sa Mga Setting ng Kuwento at mag-apply para sa buwanang Subscription sa Manunulat na may custom na presyo ng barya at maagang pag-access.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Paano ako magre-record o mag-a-upload ng mga audio narration?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Buksan ang Audio Studio sa loob ng iyong editor ng kabanata upang mag-record na may paglilinis ng ingay at live na waveform feedback, o mag-upload ng sarili mong MP3/WAV/M4A na narration file.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Maaari bang magtulungan ang maraming manunulat sa isang kuwento?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Oo! Mag-imbita ng mga kapwa may-akda mula sa tab ng Mga Kapwa May-akda sa Studio upang makatulong sila sa pag-draft ng mga kabanata habang hawak mo ang pagmamay-ari at kontrol sa kasaysayan ng bersyon.';
+
+  @override
+  String get liveSupportTitle => 'Live na Suporta';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Direktang kumonekta sa tamang pangkat ng espesyalista';
+
+  @override
+  String get liveSupportStartBtn => 'Simulan ang Live na Suporta';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Mayroon kang aktibong pakikipag-usap sa live na suporta';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Buksan ang Live Chat';
+
+  @override
+  String get liveSupportSelectCategory => 'Pumili ng Kategorya ng Suporta';
+
+  @override
+  String get liveSupportCatAccount => 'Account, Pag-login at Seguridad';
+
+  @override
+  String get liveSupportCatBilling => 'Mga Barya, Subscription at Payout';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Mga Ulat, Karapatang-ari (DMCA) at Apela';
+
+  @override
+  String get liveSupportCatTechnical => 'Teknikal na Bug at Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Mga Book Club, Talakayan at Badge';
+
+  @override
+  String get liveSupportCatGeneral => 'Pangkalahatang Tanong at Mungkahi';
+
+  @override
+  String get liveSupportStatusWaiting => 'Naghihintay ng Espesyalista';
+
+  @override
+  String get liveSupportStatusInProgress => 'Nakakonekta ang Ahente';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Sumagot na — Naghihintay sa Iyo';
+
+  @override
+  String get liveSupportStatusClosed => 'Sarado';
+
+  @override
+  String get liveSupportStatusResolved => 'Nalutas';
+
+  @override
+  String get liveSupportMessageHint => 'Isulat ang iyong mensahe sa suporta...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Tapusin ang Chat';
+
+  @override
+  String get liveSupportRatePrompt => 'Kumusta ang iyong karanasan sa suporta?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Mga Ticket Ko';
+
+  @override
+  String get liveSupportFaqTab => 'Base ng Kaalaman';
+
+  @override
+  String get liveSupportEmptyTickets => 'Wala ka pang mga ticket sa suporta.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Studio ng Komando ng Codex';
+
+  @override
+  String get adminV2ModOverview => 'Pangkalahatang-ideya at Kalusugan';
+
+  @override
+  String get adminV2ModLiveSupport => 'Desk ng Live na Suporta';
+
+  @override
+  String get adminV2ModModeration => 'Tiwala at Moderasyon';
+
+  @override
+  String get adminV2ModFinance => 'Pananalapi at Tindahan';
+
+  @override
+  String get adminV2ModEditorial => 'Editoryal at Mga Pag-apruba';
+
+  @override
+  String get adminV2ModCommunity => 'Komunidad at Mga Club';
+
+  @override
+  String get adminV2ModUsers => 'Mga User at Analytics';
+
+  @override
+  String get adminV2ModSystemRbac => 'Sistema, Mga Tungkulin at Audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Punong Admin';
+
+  @override
+  String get adminV2RoleSupport => 'Espesyalista sa Suporta';
+
+  @override
+  String get adminV2RoleModeration => 'Admin ng Moderasyon';
+
+  @override
+  String get adminV2RoleFinance => 'Admin ng Pananalapi at Payout';
+
+  @override
+  String get adminV2RoleEditorial => 'Admin ng Editoryal';
+
+  @override
+  String get adminV2RoleCommunity => 'Admin ng Komunidad';
+
+  @override
+  String get adminV2ClaimTicket => 'Kunin ang Ticket';
+
+  @override
+  String get adminV2TransferTicket => 'Ilipat ang Kategorya';
+
+  @override
+  String get adminV2ResolveTicket => 'Markahan bilang Nalutas';
+
+  @override
+  String get adminV2InspectRequester => 'Mga Diagnostic ng Humihiling';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Limitadong Pag-access: Makikita lamang habang pinapangasiwaan mo ang aktibong ticket na ito. Naka-log ang bawat pagtingin.';
+
+  @override
+  String get adminV2WaitingQueue => 'Nakapila para sa Pagtugon';
+
+  @override
+  String get adminV2MyActiveTickets => 'Mga Aktibo Ko';
+
+  @override
+  String get adminV2ClosedTickets => 'Nalutas / Sarado';
+
+  @override
+  String get adminV2AssignRolesTitle =>
+      'Mga Tungkulin ng Staff at Kategorya ng Suporta';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Magtalaga ng mga tungkuling may pinakamaliit na pribilehiyo upang ang bawat admin ay makita lamang ang kanilang awtorisadong workspace.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'I-save ang mga Tungkulin ng Staff';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Na-update ang mga tungkulin ng staff at na-sync ang mga security token.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Wala kang pahintulot na i-access ang module na ito.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'I-refresh ang Pinagsamang Estadistika';
+
+  @override
+  String get adminV2ExportCsvBtn => 'I-export ang CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Buwanan';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Taunan';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Uri ng Mambabasa';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Tagabasa sa Hatinggabi';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Maratoner ng Kabanata';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Arkitekto ng Mundo';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Tagapag-ingat ng Ningas';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Eksperto sa Iba\'t Ibang Genre';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Manlalakbay ng Kwento';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Katumbas ng $count buong nobela';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Mga Manunulat na Sinuportahan';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Sinuportahan mo ang $authors manunulat gamit ang $coins Codex Coin';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Ibahagi at Kunin ang +5 Bonus Coins';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed =>
+      'Nakuha na ang Wrapped Share Bonus';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Paboritong May-akda';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'DNA ng Kwento';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 'oras';
+
+  @override
+  String get ecoV2LbWeekly => 'Ngayong Linggo';
+
+  @override
+  String get ecoV2LbMonthly => 'Ngayong Buwan';
+
+  @override
+  String get ecoV2LbAllTime => 'Lahat ng Oras';
+
+  @override
+  String get ecoV2LbTabXp => 'XP at Antas';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Pinakamahabang Streak';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Nangungunang Tagasuporta';
+
+  @override
+  String get ecoV2LbYourRank => 'Iyong Ranggo';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Tuwing Linggo, ang Top 10 ay makakakuha ng Bonus Coins at 7-Araw na Laurel Frame';
+
+  @override
+  String get ecoV2LbNewBadge => 'BAGO';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Paglago at Motibasyon';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Araw-araw na Misyon';
+
+  @override
+  String get ecoV2DailyQuestChestBtn =>
+      'Kunin ang Daily Chest (+2 Bonus Coins)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Magbasa nang 10 minuto ngayon';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Tapusin ang 1 kabanata ngayon';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Magsulat ng 150 salita o mag-komento ng 1 beses';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Streak sa Pagbabasa';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Streak sa Pagsusulat';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Gamitin ang Libreng Streak Freeze ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48h 2x XP Boost (15 Coins)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Pang-araw-araw na Layunin';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Gumawa ng Marathon Event';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Live Reading Sprint';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Simulan ang Sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Mag-check In (+1 Bonus Coin)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Mga Botohan sa Club';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Gumawa ng Botohan';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Boto para sa Libro ng Buwan';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'I-tap para makita ang spoiler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Ilagay ang password ng kwarto para mabuksan';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Maling password ng kwarto';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Magbigay ng Tip sa Tampok na May-akda';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'I-publish sa Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'I-save sa Photos';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Backdrop ng Pabalat ng Libro';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Story';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Feed';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Parisukat';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'I-boost ang Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'TAMPOK';
+
+  @override
+  String get ecoV2CodysReportBtn => 'I-report ang Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Mag-tip sa May-akda';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Sinusundan';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Para sa Iyo';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Audio at Voice Notes';
+
+  @override
+  String get ecoV2StudioReorderChapters =>
+      'Ayusin ang Pagkakasunod ng Kabanata';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'I-iskedyul ang Pag-publish';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Hati sa Kita ng Co-Author (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus Lore (PRO / Pass)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Mabubuksan sa Kabanata #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Network ng Relasyon';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Alisin ang Mapa';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => '1-READ TUNAY NA ANALYTICS';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'I-sync ang Nakaraang Datos';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Antas ng Pagtatapos';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Karaniwang Oras ng Pagbasa';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Netong Kita sa Coin';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Pagpapanatili sa Kabanata at Paywall Funnel';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Bayad na Coins (70%) vs Bonus Coins (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms =>
+      'Mga Platform at Paraan ng Pagbasa';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Pinakaabalang Oras ng Pagbasa (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Buksan ang Wallet';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'May Naghihintay na Hiling sa Live na Suporta!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Sumali ang Ahente ng Live na Suporta';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return 'Tinutulungan ka na ngayon ni $agentName sa iyong kahilingan.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Tugon ng Live na Suporta';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Mensahe ng Live na Suporta';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle =>
+      'Nailipat na Ticket ng Live na Suporta';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Naaprubahan ang Badge ng Beripikadong Manunulat!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Na-enable ang Mga Subscription ng Manunulat!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Binabati ka namin! Naaprubahan at na-activate na ang iyong aplikasyon.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Update sa Aplikasyon';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Hindi naaprubahan ang iyong aplikasyon sa ngayon.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Lingguhang Leaderboard #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Binabati ka namin! Nanalo ka ng +$coins Bonus na Barya at 7-araw na Laurel Frame.';
+  }
+
+  @override
+  String get active => 'Aktibo';
+
+  @override
+  String get adminV2CannedChecking =>
+      'Sinusuri na namin ngayon ang mga detalye ng iyong account.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Maaari ka bang magbahagi ng screenshot o eksaktong hakbang upang maulit ang isyu?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Naayos na ito sa aming panig — mangyaring i-refresh at suriin.';
+
+  @override
+  String get adminV2KpiCommunity => 'MGA KLAB NG AKLAT AT TALAKAYAN';
+
+  @override
+  String get adminV2KpiPendingReports => 'NAKAKABINBING ULAT';
+
+  @override
+  String get adminV2KpiTotalUsers => 'KABUUANG USER';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'NAGHIHINTAY NA LIVE NA SUPORTA';
+
+  @override
+  String get adultContentLabel => 'Buong Access';
+
+  @override
+  String get audioEqMid => 'Gitna';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 Countdown';
+
+  @override
+  String get audioV2DefaultMic => 'Default na Mikropono';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikropono $n';
+  }
+
+  @override
+  String get audioVolume => 'Lakas ng Tunog';
+
+  @override
+  String get block => 'I-block';
+
+  @override
+  String get codexWrappedTitle => 'Balik-tanaw sa Iyong Taon sa Panitikan';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Mag-load ng higit pang tugon';
+
+  @override
+  String get contents => 'Nilalaman';
+
+  @override
+  String get currentBalance => 'Kasalukuyang Balanse';
+
+  @override
+  String get deletedAccount => 'Naburang Account';
+
+  @override
+  String get dismissed => 'Ibinasura at na-audit ang ulat.';
+
+  @override
+  String get followersRequirement => 'Mga Tagasubaybay';
+
+  @override
+  String get free => 'Libre';
+
+  @override
+  String get girisYap => 'Mag-sign In';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Direktang kumonekta sa mga espesyalistang ahente ng suporta ayon sa kategorya at subaybayan ang iyong mga ticket nang real time.';
+
+  @override
+  String get helpCenterHeroTitle =>
+      'Sentro ng Tulong at Live na Suporta ng Codex';
+
+  @override
+  String get helpCenterLiveBadge => 'LIVE NA SUPORTA';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Simulan ang Live na Suporta';
+
+  @override
+  String get hidePassword => 'Itago ang password';
+
+  @override
+  String get leaderboardKeepReading => 'Magpatuloy upang maabot ang Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Nai-save';
+
+  @override
+  String get liveSupport => 'Sentro ng Live na Suporta';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Ligtas na Mode';
+
+  @override
+  String get myFeedback => 'Mga Kamakailan Mong Mensahe';
+
+  @override
+  String get noReadingHistory => 'Wala pang kasaysayan ng pagbabasa';
+
+  @override
+  String get optional => 'Opsyonal';
+
+  @override
+  String get paid => 'May Bayad';
+
+  @override
+  String get pending => 'Nakabinbin';
+
+  @override
+  String get profileUnavailable => 'Hindi Magagamit ang Profile';
+
+  @override
+  String get refresh => 'I-refresh';
+
+  @override
+  String get resolved => 'Nalutas at na-audit ang ulat.';
+
+  @override
+  String get retry => 'Subukan muli';
+
+  @override
+  String get showPassword => 'Ipakita ang password';
+
+  @override
+  String get storyRequirement => 'Mga Nailathalang Kwento';
+
+  @override
+  String get topUp => 'Mag-top Up';
+
+  @override
+  String get updatesSubtitle =>
+      'Mga opisyal na update ng platform ng Codex, bagong feature, tala ng bersyon, at anunsyo ng komunidad sa 60 wika.';
+
+  @override
+  String get updatesTitle => 'Mga Update at Balita';
+
+  @override
+  String get viewsRequirement => 'Kabuuang Panonood';
+
+  @override
+  String get webAddedLabel => 'Naidagdag';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Nasa Pinili ng Editor na para sa wikang ito ang kwento.';
+
+  @override
+  String get webAdminAppVersionTab => 'Bersyon ng App at Operasyon';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Naaprubahan ang aplikasyon, naabisuhan ang user at na-audit.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Tinanggihan ang aplikasyon, naabisuhan ang user at na-audit.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Walang nakaugnay na reportId ang lumang tala sa archive na ito para sa pagbawi sa server.';
+
+  @override
+  String get webAdminBanAppealTag => 'Apela sa Ban';
+
+  @override
+  String get webAdminBanUserBtn => 'I-ban ang User';
+
+  @override
+  String get webAdminBanUserTitle =>
+      'I-ban / Suspindihin ang Inireklamong User';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Patakbuhin ang migrateBookClubsToChannels sa server? Ligtas na lalaktawan ang mga umiiral na klab na may parehong ID.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Mga nailipat na klab ng aklat: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle =>
+      'Ilipat ang mga Lumang Klab ng Aklat';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Hinarangan: Hindi maaaring burahin ang sarili mong account o ang anumang account ng staff/admin.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Pagbabago ng Barya (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Burahin ang talaang ito sa archive ng moderasyon?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Permanenteng burahin ang ulat na ito (na-audit sa server)?';
+
+  @override
+  String get webAdminCreateMarathonTitle =>
+      'Gumawa ng Kaganapan sa Marathon ng Pagsusulat';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Sigurado ka bang gusto mong permanenteng alisin ang store package na ito?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Burahin ang Item sa Retry Queue';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Naidagdag ang kwento sa Pinili ng Editor.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Naalis ang kwento sa Pinili ng Editor.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Nai-save ang pagkakasunod-sunod ng Pinili ng Editor.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Pinili ng Editor Bawat Wika';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Sapilitang Update (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Suriin ang Pila';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Gumawa ng Kaganapan sa Marathon';
+
+  @override
+  String get webAdminLoadReadingListsBtn =>
+      'I-load ang mga Listahan ng Babasahin';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Nagawa ang kaganapan sa marathon ng pagsusulat ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Mga Marathon';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Ilipat ang mga Klab ng Aklat';
+
+  @override
+  String get webAdminModerationNote => 'Tala';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Opsyonal na tala ng moderasyon / dahilan ng babala...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Wala pang naka-configure na ID ng kwento sa Pinili ng Editor para sa wikang ito.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Walang nahanap na UID ng target na user sa ulat na ito.';
+
+  @override
+  String get webAdminPackageUpdated => 'Na-update ang pakete ng barya.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'I-paste ang ID ng Kwento upang idagdag...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Paganahin ang migratePrivateProfileData callable sa server?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Natapos ang paglipat ng pribadong PII sa server.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Ilipat ang Pribadong PII ng Profile';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Pila ng Muling Pagsubok sa Push';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Aprubahan ang mga payout, suriin ang benta sa tindahan at ekonomiya';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Tanggapin at lutasin ang mga papasok na ticket ng suporta ng mambabasa at manunulat';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Kabuuang Naitalang Kita (Benta sa Tindahan + Mga Binili) bawas ang Bayad at Nakabinbing Payout:';
+
+  @override
+  String get webAdminReconciliationTab => 'Pagtutugma ng Pananalapi';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder =>
+      'Dahilan ng pagtanggi (opsyonal)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Bersyon ng App at Switch ng Sapilitang Update';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Naka-lock ang direktang pagbura sa notification_retry_queue ng mga panuntunan ng Firestore (pilang pinamamahalaan ng server).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Naka-lock sa server ang direktang pagsulat sa pila; nagpadala ng bagong push notification sa user.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Pinamamahalaan ng server ang retry queue (awtomatikong pinoproseso tuwing 30 minuto).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Pila ng Muling Pagsubok sa Push (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg =>
+      'Naka-iskedyul para sa muling pagsubok ang nakapilang item.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Patakbuhin ang Paglipat';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Maghanap ng mga kwento sa server ayon sa pamagat o ID...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Hindi mo maaaring i-ban ang sarili mong account.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Mga Migration Callable sa Server (Super Admin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Tagal ng Suspensyon';
+
+  @override
+  String get webAdminSystemLogsTab => 'Mga System Log (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Reference number ng paglipat / resibo (opsyonal)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Permanenteng na-ban ang user at nalutas ang ulat.';
+
+  @override
+  String get webAdminUserWarnedMsg =>
+      'Naipadala at naitala ang babala sa user.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Nai-save ang konfigurasyon ng bersyon ng app at mustUpdate.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Balaan ang User';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Hindi mo maaaring tingnan ang profile na ito sa ngayon.';
+
+  @override
+  String get webCoinStoreTab => 'Tindahan ng Barya';
+
+  @override
+  String get webDailyViewsTitle => '30-Araw na Trend ng Pagganap';
+
+  @override
+  String get webDeletedAccountDesc =>
+      'Hindi na aktibo ang Codex account na ito.';
+
+  @override
+  String get webExploreStoriesCta => 'Tuklasin ang mga Kwento';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Mag-sign in upang i-sync ang iyong mga nai-save na kwento, listahan ng babasahin, at progreso sa pagbabasa sa lahat ng device.';
+
+  @override
+  String get webLoadError =>
+      'Hindi ma-load ang iyong aklatan. Pakisubukan muli.';
+
+  @override
+  String get webLockedRoomBadge => 'NAKAKANDADONG SILID';
+
+  @override
+  String get webNoChaptersYet => 'Wala pang estadistika ng kabanata.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Pribado o hindi na magagamit ang listahan ng babasahing ito. Mag-log in bilang may-ari upang makita ang mga pribadong listahan.';
+
+  @override
+  String get webResetSearchBtn => 'I-reset ang Paghahanap';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Tinanggihan ang access o naka-ban ka sa klab na ito.';
+
+  @override
+  String get webRoomNotFound => 'Hindi mahanap ang silid na ito.';
+
+  @override
+  String get webRoomUnlocked => 'Nabuksan ang silid!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Hindi maberipika ang password. Pakisubukan muli.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Eksklusibong badge ng tagasuportang subscriber sa mga komento at klab.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Agarang access sa mga kabanatang para lang sa subscriber at maagang access.';
+
+  @override
+  String get webSubBenefitSupport => 'Direktang suportahan ang may-akda';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Magbasa ng kwento upang mabuksan ang iyong Codex Wrapped!';
+
+  @override
+  String get writeYourScript =>
+      'Isulat o i-paste dito ang teksto ng iyong kabanata...';
+
+  @override
+  String get writer => 'naisulat';
+
+  @override
+  String get yourRank => 'Iyong Ranggo';
+
+  @override
+  String get getCoins => 'Kumuha ng Barya';
+
+  @override
+  String get webAudioPlaybackError => 'Hindi mai-play ang audio clip.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Itampok nang mas mataas ang iyong sipi sa discovery reel.';
+
+  @override
+  String get webBoostShort => 'I-boost';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Naka-boost na ang iyong Cody nang $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Nabura ang Cody.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Kwento ni $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Hindi makapag-load ng higit pang Cody.';
+
+  @override
+  String get webNoCodysInFilter =>
+      'Wala pang Cody na tumugma sa filter na ito.';
+
+  @override
+  String get webPauseAudioCody => 'I-pause ang Audio';
+
+  @override
+  String get webPlayAudioCody => 'Pakinggan ang Audio Cody';
+
+  @override
+  String get webTipShort => 'Magbigay ng Tip';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Magdagdag ng Bonus na Lore';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Mga eksklusibong tala sa likod ng eksena, binurang eksena, o lihim na kasaysayan ng mundo *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Nabura ang tala ng bonus na lore.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Ang mga tala ng may-akda sa likod ng eksena, mga binurang eksena, at lihim na lore ng mundo ay eksklusibo para sa mga subscriber ng manunulat, miyembro ng Codex PRO, at may hawak ng Lore Pass.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Eksklusibong Bonus na Lore';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Presyo ng Lore Pass (5–25 Barya)';
+
+  @override
+  String get worldBonusLoreSaved => 'Nai-save ang tala ng bonus na lore.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'SUBSCRIBER · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Pamagat *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Kab. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Nabura ang karakter.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'I-edit ang Bonus na Lore';
+
+  @override
+  String get worldHideSpoilerBtn => 'Itago ang Spoiler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price Barya';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Hindi mabuksan ang Lore Pass.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Nabuksan ang Lore Pass! May access ka na ngayon sa eksklusibong lore.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Bagong Bonus na Lore';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Wala pang bonus na lore. Maglathala ng mga tala sa likod ng eksena para sa mga subscriber at may hawak ng Lore Pass!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Hindi pa naglalathala ng bonus na lore ang may-akda.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Progreso sa Kab. $chapter';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'I-refresh ang Access';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Ipakita ang Spoiler';
+
+  @override
+  String get worldSignInToUnlockLore =>
+      'Mag-sign in upang Buksan ang Lore Pass';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Iwanang 0 o blangko upang agad na maipakita sa lahat ng mambabasa.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Pananggalang sa Spoiler · Kab. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Buksan ang Lore Pass ($price Barya)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Binubuksan...';
+
+  @override
+  String get foundingAuthorBadge => 'Na-verify na Founding Author';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Founding Author #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Aplikasyon ng Founding Author';
+
+  @override
+  String get foundingAuthorMenuSub => 'Unang 100 · 0% na Komisyon';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'UNANG 100 AUTHORS PROGRAM';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Maging isang Na-verify na Founding Author';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Sumali sa unang 100 na-verify na may-akda ng Codex. Panatilihin ang 100% ng post-store at tax net revenue na may 0% Codex platform commission, mag-enjoy ng ad-free na karanasan, at magdala ng permanenteng Founding Author seal sa iyong profile.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining ng $max slot ang natitira';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Na-verify';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Napuno ang lahat ng 100 Founding Author Slots';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Salamat sa iyong interes. Na-claim na ang lahat ng 100 Founding Author spot.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0% Bayarin sa Platform ng Codex';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Pagkatapos ng mandatory store (Apple/Google) at mga buwis na ayon sa batas, 100% ng natitirang netong kita ay sa iyo.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Karanasan na Walang Ad';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Magbasa at magsulat sa mobile at web na ganap na walang mga ad.';
+
+  @override
+  String get foundingAuthorBenefitBadge =>
+      'Na-verify na Founding Seal (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Mamukod-tangi gamit ang may numerong gintong Founding Author badge sa iyong profile at mga kuwento.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Mag-apply para Maging Founding Author (Unang 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0% komisyon sa platform pagkatapos ng mga tindahan/buwis, karanasan na walang ad at na-verify na Founding Author badge.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      '(Mga) Naunang Naisulat na Aklat / Mga Kuwento *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Maglista ng mga pamagat ng iyong nai-publish o kasalukuyang mga libro/nobela...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Mga Social Media Account *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Mga link sa Instagram, X, TikTok, YouTube o website (isa sa bawat linya o pinaghihiwalay ng kuwit)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Mga Platform Kung Saan Na-publish ang Iyong Mga Aklat *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Iba pang platform o pangalan ng publisher (opsyonal)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Link sa Pagbebenta ng Naka-print na Aklat (kung nai-publish sa print)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble, atbp.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Maikling Bio ng May-akda / Tala (Opsyonal)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Sabihin nang maikli sa pangkat ng editoryal ang tungkol sa iyong paglalakbay sa pagsusulat...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Isumite ang Founding Author Application';
+
+  @override
+  String get foundingAuthorReapplyBtn =>
+      'I-update at Muling Isumite ang Aplikasyon';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Ang iyong aplikasyon sa Founding Author ay natanggap na! Susuriin at ibe-verify ng aming pangkat ng editoryal ang iyong mga detalye.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Sinusuri ang Application';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Bine-verify ng aming pangkat ng editoryal ang iyong mga aklat, social link, at kasaysayan ng pag-publish. Aabisuhan ka sa sandaling masuri.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Isa kang Na-verify na Founding Author!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Maligayang pagdating sa Founding 100 (#$num). Aktibo ang iyong 0% Codex platform na komisyon, walang ad na access, at Founding Author badge.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle =>
+      'Hindi Naaprubahan ang Aplikasyon';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Maaari mong i-update ang iyong mga link sa pag-verify at mag-apply muli habang nananatiling bukas ang mga slot.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Mangyaring maglagay ng kahit isang pamagat ng aklat o kuwento.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Mangyaring magpasok ng hindi bababa sa isang social media account.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Mangyaring pumili o magpasok ng hindi bababa sa isang platform sa pag-publish.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Ang link sa pagbebenta ay dapat magsimula sa https:// o http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Mga Founding Author';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Walang Founding Author application sa filter na ito.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'I-verify at Aprubahan';
+
+  @override
+  String get foundingAuthorAdminReject => 'Tanggihan';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Bawiin ang Katayuan';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Opsyonal na dahilan na ipinakita sa aplikante...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Pinagmulan: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Aprubahan ang may-akda na ito bilang isang Na-verify na Founding Author? Makakatanggap sila ng permanenteng slot (mula sa 100), 0% Codex platform commission, at ad-free na access.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Bawiin ang status ng Founding Author mula sa user na ito at palayain ang kanilang slot?';
+
+  @override
+  String get walletV3Eyebrow => 'AUTHOR TREASURY & EARNINGS';
+
+  @override
+  String get walletV3Title => 'May-akda Wallet';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'FOUNDING #$num · 0% PLATFORM FEE';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70% AUTHOR SHARE';
+
+  @override
+  String get walletV3WithdrawableLabel => 'MAWITHDRAWABLE NET BALANCE';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimum na target ng payout: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Handa nang mag-withdraw';
+
+  @override
+  String get walletV3WithdrawCta => 'Humiling ng Payout';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Kalamangan ng Founding Author: Nakatipid ka ng $amount sa mga bayarin sa platform ng Codex!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Panghabambuhay na Netong Kita';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Nakabinbing Payout';
+
+  @override
+  String get walletV3StatPaidOut => 'Kabuuang Binayaran';
+
+  @override
+  String get walletV3StatReaderCoins => 'Reader Coin Wallet';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Bayad · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparent Unit Economics';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Store: 1 Coin = 3.00 ₺ → Post-store/tax net 1.75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Pandaigdigang Tindahan: 1 Coin = \$0.25 → Post-store/tax net \$0.145';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Bilang Na-verify na Founding Author, naniningil ang Codex ng 0% platform fee. Pagkatapos ng mandatoryong komisyon sa tindahan ng Apple/Google at mga buwis na ayon sa batas, 100% ng mga netong kita ang mapupunta sa iyo.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Pagkatapos ng mandatoryong Apple/Google store commission at statutory taxes, 70% ng mga netong kita ang mapupunta sa may-akda at 30% ang sumasakop sa Codex platform fee. 0% dagdag na withdrawal fee.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle =>
+      'Panghabambuhay na Pagkasira ng Kita';
+
+  @override
+  String get walletV3CatSales => 'Mga Benta ng Kabanata at Kwento';
+
+  @override
+  String get walletV3CatSubs => 'Mga Subskripsyon ng Manunulat';
+
+  @override
+  String get walletV3CatTips => 'Mga Tip at Pagtangkilik';
+
+  @override
+  String get walletV3CatCoAuthor => 'Mga Co-Author Shares';
+
+  @override
+  String get walletV3CatLegacy => 'Pre-v3 Naka-lock na Balanse';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Pinagmulan ng Reader Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Mga Kahilingan sa Pagbabayad';
+
+  @override
+  String get walletV3LedgerTitle => 'Ledger ng Transaksyon';
+
+  @override
+  String get walletV3FilterAll => 'Lahat';
+
+  @override
+  String get walletV3FilterSales => 'Benta';
+
+  @override
+  String get walletV3FilterSubs => 'Mga subscription';
+
+  @override
+  String get walletV3FilterTips => 'Mga tip';
+
+  @override
+  String get walletV3FilterPayouts => 'Mga pagbabayad';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'Global USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Mixed';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% na Bayarin sa Codex';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Bayarin sa Codex ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Max';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise email, PayPal email, o mga detalye ng SWIFT / IBAN';
+
+  @override
+  String get walletV3CancelRequest => 'Kanselahin ang Kahilingan';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Paglipat ng Ref: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Wala pang transaksyong pinansyal ang tumutugma sa filter na ito.';
 }

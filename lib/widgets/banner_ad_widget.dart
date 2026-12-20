@@ -57,12 +57,12 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       premiumProvider,
       (previous, next) {
         if (!mounted) return;
-        if (next.isActive) {
+        if (next.isAdFree) {
           _resetLoadedAdState(resetFailure: false);
           setState(() {});
           return;
         }
-        if (previous?.isActive == true && !next.isActive) {
+        if (previous?.isAdFree == true && !next.isAdFree) {
           _resetLoadedAdState(resetFailure: true);
         }
         if (!next.isLoading &&
@@ -117,7 +117,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
       return false;
     }
     final premiumState = ref.read(premiumProvider);
-    return !premiumState.isLoading && !premiumState.isActive;
+    return !premiumState.isLoading && !premiumState.isAdFree;
   }
 
   void _resetLoadedAdState({required bool resetFailure}) {
@@ -291,7 +291,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
     if (kIsWeb || !AppConfig.adsEnabled) return const SizedBox.shrink();
 
     final premiumState = ref.watch(premiumProvider);
-    if (premiumState.isLoading || premiumState.isActive) {
+    if (premiumState.isLoading || premiumState.isAdFree) {
       return const SizedBox.shrink();
     }
 

@@ -21,11 +21,18 @@ class LeaderboardTile extends StatelessWidget {
     required this.metrics,
   });
 
+  String _formatCompact(int score) {
+    if (score >= 1000000) return '${(score / 1000000).toStringAsFixed(1)}M';
+    if (score >= 1000) return '${(score / 1000).toStringAsFixed(1)}K';
+    return '$score';
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.folio;
     final score = LeaderboardService.getScore(user, selectedMetricKey);
-    final String scoreFormatted = score > 10000 ? "${(score / 1000).toStringAsFixed(1)}K" : "$score";
+    final String scoreFormatted = _formatCompact(score);
+    final int? delta = (user.stats?['rankDelta'] as num?)?.toInt();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
@@ -58,10 +65,26 @@ class LeaderboardTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            CodexAvatar(
-              imageUrl: user.photoURL,
-              name: user.displayName ?? user.username,
-              radius: 19,
+            Container(
+              padding: const EdgeInsets.all(1.8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: (user.stats?['weeklyLaurelTier'] ?? '').toString().isNotEmpty
+                    ? Border.all(
+                        color: user.stats?['weeklyLaurelTier'] == 'gold'
+                            ? const Color(0xFFFBBF24)
+                            : user.stats?['weeklyLaurelTier'] == 'silver'
+                                ? const Color(0xFFCBD5E1)
+                                : const Color(0xFFD97706),
+                        width: 2,
+                      )
+                    : null,
+              ),
+              child: CodexAvatar(
+                imageUrl: user.photoURL,
+                name: user.displayName ?? user.username,
+                radius: 19,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -84,12 +107,30 @@ class LeaderboardTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            FolioMonoBadge(
-              label: "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}".trim(),
-              backgroundColor: t.signalCoral.withValues(alpha: 0.12),
-              textColor: t.signalCoral,
-              borderColor: t.signalCoral.withValues(alpha: 0.25),
-              fontSize: 10.5,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FolioMonoBadge(
+                  label: "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}".trim(),
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                  textColor: t.signalCoral,
+                  borderColor: t.signalCoral.withValues(alpha: 0.25),
+                  fontSize: 10.5,
+                ),
+                if (delta != null && delta != 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      delta > 0 ? '▲ +$delta' : '▼ $delta',
+                      style: FolioTypography.mono(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: delta > 0 ? t.statusSuccess : t.statusDanger,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

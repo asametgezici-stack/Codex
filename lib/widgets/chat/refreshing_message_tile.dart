@@ -52,7 +52,7 @@ class RefreshingMessageTile extends StatelessWidget {
                         border: Border.all(color: roleColor.withValues(alpha: 0.45), width: 1.5),
                       ),
                       child: ClipOval(
-                        child: _UserAvatar(
+                        child: _userAvatar(
                           t: t,
                           userId: data['senderId'],
                           imageUrl: data['senderImage'],
@@ -138,22 +138,38 @@ class RefreshingMessageTile extends StatelessWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          data['content'] ?? '',
-                                          style: FolioTypography.body(
-                                            color: t.inkPrimary,
-                                            fontSize: 14,
-                                            height: 1.45,
+                                        if (data['type'] != 'image' &&
+                                            data['type'] != 'video') ...[
+                                          Text(
+                                            data['content'] ?? '',
+                                            style: FolioTypography.body(
+                                              color: t.inkPrimary,
+                                              fontSize: 14,
+                                              height: 1.45,
+                                            ),
                                           ),
-                                        ),
-                                        _buildLinkPreview(t, data['content'] ?? ''),
+                                          _buildLinkPreview(
+                                              t, data['content'] ?? ''),
+                                        ],
                                         if (data['type'] == 'image')
                                           _buildMediaContent(t, data['content'], isVideo: false),
                                         if (data['type'] == 'video')
                                           _buildMediaContent(t, data['content'], isVideo: true),
-                                        if (data['reactions'] != null &&
-                                            (data['reactions'] as Map).isNotEmpty)
-                                          _buildReactions(t, data['reactions']),
+                                        if ((data['reactionsMap'] is Map &&
+                                                (data['reactionsMap'] as Map)
+                                                    .isNotEmpty) ||
+                                            (data['reactions'] is Map &&
+                                                (data['reactions'] as Map)
+                                                    .isNotEmpty))
+                                          _buildReactions(
+                                            t,
+                                            data['reactions'] is Map
+                                                ? data['reactions'] as Map
+                                                : const {},
+                                            data['reactionsMap'] is Map
+                                                ? data['reactionsMap'] as Map
+                                                : const {},
+                                          ),
                                       ],
                                     ),
                                   ),
@@ -322,29 +338,55 @@ class RefreshingMessageTile extends StatelessWidget {
     );
   }
 
-  Widget _buildReactions(FolioTokens t, Map<dynamic, dynamic> reactions) {
+  Widget _buildReactions(
+    FolioTokens t,
+    Map<dynamic, dynamic> legacyReactions,
+    Map<dynamic, dynamic> reactionsMap,
+  ) {
+    final counts = <String, int>{};
+    if (reactionsMap.isNotEmpty) {
+      reactionsMap.forEach((_, emoji) {
+        final e = emoji?.toString() ?? '';
+        if (e.isNotEmpty) counts[e] = (counts[e] ?? 0) + 1;
+      });
+    } else {
+      legacyReactions.forEach((emoji, users) {
+        final e = emoji?.toString() ?? '';
+        if (e.isNotEmpty && users is List && users.isNotEmpty) {
+          counts[e] = users.length;
+        }
+      });
+    }
+    if (counts.isEmpty) return const SizedBox.shrink();
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(
         spacing: 5,
         runSpacing: 5,
-        children: reactions.entries.map((entry) {
-          final List users = entry.value as List;
+        children: counts.entries.map((entry) {
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3),
             decoration: BoxDecoration(
-              color: t.surfaceElevated,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
+              color: t.signalCoral.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: t.signalCoral.withValues(alpha: 0.35),
+                width: FolioMetrics.hairline,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(entry.key, style: const TextStyle(fontSize: 11)),
+                Text(entry.key, style: const TextStyle(fontSize: 12)),
                 const SizedBox(width: 4),
                 Text(
-                  "${users.length}",
-                  style: FolioTypography.mono(color: t.inkSecondary, fontSize: 10),
+                  '${entry.value}',
+                  style: FolioTypography.mono(
+                    color: t.inkPrimary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -365,7 +407,7 @@ class RefreshingMessageTile extends StatelessWidget {
     }
   }
 
-  Widget _UserAvatar({required FolioTokens t, String? userId, String? imageUrl}) {
+  Widget _userAvatar({required FolioTokens t, String? userId, String? imageUrl}) {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       return Image.network(
         imageUrl,

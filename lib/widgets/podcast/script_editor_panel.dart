@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/podcast_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 
-/// Script Editor Panel with dual tabs: Reading and Writing
+/// Theme-aware Script & Teleprompter Panel (Reading & Writing tabs).
 class ScriptEditorPanel extends StatefulWidget {
   final String initialContent;
   final bool isRecording;
@@ -28,15 +28,23 @@ class ScriptEditorPanel extends StatefulWidget {
   State<ScriptEditorPanel> createState() => ScriptEditorPanelState();
 }
 
-class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerProviderStateMixin {
+class ScriptEditorPanelState extends State<ScriptEditorPanel>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late TextEditingController _textController;
   late ScrollController _readScrollController;
   double _fontSize = 18.0;
-  bool _darkMode = true;
-  
-  // Timestamps for each paragraph
+
   final List<ScriptTimestamp> _timestamps = [];
+
+  String get currentText => _textController.text;
+  List<ScriptTimestamp> getTimestamps() => List.unmodifiable(_timestamps);
+
+  void switchToReadingTab() {
+    if (_tabController.index != 0) {
+      _tabController.animateTo(0);
+    }
+  }
 
   @override
   void initState() {
@@ -57,38 +65,37 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
   }
 
   List<String> get _paragraphs {
-    return _textController.text.split('\n\n').where((p) => p.trim().isNotEmpty).toList();
+    return _textController.text
+        .split(RegExp(r'\n\s*\n'))
+        .where((p) => p.trim().isNotEmpty)
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
     return Container(
       decoration: BoxDecoration(
-        color: _darkMode ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Elegant Header for Script Panel
-          _buildPanelHeader(l10n),
-          
-          const Divider(color: Colors.white10, height: 1),
-          
-          // Tab Content
+          _buildPanelHeader(l10n, t),
+          Divider(color: t.borderSubtle, height: 1),
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              physics: widget.isRecording ? const NeverScrollableScrollPhysics() : null,
+              physics: widget.isRecording
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
               children: [
-                // Reading Tab (Teleprompter)
-                _buildReadingTab(),
-                
-                // Writing Tab
-                _buildWritingTab(l10n),
+                _buildReadingTab(l10n, t),
+                _buildWritingTab(l10n, t),
               ],
             ),
           ),
@@ -97,33 +104,39 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
     );
   }
 
-  Widget _buildPanelHeader(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildPanelHeader(AppLocalizations l10n, FolioTokens t) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      color: t.surfaceElevated.withValues(alpha: 0.55),
       child: Row(
         children: [
-          // Modern Tab Switcher
           Container(
-            height: 32,
-            width: 160,
+            height: 34,
+            width: 176,
+            padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
-              color: Colors.black26,
-              borderRadius: BorderRadius.circular(16),
+              color: t.bgCanvas,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: t.borderSubtle),
             ),
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
-                color: Colors.deepPurpleAccent,
-                borderRadius: BorderRadius.circular(16),
+                color: t.signalCoral,
+                borderRadius: BorderRadius.circular(8.5),
               ),
               labelColor: Colors.white,
-              unselectedLabelColor: Colors.white38,
-              labelStyle: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600),
-              unselectedLabelStyle: GoogleFonts.poppins(fontSize: 11),
+              unselectedLabelColor: t.inkSecondary,
+              labelStyle: FolioTypography.mono(
+                color: Colors.white,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: FolioTypography.mono(
+                color: t.inkSecondary,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
               dividerHeight: 0,
               indicatorSize: TabBarIndicatorSize.tab,
               tabs: [
@@ -133,45 +146,77 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
             ),
           ),
           const Spacer(),
-          
-          // Controls group
-          _buildActionIcon(Icons.text_decrease, () {
-            setState(() => _fontSize = (_fontSize - 2).clamp(12.0, 36.0));
+          _buildActionIcon(t, Icons.text_decrease_rounded, () {
+            setState(() => _fontSize = (_fontSize - 2).clamp(13.0, 34.0));
           }),
-          const SizedBox(width: 8),
-          _buildActionIcon(Icons.text_increase, () {
-            setState(() => _fontSize = (_fontSize + 2).clamp(12.0, 36.0));
+          const SizedBox(width: 6),
+          _buildActionIcon(t, Icons.text_increase_rounded, () {
+            setState(() => _fontSize = (_fontSize + 2).clamp(13.0, 34.0));
           }),
-          const SizedBox(width: 8),
-          _buildActionIcon(
-            _darkMode ? Icons.light_mode : Icons.dark_mode,
-            () => setState(() => _darkMode = !_darkMode),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildActionIcon(IconData icon, VoidCallback onTap) {
+  Widget _buildActionIcon(FolioTokens t, IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(10),
+          color: t.bgCanvas,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: t.borderSubtle),
         ),
-        child: Icon(icon, color: Colors.white60, size: 16),
+        child: Icon(icon, color: t.inkSecondary, size: 16),
       ),
     );
   }
 
-  Widget _buildReadingTab() {
-    final displayFontSize = widget.isRecording ? _fontSize * 1.5 : _fontSize;
-    
+  Widget _buildReadingTab(AppLocalizations l10n, FolioTokens t) {
+    final displayFontSize = widget.isRecording ? _fontSize * 1.28 : _fontSize;
+    final paras = _paragraphs;
+
+    if (paras.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.menu_book_outlined,
+                  size: 36, color: t.signalCoral.withValues(alpha: 0.7)),
+              const SizedBox(height: 12),
+              Text(
+                l10n.scriptWritingHint,
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(
+                  color: t.inkSecondary,
+                  fontSize: 13.5,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () => _tabController.animateTo(1),
+                icon: Icon(Icons.edit_outlined, size: 16, color: t.signalCoral),
+                label: Text(
+                  l10n.scriptWriting,
+                  style: FolioTypography.body(
+                    color: t.signalCoral,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return ShaderMask(
       shaderCallback: (Rect bounds) {
-        return LinearGradient(
+        return const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
@@ -180,33 +225,43 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
             Colors.black,
             Colors.transparent,
           ],
-          stops: [0.0, 0.15, 0.85, 1.0],
+          stops: [0.0, 0.12, 0.88, 1.0],
         ).createShader(bounds);
       },
       blendMode: BlendMode.dstIn,
       child: ListView.builder(
         controller: _readScrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 120),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 72),
         physics: const BouncingScrollPhysics(),
-        itemCount: _paragraphs.length,
+        itemCount: paras.length,
         itemBuilder: (context, index) {
-          final paragraph = _paragraphs[index];
-          
-          return AnimatedOpacity(
-            duration: const Duration(milliseconds: 500),
-            opacity: 1.0,
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 40),
+          final paragraph = paras[index];
+          return GestureDetector(
+            onTap: () {
+              if (widget.isRecording) {
+                final ts = Duration(seconds: widget.recordingSeconds);
+                _timestamps.add(ScriptTimestamp(
+                  paragraphIndex: index,
+                  startTime: ts,
+                  text: paragraph,
+                ));
+                widget.onTimestampAdded(index, ts);
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 28),
               child: Text(
                 paragraph,
-                style: GoogleFonts.lora(
-                  color: _darkMode ? Colors.white.withValues(alpha: 0.95) : Colors.black87,
+                style: FolioTypography.display(
+                  color: t.inkPrimary,
                   fontSize: displayFontSize,
-                  height: 1.6,
-                  fontWeight: widget.isRecording ? FontWeight.w500 : FontWeight.normal,
-                  letterSpacing: -0.5,
+                  height: 1.65,
+                ).copyWith(
+                  fontWeight:
+                      widget.isRecording ? FontWeight.w500 : FontWeight.w400,
                 ),
-                textAlign: widget.isRecording ? TextAlign.center : TextAlign.start,
+                textAlign:
+                    widget.isRecording ? TextAlign.center : TextAlign.start,
               ),
             ),
           );
@@ -215,101 +270,70 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
     );
   }
 
-  Widget _buildWritingTab(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildWritingTab(AppLocalizations l10n, FolioTokens t) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         children: [
-          // Info text
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.1),
+              color: t.signalCoral.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+              border: Border.all(color: t.signalCoral.withValues(alpha: 0.28)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: Colors.amber, size: 20),
-                const SizedBox(width: 12),
+                Icon(Icons.info_outline_rounded,
+                    color: t.signalCoral, size: 17),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.scriptWritingHint,
-                    style: GoogleFonts.poppins(color: Colors.amber, fontSize: 12),
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          
-          // Text input
+          const SizedBox(height: 10),
           Expanded(
             child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
+                color: t.bgCanvas,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: t.borderSubtle),
               ),
               child: TextField(
                 controller: _textController,
                 maxLines: null,
                 expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                style: GoogleFonts.lora(
-                  color: _darkMode ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
-                  fontSize: _fontSize,
-                  height: 1.7,
+                onChanged: (val) {
+                  setState(() {});
+                  widget.onTextChanged(val);
+                },
+                style: FolioTypography.body(
+                  color: t.inkPrimary,
+                  fontSize: _fontSize - 2,
+                  height: 1.6,
                 ),
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.all(24),
+                  hintText: l10n.scriptWritingHint,
+                  hintStyle: FolioTypography.body(
+                    color: t.inkMuted,
+                    fontSize: _fontSize - 2,
+                  ),
                   border: InputBorder.none,
-                  hintText: l10n.enterScriptHint,
-                  hintStyle: const TextStyle(color: Colors.white12),
                 ),
-                onChanged: widget.onTextChanged,
               ),
             ),
-          ),
-          
-          const SizedBox(height: 12),
-          
-          // Word count
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                l10n.wordCountKelime(
-                  _textController.text
-                      .split(RegExp(r'\s+'))
-                      .where((w) => w.isNotEmpty)
-                      .length,
-                ),
-                style: GoogleFonts.poppins(color: Colors.white38, fontSize: 12),
-              ),
-              const SizedBox(width: 16),
-              Text(
-                '${_paragraphs.length} ${l10n.paragraph.toLowerCase()}',
-                style: GoogleFonts.poppins(color: Colors.white38, fontSize: 12),
-              ),
-            ],
           ),
         ],
       ),
     );
   }
-
-  /// Switch to the reading tab programmatically
-  void switchToReadingTab() {
-    if (_tabController.index != 0) {
-      _tabController.animateTo(0);
-    }
-  }
-
-  /// Get all timestamps for saving
-  List<ScriptTimestamp> getTimestamps() => _timestamps;
-  
-  /// Get the edited text
-  String getText() => _textController.text;
 }

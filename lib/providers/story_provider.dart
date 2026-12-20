@@ -73,7 +73,14 @@ class StoryDetails extends _$StoryDetails {
     );
   }
 
-  Future<void> toggleLibrary(String title, String coverUrl) async {
+  Future<void> toggleLibrary(
+    String title,
+    String coverUrl, {
+    String? authorName,
+    int? totalChapters,
+    String? storyFormat,
+    bool? hasAudio,
+  }) async {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
     final libraryRef = FirebaseFirestore.instance
         .collection('users')
@@ -107,13 +114,26 @@ class StoryDetails extends _$StoryDetails {
         if (!ref.mounted) return;
         state = state.copyWith(isInLibrary: false);
       } else {
-        await libraryRef.set({
+        final payload = <String, dynamic>{
           'title': title,
           'coverUrl': coverUrl,
           'storyId': storyId,
           'isSaved': true,
           'addedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        };
+        if (authorName != null && authorName.trim().isNotEmpty) {
+          payload['authorName'] = authorName.trim();
+        }
+        if (totalChapters != null && totalChapters > 0) {
+          payload['totalChapters'] = totalChapters;
+        }
+        if (storyFormat != null && storyFormat.trim().isNotEmpty) {
+          payload['storyFormat'] = storyFormat.trim();
+        }
+        if (hasAudio != null) {
+          payload['hasAudio'] = hasAudio;
+        }
+        await libraryRef.set(payload, SetOptions(merge: true));
         if (!ref.mounted) return;
         await NotificationService.subscribeToStory(storyId);
         FirebaseFirestore.instance
@@ -164,6 +184,8 @@ class StoryDetails extends _$StoryDetails {
           .orderBy('publishedDate')
           .get();
 
+      bool hasAnyAudio = storyDocSnap.data()?['storyFormat'] == 'audio' ||
+          storyDocSnap.data()?['hasAudio'] == true;
       for (int i = 0; i < chaptersSnapshot.docs.length; i++) {
         final doc = chaptersSnapshot.docs[i];
         final data = doc.data();
@@ -193,12 +215,17 @@ class StoryDetails extends _$StoryDetails {
           }
         }
 
+        final audioUrl = (data['audioUrl'] ?? data['narrationUrl'] ?? '').toString().trim();
+        if (audioUrl.isNotEmpty) hasAnyAudio = true;
+
         await OfflineService.saveChapter(
           storyId: storyId,
           chapterId: doc.id,
           title: data['title'] ?? defaultChapterTitle,
-          content: chapterContent,
+          content: chapterContent.toString(),
           isLocked: isChapterLocked,
+          order: (data['order'] as num?)?.toInt() ?? i,
+          audioUrl: audioUrl.isNotEmpty ? audioUrl : null,
         );
         if (!ref.mounted) return;
       }
@@ -208,6 +235,7 @@ class StoryDetails extends _$StoryDetails {
         title: title,
         coverUrl: coverUrl,
         authorName: authorName,
+        hasAudio: hasAnyAudio,
       );
       if (!ref.mounted) return;
 
@@ -224,11 +252,19 @@ class StoryDetails extends _$StoryDetails {
     state = state.copyWith(isDownloaded: false);
   }
 
+  static final Set<String> _countedViewStoryIds = {};
+
   void incrementViewCount() {
+    if (FirebaseAuth.instance.currentUser == null || storyId.isEmpty) return;
+    if (_countedViewStoryIds.length > 500) _countedViewStoryIds.clear();
+    if (!_countedViewStoryIds.add(storyId)) return;
     FirebaseFirestore.instance.collection('stories').doc(storyId).update({
       'stats.views': FieldValue.increment(1),
       'stats.totalReadSeconds': FieldValue.increment(60),
-    }).catchError((e) => debugPrint("View count error: $e"));
+    }).catchError((e) {
+      _countedViewStoryIds.remove(storyId);
+      debugPrint("View count error: $e");
+    });
   }
 
   Future<void> sendTip({
@@ -259,8 +295,9 @@ class StoryDetails extends _$StoryDetails {
     required String chapterTitle,
     required String storyTitle,
   }) async {
-    final result =
-        await FirebaseFunctions.instance.httpsCallable('unlockChapter').call({
+    final result = await FirebaseFunctions.instanceFor(region: 'us-central1')
+        .httpsCallable('unlockChapter')
+        .call({
       'storyId': storyId,
       'chapterId': chapterId,
       'authorId': authorId,

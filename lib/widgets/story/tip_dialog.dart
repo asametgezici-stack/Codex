@@ -116,7 +116,7 @@ class TipDialog extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            l10n.coin.toUpperCase(),
+            folioUpper(context, l10n.coin),
             style: FolioTypography.mono(
               fontWeight: FontWeight.w600,
               color: t.inkMuted,

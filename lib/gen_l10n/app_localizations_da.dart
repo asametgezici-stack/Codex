@@ -2273,7 +2273,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get birHikayeninDetaySayfasinda => 'På detaljesiden af en historie';
 
   @override
-  String get birKanalSecin => 'Vælg en kanal';
+  String get birKanalSecin => 'Vælg en bogklub';
 
   @override
   String get birKullanici => 'en bruger';
@@ -2985,47 +2985,47 @@ class AppLocalizationsDa extends AppLocalizations {
   String get changeProfilePhoto => 'Skift profilbillede';
 
   @override
-  String get channelCreated => 'Kanal oprettet';
+  String get channelCreated => 'Bogklub oprettet';
 
   @override
-  String get channelDeleted => 'Kanal slettet';
+  String get channelDeleted => 'Bogklub slettet';
 
   @override
   String get channelDesc => 'Beskrivelse';
 
   @override
-  String get channelDescription => 'Kanalbeskrivelse';
+  String get channelDescription => 'Klubbeskrivelse';
 
   @override
-  String get channelId => 'Kanal-id';
+  String get channelId => 'Bogklub-id';
 
   @override
   String get channelIdCopiedToClipboard =>
-      'Kanal-id kopieret til udklipsholder';
+      'Bogklub-id kopieret til udklipsholder';
 
   @override
   String get channelMembers => 'Medlemmer';
 
   @override
-  String get channelName => 'Kanalnavn';
+  String get channelName => 'Klubnavn';
 
   @override
   String get channelNameHint => 'Eks: Bogklub';
 
   @override
-  String get channelNameOnProfile => 'Kanalnavn på profil';
+  String get channelNameOnProfile => 'Bogklubnavn på profil';
 
   @override
-  String get channelOwner => 'KANALEJER';
+  String get channelOwner => 'KLUBSTIFTER';
 
   @override
-  String get channelTitle => 'Channel';
+  String get channelTitle => 'Bogklub';
 
   @override
-  String get channelType => 'Kanaltype';
+  String get channelType => 'Bogklubtype';
 
   @override
-  String get channels => 'Kanaler';
+  String get channels => 'Bogklubber';
 
   @override
   String get chapter => 'Kapitel';
@@ -3525,7 +3525,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String codyShareText(String teaserText) {
-    return '$teaserText\n\nJeg opdagede denne fantastiske Cody på Codex-appen! ✨\nDownload nu: play.google.com/store/apps/details?id=com.codex.story.official';
+    return '$teaserText\n\nJeg opdagede denne fantastiske Cody på Codex-appen! ✨\nDownload nu: https://codexstories.com';
   }
 
   @override
@@ -4039,10 +4039,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get createButton => 'Opret';
 
   @override
-  String get createChannel => 'Opret kanal';
+  String get createChannel => 'Opret bogklub';
 
   @override
-  String get createChannelTitle => 'Opret kanal';
+  String get createChannelTitle => 'Opret bogklub';
 
   @override
   String get createCody => 'Opret Cody';
@@ -4081,7 +4081,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get createTestData => 'OPRET TESTDATA (50 BRUGERE)';
 
   @override
-  String get createTextChannel => 'Opret tekstkanal';
+  String get createTextChannel => 'Opret tekstrum';
 
   @override
   String get createdBoards => 'Oprettede tavler';
@@ -4163,7 +4163,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String dailyReadingStreak(int count) {
-    return '${count}day reading streak';
+    return '$count dages læseserie';
   }
 
   @override
@@ -4293,14 +4293,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Alle notifikationer vil blive slettet. Er du sikker?';
 
   @override
-  String get deleteChannel => 'Slet kanal';
+  String get deleteChannel => 'Slet bogklub';
 
   @override
-  String get deleteChannel1 => 'Vil du slette kanal?';
+  String get deleteChannel1 => 'Slet bogklub?';
 
   @override
   String get deleteChannelConfirm =>
-      'Er du sikker på, at du vil slette denne kanal? Kan ikke fortrydes.';
+      'Er du sikker på, at du vil slette denne bogklub? Dette kan ikke fortrydes.';
 
   @override
   String get deleteChapter => 'Slet kapitel';
@@ -4823,10 +4823,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get editAudioChapter => 'Rediger kapitel';
 
   @override
-  String get editChannel => 'Rediger kanal';
+  String get editChannel => 'Rediger bogklub';
 
   @override
-  String get editChannel1 => 'Rediger kanal';
+  String get editChannel1 => 'Rediger bogklub';
 
   @override
   String get editChapter => 'Rediger kapitel';
@@ -6541,7 +6541,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get helpFaq21A =>
-      'Du kan have en-til-en chats med andre brugere ved hjælp af en in-app-meddelelse funktion. du kan også deltage i community Channels for gruppe samtaler organiseret omkring specifikke emner.';
+      'Du kan chatte én-til-én med andre brugere via beskeder i appen. Du kan også deltage i bogklubber for gruppesamtaler omkring bestemte historier og emner.';
 
   @override
   String get helpFaq21Q => 'Hvordan fungerer chat/besked?';
@@ -7360,7 +7360,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get join => 'Deltag';
 
   @override
-  String get joinChannel => 'Tilmeld dig kanalen';
+  String get joinChannel => 'Deltag i klub';
 
   @override
   String get joinRoom => 'Deltag i værelset';
@@ -7411,17 +7411,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get kalpCarpintisi => 'Hjertebanken';
 
   @override
-  String get kanalBulunamadi => 'Kanal ikke fundet.';
+  String get kanalBulunamadi => 'Bogklub ikke fundet.';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
-      'Der er endnu ikke sendt beskeder til kanalen.';
+      'Der er endnu ikke sendt nogen beskeder i denne bogklub.';
 
   @override
-  String get kanallar => 'Kanaler';
+  String get kanallar => 'Bogklubber';
 
   @override
-  String get kanallardaAra => 'Søg i kanaler...';
+  String get kanallardaAra => 'Søg i bogklubber...';
 
   @override
   String get kapagiDegistir => 'Udskift låget';
@@ -7527,7 +7527,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get kategoriZorunlu => 'KATEGORI *';
 
   @override
-  String get kategorilerVeKanallar => 'Kategorier og kanaler';
+  String get kategorilerVeKanallar => 'Kategorier og rum';
 
   @override
   String get kategorisiz => 'Ikke kategoriseret';
@@ -7838,14 +7838,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Toprangerende forfattere, trendværker og mest aktive læsere på Codex';
 
   @override
-  String get leaveChannel => 'Forlad kanalen';
+  String get leaveChannel => 'Forlad bogklub';
 
   @override
-  String get leaveChannel1 => 'Forlade kanalen?';
+  String get leaveChannel1 => 'Forlad bogklub?';
 
   @override
   String get leaveChannelConfirm =>
-      'Er du sikker på, at du vil forlade denne kanal?';
+      'Er du sikker på, at du vil forlade denne bogklub?';
 
   @override
   String get legalAndDisclaimer => 'Legal og disclaimer';
@@ -8117,7 +8117,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get locked => 'LÅST';
 
   @override
-  String get lockedChannel => 'Låst kanal (krypteret)';
+  String get lockedChannel => 'Låst rum (Adgangskodebeskyttet)';
 
   @override
   String get lockedChapter => 'Låst kapitel';
@@ -8929,7 +8929,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get noBookmarks => 'Ingen bogmærker endnu.';
 
   @override
-  String get noChannels => 'Ingen kanaler endnu. Opret en!';
+  String get noChannels => 'Ingen bogklubber endnu.';
 
   @override
   String get noChapters => 'Ingen kapitler endnu.';
@@ -9473,7 +9473,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onlineStatus => 'Online';
 
   @override
-  String get onlyAdminsCanPost => 'Kun administratorer kan skrive.';
+  String get onlyAdminsCanPost =>
+      'Kun klubadministratorer kan skrive i dette rum.';
 
   @override
   String get onlyAdminsCanPostInRoom =>
@@ -9894,7 +9895,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get pleaseRecordAudio => 'Optag venligst lyd';
 
   @override
-  String get pleaseSelectAChannel => 'Vælg venligst et kanalbillede';
+  String get pleaseSelectAChannel => 'Vælg venligst et bogklubbillede';
 
   @override
   String get podcastAudioStudioHeader => 'Audio studio // rec';
@@ -10301,7 +10302,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get profildekiKanalAdi => 'Kanalnavn i profil';
+  String get profildekiKanalAdi => 'Bogklubnavn på profil';
 
   @override
   String get profile => 'Profil';
@@ -11314,7 +11315,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get searchByUsername => 'Søg efter brugernavn...';
 
   @override
-  String get searchChannels => 'Søg efter kanaler';
+  String get searchChannels => 'Søg efter bogklubber...';
 
   @override
   String get searchChapterHint => 'Søg efter kapitelnavn eller nummer...';
@@ -11697,7 +11698,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get shareAtTime => 'Del til tiden';
 
   @override
-  String get shareChannel => 'Del kanal';
+  String get shareChannel => 'Del bogklub';
 
   @override
   String get shareImage => 'Del billede';
@@ -11747,7 +11748,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get shareToChannel => 'Del til kanal';
+  String get shareToChannel => 'Del til bogklub';
 
   @override
   String get shareVideo => 'Del video';
@@ -12971,10 +12972,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get termsOfUseTitle => 'Vilkår for brug';
 
   @override
-  String get textChannel => 'Tekstkanal';
+  String get textChannel => 'Tekstrum';
 
   @override
-  String get textChannels => 'TEKSTKANALER';
+  String get textChannels => 'TEKSTRUM';
 
   @override
   String get theme => 'Tema';
@@ -13905,7 +13906,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uygulamaIciMesajlasmaIle =>
-      'Du kan chatte en-til-en med andre brugere via beskeder i appen. Du kan også deltage i gruppechat ved at deltage i fællesskabskanaler. Kanaler er organiseret omkring specifikke emner.';
+      'Du kan chatte én-til-én med andre brugere via beskeder i appen. Du kan også deltage i gruppechats ved at melde dig ind i bogklubber organiseret omkring historier og emner.';
 
   @override
   String get uygulamayiAcanKullanicilaraOzel =>
@@ -14170,7 +14171,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get webAboutCard4Body =>
-      'Hold kontakten gennem bogklubber, diskussionsdråder, budskabskanale og ugentlige leaderboards.';
+      'Fortsæt dialogen gennem bogklubber, diskussionstråde, beskeder og ugentlige ranglister.';
 
   @override
   String get webAboutCard4Title => 'Live community';
@@ -14902,10 +14903,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webChangePasswordDesc => 'Opdatér dit kontopassord sikkert';
 
   @override
-  String get webChannelDefault => 'Channel';
+  String get webChannelDefault => 'Bogklub';
 
   @override
-  String get webChannelImageSelected => 'Billedet er valgt Kanal';
+  String get webChannelImageSelected => 'Bogklubbillede valgt';
 
   @override
   String get webChapterContentPlaceholder => 'Skriv dit kapitel tekst her...';
@@ -15061,7 +15062,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webCommentsUpper => 'Kommentarer';
 
   @override
-  String get webCommunityChannelsFeature => 'Community-kanaler';
+  String get webCommunityChannelsFeature => 'Bogklubber';
 
   @override
   String get webCommunityUpper => 'FÆLLESSKAB';
@@ -15880,7 +15881,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get webMessagesLoginPrompt =>
-      'Log ind for at chatte med læsere og forfattere og deltage i kanaler.';
+      'Log ind for at chatte med læsere og forfattere og deltage i bogklubber.';
 
   @override
   String get webMicPermissionDenied => 'Mikrofontilladelse nægtet.';
@@ -16403,7 +16404,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get webRule1Body =>
-      'Hassethed, trakasserier, trusler og uautoriseret deling af personlige oplysninger er strengt forbudt i diskussioner, kommentarer og messaging kanaler.';
+      'Hadefuld tale, chikane, trusler og uautoriseret deling af personlige oplysninger er strengt forbudt i diskussioner, kommentarer og bogklubber.';
 
   @override
   String get webRule1Title => '1. respektfuld kommunikation & sikkerhed';
@@ -16468,8 +16469,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webSelectChapter => 'Vælg kapitel';
 
   @override
-  String get webSelectChatOrChannel =>
-      'Vælg en chat eller kanal fra den venstre liste.';
+  String get webSelectChatOrChannel => 'Vælg en chat eller bogklub fra listen.';
 
   @override
   String get webSelectCover => 'Vælg dækning';
@@ -16993,7 +16993,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webUploadAudioBtn => 'Upload audio';
 
   @override
-  String get webUploadChannelImage => 'Upload channel image';
+  String get webUploadChannelImage => 'Upload bogklubbillede';
 
   @override
   String get webUploadCoverImage => 'Upload cover image';
@@ -17349,10 +17349,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
 
   @override
-  String get webWritingCalendar => 'Skriftskalender';
+  String get webWritingCalendar => 'Skrivekalender';
 
   @override
-  String get webWritingStreak => 'Skriftspor';
+  String get webWritingStreak => 'Skrivestime';
 
   @override
   String get webWritingStyleFieldLabel => 'Skriftstil';
@@ -18123,7 +18123,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get zatenBirKanalinizVar =>
-      'Du har allerede en kanal. Du kan kun oprette én kanal.';
+      'Du har allerede en bogklub. Du kan kun oprette én gratis klub.';
 
   @override
   String get zirveOdakClimax => 'TOPPEFOKUS (KLIMAKS)';
@@ -18373,7 +18373,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get webManageInApp => 'Manage plan';
 
   @override
-  String get webMessages => 'Meldinger og kanaler';
+  String get webMessages => 'Beskeder og bogklubber';
 
   @override
   String get webMoodLabel => 'Læsning humør';
@@ -19713,7 +19713,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get noDescriptionProvided => 'Ingen beskrivelse angivet.';
 
   @override
-  String get unnamedChannel => 'Unavngiven kanal';
+  String get unnamedChannel => 'Unavngiven bogklub';
 
   @override
   String get noDescriptionShort => 'Ingen beskrivelse';
@@ -20172,4 +20172,2452 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get optionalFieldLabel => 'Valgfrit';
+
+  @override
+  String get ageDeclarationTitle => 'Bekræft din alder';
+
+  @override
+  String get ageDeclarationIntro =>
+      'Vælg præcis én erklæring, der passer på dig. Du skal vælge én for at fortsætte.';
+
+  @override
+  String get ageDeclaration13Plus =>
+      'Jeg bekræfter, at jeg er 13 år eller ældre.';
+
+  @override
+  String get ageDeclaration13Description =>
+      'Du kan bruge appen, men historier markeret med 18+ forbliver låst.';
+
+  @override
+  String get ageDeclaration18Plus =>
+      'Jeg bekræfter, at jeg er 18 år eller ældre.';
+
+  @override
+  String get ageDeclaration18Description =>
+      'Dette låser op for historier markeret med 18+. Vælg kun dette, hvis det er sandt for dig.';
+
+  @override
+  String get storyContentNeedsReview =>
+      'Denne historie kan indeholde voksent sprog og kræve en 18+-mærkning. Markér den som 18+, eller redigér teksten før udgivelse.';
+
+  @override
+  String get adminModerationHideConfirm =>
+      'Skjul dette anmeldte indhold for læserne? En kapitelrapport skjuler hele historien. Du kan gendanne den senere.';
+
+  @override
+  String get adminModerationRestore => 'Gendan indhold';
+
+  @override
+  String get minorFollowListPrivateTitle => 'Følg Liste beskyttet';
+
+  @override
+  String get minorFollowListPrivateNotice =>
+      'Af hensyn til sikkerheden for brugere i alderen 13-17 er følgere- og følgelister private og kun synlige for kontoejeren.';
+
+  @override
+  String get updatesAndNews => 'Opdateringer og nyheder';
+
+  @override
+  String get updatesAndNewsSubtitle =>
+      'Platforms changelog, udgivelser og officielle meddelelser';
+
+  @override
+  String get updatesFilterAll => 'Alle';
+
+  @override
+  String get updatesCategoryUpdate => 'Opdatering';
+
+  @override
+  String get updatesCategoryFeature => 'Ny funktion';
+
+  @override
+  String get updatesCategoryNews => 'Nyheder';
+
+  @override
+  String get updatesCategoryMaintenance => 'Bemærk';
+
+  @override
+  String get updatesEmptyTitle => 'I er alle indhentet';
+
+  @override
+  String get updatesEmptySubtitle =>
+      'Nye platformopdateringer, funktioner og officielle meddelelser vil blive vist her.';
+
+  @override
+  String get updatesNewBadge => 'NYHED';
+
+  @override
+  String get updatesPinnedBadge => 'FASTET';
+
+  @override
+  String get updatesAutoTranslatedHint => 'Automatisk oversat til dit sprog';
+
+  @override
+  String get updatesMarkAllRead => 'Marker alt som læst';
+
+  @override
+  String get updatesSendPushToggleTitle => 'Send push-besked til alle brugere';
+
+  @override
+  String get updatesSendPushToggleSubtitle =>
+      'Leverer en lokaliseret push-meddelelse på alle 60 sprog';
+
+  @override
+  String get updatesPublishButton => 'Udgiv og oversæt (60 sprog)';
+
+  @override
+  String get updatesTranslatingProgress => 'Oversætter til 60 sprog...';
+
+  @override
+  String get updatesAdminTabFeed => 'Nyheder og opdateringer';
+
+  @override
+  String get updatesAdminTabPopups => 'Pop-up bannere';
+
+  @override
+  String get updatesVersionTagHint => 'Versionstag (valgfrit, f.eks. v3.2.11)';
+
+  @override
+  String get updatesPinToggle => 'Pin til toppen';
+
+  @override
+  String get updatesPushSentLabel => 'Push sendt';
+
+  @override
+  String get dmSafetyRestrictedNotice =>
+      'Direkte beskeder er begrænset af regler for børns sikkerhed eller brugernes privatlivsindstillinger.';
+
+  @override
+  String get privacySafetyCenterTitle => 'Privatliv og sikkerhed';
+
+  @override
+  String get dmPolicyTitle => 'Hvem kan sende dig direkte beskeder?';
+
+  @override
+  String get dmPolicyEveryone => 'Alle sammen';
+
+  @override
+  String get dmPolicyFollowing => 'Folk jeg følger';
+
+  @override
+  String get dmPolicyNone => 'Ingen';
+
+  @override
+  String get hideFollowListsSettingTitle =>
+      'Skjul mine følgere og følgende lister';
+
+  @override
+  String get hideFollowListsSettingSubtitle =>
+      'Kun du kan se dine følgelister (altid aktiveret for alderen 13-17).';
+
+  @override
+  String get mutedTagsTitle => 'Muted Tags';
+
+  @override
+  String get mutedTagsSubtitle =>
+      'Skjul historier, der indeholder disse tags, fra dine opdagelsesfeeds.';
+
+  @override
+  String get mutedTagsInputHint => 'Tilføj tag (f.eks. horror, spoiler)';
+
+  @override
+  String get adminModerationArchiveTitle => 'Moderationsarkiv';
+
+  @override
+  String get adminAutoQuarantineBadge => 'AUTO-KARANTÆNE';
+
+  @override
+  String get adminHideAndArchiveBtn => 'Skjul og arkiver';
+
+  @override
+  String get adminRestoreQuarantineBtn => 'Gendan fra karantæne';
+
+  @override
+  String get adminContentHiddenArchived => 'Indhold skjult og arkiveret.';
+
+  @override
+  String get adminContentRestored => 'Indhold gendannet fra karantæne.';
+
+  @override
+  String get adminRebuildLeaderboardsBtn => 'Genopbyg Leaderboards';
+
+  @override
+  String get adminLeaderboardRebuilt => 'Leaderboards opdateret rent.';
+
+  @override
+  String get adminSendDirectNotifTitle =>
+      'Direkte brugermeddelelse og profilreparation';
+
+  @override
+  String get adminRepairProfilesBtn => 'Reparer manglende profiler';
+
+  @override
+  String get adminCleanupInvalidFeaturedBtn =>
+      'Rens ugyldige fremhævede id\'er';
+
+  @override
+  String get adminFeaturedCleanupDone => 'Udvalgt oprydning gennemført';
+
+  @override
+  String get adminShowEditorPicksToggle =>
+      'Vis afsnittet Redaktørens valg på Hjem';
+
+  @override
+  String get adminImportReadingListsTitle => 'Importer fra brugerlæselister';
+
+  @override
+  String get adminVersionBrandingTitle => 'Appversion, butikslinks og branding';
+
+  @override
+  String get adminEconomySettingsTitle => 'Økonomiindstillinger';
+
+  @override
+  String get adminSetupDefaultPackagesBtn => 'Opsæt standardpakker';
+
+  @override
+  String get adminMigratePaidChaptersBtn => 'Migrer betalte kapitler';
+
+  @override
+  String get accountSuspendedTitle => 'Konto suspenderet';
+
+  @override
+  String get accountSuspendedSubtitle =>
+      'Din konto er blevet suspenderet på grund af en overtrædelse af Codex-fællesskabets retningslinjer.';
+
+  @override
+  String get adminCmdCenterTitle => 'Kommandocenter';
+
+  @override
+  String get adminCmdStories => 'Historier';
+
+  @override
+  String get adminCmdCommunity => 'Fællesskab';
+
+  @override
+  String get adminCmdRegistries => 'Brugernavne og tags';
+
+  @override
+  String get adminCmdLedger => 'Møntbog';
+
+  @override
+  String get adminCmdAuditLogs => 'Revisionslogs';
+
+  @override
+  String get adminUserGovernanceTitle => 'Brugersanktioner og alderssikkerhed';
+
+  @override
+  String get adminDeletedUsersTab => 'Slettede brugere';
+
+  @override
+  String get adminManageUserBtn => 'Administrer';
+
+  @override
+  String get webAdminUserSuspendedMsg =>
+      'Konto suspenderet og godkendelse tilbagekaldt.';
+
+  @override
+  String get webAdminUserUnbannedMsg =>
+      'Suspension løftet & godkendelse gendannet.';
+
+  @override
+  String get storePackDesc50 =>
+      'Lås op for dine første betalte kapitler og støt yndlingsforfattere.';
+
+  @override
+  String get storePackDesc100 =>
+      'Læs løbende serier uden problemer med 5 % besparelse pr. mønt.';
+
+  @override
+  String get storePackDesc500 =>
+      'Ideel til hele romaner og forfatterabonnementer med 10 % besparelse.';
+
+  @override
+  String get storePackDesc1000 =>
+      'Bedste værdisamlerpakke til ivrige læsere med 15 % besparelse.';
+
+  @override
+  String get storePremiumSubtitle =>
+      'Annoncefri læsning, +45 månedlige bonusmønter og eksklusive PRO-frynsegoder.';
+
+  @override
+  String get storePerMonth => '/ måned';
+
+  @override
+  String get chatV2PrimaryTab => 'Primær';
+
+  @override
+  String get chatV2RequestsTab => 'Anmodninger';
+
+  @override
+  String get chatV2UnreadFilter => 'Ulæst';
+
+  @override
+  String get chatV2ArchivedFilter => 'Arkiveret';
+
+  @override
+  String get chatV2SearchChatsHint => 'Søg i chats eller personer...';
+
+  @override
+  String get chatV2SearchInChatHint => 'Søg i samtalen...';
+
+  @override
+  String get chatV2Online => 'Aktiv nu';
+
+  @override
+  String chatV2LastSeen(String time) {
+    return 'Sidst set $time';
+  }
+
+  @override
+  String get chatV2PinChat => 'Fastgør chat';
+
+  @override
+  String get chatV2UnpinChat => 'Frigør chat';
+
+  @override
+  String get chatV2MuteChat => 'Slå lyd fra';
+
+  @override
+  String get chatV2UnmuteChat => 'Slå lyd til';
+
+  @override
+  String get chatV2ArchiveChat => 'Arkivér';
+
+  @override
+  String get chatV2UnarchiveChat => 'Fjern fra arkiv';
+
+  @override
+  String get chatV2MarkRead => 'Markér som læst';
+
+  @override
+  String get chatV2RequestBannerTitle => 'Beskedanmodning';
+
+  @override
+  String get chatV2RequestBannerDesc =>
+      'Acceptér for at flytte denne chat til Primær og dele læsekvitteringer.';
+
+  @override
+  String get chatV2AcceptRequest => 'Acceptér';
+
+  @override
+  String get chatV2DeclineRequest => 'Afvis';
+
+  @override
+  String get chatV2DeleteForMe => 'Slet for mig';
+
+  @override
+  String get chatV2DeleteForEveryone => 'Slet for alle';
+
+  @override
+  String get chatV2ShareStory => 'Del historie';
+
+  @override
+  String get chatV2ShareQuote => 'Del citat';
+
+  @override
+  String get chatV2PickStoryTitle => 'Vælg en historie at dele';
+
+  @override
+  String get chatV2QuoteHint => 'Skriv en yndlingslinje eller et citat...';
+
+  @override
+  String get chatV2CaptionHint => 'Tilføj en billedtekst...';
+
+  @override
+  String get chatV2RecordingVoice => 'Optager...';
+
+  @override
+  String get chatV2VoicePermissionDenied =>
+      'Mikrofontilladelse er påkrævet til talebeskeder.';
+
+  @override
+  String get chatV2ChatInfo => 'Chatinfo';
+
+  @override
+  String get chatV2SharedMedia => 'Delte medier og historier';
+
+  @override
+  String get chatV2NoSharedMedia => 'Ingen delte medier endnu.';
+
+  @override
+  String get chatV2Copied => 'Kopieret til udklipsholder';
+
+  @override
+  String chatV2NewMessagesJump(int count) {
+    return '$count nye';
+  }
+
+  @override
+  String get chatV2MinorWallNotice =>
+      'Direkte beskeder er utilgængelige på grund af kontosikkerheds- eller privatlivsindstillinger.';
+
+  @override
+  String get chatV2MinorUnsafeContactNotice =>
+      'Af sikkerhedshensyn er det ikke tilladt at dele telefonnumre eller eksterne chatlinks.';
+
+  @override
+  String get chatV2LoadOlder => 'Indlæs ældre beskeder';
+
+  @override
+  String get audioV2StudioTitle => 'Lydstudie';
+
+  @override
+  String get audioV2StepRecord => 'Optag';
+
+  @override
+  String get audioV2StepMaster => 'Studiemix';
+
+  @override
+  String get audioV2StepPublish => 'Udgiv';
+
+  @override
+  String get audioV2ImportAudio => 'Importér lyd';
+
+  @override
+  String get audioV2ImportAudioHint =>
+      'MP3, M4A, WAV, OGG — rediger og master før udgivelse';
+
+  @override
+  String get audioV2PresetsTitle => 'Studieforudindstillinger med ét tryk';
+
+  @override
+  String get audioV2PresetOriginal => 'Original';
+
+  @override
+  String get audioV2PresetBroadcast => 'Udsendelse Pro';
+
+  @override
+  String get audioV2PresetWarmBook => 'Varm lydbog';
+
+  @override
+  String get audioV2PresetDeepClean => 'Dyb rensning';
+
+  @override
+  String get audioV2PresetCinematic => 'Filmatisk';
+
+  @override
+  String get audioV2CompareOriginal => 'Original';
+
+  @override
+  String get audioV2CompareMastered => 'Mastret';
+
+  @override
+  String get audioV2NoiseLevel => 'Fjernelse af baggrundsstøj';
+
+  @override
+  String get audioV2NoiseOff => 'Fra';
+
+  @override
+  String get audioV2NoiseLight => 'Let';
+
+  @override
+  String get audioV2NoiseStudio => 'Studie';
+
+  @override
+  String get audioV2NoiseMax => 'Maks';
+
+  @override
+  String get audioV2LoudnessNorm => 'Autolydstyrke (-16 LUFS)';
+
+  @override
+  String get audioV2LoudnessNormDesc =>
+      'Lydstyrkeudjævning til udsendelse og anti-clipping-limiter';
+
+  @override
+  String get audioV2TrimSection => 'Beskær start og slut';
+
+  @override
+  String get audioV2TrimStart => 'Start';
+
+  @override
+  String get audioV2TrimEnd => 'Slut';
+
+  @override
+  String get audioV2ClipWarning => 'CLIP';
+
+  @override
+  String get audioV2InputLevel => 'Indgangsniveau';
+
+  @override
+  String get audioV2SelectMic => 'Mikrofon';
+
+  @override
+  String get audioV2MasteringApplied => 'Studiemastering anvendt';
+
+  @override
+  String audioV2ProcessingFailed(String error) {
+    return 'Lydbehandling mislykkedes: $error';
+  }
+
+  @override
+  String get audioV2ListenMode => 'Lyd';
+
+  @override
+  String get audioV2ReadAlongMode => 'Læs med';
+
+  @override
+  String get audioV2SleepTimer => 'Søvntimer';
+
+  @override
+  String get audioV2NarratorSelect => 'Oplæser';
+
+  @override
+  String get audioV2OpenAudioStudio => 'Lydstudie';
+
+  @override
+  String get audioV2ResetEffects => 'Nulstil';
+
+  @override
+  String get audioV2RenderPreview => 'Behandl og forhåndsvis';
+
+  @override
+  String get commentV2Title => 'Kommentarer';
+
+  @override
+  String get commentV2FilterAll => 'Alle';
+
+  @override
+  String get commentV2FilterQuoted => 'Citerede';
+
+  @override
+  String commentV2ParagraphLabel(int number) {
+    return 'Afsnit $number';
+  }
+
+  @override
+  String get commentV2SelectHint =>
+      'Markér tekst i kapitlet for at citere, eller del en tanke...';
+
+  @override
+  String get commentV2WritePlaceholder => 'Skriv en kommentar...';
+
+  @override
+  String commentV2ReplyPlaceholder(String name) {
+    return 'Svar til $name...';
+  }
+
+  @override
+  String commentV2ReplyingTo(String name) {
+    return 'Svarer til $name';
+  }
+
+  @override
+  String get commentV2SelectedPassage => 'Valgt passage';
+
+  @override
+  String get commentV2ActionQuoteComment => 'Kommentér';
+
+  @override
+  String get commentV2ActionLike => 'Synes godt om';
+
+  @override
+  String get commentV2ActionReply => 'Svar';
+
+  @override
+  String get commentV2ActionReport => 'Rapportér';
+
+  @override
+  String commentV2ViewReplies(int count) {
+    return 'Vis svar ($count)';
+  }
+
+  @override
+  String get commentV2HideReplies => 'Skjul svar';
+
+  @override
+  String get commentV2LoadMore => 'Indlæs ældre kommentarer';
+
+  @override
+  String get commentV2AuthorBadge => 'Forfatter';
+
+  @override
+  String get commentV2CooldownNotice =>
+      'Vent venligst et øjeblik, før du skriver igen.';
+
+  @override
+  String get commentV2ReportTitle => 'Rapportér kommentar';
+
+  @override
+  String get commentV2ReportReasonSpam => 'Spam eller reklame';
+
+  @override
+  String get commentV2ReportReasonHarassment =>
+      'Chikane eller hadefulde ytringer';
+
+  @override
+  String get commentV2ReportReasonSpoiler => 'Umarkeret spoiler';
+
+  @override
+  String get commentV2ReportReasonInappropriate => 'Upassende indhold';
+
+  @override
+  String get commentV2ReportSuccess =>
+      'Tak. Kommentaren er rapporteret til gennemsyn.';
+
+  @override
+  String get clubV2TabTitle => 'Bogklub';
+
+  @override
+  String get clubV2MyClubs => 'Tilmeldte';
+
+  @override
+  String get clubV2Discover => 'Opdag';
+
+  @override
+  String get clubV2CatAll => 'Alle';
+
+  @override
+  String get clubV2CatGeneral => 'Generelt';
+
+  @override
+  String get clubV2CatFantasy => 'Fantasy';
+
+  @override
+  String get clubV2CatRomance => 'Romantik';
+
+  @override
+  String get clubV2CatSciFi => 'Sci-fi';
+
+  @override
+  String get clubV2CatMystery => 'Mysterium';
+
+  @override
+  String get clubV2CatWriters => 'Forfattere';
+
+  @override
+  String get clubV2CategoryLabel => 'Klubkategori';
+
+  @override
+  String clubV2EmptySearch(String query) {
+    return 'Ingen bogklubber fundet for \"$query\".';
+  }
+
+  @override
+  String get clubV2JoinedBadge => 'Tilmeldt';
+
+  @override
+  String get clubV2LoadMore => 'Indlæs flere klubber';
+
+  @override
+  String get clubV2CurrentBook => 'Læses lige nu';
+
+  @override
+  String get clubV2SetBook => 'Fastgør klubbog';
+
+  @override
+  String get clubV2ClearBook => 'Fjern bog';
+
+  @override
+  String get clubV2BookPlaceholder => 'Søg efter historietitel...';
+
+  @override
+  String get clubV2RoomsTitle => 'Rum';
+
+  @override
+  String get clubV2CreateRoom => 'Nyt rum';
+
+  @override
+  String get clubV2RoomGeneral => 'generelt';
+
+  @override
+  String get clubV2FloodCooldown => 'Vent venligst 2 sekunder mellem beskeder.';
+
+  @override
+  String get clubV2MinorLinkBlocked =>
+      'Af sikkerhedshensyn er eksterne links og telefonnumre blokeret i klubchatten.';
+
+  @override
+  String get clubV2LoadOlderMessages => 'Indlæs ældre beskeder';
+
+  @override
+  String get audioV2SilentMicError =>
+      'Der blev ikke optaget nogen lyd fra mikrofonen (lydløs optagelse). Tjek din systemmikrofon, eller vælg en anden mikrofon i Lydstudie.';
+
+  @override
+  String get audioV2SilentMicWarning =>
+      'Ingen lyd registreret fra denne mikrofon. Prøv at skifte til en anden mikrofon ovenfor, eller tjek dine systemindstillinger for mikrofonen.';
+
+  @override
+  String get interactiveV2ScenesTab => 'Scener';
+
+  @override
+  String get interactiveV2MapTab => 'Flowkort';
+
+  @override
+  String get interactiveV2PlaytestTab => 'Spiltest';
+
+  @override
+  String get interactiveV2QuickStartTitle => 'Byg din interaktive historie';
+
+  @override
+  String get interactiveV2QuickStartSubtitle =>
+      'Skriv scener, tilføj op til 4 læservalg, og forbind hvert valg til næste scene eller en slutning.';
+
+  @override
+  String get interactiveV2StarterTemplateBtn => 'Hurtig start med 3 scener';
+
+  @override
+  String get interactiveV2StarterTemplateDesc =>
+      'Opretter en klar startscene med 2 valg og 2 slutninger, som du kan redigere med det samme.';
+
+  @override
+  String get interactiveV2WriteFirstSceneBtn => 'Skriv første scene';
+
+  @override
+  String get interactiveV2AddSceneBtn => 'Ny scene';
+
+  @override
+  String get interactiveV2ReadyToPublish => 'Klar til udgivelse';
+
+  @override
+  String interactiveV2MissingLinksWarning(int count) {
+    return '$count ikke-forbundne valg';
+  }
+
+  @override
+  String get interactiveV2MissingEndingWarning => 'Tilføj mindst 1 slutscene';
+
+  @override
+  String get interactiveV2SceneTypeLabel => 'Scenerolle';
+
+  @override
+  String get interactiveV2RoleStart => 'Start';
+
+  @override
+  String get interactiveV2RoleScene => 'Scene';
+
+  @override
+  String get interactiveV2RoleEnding => 'Slutning';
+
+  @override
+  String get interactiveV2EndingToneLabel => 'Slutningstype';
+
+  @override
+  String get interactiveV2EndingGood => 'God slutning';
+
+  @override
+  String get interactiveV2EndingBad => 'Mørk slutning';
+
+  @override
+  String get interactiveV2EndingSecret => 'Hemmelig slutning';
+
+  @override
+  String get interactiveV2EndingNeutral => 'Klassisk slutning';
+
+  @override
+  String get interactiveV2CreateAndWriteNext => 'Opret og skriv næste scene';
+
+  @override
+  String get interactiveV2LinkExistingScene => 'Forbind eksisterende';
+
+  @override
+  String get interactiveV2OpenLinkedScene => 'Åbn scene';
+
+  @override
+  String interactiveV2EndingsDiscovered(int found, int total) {
+    return '$found/$total slutninger opdaget';
+  }
+
+  @override
+  String interactiveV2StepCounter(int step) {
+    return 'Trin $step';
+  }
+
+  @override
+  String get interactiveV2UnconnectedScenes => 'Ikke-forbundne scener';
+
+  @override
+  String get interactiveV2MaxFourChoices => 'Op til 4 valg pr. scene';
+
+  @override
+  String get settingsV2SearchHint => 'Søg i indstillinger...';
+
+  @override
+  String get settingsV2SectionAccount => 'Konto og profil';
+
+  @override
+  String get settingsV2SectionLanguageContent => 'Sprog og indhold';
+
+  @override
+  String get settingsV2SectionAppearanceReading => 'Udseende og læsning';
+
+  @override
+  String get settingsV2SectionPrivacyNotif =>
+      'Privatliv, sikkerhed og notifikationer';
+
+  @override
+  String get settingsV2SectionStorageSupport =>
+      'Lagerplads, hjælp og juridiske oplysninger';
+
+  @override
+  String get settingsV2AppLanguageTitle => 'App-sprog';
+
+  @override
+  String get settingsV2AppLanguageAuto => 'Enhedens sprog (Auto)';
+
+  @override
+  String get settingsV2ContentLanguageTitle => 'Sprog for historieindhold';
+
+  @override
+  String get settingsV2ContentLanguageAll => 'Alle sprog';
+
+  @override
+  String get settingsV2AdultFilterMinorLocked =>
+      'Beskyttet for 13–17-årige. Indhold for voksne (+18) er permanent skjult.';
+
+  @override
+  String get settingsV2NotificationsTitle => 'Notifikationsindstillinger';
+
+  @override
+  String get settingsV2NotificationsSubtitle =>
+      'Vælg, hvilke notifikationer du vil modtage';
+
+  @override
+  String get settingsV2NotifNewChapters => 'Nye kapitler og opdateringer';
+
+  @override
+  String get settingsV2NotifComments => 'Kommentarer og svar';
+
+  @override
+  String get settingsV2NotifDirectMessages => 'Direkte beskeder';
+
+  @override
+  String get settingsV2NotifBookClubs => 'Bogklubber';
+
+  @override
+  String get settingsV2NotifFollowers => 'Nye følgere og synes godt om';
+
+  @override
+  String get settingsV2NotifAnnouncements =>
+      'Nyheder og opdateringer fra platformen';
+
+  @override
+  String get settingsV2NotifStreak => 'Påmindelser om læsning og skrivning';
+
+  @override
+  String get settingsV2ReadingDefaultsTitle =>
+      'Standard skriftstørrelse til læsning';
+
+  @override
+  String get settingsV2ReadingSampleText =>
+      'Hver historie åbner et nyt univers.';
+
+  @override
+  String get settingsV2CacheTitle => 'Lagerplads og cache';
+
+  @override
+  String get settingsV2CacheSubtitle =>
+      'Ryd cachelagrede billeder og midlertidige filer';
+
+  @override
+  String get settingsV2CacheClearBtn => 'Ryd cache';
+
+  @override
+  String get settingsV2CacheClearedMsg => 'Cachen blev ryddet.';
+
+  @override
+  String get settingsV2ExportDataTitle => 'Download mine data (GDPR)';
+
+  @override
+  String get settingsV2ExportDataSubtitle =>
+      'Eksportér din profil og dine præferencer som JSON';
+
+  @override
+  String get settingsV2ExportDataDone => 'Eksporten af dine kontodata er klar.';
+
+  @override
+  String get settingsV2SupportFormTitle =>
+      'Send supportanmodning eller fejlrapport';
+
+  @override
+  String get settingsV2SupportSubjectHint =>
+      'Emne (f.eks. Lydafspilning, Konto)';
+
+  @override
+  String get settingsV2SupportMessageHint =>
+      'Beskriv dit problem eller forslag i detaljer...';
+
+  @override
+  String get settingsV2SupportSentSuccess =>
+      'Din supportanmodning er sendt. Vi vender tilbage snarest!';
+
+  @override
+  String get settingsV2FaqSearchHint => 'Søg i 30 ofte stillede spørgsmål...';
+
+  @override
+  String get settingsV2CopyEmailBtn => 'Kopiér e-mail';
+
+  @override
+  String get settingsV2PasswordUpdated =>
+      'Din adgangskode er blevet opdateret.';
+
+  @override
+  String get libraryV2ReaderDeskBadge => 'LÆSEPULT';
+
+  @override
+  String get libraryV2ResumeReading => 'Fortsæt læsning';
+
+  @override
+  String get libraryV2ResumeAudio => 'Fortsæt lyd';
+
+  @override
+  String get libraryV2StatSaved => 'Gemt';
+
+  @override
+  String get libraryV2StatInProgress => 'I gang';
+
+  @override
+  String get libraryV2StatCompleted => 'Færdiglæst';
+
+  @override
+  String get libraryV2TabSaved => 'Gemt';
+
+  @override
+  String get libraryV2TabHistory => 'Historik';
+
+  @override
+  String get libraryV2TabLists => 'Lister';
+
+  @override
+  String get libraryV2TabCodys => 'Cody’s';
+
+  @override
+  String get libraryV2TabOffline => 'Offline';
+
+  @override
+  String get libraryV2FilterAll => 'Alle';
+
+  @override
+  String get libraryV2FilterAudio => 'Lyd';
+
+  @override
+  String get libraryV2FilterInteractive => 'Interaktiv';
+
+  @override
+  String get libraryV2SortRecent => 'Senest læst';
+
+  @override
+  String get libraryV2SortAdded => 'Senest tilføjet';
+
+  @override
+  String get libraryV2SortTitle => 'Titel A–Å';
+
+  @override
+  String get libraryV2GroupToday => 'I DAG';
+
+  @override
+  String get libraryV2GroupThisWeek => 'DENNE UGE';
+
+  @override
+  String get libraryV2GroupEarlier => 'TIDLIGERE';
+
+  @override
+  String get libraryV2RemoveFromHistory => 'Fjern fra historik';
+
+  @override
+  String get libraryV2ClearHistoryTitle => 'Ryd læsehistorik';
+
+  @override
+  String get libraryV2ClearHistoryConfirm =>
+      'Dette rydder din læsehistorik, mens dine gemte bøger i biblioteket bevares.';
+
+  @override
+  String get libraryV2NoSearchMatch =>
+      'Ingen matchende historier fundet i dit bibliotek.';
+
+  @override
+  String get libraryV2ResetFilters => 'Nulstil filtre';
+
+  @override
+  String get libraryV2OfflineChaptersTitle => 'Downloadede kapitler';
+
+  @override
+  String get helpV2Badge => 'HJÆLPECENTER';
+
+  @override
+  String get helpV2Headline => 'Hvordan kan vi hjælpe dig i dag?';
+
+  @override
+  String get helpV2SearchPlaceholder =>
+      'Søg i guider, funktioner eller spørgsmål...';
+
+  @override
+  String get helpV2CatAll => 'Alle emner';
+
+  @override
+  String get helpV2CatReading => 'Læsning & bibliotek';
+
+  @override
+  String get helpV2CatWriting => 'Skrivning & Studio';
+
+  @override
+  String get helpV2CatAudioInteractive => 'Lyd & interaktiv';
+
+  @override
+  String get helpV2CatMonetization => 'Mønter & udbetalinger';
+
+  @override
+  String get helpV2CatAccountSafety => 'Konto & sikkerhed (13–17)';
+
+  @override
+  String get helpV2CatCommunity => 'Klubber & fællesskab';
+
+  @override
+  String get helpV2CatTechnical => 'Teknisk & moderation';
+
+  @override
+  String get helpV2NewFaqInteractiveQ =>
+      'Hvordan fungerer interaktive forgrenede historier?';
+
+  @override
+  String get helpV2NewFaqInteractiveA =>
+      'I Studio vælger du formatet Interaktiv for at bygge forgrenede scener med valg, et live flowkort, Playtest-forhåndsvisning og flere slutninger (God, Mørk, Hemmelig eller Klassisk).';
+
+  @override
+  String get helpV2NewFaqBookClubsQ =>
+      'Hvad er Bogklubber, og hvordan bliver jeg medlem?';
+
+  @override
+  String get helpV2NewFaqBookClubsA =>
+      'Bogklubber giver læsere mulighed for at stemme på Ugens Bog, diskutere kapitler sammen og følge klubmeddelelser fra menuen Bogklubber.';
+
+  @override
+  String get helpV2NewFaqMinorSafetyQ =>
+      'Hvordan beskytter Codex brugere på 13–17 år?';
+
+  @override
+  String get helpV2NewFaqMinorSafetyA =>
+      'For brugere på 13–17 år er voksenindhold (+18) permanent låst, lister over følgere og fulgte er strengt private, og direkte beskeder med 18+-konti er blokeret.';
+
+  @override
+  String get helpV2NewFaqWriterSubQ =>
+      'Hvordan fungerer forfatterabonnementer og brugerdefinerede kapitelpriser?';
+
+  @override
+  String get helpV2NewFaqWriterSubA =>
+      'Kvalificerede forfattere kan aktivere betalte kapitler med mængderabat i Historieindstillinger og ansøge om månedlige forfatterabonnementer med egne møntpriser og tidlig adgang.';
+
+  @override
+  String get helpV2NewFaqAudioStudioQ =>
+      'Hvordan optager eller uploader jeg lydfortællinger?';
+
+  @override
+  String get helpV2NewFaqAudioStudioA =>
+      'Åbn Audio Studio i din kapitelredigering for at optage med støjreduktion og live bølgeform, eller upload din egen MP3/WAV/M4A-fil.';
+
+  @override
+  String get helpV2NewFaqCoAuthorQ =>
+      'Kan flere forfattere skrive en historie sammen?';
+
+  @override
+  String get helpV2NewFaqCoAuthorA =>
+      'Ja! Inviter medforfattere fra fanen Medforfattere i Studio, så de kan hjælpe med at skrive kapitler, mens du bevarer ejerskab og kontrol over versionshistorikken.';
+
+  @override
+  String get liveSupportTitle => 'Livesupport';
+
+  @override
+  String get liveSupportSubtitle =>
+      'Kom direkte i kontakt med det rette specialistteam';
+
+  @override
+  String get liveSupportStartBtn => 'Start livesupport';
+
+  @override
+  String get liveSupportActiveBanner =>
+      'Du har en aktiv samtale med livesupport';
+
+  @override
+  String get liveSupportOpenChatBtn => 'Åbn livechat';
+
+  @override
+  String get liveSupportSelectCategory => 'Vælg supportkategori';
+
+  @override
+  String get liveSupportCatAccount => 'Konto, login & sikkerhed';
+
+  @override
+  String get liveSupportCatBilling => 'Mønter, abonnementer & udbetalinger';
+
+  @override
+  String get liveSupportCatModeration =>
+      'Anmeldelser, ophavsret (DMCA) & klager';
+
+  @override
+  String get liveSupportCatTechnical => 'Teknisk fejl & Audio Studio';
+
+  @override
+  String get liveSupportCatCommunity => 'Bogklubber, diskussioner & badges';
+
+  @override
+  String get liveSupportCatGeneral => 'Generelt spørgsmål & forslag';
+
+  @override
+  String get liveSupportStatusWaiting => 'Venter på specialist';
+
+  @override
+  String get liveSupportStatusInProgress => 'Medarbejder tilsluttet';
+
+  @override
+  String get liveSupportStatusWaitingUser => 'Besvaret — afventer dig';
+
+  @override
+  String get liveSupportStatusClosed => 'Lukket';
+
+  @override
+  String get liveSupportStatusResolved => 'Løst';
+
+  @override
+  String get liveSupportMessageHint => 'Skriv din besked til support...';
+
+  @override
+  String get liveSupportCloseTicketBtn => 'Afslut chat';
+
+  @override
+  String get liveSupportRatePrompt =>
+      'Hvordan var din oplevelse med supporten?';
+
+  @override
+  String get liveSupportMyTicketsTab => 'Mine sager';
+
+  @override
+  String get liveSupportFaqTab => 'Vidensbase';
+
+  @override
+  String get liveSupportEmptyTickets => 'Du har ingen supportsager endnu.';
+
+  @override
+  String get adminV2ConsoleTitle => 'Codex Command Studio';
+
+  @override
+  String get adminV2ModOverview => 'Overblik & status';
+
+  @override
+  String get adminV2ModLiveSupport => 'Livesupport-desk';
+
+  @override
+  String get adminV2ModModeration => 'Tillid & moderation';
+
+  @override
+  String get adminV2ModFinance => 'Økonomi & butik';
+
+  @override
+  String get adminV2ModEditorial => 'Redaktion & godkendelser';
+
+  @override
+  String get adminV2ModCommunity => 'Fællesskab & klubber';
+
+  @override
+  String get adminV2ModUsers => 'Brugere & analyse';
+
+  @override
+  String get adminV2ModSystemRbac => 'System, roller & audit';
+
+  @override
+  String get adminV2RoleSuperAdmin => 'Superadministrator';
+
+  @override
+  String get adminV2RoleSupport => 'Supportspecialist';
+
+  @override
+  String get adminV2RoleModeration => 'Moderationsadmin';
+
+  @override
+  String get adminV2RoleFinance => 'Økonomi- & udbetalingsadmin';
+
+  @override
+  String get adminV2RoleEditorial => 'Redaktionsadmin';
+
+  @override
+  String get adminV2RoleCommunity => 'Fællesskabsadmin';
+
+  @override
+  String get adminV2ClaimTicket => 'Tag sag';
+
+  @override
+  String get adminV2TransferTicket => 'Overfør kategori';
+
+  @override
+  String get adminV2ResolveTicket => 'Marker som løst';
+
+  @override
+  String get adminV2InspectRequester => 'Diagnostik af afsender';
+
+  @override
+  String get adminV2ScopedPrivacyNote =>
+      'Begrænset adgang: kun synlig mens du behandler denne aktive sag. Hver visning logges.';
+
+  @override
+  String get adminV2WaitingQueue => 'Ventekø';
+
+  @override
+  String get adminV2MyActiveTickets => 'Mine aktive';
+
+  @override
+  String get adminV2ClosedTickets => 'Løst / Lukket';
+
+  @override
+  String get adminV2AssignRolesTitle => 'Medarbejderroller & supportkategorier';
+
+  @override
+  String get adminV2AssignRolesSubtitle =>
+      'Tildel roller med mindste privilegier, så hver administrator kun ser sit autoriserede arbejdsområde.';
+
+  @override
+  String get adminV2SaveRolesBtn => 'Gem medarbejderroller';
+
+  @override
+  String get adminV2RolesSavedMsg =>
+      'Medarbejderroller opdateret og sikkerhedstokens synkroniseret.';
+
+  @override
+  String get adminV2NoRoleAccess =>
+      'Du har ikke tilladelse til at tilgå dette modul.';
+
+  @override
+  String get adminV2RefreshStatsBtn => 'Opdater samlet statistik';
+
+  @override
+  String get adminV2ExportCsvBtn => 'Eksporter CSV';
+
+  @override
+  String get ecoV2WrappedMonthly => 'Månedlig';
+
+  @override
+  String get ecoV2WrappedAnnual => 'Årlig';
+
+  @override
+  String get ecoV2WrappedArchetypeTitle => 'Læserarketype';
+
+  @override
+  String get ecoV2WrappedArchNightOwl => 'Midnats-sidevender';
+
+  @override
+  String get ecoV2WrappedArchMarathoner => 'Kapitelmaratonløber';
+
+  @override
+  String get ecoV2WrappedArchArchitect => 'Verdensarkitekt';
+
+  @override
+  String get ecoV2WrappedArchFlameKeeper => 'Flammevogter';
+
+  @override
+  String get ecoV2WrappedArchPolymath => 'Genrekender';
+
+  @override
+  String get ecoV2WrappedArchExplorer => 'Historieudforsker';
+
+  @override
+  String ecoV2WrappedNovelsEq(String count) {
+    return 'Svarer til $count hele romaner';
+  }
+
+  @override
+  String get ecoV2WrappedPatronageTitle => 'Støttede forfattere';
+
+  @override
+  String ecoV2WrappedPatronageDesc(String authors, String coins) {
+    return 'Du støttede $authors forfattere med $coins Codex Coins';
+  }
+
+  @override
+  String get ecoV2WrappedShareBonusBtn => 'Del og hent +5 bonusmønter';
+
+  @override
+  String get ecoV2WrappedShareBonusClaimed => 'Wrapped-delebonus hentet';
+
+  @override
+  String get ecoV2WrappedTopAuthor => 'Yndlingsforfatter';
+
+  @override
+  String get ecoV2WrappedGenreDna => 'Historie-DNA';
+
+  @override
+  String get ecoV2WrappedMinUnit => 'min';
+
+  @override
+  String get ecoV2WrappedHourUnit => 't';
+
+  @override
+  String get ecoV2LbWeekly => 'Denne uge';
+
+  @override
+  String get ecoV2LbMonthly => 'Denne måned';
+
+  @override
+  String get ecoV2LbAllTime => 'Altid';
+
+  @override
+  String get ecoV2LbTabXp => 'XP og niveau';
+
+  @override
+  String get ecoV2LbTabStreaks => 'Top-serier';
+
+  @override
+  String get ecoV2LbTabPatrons => 'Topstøtter';
+
+  @override
+  String get ecoV2LbYourRank => 'Din placering';
+
+  @override
+  String get ecoV2LbWeeklyPrizesBanner =>
+      'Ugens Top 10 vinder bonusmønter og en 7-dages laurbærramme hver søndag';
+
+  @override
+  String get ecoV2LbNewBadge => 'NY';
+
+  @override
+  String get ecoV2GrowthHubTitle => 'Vækst og motivation';
+
+  @override
+  String get ecoV2DailyQuestsTitle => 'Daglige opgaver';
+
+  @override
+  String get ecoV2DailyQuestChestBtn => 'Åbn daglig kiste (+2 bonusmønter)';
+
+  @override
+  String get ecoV2DailyQuestRead10 => 'Læs i 10 minutter i dag';
+
+  @override
+  String get ecoV2DailyQuestChapter1 => 'Færdiggør 1 kapitel i dag';
+
+  @override
+  String get ecoV2DailyQuestWriteOrComment =>
+      'Skriv 150 ord eller skriv 1 kommentar';
+
+  @override
+  String get ecoV2ReadingStreakTab => 'Læseserie';
+
+  @override
+  String get ecoV2WritingStreakTab => 'Skriveserie';
+
+  @override
+  String ecoV2UseFreeFreezeBtn(String count) {
+    return 'Brug gratis seriefrys ($count)';
+  }
+
+  @override
+  String get ecoV2DoubleXpBoostBtn => '48t 2x XP-boost (15 mønter)';
+
+  @override
+  String get ecoV2StreakTargetEdit => 'Dagligt mål';
+
+  @override
+  String get ecoV2CreateMarathonBtn => 'Opret maratonbegivenhed';
+
+  @override
+  String get ecoV2ClubSprintTitle => 'Live læsesprint';
+
+  @override
+  String get ecoV2ClubSprintStart => 'Start sprint';
+
+  @override
+  String get ecoV2ClubSprintCheckIn => 'Tjek ind (+1 bonusmønt)';
+
+  @override
+  String get ecoV2ClubPollTitle => 'Klubafstemninger';
+
+  @override
+  String get ecoV2ClubPollCreate => 'Opret afstemning';
+
+  @override
+  String get ecoV2ClubBookOfMonth => 'Afstemning om månedens bog';
+
+  @override
+  String get ecoV2ClubSpoilerHint => 'Tryk for at vise spoiler';
+
+  @override
+  String get ecoV2ClubLockedRoomPrompt =>
+      'Indtast rummets adgangskode for at låse op';
+
+  @override
+  String get ecoV2ClubWrongPassword => 'Forkert adgangskode til rummet';
+
+  @override
+  String get ecoV2ClubTipAuthorBtn => 'Giv drikkepenge til udvalgt forfatter';
+
+  @override
+  String get ecoV2QuotePublishCodys => 'Udgiv til Cody\'s';
+
+  @override
+  String get ecoV2QuoteSaveGallery => 'Gem i Fotos';
+
+  @override
+  String get ecoV2QuoteCoverBackdrop => 'Baggrund med bogomslag';
+
+  @override
+  String get ecoV2QuoteRatioStory => '9:16 Story';
+
+  @override
+  String get ecoV2QuoteRatioFeed => '4:5 Feed';
+
+  @override
+  String get ecoV2QuoteRatioSquare => '1:1 Kvadrat';
+
+  @override
+  String get ecoV2CodysBoostBtn => 'Fremhæv Cody';
+
+  @override
+  String get ecoV2CodysBoostedBadge => 'FREMHÆVET';
+
+  @override
+  String get ecoV2CodysReportBtn => 'Rapportér Cody';
+
+  @override
+  String get ecoV2CodysTipAuthor => 'Støt forfatter';
+
+  @override
+  String get ecoV2CodysFollowingTab => 'Følger';
+
+  @override
+  String get ecoV2CodysForYouTab => 'Til dig';
+
+  @override
+  String get ecoV2StudioAudioToolsMenu => 'Lyd- og stemmenoter';
+
+  @override
+  String get ecoV2StudioReorderChapters => 'Omarranger kapitler';
+
+  @override
+  String get ecoV2StudioScheduleChapter => 'Planlæg udgivelse';
+
+  @override
+  String get ecoV2StudioCoAuthorSplit => 'Medforfatters indtægtsandel (%)';
+
+  @override
+  String get ecoV2WorldBonusLoreTag => 'Bonus-lore (PRO / Adgangspas)';
+
+  @override
+  String get ecoV2WorldSpoilerChapterLabel => 'Lås op ved kapitel #';
+
+  @override
+  String get ecoV2WorldVisualRelations => 'Relationsnetværk';
+
+  @override
+  String get ecoV2WorldRemoveMap => 'Fjern kort';
+
+  @override
+  String get ecoV2Analytics1ReadBadge => 'ÆGTE ANALYSE FRA 1 LÆSNING';
+
+  @override
+  String get ecoV2AnalyticsBackfillBtn => 'Synkroniser historiske data';
+
+  @override
+  String get ecoV2AnalyticsCompletionRate => 'Fuldførelsesrate';
+
+  @override
+  String get ecoV2AnalyticsAvgReadTime => 'Gns. læsetid';
+
+  @override
+  String get ecoV2AnalyticsNetRevenue => 'Netto møntindtægt';
+
+  @override
+  String get ecoV2AnalyticsPaywallFunnel =>
+      'Kapitelfastholdelse og paywall-tragt';
+
+  @override
+  String get ecoV2AnalyticsPaidVsBonus =>
+      'Betalte mønter (70%) vs. bonusmønter (10%)';
+
+  @override
+  String get ecoV2AnalyticsAudiencePlatforms => 'Platforme og læsetilstande';
+
+  @override
+  String get ecoV2AnalyticsPeakHours => 'Mest aktive læsetimer (UTC)';
+
+  @override
+  String get ecoV2AnalyticsOpenWallet => 'Åbn tegnebog';
+
+  @override
+  String get fnNotifLiveSupportWaitingTitle =>
+      'Anmodning om livesupport venter!';
+
+  @override
+  String fnNotifLiveSupportWaitingBody(
+      Object userName, Object category, Object subject) {
+    return '$userName ($category): $subject';
+  }
+
+  @override
+  String get fnNotifLiveSupportJoinedTitle =>
+      'Livesupportmedarbejder er tilsluttet';
+
+  @override
+  String fnNotifLiveSupportJoinedBody(Object agentName) {
+    return '$agentName hjælper nu med din henvendelse.';
+  }
+
+  @override
+  String get fnNotifLiveSupportReplyTitle => 'Svar fra livesupport';
+
+  @override
+  String get fnNotifLiveSupportUserMsgTitle => 'Besked i livesupport';
+
+  @override
+  String get fnNotifLiveSupportTransferTitle => 'Videresendt livesupportsag';
+
+  @override
+  String get fnNotifCreatorVerifiedApprovedTitle =>
+      'Badge som verificeret forfatter godkendt!';
+
+  @override
+  String get fnNotifCreatorSubApprovedTitle =>
+      'Forfatterabonnementer aktiveret!';
+
+  @override
+  String get fnNotifCreatorReviewApprovedBody =>
+      'Tillykke! Din ansøgning er blevet godkendt og aktiveret.';
+
+  @override
+  String get fnNotifCreatorReviewRejectedTitle => 'Opdatering om ansøgning';
+
+  @override
+  String fnNotifCreatorReviewRejectedBody(Object reasonSuffix) {
+    return 'Din ansøgning kunne desværre ikke godkendes på nuværende tidspunkt.$reasonSuffix';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardTitle(Object rank) {
+    return '🏆 Ugentlig rangliste #$rank!';
+  }
+
+  @override
+  String fnNotifWeeklyLeaderboardBody(Object coins) {
+    return 'Tillykke! Du vandt +$coins bonusmønter og en 7-dages laurbærramme.';
+  }
+
+  @override
+  String get active => 'Aktiv';
+
+  @override
+  String get adminV2CannedChecking => 'Vi gennemgår dine kontooplysninger nu.';
+
+  @override
+  String get adminV2CannedNeedInfo =>
+      'Kan du dele et skærmbillede eller de præcise trin til at genskabe problemet?';
+
+  @override
+  String get adminV2CannedResolved =>
+      'Dette er løst fra vores side — opdater venligst og bekræft.';
+
+  @override
+  String get adminV2KpiCommunity => 'BOGKLUBBER OG DISKUSSIONER';
+
+  @override
+  String get adminV2KpiPendingReports => 'AFVENTENDE ANMELDELSER';
+
+  @override
+  String get adminV2KpiTotalUsers => 'BRUGERE I ALT';
+
+  @override
+  String get adminV2KpiWaitingSupport => 'VENTENDE LIVESUPPORT';
+
+  @override
+  String get adultContentLabel => 'Fuld adgang';
+
+  @override
+  String get audioEqMid => 'Mellem';
+
+  @override
+  String get audioV2CountdownToggle => '3-2-1 nedtælling';
+
+  @override
+  String get audioV2DefaultMic => 'Standardmikrofon';
+
+  @override
+  String audioV2MicNumber(Object n) {
+    return 'Mikrofon $n';
+  }
+
+  @override
+  String get audioVolume => 'Lydstyrke';
+
+  @override
+  String get block => 'Bloker';
+
+  @override
+  String get codexWrappedTitle => 'Dit litterære år i tilbageblik';
+
+  @override
+  String get commentV2LoadMoreReplies => 'Indlæs flere svar';
+
+  @override
+  String get contents => 'Indhold';
+
+  @override
+  String get currentBalance => 'Aktuel saldo';
+
+  @override
+  String get deletedAccount => 'Slettet konto';
+
+  @override
+  String get dismissed => 'Anmeldelse afvist og revideret.';
+
+  @override
+  String get followersRequirement => 'Følgere';
+
+  @override
+  String get free => 'Gratis';
+
+  @override
+  String get girisYap => 'Log ind';
+
+  @override
+  String get helpCenterHeroSubtitle =>
+      'Få direkte kontakt med specialiserede supportmedarbejdere efter kategori og følg dine sager i realtid.';
+
+  @override
+  String get helpCenterHeroTitle => 'Codex Hjælpe- og livesupportcenter';
+
+  @override
+  String get helpCenterLiveBadge => 'LIVESUPPORT';
+
+  @override
+  String get helpCenterStartLiveBtn => 'Start livesupport';
+
+  @override
+  String get hidePassword => 'Skjul adgangskode';
+
+  @override
+  String get leaderboardKeepReading => 'Fortsæt for at nå Top 25!';
+
+  @override
+  String get libraryV2SavedTab => 'Gemt';
+
+  @override
+  String get liveSupport => 'Livesupportcenter';
+
+  @override
+  String get minorFollowListProtectedTitle => 'Sikker tilstand';
+
+  @override
+  String get myFeedback => 'Dine seneste beskeder';
+
+  @override
+  String get noReadingHistory => 'Ingen læsehistorik endnu';
+
+  @override
+  String get optional => 'Valgfri';
+
+  @override
+  String get paid => 'Betalt';
+
+  @override
+  String get pending => 'Afventer';
+
+  @override
+  String get profileUnavailable => 'Profil utilgængelig';
+
+  @override
+  String get refresh => 'Opdater';
+
+  @override
+  String get resolved => 'Anmeldelse løst og revideret.';
+
+  @override
+  String get retry => 'Prøv igen';
+
+  @override
+  String get showPassword => 'Vis adgangskode';
+
+  @override
+  String get storyRequirement => 'Udgivne historier';
+
+  @override
+  String get topUp => 'Tank op';
+
+  @override
+  String get updatesSubtitle =>
+      'Officielle Codex-platformopdateringer, nye funktioner, udgivelsesnoter og fællesskabsmeddelelser på 60 sprog.';
+
+  @override
+  String get updatesTitle => 'Opdateringer og nyheder';
+
+  @override
+  String get viewsRequirement => 'Visninger i alt';
+
+  @override
+  String get webAddedLabel => 'Tilføjet';
+
+  @override
+  String get webAdminAlreadyInEditorPicks =>
+      'Historien er allerede blandt redaktørens valg for dette sprog.';
+
+  @override
+  String get webAdminAppVersionTab => 'Appversion og drift';
+
+  @override
+  String get webAdminApplicationApproved =>
+      'Ansøgning godkendt, bruger underrettet og revideret.';
+
+  @override
+  String get webAdminApplicationRejected =>
+      'Ansøgning afvist, bruger underrettet og revideret.';
+
+  @override
+  String get webAdminArchiveMissingReportId =>
+      'Denne ældre arkivpost mangler et tilknyttet reportId til gendannelse på serveren.';
+
+  @override
+  String get webAdminBanAppealTag => 'Klage over udelukkelse';
+
+  @override
+  String get webAdminBanUserBtn => 'Udeluk bruger';
+
+  @override
+  String get webAdminBanUserTitle => 'Udeluk / suspender anmeldt bruger';
+
+  @override
+  String get webAdminBookClubMigrationConfirm =>
+      'Kør serverside-funktionen migrateBookClubsToChannels? Eksisterende klubber med samme id springes sikkert over.';
+
+  @override
+  String webAdminBookClubMigrationDone(Object count) {
+    return 'Bogklubber migreret: $count.';
+  }
+
+  @override
+  String get webAdminBookClubMigrationTitle => 'Migrer ældre bogklubber';
+
+  @override
+  String get webAdminCannotDeleteProtectedUser =>
+      'Blokeret: Du kan ikke slette din egen konto eller nogen personale-/administratorkonto.';
+
+  @override
+  String get webAdminCoinDeltaLabel => 'Møntændring (+/-)';
+
+  @override
+  String get webAdminConfirmDeleteArchive =>
+      'Slet denne post fra moderationsarkivet?';
+
+  @override
+  String get webAdminConfirmDeleteReport =>
+      'Slet denne anmeldelse permanent (revideres på serveren)?';
+
+  @override
+  String get webAdminCreateMarathonTitle => 'Opret skrivemaraton-begivenhed';
+
+  @override
+  String get webAdminDeletePackageConfirmMsg =>
+      'Er du sikker på, at du permanent vil fjerne denne butikspakke?';
+
+  @override
+  String get webAdminDeleteRetryTitle => 'Slet element i genforsøgskø';
+
+  @override
+  String get webAdminEditorPickAdded =>
+      'Historien blev føjet til redaktørens valg.';
+
+  @override
+  String get webAdminEditorPickRemoved =>
+      'Historien blev fjernet fra redaktørens valg.';
+
+  @override
+  String get webAdminEditorPickReordered =>
+      'Rækkefølge for redaktørens valg gemt.';
+
+  @override
+  String get webAdminEditorPicksPerLangTitle => 'Redaktørens valg pr. sprog';
+
+  @override
+  String get webAdminForceUpdateToggle => 'Gennemtving opdatering (mustUpdate)';
+
+  @override
+  String get webAdminInspectQueueBtn => 'Inspicer kø';
+
+  @override
+  String get webAdminLaunchMarathonBtn => 'Opret maratonbegivenhed';
+
+  @override
+  String get webAdminLoadReadingListsBtn => 'Indlæs læselister';
+
+  @override
+  String webAdminMarathonCreatedMsg(Object id) {
+    return 'Skrivemaraton-begivenhed oprettet ($id).';
+  }
+
+  @override
+  String get webAdminMarathonsTab => 'Maratoner';
+
+  @override
+  String get webAdminMigrateClubsBtn => 'Migrer bogklubber';
+
+  @override
+  String get webAdminModerationNote => 'Note';
+
+  @override
+  String get webAdminModerationNotePlaceholder =>
+      'Valgfri moderationsnote / advarselsårsag...';
+
+  @override
+  String get webAdminNoEditorPicksForLang =>
+      'Der er endnu ikke konfigureret nogen historie-id\'er til redaktørens valg for dette sprog.';
+
+  @override
+  String get webAdminNoTargetUserErr =>
+      'Intet UID for målbruger fundet på denne anmeldelse.';
+
+  @override
+  String get webAdminPackageUpdated => 'Møntpakke opdateret.';
+
+  @override
+  String get webAdminPasteStoryIdPlaceholder =>
+      'Indsæt historie-id for at tilføje...';
+
+  @override
+  String get webAdminPiiMigrationConfirm =>
+      'Start serverside-kaldet migratePrivateProfileData?';
+
+  @override
+  String get webAdminPiiMigrationDone =>
+      'Migrering af privat PII fuldført på serveren.';
+
+  @override
+  String get webAdminPiiMigrationTitle => 'Migrer privat profil-PII';
+
+  @override
+  String get webAdminPushRetryQueueLabel => 'Push-genforsøgskø';
+
+  @override
+  String get webAdminQuickFinanceDesc =>
+      'Godkend udbetalinger, gennemgå butikssalg og økonomi';
+
+  @override
+  String get webAdminQuickLiveSupportDesc =>
+      'Overtag og løs indkommende supportsager fra læsere og forfattere';
+
+  @override
+  String get webAdminReconciliationNetLabel =>
+      'Registreret bruttoomsætning (butikssalg + køb) minus betalte og afventende udbetalinger:';
+
+  @override
+  String get webAdminReconciliationTab => 'Økonomisk afstemning';
+
+  @override
+  String get webAdminRejectionReasonPlaceholder => 'Afvisningsårsag (valgfri)';
+
+  @override
+  String get webAdminRemoteVersionTitle =>
+      'Appversion og kontakt til obligatorisk opdatering';
+
+  @override
+  String get webAdminRetryDeleteServerLocked =>
+      'Direkte sletning i notification_retry_queue er låst af Firestore-regler (serverstyret kø).';
+
+  @override
+  String get webAdminRetryDispatchedFallback =>
+      'Direkte skrivning til køen er låst på serveren; ny push-notifikation er sendt til brugeren.';
+
+  @override
+  String get webAdminRetryQueueServerManaged =>
+      'Genforsøgskøen styres af serveren (behandles automatisk hvert 30. minut).';
+
+  @override
+  String get webAdminRetryQueueTab => 'Push-genforsøgskø (40)';
+
+  @override
+  String get webAdminRetryRequeuedMsg => 'Køelement planlagt til nyt forsøg.';
+
+  @override
+  String get webAdminRunMigrationBtn => 'Kør migrering';
+
+  @override
+  String get webAdminSearchStoryDirectoryPlaceholder =>
+      'Søg efter historier på serveren efter titel eller id...';
+
+  @override
+  String get webAdminSelfActionBlocked =>
+      'Du kan ikke udelukke din egen konto.';
+
+  @override
+  String get webAdminServerCallablesTitle =>
+      'Serverbaserede migreringskald (Superadmin)';
+
+  @override
+  String get webAdminSuspendDuration => 'Suspenderingsvarighed';
+
+  @override
+  String get webAdminSystemLogsTab => 'Systemlogfiler (40)';
+
+  @override
+  String get webAdminTransferRefPlaceholder =>
+      'Overførsels- / kvitteringsreferencenummer (valgfri)';
+
+  @override
+  String get webAdminUserBannedMsg =>
+      'Bruger udelukket permanent og anmeldelse løst.';
+
+  @override
+  String get webAdminUserWarnedMsg => 'Advarsel sendt til bruger og logført.';
+
+  @override
+  String get webAdminVersionConfigSaved =>
+      'Konfiguration af appversion og mustUpdate gemt.';
+
+  @override
+  String get webAdminWarnUserBtn => 'Advar bruger';
+
+  @override
+  String get webBlockedProfileDesc =>
+      'Du kan ikke se denne profil på nuværende tidspunkt.';
+
+  @override
+  String get webCoinStoreTab => 'Møntbutik';
+
+  @override
+  String get webDailyViewsTitle => '30-dages udviklingstendens';
+
+  @override
+  String get webDeletedAccountDesc =>
+      'Denne Codex-konto er ikke længere aktiv.';
+
+  @override
+  String get webExploreStoriesCta => 'Udforsk historier';
+
+  @override
+  String get webLibraryLoginPrompt =>
+      'Log ind for at synkronisere dine gemte historier, læselister og læsefremgang på tværs af alle enheder.';
+
+  @override
+  String get webLoadError =>
+      'Kunne ikke indlæse dit bibliotek. Prøv venligst igen.';
+
+  @override
+  String get webLockedRoomBadge => 'LÅST RUM';
+
+  @override
+  String get webNoChaptersYet => 'Ingen kapiteltelemetri endnu.';
+
+  @override
+  String get webPrivateListNotice =>
+      'Denne læseliste er privat eller ikke længere tilgængelig. Log ind som ejeren for at se private lister.';
+
+  @override
+  String get webResetSearchBtn => 'Nulstil søgning';
+
+  @override
+  String get webRoomAccessDenied =>
+      'Adgang nægtet, eller du er udelukket fra denne klub.';
+
+  @override
+  String get webRoomNotFound => 'Dette rum kunne ikke findes.';
+
+  @override
+  String get webRoomUnlocked => 'Rum låst op!';
+
+  @override
+  String get webRoomVerifyFailed =>
+      'Kunne ikke bekræfte adgangskoden. Prøv venligst igen.';
+
+  @override
+  String get webSubBenefitBadge =>
+      'Eksklusivt abonnent-støttebadge ved kommentarer og i klubber.';
+
+  @override
+  String get webSubBenefitEarlyAccess =>
+      'Øjeblikkelig adgang til kapitler kun for abonnenter og med tidlig adgang.';
+
+  @override
+  String get webSubBenefitSupport => 'Støt forfatteren direkte';
+
+  @override
+  String get wrappedNotEnoughData =>
+      'Læs en historie for at låse op for din Codex Wrapped!';
+
+  @override
+  String get writeYourScript =>
+      'Skriv eller indsæt dit kapitelmanuskript her...';
+
+  @override
+  String get writer => 'skrevet';
+
+  @override
+  String get yourRank => 'Din placering';
+
+  @override
+  String get getCoins => 'Få mønter';
+
+  @override
+  String get webAudioPlaybackError => 'Kunne ikke afspille lydklippet.';
+
+  @override
+  String get webBoostCodySubtitle =>
+      'Fremhæv dit citat højere oppe i opdagelsesfeedet.';
+
+  @override
+  String get webBoostShort => 'Fremhæv';
+
+  @override
+  String webCodyBoostSuccess(Object duration) {
+    return 'Din Cody er nu fremhævet i $duration!';
+  }
+
+  @override
+  String get webCodyDeleted => 'Cody slettet.';
+
+  @override
+  String get webFanCodyBadge => 'FAN-CODY';
+
+  @override
+  String webFanCodyOriginalAuthor(Object author) {
+    return 'Historie af $author';
+  }
+
+  @override
+  String get webLoadMoreFailed => 'Kunne ikke indlæse flere Codys.';
+
+  @override
+  String get webNoCodysInFilter => 'Ingen Codys matchede dette filter endnu.';
+
+  @override
+  String get webPauseAudioCody => 'Sæt lyd på pause';
+
+  @override
+  String get webPlayAudioCody => 'Lyt til lyd-Cody';
+
+  @override
+  String get webTipShort => 'Drikkepenge';
+
+  @override
+  String get worldAddBonusLoreBtn => 'Tilføj bonus-lore';
+
+  @override
+  String get worldBonusLoreContentRequired =>
+      'Eksklusive noter bag kulisserne, slettede scener eller hemmelig baggrundshistorie *';
+
+  @override
+  String get worldBonusLoreDeleted => 'Bonus-lore-opslag slettet.';
+
+  @override
+  String get worldBonusLoreLockedDesc =>
+      'Forfatternoter bag kulisserne, slettede scener og hemmelig verdensopbygning er forbeholdt forfatterabonnenter, Codex PRO-medlemmer og Lore Pass-indehavere.';
+
+  @override
+  String get worldBonusLoreLockedTitle => 'Eksklusiv bonus-lore';
+
+  @override
+  String get worldBonusLorePriceLabel => 'Pris på Lore Pass (5–25 mønter)';
+
+  @override
+  String get worldBonusLoreSaved => 'Bonus-lore-opslag gemt.';
+
+  @override
+  String get worldBonusLoreTierBadge => 'ABONNENT · CODEX PRO · LORE PASS';
+
+  @override
+  String get worldBonusLoreTitleRequired => 'Titel *';
+
+  @override
+  String worldChapterPlusBadge(Object chapter) {
+    return 'Kap. $chapter+';
+  }
+
+  @override
+  String get worldCharDeleted => 'Karakter slettet.';
+
+  @override
+  String get worldEditBonusLoreTitle => 'Rediger bonus-lore';
+
+  @override
+  String get worldHideSpoilerBtn => 'Skjul spoiler';
+
+  @override
+  String worldLorePassCoinsBadge(Object price) {
+    return '$price mønter';
+  }
+
+  @override
+  String get worldLorePassUnlockFailed => 'Kunne ikke låse Lore Pass op.';
+
+  @override
+  String get worldLorePassUnlockedMsg =>
+      'Lore Pass låst op! Du har nu adgang til eksklusiv lore.';
+
+  @override
+  String get worldNewBonusLoreTitle => 'Ny bonus-lore';
+
+  @override
+  String get worldNoBonusLoreAuthorEmpty =>
+      'Ingen bonus-lore endnu. Udgiv noter bag kulisserne til abonnenter og Lore Pass-indehavere!';
+
+  @override
+  String get worldNoBonusLoreReaderEmpty =>
+      'Forfatteren har ikke udgivet bonus-lore endnu.';
+
+  @override
+  String worldReaderProgressBadge(Object chapter) {
+    return 'Kap. $chapter-fremgang';
+  }
+
+  @override
+  String get worldRefreshAccessBtn => 'Opdater adgang';
+
+  @override
+  String get worldRevealSpoilerBtn => 'Vis spoiler';
+
+  @override
+  String get worldSignInToUnlockLore => 'Log ind for at låse Lore Pass op';
+
+  @override
+  String get worldSpoilerChapterHint =>
+      'Lad stå på 0 eller tom for at vise til alle læsere med det samme.';
+
+  @override
+  String worldSpoilerLockedTitle(Object chapter) {
+    return 'Spoilerskjold · Kap. $chapter';
+  }
+
+  @override
+  String worldUnlockLorePassBtn(Object price) {
+    return 'Lås Lore Pass op ($price mønter)';
+  }
+
+  @override
+  String get worldUnlockingLorePass => 'Låser op...';
+
+  @override
+  String get foundingAuthorBadge => 'Verificeret stiftende forfatter';
+
+  @override
+  String foundingAuthorBadgeNum(String num) {
+    return 'Stiftende forfatter #$num';
+  }
+
+  @override
+  String get foundingAuthorMenuTitle => 'Ansøgning om stiftende forfatter';
+
+  @override
+  String get foundingAuthorMenuSub => 'Første 100 · 0% kommission';
+
+  @override
+  String get foundingAuthorHeroEyebrow => 'PROGRAM FOR FØRSTE 100 FORFATTER';
+
+  @override
+  String get foundingAuthorHeroTitle =>
+      'Bliv en verificeret stiftende forfatter';
+
+  @override
+  String get foundingAuthorHeroDesc =>
+      'Slut dig til Codex\'s første 100 verificerede forfattere. Behold 100 % af nettoomsætningen efter butik og skat med 0 % Codex-platformsprovision, nyd en annoncefri oplevelse, og hav et permanent Founding Author-stempel på din profil.';
+
+  @override
+  String foundingAuthorSlotsLeft(String remaining, String max) {
+    return '$remaining af $max-pladser tilbage';
+  }
+
+  @override
+  String foundingAuthorSlotsFilled(String approved, String max) {
+    return '$approved / $max Verificeret';
+  }
+
+  @override
+  String get foundingAuthorSlotsFullTitle =>
+      'Alle 100 stiftende forfatterpladser er fyldt';
+
+  @override
+  String get foundingAuthorSlotsFullDesc =>
+      'Tak for din interesse. Alle 100 Founding Author-pladser er blevet gjort krav på.';
+
+  @override
+  String get foundingAuthorBenefitZeroFee => '0 % Codex platformsgebyr';
+
+  @override
+  String get foundingAuthorBenefitZeroFeeDesc =>
+      'Efter obligatorisk butik (Apple/Google) og lovpligtige afgifter er 100 % af den resterende nettoomsætning din.';
+
+  @override
+  String get foundingAuthorBenefitAdFree => 'Annoncefri oplevelse';
+
+  @override
+  String get foundingAuthorBenefitAdFreeDesc =>
+      'Læs og skriv på tværs af mobil og web helt fri for annoncer.';
+
+  @override
+  String get foundingAuthorBenefitBadge => 'Verificeret grundstempel (#1–#100)';
+
+  @override
+  String get foundingAuthorBenefitBadgeDesc =>
+      'Skil dig ud med et nummereret guldgrundlæggeremblem på din profil og historier.';
+
+  @override
+  String get foundingAuthorStepToggleTitle =>
+      'Ansøg om at blive en stiftende forfatter (første 100)';
+
+  @override
+  String get foundingAuthorStepToggleSub =>
+      '0 % platformsprovision efter butik/afgifter, annoncefri oplevelse og verificeret Founding Author-badge.';
+
+  @override
+  String get foundingAuthorFieldBooksLabel =>
+      'Tidligere skrevne bøger / historier *';
+
+  @override
+  String get foundingAuthorFieldBooksHint =>
+      'Liste over titler på dine udgivne eller igangværende bøger/romaner...';
+
+  @override
+  String get foundingAuthorFieldSocialsLabel => 'Konti på sociale medier *';
+
+  @override
+  String get foundingAuthorFieldSocialsHint =>
+      'Instagram, X, TikTok, YouTube eller webstedslinks (én pr. linje eller kommasepareret)';
+
+  @override
+  String get foundingAuthorFieldPlatformsLabel =>
+      'Platforme, hvor dine bøger udgives *';
+
+  @override
+  String get foundingAuthorFieldPlatformsOtherHint =>
+      'Anden platform eller udgivernavn (valgfrit)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlLabel =>
+      'Trykt bogsalgslink (hvis udgivet på tryk)';
+
+  @override
+  String get foundingAuthorFieldPrintUrlHint =>
+      'https://... (Amazon, Kitapyurdu, D&R, Barnes & Noble osv.)';
+
+  @override
+  String get foundingAuthorFieldNoteLabel =>
+      'Kort forfatterbiografi / note (valgfrit)';
+
+  @override
+  String get foundingAuthorFieldNoteHint =>
+      'Fortæl redaktionen kort om din skriverejse...';
+
+  @override
+  String get foundingAuthorSubmitBtn =>
+      'Indsend ansøgning om stiftende forfatter';
+
+  @override
+  String get foundingAuthorReapplyBtn => 'Opdater og genindsend ansøgning';
+
+  @override
+  String get foundingAuthorSubmittedSuccess =>
+      'Din Founding Author-ansøgning er modtaget! Vores redaktionsteam vil gennemgå og verificere dine oplysninger.';
+
+  @override
+  String get foundingAuthorStatusPendingTitle => 'Ansøgning under gennemgang';
+
+  @override
+  String get foundingAuthorStatusPendingDesc =>
+      'Vores redaktionsteam verificerer dine bøger, sociale links og udgivelseshistorik. Du får besked, når du har gennemgået den.';
+
+  @override
+  String get foundingAuthorStatusApprovedTitle =>
+      'Du er en bekræftet stiftende forfatter!';
+
+  @override
+  String foundingAuthorStatusApprovedDesc(String num) {
+    return 'Velkommen til Founding 100 (#$num). Din Codex-platformsprovision på 0 %, annoncefri adgang og Founding Author-badge er aktive.';
+  }
+
+  @override
+  String get foundingAuthorStatusRejectedTitle => 'Ansøgning ikke godkendt';
+
+  @override
+  String get foundingAuthorStatusRejectedDesc =>
+      'Du kan opdatere dine bekræftelseslinks og ansøge igen, mens pladserne forbliver åbne.';
+
+  @override
+  String get foundingAuthorValidationBooks =>
+      'Angiv mindst én bog- eller historietitel.';
+
+  @override
+  String get foundingAuthorValidationSocials =>
+      'Angiv mindst én konto på sociale medier.';
+
+  @override
+  String get foundingAuthorValidationPlatforms =>
+      'Vælg eller angiv mindst én udgivelsesplatform.';
+
+  @override
+  String get foundingAuthorValidationUrl =>
+      'Salgslink skal starte med https:// eller http://';
+
+  @override
+  String get foundingAuthorAdminTabTitle => 'Grundlæggende forfattere';
+
+  @override
+  String get foundingAuthorAdminEmpty =>
+      'Ingen Founding Author-applikationer i dette filter.';
+
+  @override
+  String get foundingAuthorAdminApprove => 'Bekræft og godkend';
+
+  @override
+  String get foundingAuthorAdminReject => 'Afvis';
+
+  @override
+  String get foundingAuthorAdminRevoke => 'Tilbagekald status';
+
+  @override
+  String get foundingAuthorAdminRejectHint =>
+      'Valgfri årsag vist til ansøgeren...';
+
+  @override
+  String foundingAuthorAdminAppliedFrom(String source) {
+    return 'Kilde: $source';
+  }
+
+  @override
+  String get foundingAuthorAdminConfirmApprove =>
+      'Vil du godkende denne forfatter som verificeret stiftende forfatter? De vil modtage et permanent slot (ud af 100), 0 % Codex platformsprovision og annoncefri adgang.';
+
+  @override
+  String get foundingAuthorAdminConfirmRevoke =>
+      'Vil du tilbagekalde Founding Author-status fra denne bruger og frigøre deres plads?';
+
+  @override
+  String get walletV3Eyebrow => 'FORFATTER SKAT & INDTJENING';
+
+  @override
+  String get walletV3Title => 'Forfatter tegnebog';
+
+  @override
+  String walletV3FoundingRatePill(String num) {
+    return 'stiftelse #$num · 0 % PLATFORMGEBYR';
+  }
+
+  @override
+  String get walletV3StandardRatePill => 'STANDARD · 70 % FORFATTERANDEL';
+
+  @override
+  String get walletV3WithdrawableLabel => 'UDSÆNKelig NETTOSALDO';
+
+  @override
+  String walletV3MinThresholdProgress(String target) {
+    return 'Minimum udbetalingsmål: $target';
+  }
+
+  @override
+  String get walletV3ReadyToWithdraw => 'Klar til at trække sig tilbage';
+
+  @override
+  String get walletV3WithdrawCta => 'Anmod om udbetaling';
+
+  @override
+  String walletV3FeeSavedBanner(String amount) {
+    return 'Founding Author Advantage: Du sparede $amount i Codex platformsgebyrer!';
+  }
+
+  @override
+  String get walletV3StatLifetimeNet => 'Livstids nettoindtjening';
+
+  @override
+  String get walletV3StatPendingEscrow => 'Afventer udbetaling';
+
+  @override
+  String get walletV3StatPaidOut => 'Samlet udbetalt';
+
+  @override
+  String get walletV3StatReaderCoins => 'Læser møntpung';
+
+  @override
+  String walletV3PaidBonusSplit(String paid, String bonus) {
+    return '$paid Betalt · $bonus Bonus';
+  }
+
+  @override
+  String get walletV3UnitEconomicsTitle => 'Transparent enhedsøkonomi';
+
+  @override
+  String get walletV3UnitEconomicsTr =>
+      'TR Butik: 1 mønt = 3,00 ₺ → Post-butik/skat netto 1,75 ₺';
+
+  @override
+  String get walletV3UnitEconomicsUsd =>
+      'Global butik: 1 mønt = 0,25 USD → Post-butik/skat netto 0,145 USD';
+
+  @override
+  String get walletV3UnitEconomicsFoundingNote =>
+      'Som verificeret stiftende forfatter opkræver Codex 0 % platformsgebyr. Efter obligatorisk Apple/Google butiksprovision og lovpligtige skatter går 100 % af nettoprovenuet til dig.';
+
+  @override
+  String get walletV3UnitEconomicsStandardNote =>
+      'Efter obligatorisk Apple/Google butiksprovision og lovpligtige skatter går 70% af nettoprovenuet til forfatteren, og 30% dækker Codex-platformsgebyret. 0% ekstra hævningsgebyr.';
+
+  @override
+  String get walletV3RevenueBreakdownTitle => 'Livstidsindtægtsfordeling';
+
+  @override
+  String get walletV3CatSales => 'Kapitel- og historiesalg';
+
+  @override
+  String get walletV3CatSubs => 'Forfatter abonnementer';
+
+  @override
+  String get walletV3CatTips => 'Tips og protektion';
+
+  @override
+  String get walletV3CatCoAuthor => 'Medforfatterandele';
+
+  @override
+  String get walletV3CatLegacy => 'Låst balance før v3';
+
+  @override
+  String walletV3OriginMix(String trAmt, String usdAmt) {
+    return 'Reader Origin Mix: TR $trAmt · Global USD $usdAmt';
+  }
+
+  @override
+  String get walletV3PayoutRequestsTitle => 'Udbetalingsanmodninger';
+
+  @override
+  String get walletV3LedgerTitle => 'Transaktionsbog';
+
+  @override
+  String get walletV3FilterAll => 'Alle';
+
+  @override
+  String get walletV3FilterSales => 'Salg';
+
+  @override
+  String get walletV3FilterSubs => 'Abonnementer';
+
+  @override
+  String get walletV3FilterTips => 'Tips';
+
+  @override
+  String get walletV3FilterPayouts => 'Udbetalinger';
+
+  @override
+  String get walletV3OriginTr => 'TR Pool';
+
+  @override
+  String get walletV3OriginUsd => 'Global USD';
+
+  @override
+  String get walletV3OriginBonus => 'Bonus';
+
+  @override
+  String get walletV3OriginMixed => 'Blandet';
+
+  @override
+  String get walletV3PlatformFeeZero => '0% Codex gebyr';
+
+  @override
+  String walletV3PlatformFeeLine(String pct, String amount) {
+    return 'Codex-gebyr ($pct%): -$amount';
+  }
+
+  @override
+  String get walletV3QuickPctAll => 'Maks';
+
+  @override
+  String get walletV3GlobalMethodHint =>
+      'Wise e-mail, PayPal e-mail eller SWIFT / IBAN detaljer';
+
+  @override
+  String get walletV3CancelRequest => 'Annuller anmodning';
+
+  @override
+  String walletV3TransferRefLabel(String ref) {
+    return 'Overførsel Ref: $ref';
+  }
+
+  @override
+  String get walletV3EmptyLedger =>
+      'Ingen finansielle transaktioner matcher dette filter endnu.';
 }

@@ -103,6 +103,8 @@ class PodcastService {
     required int duration,
     String? narratorName,
     String? chapterTitle,
+    String? scriptContent,
+    bool deleteLocalFileAfterUpload = false,
     List<NarrationSoundEffect> soundEffects = const [],
   }) async {
     try {
@@ -112,23 +114,43 @@ class PodcastService {
       final userDoc = await _firestore.collection('users').doc(user.uid).get();
       final userData = userDoc.data() ?? {};
 
+      final resolvedName = (narratorName != null && narratorName.trim().isNotEmpty)
+          ? narratorName.trim()
+          : (userData['name']?.toString().trim().isNotEmpty == true
+              ? userData['name'].toString().trim()
+              : (userData['username']?.toString().trim().isNotEmpty == true
+                  ? userData['username'].toString().trim()
+                  : (userData['displayName']?.toString().trim().isNotEmpty == true
+                      ? userData['displayName'].toString().trim()
+                      : (user.displayName?.trim().isNotEmpty == true
+                          ? user.displayName!.trim()
+                          : 'Anonim'))));
+      final resolvedPhoto = (userData['profilePic']?.toString().trim().isNotEmpty == true
+          ? userData['profilePic'].toString().trim()
+          : (userData['photoURL']?.toString().trim().isNotEmpty == true
+              ? userData['photoURL'].toString().trim()
+              : (user.photoURL ?? '')));
+
       // Check if user is the author
       final storyDoc = await _firestore.collection('stories').doc(storyId).get();
       final isAuthor = storyDoc.data()?['authorId'] == user.uid;
 
       // Upload audio
       final file = File(audioPath);
-      final extension = audioPath.split('.').last;
+      final rawExt = audioPath.contains('.') ? audioPath.split('.').last.toLowerCase() : 'm4a';
+      final extension = ['mp3', 'wav', 'webm', 'ogg', 'm4a', 'aac'].contains(rawExt) ? rawExt : 'm4a';
       final fileName = 'narrations/$storyId/$chapterId/${user.uid}_${DateTime.now().millisecondsSinceEpoch}.$extension';
       final ref = _storage.ref().child(fileName);
 
-      final mimeType = extension.toLowerCase() == 'mp3'
+      final mimeType = extension == 'mp3'
           ? 'audio/mpeg'
-          : extension.toLowerCase() == 'wav'
+          : extension == 'wav'
               ? 'audio/wav'
-              : extension.toLowerCase() == 'webm'
+              : extension == 'webm'
                   ? 'audio/webm'
-                  : 'audio/mp4';
+                  : extension == 'ogg'
+                      ? 'audio/ogg'
+                      : 'audio/mp4';
       final metadata = SettableMetadata(
         contentType: mimeType,
         cacheControl: 'public, max-age=31536000',
@@ -154,8 +176,8 @@ class PodcastService {
       await narrationRef.set({
         'id': narrationRef.id,
         'narratorId': user.uid,
-        'narratorName': narratorName ?? userData['displayName'] ?? 'Anonim',
-        'narratorPhoto': userData['photoURL'] ?? '',
+        'narratorName': resolvedName,
+        'narratorPhoto': resolvedPhoto,
         'audioUrl': audioUrl,
         'duration': duration,
         'isOfficial': isAuthor,
@@ -165,9 +187,11 @@ class PodcastService {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // Clean up local file safely on mobile
-      if (!kIsWeb && await file.exists()) {
-        await file.delete();
+      // Clean up temporary recording safely (never delete user's imported external files)
+      if (!kIsWeb && deleteLocalFileAfterUpload) {
+        try {
+          if (await file.exists()) await file.delete();
+        } catch (_) {}
       }
 
       // If user is author, update or create the chapter document
@@ -177,46 +201,58 @@ class PodcastService {
             .doc(storyId)
             .collection('chapters')
             .doc(chapterId);
-            
+
         final chapterDoc = await chapterRef.get();
-        
+        final trimmedScript = scriptContent?.trim() ?? '';
+
         final chapterData = <String, dynamic>{
           'audioUrl': audioUrl,
           'duration': duration,
           'isAudioChapter': true,
+          'hasAudio': true,
         };
-        
+
         if (chapterTitle != null && chapterTitle.isNotEmpty) {
           chapterData['title'] = chapterTitle;
         }
+        if (trimmedScript.isNotEmpty) {
+          chapterData['content'] = trimmedScript;
+          chapterData['wordCount'] = trimmedScript
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .length;
+        }
 
         if (!chapterDoc.exists) {
-          // New chapter - add required fields including publishedDate
           chapterData['publishedDate'] = FieldValue.serverTimestamp();
-          chapterData['content'] =
+          chapterData['content'] ??=
               'Audio Chapter: ${chapterTitle ?? "Audio Recording"}';
-          chapterData['wordCount'] = 0;
+          chapterData['wordCount'] ??= 0;
           chapterData['status'] = 'published';
+          chapterData['isPublished'] = true;
           chapterData['likes'] = 0;
           chapterData['comments'] = 0;
-          
+
           await chapterRef.set(chapterData);
-          
-          // Also increment chapter count in story stats
+
           await _firestore.collection('stories').doc(storyId).update({
             'stats.chapters': FieldValue.increment(1),
             'podcast.isEnabled': true,
+            'hasAudio': true,
           });
         } else {
-          // Existing chapter - just update
           await chapterRef.update(chapterData);
+          await _firestore.collection('stories').doc(storyId).update({
+            'podcast.isEnabled': true,
+            'hasAudio': true,
+          });
         }
       }
 
       return narrationRef.id;
     } catch (e) {
       debugPrint('Error creating narration: $e');
-      return null;
+      rethrow;
     }
   }
 

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -48,15 +49,111 @@ class AdminDailyQuoteTab extends StatefulWidget {
 }
 
 class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
+  static const int _pageSize = 30;
+
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   String _selectedLangCode = 'tr';
 
+  Map<String, dynamic>? _configData;
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> _poolDocs = [];
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _previewLangDocs = const [];
+  DocumentSnapshot<Map<String, dynamic>>? _lastQuoteDoc;
+  bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = true;
+  String? _loadError;
+
   static List<String> get _filterCodes => ['all', ...kSupportedLanguageCodes];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAll(reset: true);
+  }
+
+  Future<void> _loadAll({bool reset = true}) async {
+    if (reset && mounted) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+        _poolDocs.clear();
+        _lastQuoteDoc = null;
+        _hasMore = true;
+      });
+    }
+    try {
+      final targetLang = _selectedLangCode == 'all' ? 'tr' : _selectedLangCode;
+      final configFuture =
+          _firestore.collection('app_config').doc('daily_quote').get();
+      final previewFuture = _selectedLangCode == 'all'
+          ? _firestore
+              .collection('daily_quotes')
+              .where('language', isEqualTo: targetLang)
+              .limit(_pageSize)
+              .get()
+          : null;
+
+      final configSnap = await configFuture;
+      final previewSnap = previewFuture != null ? await previewFuture : null;
+
+      if (mounted) {
+        setState(() {
+          _configData = configSnap.data();
+          if (previewSnap != null) {
+            _previewLangDocs = previewSnap.docs;
+          }
+        });
+      }
+      await _loadQuotesPage(reset: true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadError = e.toString();
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadQuotesPage({bool reset = false}) async {
+    if (!reset && (_loadingMore || !_hasMore)) return;
+    if (!reset && mounted) setState(() => _loadingMore = true);
+    try {
+      Query<Map<String, dynamic>> q = _firestore.collection('daily_quotes');
+      if (_selectedLangCode != 'all') {
+        q = q.where('language', isEqualTo: _selectedLangCode);
+      }
+      if (!reset && _lastQuoteDoc != null) {
+        q = q.startAfterDocument(_lastQuoteDoc!);
+      }
+      final snap = await q.limit(_pageSize).get();
+      if (!mounted) return;
+      setState(() {
+        if (reset) _poolDocs.clear();
+        _poolDocs.addAll(snap.docs);
+        if (_selectedLangCode != 'all') {
+          _previewLangDocs = List.of(_poolDocs);
+        }
+        _lastQuoteDoc = snap.docs.isNotEmpty ? snap.docs.last : _lastQuoteDoc;
+        _hasMore = snap.docs.length == _pageSize;
+        _loading = false;
+        _loadingMore = false;
+        _loadError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = e.toString();
+        _loading = false;
+        _loadingMore = false;
+      });
+    }
+  }
 
   String _getLanguageRaw(String code) {
     if (code == 'all') return l10n.adminQuoteAllLangsEmoji;
-    return kLanguageNames[code] ?? code.toUpperCase();
+    return kLanguageNames[code] ?? folioUpper(context, code);
   }
 
   String _getLanguageFlag(String code) {
@@ -68,7 +165,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   String _getLanguageName(String code) {
     if (code == 'all') return l10n.adminQuoteAllLangs;
     final raw = kLanguageNames[code];
-    if (raw == null) return code.toUpperCase();
+    if (raw == null) return folioUpper(context, code);
     final spaceIdx = raw.indexOf(' ');
     return spaceIdx != -1 ? raw.substring(spaceIdx + 1) : raw;
   }
@@ -154,6 +251,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         'isActive': true,
         'publishedAt': FieldValue.serverTimestamp(),
       });
+      await _loadAll(reset: true);
 
       if (mounted) {
         final t = context.folio;
@@ -200,6 +298,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         },
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+      await _loadAll(reset: true);
 
       if (mounted) {
         final t = context.folio;
@@ -237,6 +336,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         if (langCode == 'tr') 'isActive': newStatus,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+      await _loadAll(reset: true);
 
       if (mounted) {
         final t = context.folio;
@@ -305,6 +405,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
 
     try {
       await _firestore.collection('daily_quotes').doc(quoteId).delete();
+      await _loadAll(reset: true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -456,7 +557,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                 ),
                               ),
                               FolioMonoBadge(
-                                label: code.toUpperCase(),
+                                label: folioUpper(context, code),
                                 backgroundColor: t.surfaceCard,
                                 textColor: t.inkSecondary,
                               ),
@@ -476,20 +577,98 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
 
     if (chosen != null && mounted) {
       setState(() => _selectedLangCode = chosen);
+      await _loadAll(reset: true);
     }
   }
 
-  // --- STORY PICKER MODAL ---
+  // --- STORY PICKER MODAL (PAGINATED + SERVER SEARCH, ZERO LIVE STREAM) ---
   Future<Map<String, dynamic>?> _openStoryPicker() async {
     return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        String query = "";
+        String query = '';
+        final List<Map<String, dynamic>> stories = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastStoryDoc;
+        bool loading = true;
+        bool loadingMore = false;
+        bool hasMore = true;
+        bool initialized = false;
+
         return StatefulBuilder(
           builder: (context, setPickerState) {
             final t = context.folio;
+
+            Future<void> loadStories({bool reset = false}) async {
+              if (!reset && (loadingMore || !hasMore)) return;
+              setPickerState(() {
+                if (reset) {
+                  loading = true;
+                  stories.clear();
+                  lastStoryDoc = null;
+                  hasMore = true;
+                } else {
+                  loadingMore = true;
+                }
+              });
+              try {
+                if (query.trim().isNotEmpty) {
+                  final res =
+                      await FirebaseFunctions.instanceFor(region: 'us-central1')
+                          .httpsCallable('adminSearchDirectory')
+                          .call({
+                    'target': 'stories',
+                    'query': query.trim(),
+                    'limit': _pageSize,
+                  });
+                  final raw = (res.data as Map?)?['items'] as List? ?? const [];
+                  if (!ctx.mounted) return;
+                  setPickerState(() {
+                    stories
+                      ..clear()
+                      ..addAll(raw
+                          .whereType<Map>()
+                          .map((e) => Map<String, dynamic>.from(e)));
+                    hasMore = false;
+                    loading = false;
+                    loadingMore = false;
+                  });
+                } else {
+                  Query<Map<String, dynamic>> q = _firestore
+                      .collection('stories')
+                      .where('isPublished', isEqualTo: true);
+                  if (!reset && lastStoryDoc != null) {
+                    q = q.startAfterDocument(lastStoryDoc!);
+                  }
+                  final snap = await q.limit(_pageSize).get();
+                  if (!ctx.mounted) return;
+                  setPickerState(() {
+                    if (reset) stories.clear();
+                    stories.addAll(
+                      snap.docs.map((d) => <String, dynamic>{'id': d.id, ...d.data()}),
+                    );
+                    lastStoryDoc =
+                        snap.docs.isNotEmpty ? snap.docs.last : lastStoryDoc;
+                    hasMore = snap.docs.length == _pageSize;
+                    loading = false;
+                    loadingMore = false;
+                  });
+                }
+              } catch (_) {
+                if (!ctx.mounted) return;
+                setPickerState(() {
+                  loading = false;
+                  loadingMore = false;
+                });
+              }
+            }
+
+            if (!initialized) {
+              initialized = true;
+              Future.microtask(() => loadStories(reset: true));
+            }
+
             return Container(
               height: MediaQuery.of(context).size.height * 0.75,
               decoration: BoxDecoration(
@@ -546,167 +725,164 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                   Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    child: TextField(
-                      style:
-                          FolioTypography.body(color: t.inkPrimary, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: l10n.adminQuoteSearchBookHint,
-                        hintStyle: FolioTypography.body(color: t.inkMuted),
-                        prefixIcon:
-                            Icon(Icons.search_rounded, color: t.inkSecondary),
-                        filled: true,
-                        fillColor: t.surfaceElevated,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.midRadius),
-                          borderSide: BorderSide(color: t.borderSubtle),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            style: FolioTypography.body(
+                                color: t.inkPrimary, fontSize: 14),
+                            decoration: InputDecoration(
+                              hintText: l10n.adminQuoteSearchBookHint,
+                              hintStyle:
+                                  FolioTypography.body(color: t.inkMuted),
+                              prefixIcon: Icon(Icons.search_rounded,
+                                  color: t.inkSecondary),
+                              filled: true,
+                              fillColor: t.surfaceElevated,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.midRadius),
+                                borderSide: BorderSide(color: t.borderSubtle),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.midRadius),
+                                borderSide: BorderSide(color: t.signalCoral),
+                              ),
+                            ),
+                            onChanged: (val) => query = val.trim(),
+                            onSubmitted: (_) => loadStories(reset: true),
+                          ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(FolioMetrics.midRadius),
-                          borderSide: BorderSide(color: t.signalCoral),
+                        const SizedBox(width: 8),
+                        FolioIconButton(
+                          icon: Icons.search_rounded,
+                          size: 42,
+                          onPressed: () => loadStories(reset: true),
                         ),
-                      ),
-                      onChanged: (val) {
-                        setPickerState(() => query = val.toLowerCase().trim());
-                      },
+                      ],
                     ),
                   ),
                   Divider(height: 16, color: t.borderSubtle),
                   Expanded(
-                    child: StreamBuilder<QuerySnapshot>(
-                      stream: _firestore
-                          .collection('stories')
-                          .where('isPublished', isEqualTo: true)
-                          .limit(120)
-                          .snapshots(),
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData) {
-                          return const SearchResultSkeleton(count: 4);
-                        }
-                        final docs = snapshot.data!.docs.where((d) {
-                          final data = d.data() as Map<String, dynamic>;
-                          final title =
-                              (data['title'] ?? '').toString().toLowerCase();
-                          final author = (data['authorName'] ?? '')
-                              .toString()
-                              .toLowerCase();
-                          if (query.isEmpty) return true;
-                          return title.contains(query) || author.contains(query);
-                        }).toList()
-                          ..sort((a, b) {
-                            final aData = a.data() as Map<String, dynamic>;
-                            final bData = b.data() as Map<String, dynamic>;
-                            final aTs = (aData['publishedDate'] ?? aData['createdAt']) as Timestamp?;
-                            final bTs = (bData['publishedDate'] ?? bData['createdAt']) as Timestamp?;
-                            return (bTs?.millisecondsSinceEpoch ?? 0)
-                                .compareTo(aTs?.millisecondsSinceEpoch ?? 0);
-                          });
+                    child: loading
+                        ? const SearchResultSkeleton(count: 4)
+                        : stories.isEmpty
+                            ? Center(
+                                child: Text(
+                                  l10n.adminQuoteNoMatchingBooks,
+                                  style: FolioTypography.body(
+                                      color: t.inkSecondary),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                itemCount: stories.length + (hasMore ? 1 : 0),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, i) {
+                                  if (i >= stories.length) {
+                                    return Center(
+                                      child: OutlinedButton(
+                                        onPressed: loadingMore
+                                            ? null
+                                            : () => loadStories(),
+                                        child: Text(l10n.loadMore),
+                                      ),
+                                    );
+                                  }
+                                  final data = stories[i];
+                                  final storyId = (data['id'] ?? '').toString();
+                                  final title = (data['title'] ??
+                                          l10n.editorPicksUntitled)
+                                      .toString();
+                                  final author = (data['authorName'] ??
+                                          l10n.bilinmeyenYazar)
+                                      .toString();
+                                  final coverUrl = data['coverUrl'] as String?;
 
-                        if (docs.isEmpty) {
-                          return Center(
-                            child: Text(
-                              l10n.adminQuoteNoMatchingBooks,
-                              style:
-                                  FolioTypography.body(color: t.inkSecondary),
-                            ),
-                          );
-                        }
-
-                        return ListView.separated(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          itemCount: docs.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
-                          itemBuilder: (context, i) {
-                            final doc = docs[i];
-                            final data = doc.data() as Map<String, dynamic>;
-                            final title = data['title'] ?? l10n.editorPicksUntitled;
-                            final author =
-                                data['authorName'] ?? l10n.bilinmeyenYazar;
-                            final coverUrl = data['coverUrl'] as String?;
-
-                            return FolioBentoCard(
-                              onTap: () {
-                                Navigator.pop(ctx, {
-                                  'storyId': doc.id,
-                                  'title': title,
-                                  'author': author,
-                                  'coverUrl': coverUrl,
-                                });
-                              },
-                              padding: const EdgeInsets.all(10),
-                              borderRadius: FolioMetrics.midRadius,
-                              backgroundColor: t.surfaceElevated,
-                              child: Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(
-                                        FolioMetrics.innerRadius),
-                                    child: coverUrl != null &&
-                                            coverUrl.isNotEmpty
-                                        ? CachedNetworkImage(
-                                            imageUrl: coverUrl,
-                                            width: 44,
-                                            height: 56,
-                                            fit: BoxFit.cover,
-                                            placeholder: (_, __) => Container(
-                                              width: 44,
-                                              height: 56,
-                                              color: t.surfaceCard,
-                                            ),
-                                            errorWidget: (_, __, ___) =>
-                                                Container(
-                                              width: 44,
-                                              height: 56,
-                                              color: t.surfaceCard,
-                                              child: Icon(Icons.book,
-                                                  color: t.inkMuted, size: 20),
-                                            ),
-                                          )
-                                        : Container(
-                                            width: 44,
-                                            height: 56,
-                                            color: t.signalCoral
-                                                .withValues(alpha: 0.14),
-                                            child: Icon(Icons.book,
-                                                color: t.signalCoral),
-                                          ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  return FolioBentoCard(
+                                    onTap: () {
+                                      Navigator.pop(ctx, {
+                                        'storyId': storyId,
+                                        'title': title,
+                                        'author': author,
+                                        'coverUrl': coverUrl,
+                                      });
+                                    },
+                                    padding: const EdgeInsets.all(10),
+                                    borderRadius: FolioMetrics.midRadius,
+                                    backgroundColor: t.surfaceElevated,
+                                    child: Row(
                                       children: [
-                                        Text(
-                                          title,
-                                          style: FolioTypography.body(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                            color: t.inkPrimary,
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                              FolioMetrics.innerRadius),
+                                          child: coverUrl != null &&
+                                                  coverUrl.isNotEmpty
+                                              ? CachedNetworkImage(
+                                                  imageUrl: coverUrl,
+                                                  width: 44,
+                                                  height: 56,
+                                                  fit: BoxFit.cover,
+                                                  placeholder: (_, __) =>
+                                                      Container(
+                                                    width: 44,
+                                                    height: 56,
+                                                    color: t.surfaceCard,
+                                                  ),
+                                                  errorWidget: (_, __, ___) =>
+                                                      Container(
+                                                    width: 44,
+                                                    height: 56,
+                                                    color: t.surfaceCard,
+                                                    child: Icon(Icons.book,
+                                                        color: t.inkMuted,
+                                                        size: 20),
+                                                  ),
+                                                )
+                                              : Container(
+                                                  width: 44,
+                                                  height: 56,
+                                                  color: t.signalCoral
+                                                      .withValues(alpha: 0.14),
+                                                  child: Icon(Icons.book,
+                                                      color: t.signalCoral),
+                                                ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                title,
+                                                style: FolioTypography.body(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 14,
+                                                  color: t.inkPrimary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                author,
+                                                style: FolioTypography.body(
+                                                  fontSize: 12,
+                                                  color: t.inkSecondary,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          author,
-                                          style: FolioTypography.body(
-                                            fontSize: 12,
-                                            color: t.inkSecondary,
-                                          ),
-                                        ),
+                                        Icon(Icons.arrow_forward_ios_rounded,
+                                            size: 14, color: t.signalCoral),
                                       ],
                                     ),
-                                  ),
-                                  Icon(Icons.arrow_forward_ios_rounded,
-                                      size: 14, color: t.signalCoral),
-                                ],
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),
@@ -840,7 +1016,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                                 const TextStyle(fontSize: 16)),
                                         const SizedBox(width: 10),
                                         Text(
-                                          '${_getLanguageName(code)} (${code.toUpperCase()})',
+                                          '${_getLanguageName(code)} (${folioUpper(context, code)})',
                                           style: FolioTypography.body(
                                             fontWeight: FontWeight.w600,
                                             color: t.inkPrimary,
@@ -1188,6 +1364,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                     }
 
                                     if (ctx.mounted) Navigator.pop(ctx);
+                                    await _loadAll(reset: true);
                                     if (mounted) {
                                       messenger.showSnackBar(
                                         SnackBar(
@@ -1286,7 +1463,11 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
               final isSelected = _selectedLangCode == code;
 
               return InkWell(
-                onTap: () => setState(() => _selectedLangCode = code),
+                onTap: () {
+                  if (_selectedLangCode == code) return;
+                  setState(() => _selectedLangCode = code);
+                  _loadAll(reset: true);
+                },
                 borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
@@ -1496,309 +1677,289 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   Widget build(BuildContext context) {
     final t = context.folio;
     final targetLang = _selectedLangCode == 'all' ? 'tr' : _selectedLangCode;
+    final sortedDocs = _sortPoolDocs(_poolDocs);
+    final activeForSelected = _selectedLangCode == 'all'
+        ? null
+        : _resolvePreviewQuote(
+            targetLang: _selectedLangCode,
+            rootData: _configData,
+            langDocs: sortedDocs,
+          );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildLanguageSelectorBar(t),
-          const SizedBox(height: 14),
+    return RefreshIndicator(
+      color: t.signalCoral,
+      onRefresh: () => _loadAll(reset: true),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildLanguageSelectorBar(t),
+            const SizedBox(height: 14),
 
-          _buildLivePreviewCard(t, targetLang),
-          const SizedBox(height: 16),
+            _buildLivePreviewCard(t, targetLang),
+            const SizedBox(height: 16),
 
-          // Live Firestore Quotes Pool Header
-          FolioBentoCard(
-            padding: const EdgeInsets.all(14),
-            borderRadius: FolioMetrics.outerRadius,
-            backgroundColor: t.surfaceCard,
-            enableHaptics: false,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FolioMonoBadge(
-                        label: l10n.adminQuotePoolHeaderBadge,
-                        backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
-                        textColor: t.petrolTeal,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _selectedLangCode == 'all'
-                            ? l10n.adminQuoteLiveAllLangs
-                            : l10n.adminQuoteLivePoolLang(_getLanguageFlag(_selectedLangCode), _getLanguageName(_selectedLangCode)),
-                        style: FolioTypography.display(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: t.inkPrimary,
+            // Live Firestore Quotes Pool Header
+            FolioBentoCard(
+              padding: const EdgeInsets.all(14),
+              borderRadius: FolioMetrics.outerRadius,
+              backgroundColor: t.surfaceCard,
+              enableHaptics: false,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FolioMonoBadge(
+                          label: l10n.adminQuotePoolHeaderBadge,
+                          backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                          textColor: t.petrolTeal,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FolioTactileButton(
-                  label: l10n.adminNewShortBtn,
-                  leadingIcon: Icons.add_rounded,
-                  variant: FolioButtonVariant.primaryCoral,
-                  height: 38,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  onPressed: () => _showQuoteDialog(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Quotes Pool Stream
-          StreamBuilder<DocumentSnapshot>(
-            stream:
-                _firestore.collection('app_config').doc('daily_quote').snapshots(),
-            builder: (context, configSnap) {
-              return StreamBuilder<QuerySnapshot>(
-                stream: _firestore.collection('daily_quotes').snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return _buildFirestoreErrorCard(
-                        snapshot.error.toString(), t);
-                  }
-
-                  if (!snapshot.hasData) {
-                    return const SearchResultSkeleton(count: 4);
-                  }
-
-                  final allDocs = _sortPoolDocs(snapshot.data!.docs);
-                  final filteredDocs = _selectedLangCode == 'all'
-                      ? allDocs
-                      : allDocs.where((d) {
-                          final data = d.data() as Map<String, dynamic>;
-                          final lang =
-                              (data['language'] as String?)?.toLowerCase() ??
-                                  'tr';
-                          return lang == _selectedLangCode;
-                        }).toList();
-
-                  final rootData =
-                      configSnap.data?.data() as Map<String, dynamic>?;
-                  final activeForSelected = _selectedLangCode == 'all'
-                      ? null
-                      : _resolvePreviewQuote(
-                          targetLang: _selectedLangCode,
-                          rootData: rootData,
-                          langDocs: filteredDocs,
-                        );
-
-                  if (filteredDocs.isEmpty) {
-                    return FolioBentoCard(
-                      padding: const EdgeInsets.all(20),
-                      borderRadius: FolioMetrics.midRadius,
-                      backgroundColor: t.surfaceCard,
-                      enableHaptics: false,
-                      child: Center(
-                        child: Text(
-                          l10n.adminQuoteEmptyPoolMsg,
-                          textAlign: TextAlign.center,
-                          style: FolioTypography.body(
-                            fontSize: 13,
-                            color: t.inkSecondary,
+                        const SizedBox(height: 6),
+                        Text(
+                          _selectedLangCode == 'all'
+                              ? l10n.adminQuoteLiveAllLangs
+                              : l10n.adminQuoteLivePoolLang(
+                                  _getLanguageFlag(_selectedLangCode),
+                                  _getLanguageName(_selectedLangCode),
+                                ),
+                          style: FolioTypography.display(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: t.inkPrimary,
                           ),
                         ),
-                      ),
-                    );
-                  }
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FolioTactileButton(
+                    label: l10n.adminNewShortBtn,
+                    leadingIcon: Icons.add_rounded,
+                    variant: FolioButtonVariant.primaryCoral,
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    onPressed: () => _showQuoteDialog(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
 
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: filteredDocs.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final doc = filteredDocs[index];
-                      final docData = doc.data() as Map<String, dynamic>;
-                      final isCurrentToday = activeForSelected != null &&
-                          ((activeForSelected.activeDocId == doc.id) ||
-                              (activeForSelected.quote ==
-                                  (docData['quote'] ?? '')
-                                      .toString()
-                                      .trim()));
-                      return _buildQuotePoolCard(
-                        doc: doc,
-                        t: t,
-                        isShowingToday: isCurrentToday,
-                        isPinned: isCurrentToday &&
-                            (activeForSelected.isTodayOverride ||
-                                activeForSelected.isPermanentPin),
-                      );
-                    },
+            if (_loadError != null)
+              _buildFirestoreErrorCard(_loadError!, t)
+            else if (_loading)
+              const SearchResultSkeleton(count: 4)
+            else if (sortedDocs.isEmpty)
+              FolioBentoCard(
+                padding: const EdgeInsets.all(20),
+                borderRadius: FolioMetrics.midRadius,
+                backgroundColor: t.surfaceCard,
+                enableHaptics: false,
+                child: Center(
+                  child: Text(
+                    l10n.adminQuoteEmptyPoolMsg,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(
+                      fontSize: 13,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                ),
+              )
+            else ...[
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: sortedDocs.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final doc = sortedDocs[index];
+                  final docData = doc.data() as Map<String, dynamic>;
+                  final isCurrentToday = activeForSelected != null &&
+                      ((activeForSelected.activeDocId == doc.id) ||
+                          (activeForSelected.quote ==
+                              (docData['quote'] ?? '').toString().trim()));
+                  return _buildQuotePoolCard(
+                    doc: doc,
+                    t: t,
+                    isShowingToday: isCurrentToday,
+                    isPinned: isCurrentToday &&
+                        (activeForSelected.isTodayOverride ||
+                            activeForSelected.isPermanentPin),
                   );
                 },
-              );
-            },
-          ),
-        ],
+              ),
+              if (_hasMore)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Center(
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          _loadingMore ? null : () => _loadQuotesPage(),
+                      icon: _loadingMore
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more_rounded),
+                      label: Text(l10n.loadMore),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  // --- LIVE PREVIEW CARD ---
+  // --- LIVE PREVIEW CARD (ZERO LIVE STREAMS) ---
   Widget _buildLivePreviewCard(FolioTokens t, String targetLang) {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _firestore.collection('app_config').doc('daily_quote').snapshots(),
-      builder: (context, configSnap) {
-        if (configSnap.hasError) {
-          return _buildFirestoreErrorCard(configSnap.error.toString(), t);
-        }
+    if (_loadError != null) {
+      return _buildFirestoreErrorCard(_loadError!, t);
+    }
 
-        return StreamBuilder<QuerySnapshot>(
-          stream: _firestore
-              .collection('daily_quotes')
-              .where('language', isEqualTo: targetLang)
-              .snapshots(),
-          builder: (context, poolSnap) {
-            final rootData = configSnap.data?.data() as Map<String, dynamic>?;
-            final preview = _resolvePreviewQuote(
-              targetLang: targetLang,
-              rootData: rootData,
-              langDocs: poolSnap.data?.docs ?? const [],
-            );
+    final preview = _resolvePreviewQuote(
+      targetLang: targetLang,
+      rootData: _configData,
+      langDocs: _previewLangDocs,
+    );
 
-            final bool isOverride =
-                preview.isTodayOverride || preview.isPermanentPin;
+    final bool isOverride = preview.isTodayOverride || preview.isPermanentPin;
 
-            final String statusLabel = !preview.isLive
-                ? l10n.adminQuoteStatusHidden
-                : preview.isPermanentPin
-                    ? l10n.adminQuoteStatusPinned
-                    : preview.isTodayOverride
-                        ? l10n.adminQuoteStatusToday
-                        : '${l10n.adminQuoteLiveTodayBadge} · ${preview.activeIndex + 1}/${preview.poolLength}';
+    final String statusLabel = !preview.isLive
+        ? l10n.adminQuoteStatusHidden
+        : preview.isPermanentPin
+            ? l10n.adminQuoteStatusPinned
+            : preview.isTodayOverride
+                ? l10n.adminQuoteStatusToday
+                : '${l10n.adminQuoteLiveTodayBadge} · ${preview.activeIndex + 1}/${preview.poolLength}';
 
-            final Color statusColor = !preview.isLive
-                ? t.statusDanger
-                : (isOverride ? t.signalCoral : t.statusSuccess);
+    final Color statusColor = !preview.isLive
+        ? t.statusDanger
+        : (isOverride ? t.signalCoral : t.statusSuccess);
 
-            return FolioBentoCard(
-              padding: const EdgeInsets.all(16),
-              borderRadius: FolioMetrics.outerRadius,
-              backgroundColor: t.contrastBlock,
-              borderColor: t.signalCoral.withValues(alpha: 0.45),
-              enableHaptics: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(_getLanguageFlag(targetLang),
-                          style: const TextStyle(fontSize: 16)),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          l10n.adminQuoteTodayBroadcastLabel(_getLanguageName(targetLang).toUpperCase()),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: FolioTypography.mono(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: t.contrastInk.withValues(alpha: 0.75),
-                          ),
-                        ),
-                      ),
-                      FolioMonoBadge(
-                        label: statusLabel,
-                        backgroundColor: statusColor.withValues(alpha: 0.20),
-                        textColor: statusColor,
-                        borderColor: statusColor.withValues(alpha: 0.45),
-                      ),
-                    ],
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(16),
+      borderRadius: FolioMetrics.outerRadius,
+      backgroundColor: t.contrastBlock,
+      borderColor: t.signalCoral.withValues(alpha: 0.45),
+      enableHaptics: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(_getLanguageFlag(targetLang),
+                  style: const TextStyle(fontSize: 16)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.adminQuoteTodayBroadcastLabel(
+                    folioUpper(context, _getLanguageName(targetLang)),
                   ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.only(left: 12),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(color: t.signalCoral, width: 2.5),
-                      ),
-                    ),
-                    child: Text(
-                      preview.quote,
-                      style: GoogleFonts.merriweather(
-                        fontSize: 15,
-                        fontStyle: FontStyle.italic,
-                        color: t.contrastInk,
-                        height: 1.45,
-                      ),
-                    ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: t.contrastInk.withValues(alpha: 0.75),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              preview.author,
-                              style: FolioTypography.display(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: t.contrastInk,
-                              ),
-                            ),
-                            Text(
-                              preview.storyTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: FolioTypography.body(
-                                fontSize: 11.5,
-                                color: t.contrastInk.withValues(alpha: 0.72),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (isOverride)
-                        FolioTactileButton(
-                          label: l10n.adminQuoteReturnAutoBtn,
-                          leadingIcon: Icons.autorenew_rounded,
-                          variant: FolioButtonVariant.petrolSecondary,
-                          height: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          onPressed: () =>
-                              _enableAutoRotationForLang(targetLang),
-                        ),
-                      FolioTactileButton(
-                        label: preview.isLive
-                            ? l10n.adminQuoteRemoveLangBtn
-                            : l10n.adminQuotePublishLangBtn,
-                        leadingIcon: preview.isLive
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        variant: preview.isLive
-                            ? FolioButtonVariant.outlineHairline
-                            : FolioButtonVariant.primaryCoral,
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        onPressed: () => _togglePublishStatusForLang(
-                            targetLang, preview.isLive),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            );
-          },
-        );
-      },
+              FolioMonoBadge(
+                label: statusLabel,
+                backgroundColor: statusColor.withValues(alpha: 0.20),
+                textColor: statusColor,
+                borderColor: statusColor.withValues(alpha: 0.45),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(left: 12),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: t.signalCoral, width: 2.5),
+              ),
+            ),
+            child: Text(
+              preview.quote,
+              style: GoogleFonts.merriweather(
+                fontSize: 15,
+                fontStyle: FontStyle.italic,
+                color: t.contrastInk,
+                height: 1.45,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      preview.author,
+                      style: FolioTypography.display(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: t.contrastInk,
+                      ),
+                    ),
+                    Text(
+                      preview.storyTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        fontSize: 11.5,
+                        color: t.contrastInk.withValues(alpha: 0.72),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (isOverride)
+                FolioTactileButton(
+                  label: l10n.adminQuoteReturnAutoBtn,
+                  leadingIcon: Icons.autorenew_rounded,
+                  variant: FolioButtonVariant.petrolSecondary,
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  onPressed: () => _enableAutoRotationForLang(targetLang),
+                ),
+              FolioTactileButton(
+                label: preview.isLive
+                    ? l10n.adminQuoteRemoveLangBtn
+                    : l10n.adminQuotePublishLangBtn,
+                leadingIcon: preview.isLive
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+                variant: preview.isLive
+                    ? FolioButtonVariant.outlineHairline
+                    : FolioButtonVariant.primaryCoral,
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () =>
+                    _togglePublishStatusForLang(targetLang, preview.isLive),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1828,7 +1989,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           Row(
             children: [
               FolioMonoBadge(
-                label: '${_getLanguageFlag(quoteLang)} ${quoteLang.toUpperCase()}',
+                label: '${_getLanguageFlag(quoteLang)} ${folioUpper(context, quoteLang)}',
                 backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
                 textColor: t.petrolTeal,
               ),

@@ -11,6 +11,7 @@ import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
 import '../../screens/follow_list_screen.dart';
 import '../../screens/chat/chat_detail_screen.dart';
+import '../../services/age_eligibility_service.dart';
 import '../../services/chat_service.dart';
 import '../../screens/chat/channels/channel_chat_screen.dart';
 import '../common/full_screen_image_viewer.dart';
@@ -317,7 +318,7 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      l10n.works.toUpperCase(),
+                                      folioUpper(context, l10n.works),
                                       style: FolioTypography.mono(
                                         color: const Color(0xFFF2C97D),
                                         fontSize: 9.5,
@@ -348,7 +349,7 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      l10n.metricReads.toUpperCase(),
+                                      folioUpper(context, l10n.metricReads),
                                       style: FolioTypography.mono(
                                         color: const Color(0xFF8CE0DD),
                                         fontSize: 9.5,
@@ -665,11 +666,7 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                                         ? Icons.workspace_premium_rounded
                                         : Icons.workspace_premium_outlined,
                                     widget.canRenewSubscription
-                                        ? (Localizations.localeOf(context)
-                                                    .languageCode ==
-                                                'tr'
-                                            ? 'Yenile'
-                                            : 'Renew')
+                                        ? l10n.subscribe
                                         : (widget.isSubscribed
                                             ? l10n.subscribed
                                             : l10n.subscribe),
@@ -720,6 +717,10 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                     ),
                   ],
                 ),
+                if (widget.userData['isFoundingAuthor'] == true) ...[
+                  const SizedBox(height: 6),
+                  _buildFoundingAuthorSealPill(l10n),
+                ],
                   const SizedBox(height: 3),
 
                   Wrap(
@@ -808,6 +809,51 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     );
   }
 
+  Widget _buildFoundingAuthorSealPill(AppLocalizations l10n) {
+    final dynamic rawNum = widget.userData['foundingAuthorNumber'];
+    final int? numVal = rawNum is num
+        ? rawNum.toInt()
+        : (rawNum is String ? int.tryParse(rawNum) : null);
+    final String label = (numVal != null && numVal > 0)
+        ? l10n.foundingAuthorBadgeNum('$numVal')
+        : l10n.foundingAuthorBadge;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1017),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.7),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.workspace_premium_rounded,
+            size: 13.5,
+            color: Color(0xFFF59E0B),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.mono(
+                color: const Color(0xFFFDE68A),
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAvatarFallback(FolioTokens t, String name, double size) {
     final clean = name.trim();
     final initial = clean.isNotEmpty ? clean[0].toUpperCase() : 'C';
@@ -850,7 +896,13 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
 
     items.add(_buildChannelRailItem(context, l10n));
 
-    if (userData['instagram']?.toString().isNotEmpty == true) {
+    final bool isOwnProfile = widget.currentUserId.isNotEmpty &&
+        widget.currentUserId == widget.userId;
+    final bool hideExternalLinks =
+        !isOwnProfile && AgeEligibilityService.isMinorProfileData(userData);
+
+    if (!hideExternalLinks &&
+        userData['instagram']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
         context,
         FontAwesomeIcons.instagram,
@@ -859,7 +911,8 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
         () => _launchURL("https://instagram.com/${userData['instagram']}"),
       ));
     }
-    if (userData['twitter']?.toString().isNotEmpty == true) {
+    if (!hideExternalLinks &&
+        userData['twitter']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
         context,
         FontAwesomeIcons.xTwitter,
@@ -868,7 +921,8 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
         () => _launchURL("https://twitter.com/${userData['twitter']}"),
       ));
     }
-    if (userData['tiktok']?.toString().isNotEmpty == true) {
+    if (!hideExternalLinks &&
+        userData['tiktok']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
         context,
         FontAwesomeIcons.tiktok,
@@ -877,7 +931,8 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
         () => _launchURL("https://tiktok.com/@${userData['tiktok']}"),
       ));
     }
-    if (userData['customUrl']?.toString().isNotEmpty == true) {
+    if (!hideExternalLinks &&
+        userData['customUrl']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
         context,
         Icons.link_rounded,
@@ -988,56 +1043,90 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   Widget _buildCompactStatsBar(BuildContext context, AppLocalizations l10n,
       Map<String, dynamic> stats, bool isOfficial) {
     final t = context.folio;
+    final bool isOwnProfile = widget.currentUserId.isNotEmpty &&
+        widget.currentUserId == widget.userId;
+    final bool isFollowListLocked =
+        !isOwnProfile && AgeEligibilityService.isMinorProfileData(widget.userData);
+
+    void showMinorPrivacyNotice() {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Row(
+            children: [
+              const Icon(Icons.shield_outlined, color: Colors.white, size: 18),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l10n.minorFollowListPrivateNotice)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return FolioBentoCard(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       borderRadius: FolioMetrics.midRadius,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _buildCompactStat(
-            context,
-            l10n.followers,
-            widget.userData['followerCount'] ?? 0,
-            () => Navigator.push(
+          Expanded(
+            child: _buildCompactStat(
               context,
-              MaterialPageRoute(
-                builder: (c) => FollowListScreen(
-                  userId: widget.userId,
-                  isFollowers: true,
-                ),
-              ),
+              l10n.followers,
+              widget.userData['followerCount'] ?? 0,
+              isFollowListLocked
+                  ? showMinorPrivacyNotice
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (c) => FollowListScreen(
+                            userId: widget.userId,
+                            isFollowers: true,
+                          ),
+                        ),
+                      ),
+              locked: isFollowListLocked,
             ),
           ),
           if (!isOfficial) ...[
             _buildCompactDivider(t),
-            _buildCompactStat(
-              context,
-              l10n.following,
-              stats['following'] ?? 0,
-              () => Navigator.push(
+            Expanded(
+              child: _buildCompactStat(
                 context,
-                MaterialPageRoute(
-                  builder: (c) => FollowListScreen(
-                    userId: widget.userId,
-                    isFollowers: false,
-                  ),
-                ),
+                l10n.following,
+                stats['following'] ?? 0,
+                isFollowListLocked
+                    ? showMinorPrivacyNotice
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => FollowListScreen(
+                              userId: widget.userId,
+                              isFollowers: false,
+                            ),
+                          ),
+                        ),
+                locked: isFollowListLocked,
               ),
             ),
           ],
           _buildCompactDivider(t),
-          _buildCompactStat(
-            context,
-            l10n.works,
-            stats['works'] ?? 0,
-            widget.onTapStories,
+          Expanded(
+            child: _buildCompactStat(
+              context,
+              l10n.works,
+              stats['works'] ?? 0,
+              widget.onTapStories,
+            ),
           ),
           _buildCompactDivider(t),
-          _buildCompactStat(
-            context,
-            l10n.metricReads,
-            stats['views'] ?? 0,
-            widget.onTapReads,
+          Expanded(
+            child: _buildCompactStat(
+              context,
+              l10n.metricReads,
+              stats['views'] ?? 0,
+              widget.onTapReads,
+            ),
           ),
         ],
       ),
@@ -1045,7 +1134,8 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   }
 
   Widget _buildCompactStat(
-      BuildContext context, String label, int value, VoidCallback? onTap) {
+      BuildContext context, String label, int value, VoidCallback? onTap,
+      {bool locked = false}) {
     final t = context.folio;
     return InkWell(
       onTap: onTap,
@@ -1055,9 +1145,20 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              _formatNumber(value),
-              style: FolioTypography.display(color: t.inkPrimary, fontSize: 16.5),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _formatNumber(value),
+                  style: FolioTypography.display(
+                      color: t.inkPrimary, fontSize: 16.5),
+                ),
+                if (locked) ...[
+                  const SizedBox(width: 3),
+                  Icon(Icons.lock_outline_rounded,
+                      size: 12, color: t.inkMuted),
+                ],
+              ],
             ),
             const SizedBox(height: 2),
             Text(
@@ -1212,8 +1313,32 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     );
   }
 
-  void _openChat(BuildContext context, Map<String, dynamic> userData) {
+  Future<void> _openChat(
+    BuildContext context,
+    Map<String, dynamic> userData,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
+    final access = await ChatService().checkDirectMessageAccess(
+      widget.currentUserId,
+      widget.userId,
+    );
+    if (!context.mounted) return;
+    if (access.reason != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Row(
+            children: [
+              const Icon(Icons.shield_outlined, color: Colors.white, size: 18),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l10n.dmSafetyRestrictedNotice)),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(

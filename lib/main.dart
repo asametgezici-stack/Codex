@@ -12,6 +12,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:appflowy_editor/appflowy_editor.dart';
@@ -20,6 +21,9 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'firebase_options.dart';
+import 'screens/announcements_screen.dart';
+import 'screens/book_club_screen.dart';
+import 'screens/privacy_security_screen.dart';
 import 'screens/story_detail_screen.dart';
 import 'screens/discussion_detail_screen.dart';
 import 'screens/chat/chat_detail_screen.dart';
@@ -38,8 +42,12 @@ import 'services/music_service.dart';
 import 'services/home_widget_service.dart';
 import 'screens/reading_screen.dart';
 import 'screens/quote_studio_screen.dart';
+import 'screens/leaderboard_screen.dart';
+import 'screens/founding_author_screen.dart';
+import 'screens/wallet_screen.dart';
 import 'screens/legal_disclosure_screen.dart';
 import 'screens/help_support_screen.dart';
+import 'screens/live_support_chat_screen.dart';
 
 import 'database/app_database.dart';
 import 'services/preload_service.dart';
@@ -121,7 +129,7 @@ void _handleNotificationData(
   if (data.isEmpty) return;
   final nav = navigatorKey.currentState;
   if (nav == null) {
-    if (retryAttempt < 3) {
+    if (retryAttempt < 8) {
       Future.delayed(
         const Duration(milliseconds: 500),
         () => _handleNotificationData(
@@ -134,13 +142,52 @@ void _handleNotificationData(
     return;
   }
 
-  final String type = (data['type'] ?? '').toString().trim();
+  final String type = (data['type'] ?? '').toString().trim().toLowerCase();
+  final String route = (data['route'] ?? '').toString().trim().toLowerCase();
   final String relatedId = (data['relatedId'] ?? '').toString().trim();
+  final String mentionContext =
+      (data['mentionContext'] ?? '').toString().trim().toLowerCase();
   final String title =
       (data['_title'] ?? data['title'] ?? fallbackTitle ?? 'Codex')
           .toString();
 
-  if (type == 'chat') {
+  // 1. Platform Announcements / Updates & News
+  const announcementTypes = {
+    'platform_announcement',
+    'announcement',
+    'news',
+    'update',
+    'broadcast',
+  };
+  if (announcementTypes.contains(type) ||
+      route == 'announcements' ||
+      route.startsWith('codex://announcements')) {
+    final String annId =
+        (data['announcementId'] ?? '').toString().trim().isNotEmpty
+            ? data['announcementId'].toString().trim()
+            : relatedId;
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => AnnouncementsScreen(
+          initialAnnouncementId: annId.isNotEmpty ? annId : null,
+        ),
+      ),
+    );
+    return;
+  }
+
+  // 1b. Account Security Alerts
+  if (type == 'security_login') {
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => const PrivacySecurityScreen(),
+      ),
+    );
+    return;
+  }
+
+  // 2. Direct Messages / Chat
+  if (type == 'chat' || type == 'message' || type == 'direct_message') {
     final String chatId =
         (data['chatId'] ?? '').toString().trim().isNotEmpty
             ? data['chatId'].toString().trim()
@@ -163,27 +210,108 @@ void _handleNotificationData(
     }
   }
 
+  // 3. Discussions (posts, comments, replies, likes, reposts, discussion mentions)
+  const discussionTypes = {
+    'discussion',
+    'discussion_like',
+    'discussion_comment',
+    'discussion_reply',
+    'discussion_repost',
+    'reply',
+    'repost',
+  };
+  final String discussionId =
+      (data['discussionId'] ?? data['postId'] ?? '').toString().trim().isNotEmpty
+          ? (data['discussionId'] ?? data['postId']).toString().trim()
+          : ((discussionTypes.contains(type) ||
+                  (type == 'mention' && mentionContext == 'discussion'))
+              ? relatedId
+              : '');
+  if (discussionId.isNotEmpty) {
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => DiscussionDetailScreen(postId: discussionId),
+      ),
+    );
+    return;
+  }
+
+  // 4. Book Clubs
+  const clubTypes = {'book_club', 'club_message', 'club_invite'};
+  if (clubTypes.contains(type) ||
+      route == 'clubs' ||
+      route == 'codex://clubs' ||
+      (data['clubId'] ?? '').toString().trim().isNotEmpty) {
+    nav.push(
+      MaterialPageRoute(builder: (context) => const BookClubScreen()),
+    );
+    return;
+  }
+
+  // 4b. Smart Discovery Rich Routes (Leaderboard, Founding Author, Quote Studio, Wallet)
+  if (route == 'leaderboard' || route == 'codex://leaderboard') {
+    nav.push(
+      MaterialPageRoute(builder: (context) => const LeaderboardScreen()),
+    );
+    return;
+  }
+  if (route == 'founding_author' ||
+      route == 'codex://founding-author' ||
+      type == 'founding_author_approved' ||
+      type == 'founding_author_rejected' ||
+      type == 'admin_founding_author') {
+    nav.push(
+      MaterialPageRoute(builder: (context) => const FoundingAuthorScreen()),
+    );
+    return;
+  }
+  if (route == 'quote_studio' || route == 'codex://quote-studio') {
+    nav.push(
+      MaterialPageRoute(builder: (context) => const QuoteStudioScreen()),
+    );
+    return;
+  }
+  if (route == 'wallet' || route == 'codex://wallet') {
+    nav.push(
+      MaterialPageRoute(builder: (context) => const WalletScreen()),
+    );
+    return;
+  }
+
+  // 5. Stories & Chapters (likes, comments, gifts, tips, co-author, smart picks)
   const storyTypes = {
     'story',
     'like',
     'comment',
+    'story_comment',
+    'chapter_comment',
     'inline_comment',
     'chapter',
     'new_chapter',
     'new_story',
     'story_like',
+    'chapter_like',
     'library_add',
     'gift',
     'gift_chapter',
     'co_author_invite',
+    'co_author_accepted',
+    'co_author_declined',
+    'co_author_added',
     'like_comment',
     'smart_discovery',
+    'tip',
+    'patron',
+    'content_sale',
   };
 
   final String storyId =
       (data['storyId'] ?? '').toString().trim().isNotEmpty
           ? data['storyId'].toString().trim()
-          : (storyTypes.contains(type) ? relatedId : '');
+          : ((storyTypes.contains(type) ||
+                  (type == 'mention' && mentionContext == 'story_comment'))
+              ? relatedId
+              : '');
 
   if (storyId.isNotEmpty) {
     nav.push(
@@ -198,6 +326,30 @@ void _handleNotificationData(
     return;
   }
 
+  // 5b. Live Support notifications (Admin queue alert vs User reply)
+  if (type == 'live_support_request' || type == 'live_support_reply') {
+    final String ticketId =
+        (data['ticketId'] ?? relatedId).toString().trim();
+    if (ticketId.isNotEmpty) {
+      nav.push(
+        MaterialPageRoute(
+          builder: (context) => LiveSupportChatScreen(
+            ticketId: ticketId,
+            isStaffMode: type == 'live_support_request',
+          ),
+        ),
+      );
+      return;
+    }
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => const HelpSupportScreen(initialTabIndex: 1),
+      ),
+    );
+    return;
+  }
+
+  // 6. Premium / Subscriptions
   if (type == 'subscription_expiring' || type == 'subscription_expired') {
     nav.push(
       MaterialPageRoute(
@@ -207,7 +359,18 @@ void _handleNotificationData(
     return;
   }
 
-  if (type == 'follow') {
+  // 7. Follows & Writer Subscriptions -> User Profile
+  const profileTypes = {
+    'follow',
+    'new_follower',
+    'subscriber',
+    'new_subscriber',
+    'writer_sub_expiring',
+    'writer_sub_expired',
+    'writer_subscription_expiring',
+    'writer_subscription_expired',
+  };
+  if (profileTypes.contains(type)) {
     final String profileUserId =
         (data['senderId'] ?? data['userId'] ?? relatedId).toString().trim();
     if (profileUserId.isNotEmpty) {
@@ -220,17 +383,11 @@ void _handleNotificationData(
     }
   }
 
+  // 8. Fallback -> In-App Notifications Inbox
   nav.push(
     MaterialPageRoute(
       builder: (context) => const NotificationScreen(),
     ),
-  );
-}
-
-void _handleNotificationClick(RemoteMessage message) {
-  _handleNotificationData(
-    Map<String, dynamic>.from(message.data),
-    fallbackTitle: message.notification?.title,
   );
 }
 
@@ -248,6 +405,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   bool? _lastOverlayIsDark;
   User? _currentUser;
   Uri? _pendingDeepLink;
+  Map<String, dynamic>? _pendingNotificationData;
+  String? _pendingNotificationFallbackTitle;
+  String? _lastDispatchedNotifKey;
+  DateTime? _lastDispatchedNotifAt;
   late AppLinks _appLinks;
   ReceivePort? _foregroundPort;
   StreamSubscription<User?>? _authSub;
@@ -255,12 +416,60 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _configSub;
   StreamSubscription<RemoteMessage>? _fcmOpenedSub;
 
+  void _queueOrHandleNotification(
+    Map<String, dynamic> data, {
+    String? fallbackTitle,
+  }) {
+    if (data.isEmpty) return;
+    final key =
+        '${data['type']}|${data['announcementId']}|${data['storyId']}|${data['discussionId']}|${data['chatId']}|${data['relatedId']}|${data['route']}';
+    final now = DateTime.now();
+    if (_lastDispatchedNotifKey == key &&
+        _lastDispatchedNotifAt != null &&
+        now.difference(_lastDispatchedNotifAt!) < const Duration(seconds: 2)) {
+      return;
+    }
+
+    if (_isInitialized &&
+        _splashComplete &&
+        _firebaseInitialized &&
+        navigatorKey.currentState != null) {
+      _lastDispatchedNotifKey = key;
+      _lastDispatchedNotifAt = now;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _handleNotificationData(data, fallbackTitle: fallbackTitle);
+        }
+      });
+    } else {
+      _pendingNotificationData = Map<String, dynamic>.from(data);
+      _pendingNotificationFallbackTitle = fallbackTitle;
+    }
+  }
+
+  void _flushPendingNotificationIfReady() {
+    if (!_isInitialized || !_splashComplete || !_firebaseInitialized) return;
+    final data = _pendingNotificationData;
+    if (data == null || data.isEmpty) return;
+    final fallbackTitle = _pendingNotificationFallbackTitle;
+    _pendingNotificationData = null;
+    _pendingNotificationFallbackTitle = null;
+
+    // Wait briefly so AnimatedSwitcher mounts ProfileCheckWrapper/MainScreen as root.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 450), () {
+        if (!mounted) return;
+        _queueOrHandleNotification(data, fallbackTitle: fallbackTitle);
+      });
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     NotificationService.onNotificationTap = (data) {
-      _handleNotificationData(data);
+      _queueOrHandleNotification(data);
     };
     _registerForegroundIsolate();
     _initializeApp();
@@ -558,70 +767,85 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   Future<void> _initializeApp() async {
     try {
-      // 1. Initialize Hive FIRST (Critical for AppDatabase and HiveCacheService)
-      await Hive.initFlutter().timeout(
-        const Duration(seconds: 5),
-        onTimeout: () => debugPrint("⚠️ Hive.initFlutter() timed out"),
-      );
-
-      // Register Hive Adapters (Using higher IDs to avoid collision with AppDatabase 0-3)
-      if (!Hive.isAdapterRegistered(10)) {
-        Hive.registerAdapter(ChatMessageAdapter());
-      }
-      if (!Hive.isAdapterRegistered(11)) {
-        Hive.registerAdapter(ChatSummaryAdapter());
-      }
-
-      // 2. Parallel Initialization: Firebase & Database & Hive
-      if (!_firebaseInitialized) {
-        await Future.wait([
-          // Firebase with retry logic
-          () async {
-            if (Firebase.apps.isNotEmpty) {
-              final existing = Firebase.app();
-              final expectedProjectId =
-                  DefaultFirebaseOptions.currentPlatform.projectId;
-              if (existing.options.projectId == expectedProjectId) {
-                _firebaseInitialized = true;
-                return;
-              }
-              debugPrint(
-                '⚠️ Wrong Firebase project detected (${existing.options.projectId}), resetting to $expectedProjectId...',
-              );
-              try {
-                await existing.delete();
-              } catch (e) {
-                debugPrint('Failed deleting mismatched FirebaseApp: $e');
-              }
+      // 1. Initialize Firebase FIRST (mandatory before any auth/firestore widget mounts)
+      if (!_firebaseInitialized || Firebase.apps.isEmpty) {
+        if (Firebase.apps.isNotEmpty) {
+          final existing = Firebase.app();
+          final expectedProjectId =
+              DefaultFirebaseOptions.currentPlatform.projectId;
+          if (existing.options.projectId == expectedProjectId) {
+            _firebaseInitialized = true;
+          } else {
+            debugPrint(
+              '⚠️ Wrong Firebase project detected (${existing.options.projectId}), resetting to $expectedProjectId...',
+            );
+            try {
+              await existing.delete();
+            } catch (e) {
+              debugPrint('Failed deleting mismatched FirebaseApp: $e');
             }
-            for (int i = 0; i < 3; i++) {
-              try {
-                await Firebase.initializeApp(
-                    options: DefaultFirebaseOptions.currentPlatform);
+          }
+        }
+        if (!_firebaseInitialized || Firebase.apps.isEmpty) {
+          for (int i = 0; i < 4; i++) {
+            try {
+              await Firebase.initializeApp(
+                options: DefaultFirebaseOptions.currentPlatform,
+              ).timeout(const Duration(seconds: 12));
+              _firebaseInitialized = true;
+              break;
+            } on FirebaseException catch (e) {
+              if (e.code == 'duplicate-app') {
                 _firebaseInitialized = true;
                 break;
-              } on FirebaseException catch (e) {
-                if (e.code == 'duplicate-app') {
-                  _firebaseInitialized = true;
-                  break;
-                }
-                debugPrint("Firebase init attempt ${i + 1} failed: $e");
-                if (i < 2) {
-                  await Future.delayed(Duration(milliseconds: 300 * (i + 1)));
-                }
-              } catch (e) {
-                if (e.toString().contains('duplicate-app')) {
-                  _firebaseInitialized = true;
-                  break;
-                }
-                debugPrint("Firebase init attempt ${i + 1} failed: $e");
-                if (i < 2) {
-                  await Future.delayed(Duration(milliseconds: 300 * (i + 1)));
-                }
+              }
+              debugPrint("Firebase init attempt ${i + 1} failed: $e");
+              if (i < 3) {
+                await Future.delayed(Duration(milliseconds: 400 * (i + 1)));
+              }
+            } catch (e) {
+              if (e.toString().contains('duplicate-app')) {
+                _firebaseInitialized = true;
+                break;
+              }
+              debugPrint("Firebase init attempt ${i + 1} failed: $e");
+              if (i < 3) {
+                await Future.delayed(Duration(milliseconds: 400 * (i + 1)));
               }
             }
-          }(),
-          // Database — isolated error handling
+          }
+        }
+      }
+
+      // 2. Initialize Hive safely (with explicit path fallback on slow hot-restart channels)
+      bool hiveReady = false;
+      try {
+        await Hive.initFlutter().timeout(const Duration(seconds: 12));
+        hiveReady = true;
+      } catch (e) {
+        debugPrint("⚠️ Hive.initFlutter() slow/failed ($e) — trying fallback path");
+        if (!kIsWeb) {
+          try {
+            final dir = await getApplicationDocumentsDirectory()
+                .timeout(const Duration(seconds: 8));
+            Hive.init(dir.path);
+            hiveReady = true;
+          } catch (e2) {
+            debugPrint("⚠️ Hive fallback path failed: $e2");
+          }
+        }
+      }
+
+      if (hiveReady) {
+        // Register Hive Adapters (Using higher IDs to avoid collision with AppDatabase 0-3)
+        if (!Hive.isAdapterRegistered(10)) {
+          Hive.registerAdapter(ChatMessageAdapter());
+        }
+        if (!Hive.isAdapterRegistered(11)) {
+          Hive.registerAdapter(ChatSummaryAdapter());
+        }
+
+        await Future.wait([
           () async {
             try {
               await AppDatabase.initialize();
@@ -629,7 +853,6 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
               debugPrint("❌ AppDatabase error: $e");
             }
           }(),
-          // Screen cache service — isolated error handling
           () async {
             try {
               await HiveCacheService.initialize();
@@ -640,7 +863,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         ]).timeout(
           const Duration(seconds: 10),
           onTimeout: () {
-            debugPrint("⚠️ Initialization Future.wait timed out");
+            debugPrint("⚠️ Hive box initialization timed out");
             return [];
           },
         );
@@ -650,7 +873,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       unawaited(HomeWidgetService.instance.updateWidgetData().catchError((_) {}));
 
       // Check auth state - only if Firebase is available
-      if (!_firebaseInitialized) {
+      if (!_firebaseInitialized || Firebase.apps.isEmpty) {
         debugPrint("Firebase başlatılamadı - Auth atlanıyor");
         return;
       }
@@ -832,22 +1055,39 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       }
     });
 
-    // 5. Handle initial notification
+    // 5. Handle initial & resumed notifications (queued safely until splash completes)
     try {
       FirebaseMessaging.instance.getInitialMessage().then((message) {
-        if (message != null) {
-          Future.delayed(const Duration(milliseconds: 500),
-              () => _handleNotificationClick(message));
+        if (message != null && mounted) {
+          _queueOrHandleNotification(
+            Map<String, dynamic>.from(message.data),
+            fallbackTitle: message.notification?.title,
+          );
         }
       }).catchError((e) {
         debugPrint("Initial message hatası: $e");
       });
 
+      NotificationService.getInitialLocalNotificationPayload().then((payload) {
+        if (payload != null && payload.isNotEmpty && mounted) {
+          _queueOrHandleNotification(payload);
+        }
+      }).catchError((e) {
+        debugPrint("Initial local notification hatası: $e");
+      });
+
       _fcmOpenedSub =
-          FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationClick);
+          FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        if (!mounted) return;
+        _queueOrHandleNotification(
+          Map<String, dynamic>.from(message.data),
+          fallbackTitle: message.notification?.title,
+        );
+      });
     } catch (e) {
       debugPrint("FCM listener hatası: $e");
     }
+    _flushPendingNotificationIfReady();
   }
 
   @override
@@ -939,15 +1179,71 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                   if (mounted && !_splashComplete) {
                     setState(() => _splashComplete = true);
                     _flushPendingDeepLinkIfReady();
+                    _flushPendingNotificationIfReady();
                   }
                 },
               )
-            : ProfileCheckWrapper(
-                _currentUser?.uid,
-                isDark,
-                toggleTheme,
-                key: const ValueKey('codex_profile_wrapper'),
-              ),
+            : (!_firebaseInitialized || Firebase.apps.isEmpty)
+                ? Scaffold(
+                    key: const ValueKey('codex_init_retry'),
+                    backgroundColor: const Color(0xFF0E1017),
+                    body: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_rounded,
+                              color: Color(0xFFF97316),
+                              size: 48,
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              'Codex',
+                              style: FolioTypography.display(
+                                color: const Color(0xFFFAF7F2),
+                                fontSize: 22,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _isInitialized = false;
+                                  _splashComplete = false;
+                                });
+                                _initializeApp();
+                              },
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Builder(
+                                builder: (ctx) => Text(
+                                  AppLocalizations.of(ctx)?.retry ?? 'Retry',
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFF97316),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : ProfileCheckWrapper(
+                    _currentUser?.uid,
+                    isDark,
+                    toggleTheme,
+                    key: const ValueKey('codex_profile_wrapper'),
+                  ),
       ),
     );
   }

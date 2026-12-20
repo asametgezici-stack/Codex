@@ -72,7 +72,7 @@ class Store extends _$Store {
     return StoreState();
   }
 
-  Future<void> _initializeStore() async {
+  Future<void> _initializeStore({int attempt = 1}) async {
     final bool isAvailable = await _inAppPurchase.isAvailable();
     if (!isAvailable) {
       state = state.copyWith(isStoreAvailable: false, isLoading: false);
@@ -83,7 +83,10 @@ class Store extends _$Store {
         await _inAppPurchase.queryProductDetails(_productIds);
 
     if (response.error != null) {
-      debugPrint("Mağaza hatası: ${response.error}");
+      debugPrint("Store query error (attempt $attempt): ${response.error}");
+    }
+    if (response.notFoundIDs.isNotEmpty) {
+      debugPrint("Store notFoundIDs (attempt $attempt): ${response.notFoundIDs}");
     }
 
     state = state.copyWith(
@@ -91,6 +94,23 @@ class Store extends _$Store {
       products: response.productDetails,
       isLoading: false,
     );
+
+    // Retry once automatically if StoreKit returned an incomplete product list
+    // (common transient state on cold sandbox launch).
+    final missingSub = !response.productDetails
+        .any((p) => p.id == 'codex_premium_monthly');
+    if (attempt == 1 && (response.productDetails.isEmpty || missingSub)) {
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!ref.mounted) return;
+      await _initializeStore(attempt: 2);
+    }
+  }
+
+  /// Manually reload store product catalog from App Store / Google Play
+  Future<void> reloadProducts() async {
+    if (kIsWeb) return;
+    state = state.copyWith(isLoading: true);
+    await _initializeStore(attempt: 2);
   }
 
   /// Buy a consumable coin package

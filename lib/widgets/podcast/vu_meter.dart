@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
-/// Professional VU Meter Widget with LED-style indicators
+/// Professional VU Meter Widget with LED-style indicators (-60 to 0 dBFS).
 class VUMeter extends StatelessWidget {
   final double level; // -60 to 0 dB range
   final double peakLevel;
@@ -18,104 +20,104 @@ class VUMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return vertical ? _buildVerticalMeter() : _buildHorizontalMeter();
+    return vertical ? _buildVerticalMeter(context) : _buildHorizontalMeter(context);
   }
 
-  Widget _buildVerticalMeter() {
+  Widget _buildVerticalMeter(BuildContext context) {
+    final t = context.folio;
     return Container(
       width: 24,
       height: 150,
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0A0A),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
+        color: t.surfaceElevated,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: Column(
         children: [
-          // dB Labels
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text('0', style: TextStyle(fontSize: 8, color: Colors.red[300])),
+            child: Text('0',
+                style: FolioTypography.mono(fontSize: 8, color: t.statusDanger)),
           ),
-          // LED Bars
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  return _buildLEDs(constraints.maxHeight, true);
+                  return _buildLEDs(t, constraints.maxHeight, true);
                 },
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text('-60', style: TextStyle(fontSize: 8, color: Colors.grey[600])),
+            child: Text('-60',
+                style: FolioTypography.mono(fontSize: 8, color: t.inkMuted)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHorizontalMeter() {
+  Widget _buildHorizontalMeter(BuildContext context) {
+    final t = context.folio;
     return Container(
-      height: 20,
+      height: 14,
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0A0A),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
+        color: t.surfaceElevated,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          return _buildLEDs(constraints.maxWidth, false);
+          return _buildLEDs(t, constraints.maxWidth, false);
         },
       ),
     );
   }
 
-  Widget _buildLEDs(double size, bool isVertical) {
-    const ledCount = 20;
-    final ledSize = size / ledCount - 1;
-    
-    // Convert dB to 0-1 range (approximate)
-    // -60 dB = 0, 0 dB = 1
+  Widget _buildLEDs(FolioTokens t, double size, bool isVertical) {
+    const ledCount = 22;
+    final ledSize = ((size / ledCount) - 1.5).clamp(2.0, 24.0);
+
     final normalizedLevel = ((level + 60) / 60).clamp(0.0, 1.0);
     final normalizedPeak = ((peakLevel + 60) / 60).clamp(0.0, 1.0);
-    final activeLeds = (normalizedLevel * ledCount).floor();
-    final peakLed = (normalizedPeak * ledCount).floor();
+    final activeLeds = (normalizedLevel * ledCount).round();
+    final peakLed = (normalizedPeak * ledCount).round().clamp(0, ledCount - 1);
 
-    List<Widget> leds = [];
+    final leds = <Widget>[];
     for (int i = 0; i < ledCount; i++) {
       final ledIndex = isVertical ? (ledCount - 1 - i) : i;
       final isActive = ledIndex < activeLeds;
-      final isPeak = ledIndex == peakLed && isRecording;
-      
-      Color ledColor;
-      if (ledIndex >= ledCount * 0.85) {
-        // Red zone (top 15%)
-        ledColor = isActive || isPeak ? Colors.red : Colors.red.withValues(alpha: 0.15);
-      } else if (ledIndex >= ledCount * 0.65) {
-        // Yellow zone (65-85%)
-        ledColor = isActive || isPeak ? Colors.amber : Colors.amber.withValues(alpha: 0.15);
+      final isPeak = ledIndex == peakLed && isRecording && peakLevel > -54;
+
+      Color baseColor;
+      if (ledIndex >= ledCount * 0.86) {
+        baseColor = t.statusDanger;
+      } else if (ledIndex >= ledCount * 0.62) {
+        baseColor = t.signalCoral;
       } else {
-        // Green zone (bottom 65%)
-        ledColor = isActive || isPeak ? const Color(0xFF00FF00) : const Color(0xFF00FF00).withValues(alpha: 0.15);
+        baseColor = t.statusSuccess;
       }
 
+      final ledColor =
+          (isActive || isPeak) ? baseColor : baseColor.withValues(alpha: 0.16);
+
       leds.add(
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 50),
+        Container(
           width: isVertical ? double.infinity : ledSize,
           height: isVertical ? ledSize : double.infinity,
           margin: EdgeInsets.only(
-            bottom: isVertical ? 1 : 0,
-            right: isVertical ? 0 : 1,
+            bottom: isVertical ? 1.5 : 0,
+            right: isVertical ? 0 : 1.5,
           ),
           decoration: BoxDecoration(
             color: ledColor,
-            borderRadius: BorderRadius.circular(1),
-            boxShadow: isActive || isPeak
-                ? [BoxShadow(color: ledColor.withValues(alpha: 0.5), blurRadius: 4)]
+            borderRadius: BorderRadius.circular(2),
+            boxShadow: (isActive || isPeak)
+                ? [BoxShadow(color: baseColor.withValues(alpha: 0.45), blurRadius: 4)]
                 : null,
           ),
         ),
@@ -125,6 +127,80 @@ class VUMeter extends StatelessWidget {
     return isVertical
         ? Column(mainAxisAlignment: MainAxisAlignment.end, children: leds)
         : Row(children: leds);
+  }
+}
+
+/// Studio Horizontal dBFS Meter with Peak Hold and Clipping Alert
+class StudioLevelMeter extends StatelessWidget {
+  final double dbLevel; // -60 to 0 dBFS
+  final double peakDb;
+  final bool isRecording;
+
+  const StudioLevelMeter({
+    super.key,
+    required this.dbLevel,
+    required this.peakDb,
+    required this.isRecording,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final isClipping = isRecording && (dbLevel >= -2.0 || peakDb >= -1.5);
+    final displayDb = dbLevel <= -58 ? '-∞ dB' : '${dbLevel.toStringAsFixed(0)} dB';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Text(
+              folioUpper(context, l10n.audioV2InputLevel),
+              style: FolioTypography.mono(
+                color: t.inkMuted,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const Spacer(),
+            if (isClipping) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: t.statusDanger,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  l10n.audioV2ClipWarning,
+                  style: FolioTypography.mono(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              displayDb,
+              style: FolioTypography.mono(
+                color: isClipping ? t.statusDanger : t.inkSecondary,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        VUMeter(
+          level: dbLevel,
+          peakLevel: peakDb,
+          isRecording: isRecording,
+          vertical: false,
+        ),
+      ],
+    );
   }
 }
 
@@ -147,126 +223,93 @@ class DualVUMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D0D),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF2A2A2A)),
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: Column(
         children: [
-          // Labels
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('L', style: TextStyle(fontSize: 10, color: Colors.grey[500], fontWeight: FontWeight.bold)),
+              Text('L', style: FolioTypography.mono(fontSize: 10, color: t.inkMuted)),
               const SizedBox(width: 16),
-              Text('R', style: TextStyle(fontSize: 10, color: Colors.grey[500], fontWeight: FontWeight.bold)),
+              Text('R', style: FolioTypography.mono(fontSize: 10, color: t.inkMuted)),
             ],
           ),
           const SizedBox(height: 4),
-          // Meters
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              VUMeter(
-                level: leftLevel,
-                peakLevel: leftPeak,
-                isRecording: isRecording,
-              ),
+              VUMeter(level: leftLevel, peakLevel: leftPeak, isRecording: isRecording),
               const SizedBox(width: 8),
-              VUMeter(
-                level: rightLevel,
-                peakLevel: rightPeak,
-                isRecording: isRecording,
-              ),
+              VUMeter(level: rightLevel, peakLevel: rightPeak, isRecording: isRecording),
             ],
           ),
-          const SizedBox(height: 8),
-          // Recording indicator
-          if (isRecording)
+          if (isRecording) ...[
+            const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 7,
+                  height: 7,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.red,
-                    boxShadow: [
-                      BoxShadow(color: Colors.red.withValues(alpha: 0.5), blurRadius: 8),
-                    ],
+                    color: t.statusDanger,
                   ),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   AppLocalizations.of(context)!.podcastRecBadge,
-                  style: TextStyle(fontSize: 10, color: Colors.red[400], fontWeight: FontWeight.bold),
+                  style: FolioTypography.mono(
+                    fontSize: 10,
+                    color: t.statusDanger,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ],
             ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Animated waveform visualizer for recording
-class RecordingWaveform extends StatefulWidget {
+/// Real-time Voice-Reactive Waveform Visualizer.
+/// Expects normalized amplitudes in `0.0 .. 1.0` (auto-converts legacy negative dB values safely).
+class RecordingWaveform extends StatelessWidget {
   final List<double> amplitudes;
   final bool isRecording;
   final Color activeColor;
   final Color inactiveColor;
+  final double? playheadProgress; // optional 0..1 progress during review playback
 
   const RecordingWaveform({
     super.key,
     required this.amplitudes,
     this.isRecording = false,
-    this.activeColor = Colors.redAccent,
-    this.inactiveColor = const Color(0xFF333333),
+    this.activeColor = const Color(0xFFF97316),
+    this.inactiveColor = const Color(0xFF3A3D4A),
+    this.playheadProgress,
   });
 
   @override
-  State<RecordingWaveform> createState() => _RecordingWaveformState();
-}
-
-class _RecordingWaveformState extends State<RecordingWaveform>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _pulseController,
-      builder: (context, child) {
-        return CustomPaint(
-          painter: _WaveformPainter(
-            amplitudes: widget.amplitudes,
-            isRecording: widget.isRecording,
-            activeColor: widget.activeColor,
-            inactiveColor: widget.inactiveColor,
-            pulseValue: widget.isRecording ? _pulseController.value : 0,
-          ),
-          child: Container(),
-        );
-      },
+    return CustomPaint(
+      painter: _WaveformPainter(
+        amplitudes: amplitudes,
+        isRecording: isRecording,
+        activeColor: activeColor,
+        inactiveColor: inactiveColor,
+        playheadProgress: playheadProgress,
+      ),
+      child: const SizedBox.expand(),
     );
   }
 }
@@ -276,47 +319,68 @@ class _WaveformPainter extends CustomPainter {
   final bool isRecording;
   final Color activeColor;
   final Color inactiveColor;
-  final double pulseValue;
+  final double? playheadProgress;
 
   _WaveformPainter({
     required this.amplitudes,
     required this.isRecording,
     required this.activeColor,
     required this.inactiveColor,
-    required this.pulseValue,
+    this.playheadProgress,
   });
+
+  double _normalizeValue(double raw) {
+    // Handle both normalized (0.0..1.0) and legacy dBFS (-60..0) safely — NO double normalization!
+    if (raw < 0) {
+      return ((raw + 60.0) / 60.0).clamp(0.0, 1.0);
+    }
+    return raw.clamp(0.0, 1.0);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..strokeWidth = 3
+    if (amplitudes.isEmpty || size.width <= 0 || size.height <= 0) return;
+
+    final centerY = size.height / 2;
+    final count = amplitudes.length;
+    final step = size.width / count;
+    final barWidth = (step * 0.58).clamp(2.0, 5.0);
+
+    // Subtle baseline
+    final baselinePaint = Paint()
+      ..color = inactiveColor.withValues(alpha: 0.28)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(0, centerY), Offset(size.width, centerY), baselinePaint);
+
+    final barPaint = Paint()
+      ..strokeWidth = barWidth
       ..strokeCap = StrokeCap.round;
 
-    final barWidth = size.width / amplitudes.length;
-    final centerY = size.height / 2;
+    for (int i = 0; i < count; i++) {
+      final norm = _normalizeValue(amplitudes[i]);
+      // Expressive curve: silence stays near flat (3px), speech expands smoothly
+      final shaped = norm < 0.03 ? 0.03 : norm;
+      final barHeight = (shaped * size.height * 0.92).clamp(3.0, size.height);
+      final ratio = i / count;
 
-    for (int i = 0; i < amplitudes.length; i++) {
-      // Normalize amplitude from dB (-160 to 0) to 0-1 range
-      final normalizedAmp = ((amplitudes[i] + 160) / 160).clamp(0.0, 1.0);
-      final barHeight = normalizedAmp * size.height * 0.8;
-
-      // Gradient effect based on position and recording state
-      final progress = i / amplitudes.length;
-      if (isRecording) {
-        paint.color = Color.lerp(
-          activeColor.withValues(alpha: 0.5 + pulseValue * 0.3),
-          activeColor,
-          progress,
-        )!;
+      if (playheadProgress != null) {
+        barPaint.color = ratio <= playheadProgress!
+            ? activeColor
+            : inactiveColor.withValues(alpha: 0.45);
+      } else if (isRecording) {
+        final fade = 0.42 + (ratio * 0.58);
+        barPaint.color = norm > 0.92
+            ? const Color(0xFFEF4444)
+            : activeColor.withValues(alpha: fade.clamp(0.35, 1.0));
       } else {
-        paint.color = inactiveColor;
+        barPaint.color = inactiveColor.withValues(alpha: 0.65);
       }
 
-      final x = i * barWidth + barWidth / 2;
+      final x = i * step + step / 2;
       canvas.drawLine(
         Offset(x, centerY - barHeight / 2),
         Offset(x, centerY + barHeight / 2),
-        paint,
+        barPaint,
       );
     }
   }
@@ -325,6 +389,7 @@ class _WaveformPainter extends CustomPainter {
   bool shouldRepaint(covariant _WaveformPainter oldDelegate) {
     return oldDelegate.amplitudes != amplitudes ||
         oldDelegate.isRecording != isRecording ||
-        oldDelegate.pulseValue != pulseValue;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.playheadProgress != playheadProgress;
   }
 }

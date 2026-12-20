@@ -25,16 +25,20 @@ class CreatePostSheet extends StatefulWidget {
 
 class _CreatePostSheetState extends State<CreatePostSheet> {
   final DiscussionService _service = DiscussionService();
+  final TextEditingController _titleController = TextEditingController();
   final TextEditingController _postController = TextEditingController();
+  final TextEditingController _tagController = TextEditingController();
   final ValueNotifier<int> _charCount = ValueNotifier<int>(0);
   final ImageOperationHelper _imageHelper = ImageOperationHelper();
   final String? _userPhotoUrl = FirebaseAuth.instance.currentUser?.photoURL;
-  static const int _maxChars = 220;
+  static const int _maxChars = 5000;
 
   Map<String, dynamic>? _selectedStory;
   dynamic _selectedImage;
   bool _isPosting = false;
   String? _detectedUrl;
+  String _selectedCategory = 'general';
+  final List<String> _tags = [];
 
   static final RegExp _urlRegex = RegExp(
     r"(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})",
@@ -53,7 +57,9 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
   @override
   void dispose() {
     _postController.removeListener(_detectUrl);
+    _titleController.dispose();
     _postController.dispose();
+    _tagController.dispose();
     _charCount.dispose();
     super.dispose();
   }
@@ -115,7 +121,8 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
 
   Widget _buildHeader(FolioTokens t, AppLocalizations l10n) {
     final canSubmit = _postController.text.trim().isNotEmpty ||
-        _selectedImage != null;
+        _selectedImage != null ||
+        (_detectedUrl != null && _detectedUrl!.trim().isNotEmpty);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(
@@ -163,36 +170,41 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                 phase: _isPosting
                     ? FolioButtonPhase.loading
                     : FolioButtonPhase.idle,
-                onPressed: _isPosting
+                onPressed: (_isPosting || !canSubmit)
                     ? null
                     : () async {
-                        if (_postController.text.trim().isNotEmpty ||
-                            _selectedImage != null) {
-                          setState(() => _isPosting = true);
-                          try {
-                            final currentLang = Localizations.localeOf(context)
-                                .languageCode
-                                .toLowerCase();
-                            String? imageUrl;
-                            if (_selectedImage != null) {
-                              imageUrl = await _imageHelper.uploadImage(
-                                imageFile: _selectedImage,
-                                folderName: 'discussions',
-                              );
-                            }
-
-                            await _service.createPost(
-                              _postController.text.trim(),
-                              storyData: _selectedStory,
-                              imageUrl: imageUrl,
-                              linkUrl: _detectedUrl,
-                              languageCode: currentLang,
+                        setState(() => _isPosting = true);
+                        try {
+                          final currentLang = Localizations.localeOf(context)
+                              .languageCode
+                              .toLowerCase();
+                          String? imageUrl;
+                          if (_selectedImage != null) {
+                            imageUrl = await _imageHelper.uploadImage(
+                              imageFile: _selectedImage,
+                              folderName: 'discussions',
                             );
-                            if (mounted) Navigator.pop(context);
-                          } catch (e) {
-                            debugPrint("Post creation error: $e");
-                            if (mounted) setState(() => _isPosting = false);
                           }
+                          final rawBody = _postController.text.trim();
+                          final safeContent = rawBody.isNotEmpty
+                              ? rawBody
+                              : (_detectedUrl ?? '');
+                          final rawTitle = _titleController.text.trim();
+
+                          await _service.createPost(
+                            safeContent,
+                            storyData: _selectedStory,
+                            imageUrl: imageUrl,
+                            linkUrl: _detectedUrl,
+                            languageCode: currentLang,
+                            title: rawTitle.isNotEmpty ? rawTitle : null,
+                            category: _selectedCategory,
+                            tags: _tags.isNotEmpty ? List<String>.from(_tags) : null,
+                          );
+                          if (mounted) Navigator.pop(context);
+                        } catch (e) {
+                          debugPrint("Post creation error: $e");
+                          if (mounted) setState(() => _isPosting = false);
                         }
                       },
               ),
@@ -204,51 +216,219 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
   }
 
   Widget _buildEditor(FolioTokens t, AppLocalizations l10n) {
+    final categories = <MapEntry<String, String>>[
+      MapEntry('general', l10n.all),
+      MapEntry('review', l10n.comments),
+      MapEntry('recommendation', l10n.discover),
+      MapEntry('writing_craft', l10n.write),
+      MapEntry('question', l10n.helpSupport),
+    ];
     return Expanded(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CodexAvatar(
-              imageUrl: _userPhotoUrl,
-              name: FirebaseAuth.instance.currentUser?.displayName ?? l10n.birOkur,
-              radius: 22,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    controller: _postController,
-                    maxLines: null,
-                    autofocus: true,
-                    maxLength: _maxChars,
-                    style: FolioTypography.body(
-                      fontSize: 17,
-                      color: t.inkPrimary,
-                      height: 1.45,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.discussionPlaceholder,
-                      hintStyle: FolioTypography.body(
-                        fontSize: 17,
-                        color: t.inkMuted,
+            // Category Selector Chips
+            SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: categories.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, idx) {
+                  final entry = categories[idx];
+                  final selected = _selectedCategory == entry.key;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedCategory = entry.key),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 11, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: selected ? t.signalCoral : t.surfaceElevated,
+                        borderRadius: BorderRadius.circular(
+                            FolioMetrics.capsuleRadius),
+                        border: Border.all(
+                          color: selected ? t.signalCoral : t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
                       ),
-                      border: InputBorder.none,
-                      counterText: "",
+                      alignment: Alignment.center,
+                      child: Text(
+                        folioUpper(context, entry.value),
+                        style: FolioTypography.mono(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? Colors.white : t.inkSecondary,
+                        ),
+                      ),
                     ),
-                    onChanged: (val) {
-                      _charCount.value = val.length;
-                      setState(() {});
-                    },
-                  ),
-                  if (_detectedUrl != null) _buildLinkPreviewCard(t),
-                  if (_selectedStory != null) _buildSelectedStoryPreview(t),
-                  if (_selectedImage != null) _buildImagePreview(t),
-                ],
+                  );
+                },
               ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CodexAvatar(
+                  imageUrl: _userPhotoUrl,
+                  name: FirebaseAuth.instance.currentUser?.displayName ??
+                      l10n.birOkur,
+                  radius: 22,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Optional Discussion Title
+                      TextField(
+                        controller: _titleController,
+                        maxLength: 120,
+                        style: FolioTypography.display(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: t.inkPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.webTitleOptional,
+                          hintStyle: FolioTypography.display(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkMuted.withValues(alpha: 0.7),
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.only(bottom: 8),
+                          counterText: "",
+                        ),
+                      ),
+                      Divider(height: 1, color: t.borderSubtle),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _postController,
+                        maxLines: null,
+                        minLines: 4,
+                        autofocus: true,
+                        maxLength: _maxChars,
+                        style: FolioTypography.body(
+                          fontSize: 16,
+                          color: t.inkPrimary,
+                          height: 1.5,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.discussionPlaceholder,
+                          hintStyle: FolioTypography.body(
+                            fontSize: 16,
+                            color: t.inkMuted,
+                          ),
+                          border: InputBorder.none,
+                          counterText: "",
+                        ),
+                        onChanged: (val) {
+                          _charCount.value = val.length;
+                          setState(() {});
+                        },
+                      ),
+                      // Optional Tags Input Row
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ..._tags.map(
+                            (tag) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: t.petrolTeal.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.capsuleRadius),
+                                border: Border.all(
+                                  color: t.petrolTeal.withValues(alpha: 0.3),
+                                  width: FolioMetrics.hairline,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '#$tag',
+                                    style: FolioTypography.mono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: t.petrolTeal,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  GestureDetector(
+                                    onTap: () =>
+                                        setState(() => _tags.remove(tag)),
+                                    child: Icon(Icons.close_rounded,
+                                        size: 13, color: t.petrolTeal),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_tags.length < 5)
+                            SizedBox(
+                              width: 140,
+                              child: TextField(
+                                controller: _tagController,
+                                style: FolioTypography.mono(
+                                  fontSize: 11.5,
+                                  color: t.inkPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: '#${l10n.tags}',
+                                  hintStyle: FolioTypography.mono(
+                                    fontSize: 11,
+                                    color: t.inkMuted,
+                                  ),
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  filled: true,
+                                  fillColor: t.surfaceElevated,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.capsuleRadius),
+                                    borderSide:
+                                        BorderSide(color: t.borderSubtle),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.capsuleRadius),
+                                    borderSide:
+                                        BorderSide(color: t.borderSubtle),
+                                  ),
+                                ),
+                                onSubmitted: (raw) {
+                                  final clean = raw
+                                      .trim()
+                                      .replaceAll('#', '')
+                                      .replaceAll(RegExp(r'\s+'), '_');
+                                  if (clean.isNotEmpty &&
+                                      !_tags.contains(clean) &&
+                                      _tags.length < 5) {
+                                    setState(() => _tags.add(clean));
+                                  }
+                                  _tagController.clear();
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (_detectedUrl != null) _buildLinkPreviewCard(t),
+                      if (_selectedStory != null) _buildSelectedStoryPreview(t),
+                      if (_selectedImage != null) _buildImagePreview(t),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -534,7 +714,13 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
 
   Future<Map<String, dynamic>?> _showStoryPicker(
       BuildContext context, AppLocalizations l10n) async {
-    TextEditingController searchController = TextEditingController();
+    final TextEditingController searchController = TextEditingController();
+    // Single cached fetch per modal open (eliminates per-keystroke StreamBuilder re-reads!)
+    final Future<QuerySnapshot> storiesFuture = FirebaseFirestore.instance
+        .collection('stories')
+        .where('isPublished', isEqualTo: true)
+        .limit(30)
+        .get();
 
     final res = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -605,12 +791,8 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                       ),
                     ),
                     Expanded(
-                      child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
-                            .collection('stories')
-                            .where('isPublished', isEqualTo: true)
-                            .limit(30)
-                            .snapshots(),
+                      child: FutureBuilder<QuerySnapshot>(
+                        future: storiesFuture,
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {

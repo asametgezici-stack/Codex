@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -115,13 +116,9 @@ class HiveCacheService {
     final sanitized = Map<String, dynamic>.from(map);
     
     sanitized.forEach((key, value) {
-      if (value.runtimeType.toString() == 'Timestamp') {
-        // Handle Firestore Timestamp -> String
-        try {
-          sanitized[key] = (value as dynamic).toDate().toIso8601String();
-        } catch (_) {
-           sanitized[key] = value.toString();
-        }
+      if (value is Timestamp) {
+        // Handle Firestore Timestamp -> String (obfuscation-safe type check)
+        sanitized[key] = value.toDate().toIso8601String();
       } else if (value is DateTime) {
         sanitized[key] = value.toIso8601String();
       } else if (value is Map) {
@@ -129,13 +126,8 @@ class HiveCacheService {
       } else if (value is List) {
         sanitized[key] = value.map((e) {
           if (e is Map) return _sanitizeMapForJson(Map<String, dynamic>.from(e));
-          if (e.runtimeType.toString() == 'Timestamp') {
-             try {
-                return (e as dynamic).toDate().toIso8601String();
-             } catch (_) {
-                return e.toString();
-             }
-          }
+          if (e is Timestamp) return e.toDate().toIso8601String();
+          if (e is DateTime) return e.toIso8601String();
           return e;
         }).toList();
       }
@@ -280,6 +272,39 @@ class HiveCacheService {
       debugPrint('🗑️ HiveCacheService cleared');
     } catch (e) {
       debugPrint('❌ Cache clearAll error: $e');
+    }
+  }
+
+  /// Clear all screen caches while preserving local unsaved author chapter drafts.
+  static Future<void> clearNonDraftCache() async {
+    try {
+      if (_box == null || !_box!.isOpen) await initialize();
+      if (_box == null || !_box!.isOpen) return;
+      final keysToDelete = _box!.keys
+          .where((k) => !k.toString().startsWith(keyChapterDraft))
+          .toList();
+      if (keysToDelete.isNotEmpty) {
+        await _box!.deleteAll(keysToDelete);
+      }
+      debugPrint('🗑️ HiveCacheService cleared ${keysToDelete.length} non-draft entries');
+    } catch (e) {
+      debugPrint('❌ Cache clearNonDraftCache error: $e');
+    }
+  }
+
+  /// Estimate total byte size of non-draft cached entries.
+  static int getEstimatedCacheBytes() {
+    try {
+      if (_box == null || !_box!.isOpen) return 0;
+      int totalBytes = 0;
+      for (final key in _box!.keys) {
+        if (key.toString().startsWith(keyChapterDraft)) continue;
+        final raw = _box!.get(key);
+        if (raw != null) totalBytes += raw.length * 2;
+      }
+      return totalBytes;
+    } catch (_) {
+      return 0;
     }
   }
 

@@ -322,34 +322,38 @@ class SearchResultSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SkeletonShim(
-      child: Column(
-        children: List.generate(count, (_) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 60, height: 85,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(count, (_) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 60, height: 85,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _SkeletonBox(width: 180, height: 16, radius: 4),
-                    SizedBox(height: 6),
-                    _SkeletonBox(width: 120, height: 13, radius: 4),
-                    SizedBox(height: 8),
-                    _SkeletonBox(width: 200, height: 12, radius: 4),
-                  ],
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _SkeletonBox(width: 180, height: 16, radius: 4),
+                      SizedBox(height: 6),
+                      _SkeletonBox(width: 120, height: 13, radius: 4),
+                      SizedBox(height: 8),
+                      _SkeletonBox(width: 200, height: 12, radius: 4),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        )),
+              ],
+            ),
+          )),
+        ),
       ),
     );
   }

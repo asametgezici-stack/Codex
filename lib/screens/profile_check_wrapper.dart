@@ -1,14 +1,18 @@
 import '../gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import '../firebase_options.dart';
 import 'package:app_badge_plus/app_badge_plus.dart';
 
 import 'main_screen.dart';
 import 'complete_profile_screen.dart';
 import 'auth_screen.dart';
 import 'verify_email_screen.dart';
+import '../services/age_eligibility_service.dart';
 import '../services/app_config_service.dart';
 import '../services/auth_service.dart';
 import '../services/version_service.dart';
@@ -38,6 +42,7 @@ class ProfileCheckWrapper extends StatefulWidget {
 
 class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
   bool _isProfileLoaded = false;
+  bool _isSavingAgeDeclaration = false;
   Map<String, dynamic>? _profileData;
   String? _loadedUid;
   String? _loadingUid;
@@ -73,7 +78,8 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
   @override
   void didUpdateWidget(covariant ProfileCheckWrapper oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final currentUid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+    final currentUid = widget.userId ??
+        (Firebase.apps.isNotEmpty ? FirebaseAuth.instance.currentUser?.uid : null);
     final alreadyLoadedOrLoading =
         _loadedUid == currentUid || (_loadingUid != null && _loadingUid == currentUid);
     if (oldWidget.userId != widget.userId || !alreadyLoadedOrLoading) {
@@ -87,6 +93,17 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
   }
 
   Future<void> _loadProfileAndInit() async {
+    if (Firebase.apps.isEmpty) {
+      try {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        ).timeout(const Duration(seconds: 12));
+      } catch (e) {
+        debugPrint('⚠️ ProfileCheckWrapper Firebase guard init failed: $e');
+        if (mounted) setState(() => _isProfileLoaded = true);
+        return;
+      }
+    }
     await AuthService.instance.waitForPendingProfileSync();
     final uid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
@@ -149,7 +166,17 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
           _updateDailyStreak(user, data);
           UserRepairService.instance.repairCurrentUserProfile();
         }
-        _resetNotificationBadge(user);
+        // Silently backfill non-PII `hideFollowLists: true` once for 13–17 accounts
+        final bool shouldHideFollowLists =
+            AgeEligibilityService.isMinorProfileData(data);
+        if (shouldHideFollowLists && doc?.data()?['hideFollowLists'] != true) {
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .set({'hideFollowLists': true}, SetOptions(merge: true))
+              .catchError((_) {});
+        }
+        _resetNotificationBadge(user, data);
         NotificationService.saveTokenToDatabase();
       }
     } catch (e) {
@@ -167,6 +194,34 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     }
   }
 
+  Future<bool> _acceptAgeDeclaration(String uid, int minimumAge) async {
+    if (_isSavingAgeDeclaration) return false;
+    setState(() => _isSavingAgeDeclaration = true);
+    try {
+      await AuthService.instance.recordAgeDeclaration(
+        uid,
+        minimumAge: minimumAge,
+      );
+      if (mounted) {
+        setState(() {
+          _profileData = {
+            ...?_profileData,
+            'ageDeclarationAccepted': true,
+            'ageDeclarationVersion': 2,
+            'ageDeclarationMinimum': minimumAge,
+            'ageDeclarationLevel': minimumAge == 18 ? '18_plus' : '13_plus',
+          };
+        });
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Age declaration save error: $e');
+      return false;
+    } finally {
+      if (mounted) setState(() => _isSavingAgeDeclaration = false);
+    }
+  }
+
   Future<void> _syncDeviceInfo(String uid, Map<String, dynamic>? data) async {
     try {
       final locale = WidgetsBinding.instance.platformDispatcher.locale;
@@ -179,11 +234,25 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
           syncMap['deviceLanguage'] = deviceLang;
           syncMap['language'] = deviceLang;
         }
-        if (data['platform'] != platformName) {
+        final prevPlatform = data['platform']?.toString().trim() ?? '';
+        if (prevPlatform != platformName) {
           syncMap['platform'] = platformName;
-        }
-        if (data['country'] == null || data['country'].toString().isEmpty || data['country'] == 'Belirtilmemiş') {
-          syncMap['country'] = _getFallbackCountry(locale.countryCode);
+          // Send a lightweight security alert when account switches to a new platform
+          if (prevPlatform.isNotEmpty) {
+            FirebaseFirestore.instance
+                .collection('users')
+                .doc(uid)
+                .collection('notifications')
+                .add({
+              'type': 'security_login',
+              'senderId': uid,
+              'title': 'New Device Login',
+              'body': platformName,
+              'isRead': false,
+              'createdAt': FieldValue.serverTimestamp(),
+              'timestamp': FieldValue.serverTimestamp(),
+            }).then((_) {}, onError: (_) {});
+          }
         }
 
         if (syncMap.isNotEmpty) {
@@ -195,38 +264,23 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     }
   }
 
-  String _getFallbackCountry(String? countryCode) {
-    if (countryCode == null || countryCode.isEmpty) return 'Türkiye';
-    switch (countryCode.toUpperCase()) {
-      case 'TR': return 'Türkiye';
-      case 'US': return 'Amerika Birleşik Devletleri';
-      case 'DE': return 'Almanya';
-      case 'AZ': return 'Azerbaycan';
-      case 'GB': case 'UK': return 'İngiltere';
-      case 'FR': return 'Fransa';
-      case 'NL': return 'Hollanda';
-      case 'RU': return 'Rusya';
-      case 'IT': return 'İtalya';
-      case 'ES': return 'İspanya';
-      case 'AT': return 'Avusturya';
-      case 'CH': return 'İsviçre';
-      case 'BE': return 'Belçika';
-      case 'CA': return 'Kanada';
-      case 'KZ': return 'Kazakistan';
-      default: return 'Türkiye';
-    }
-  }
-
-  Future<void> _resetNotificationBadge(User user) async {
+  Future<void> _resetNotificationBadge(
+    User user, [
+    Map<String, dynamic>? initialData,
+  ]) async {
     if (kIsWeb) return;
     try {
       if (await AppBadgePlus.isSupported()) {
         AppBadgePlus.updateBadge(0);
       }
-      FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update({'unreadCount': 0});
+      final currentUnread =
+          (initialData?['unreadCount'] as num?)?.toInt() ?? 0;
+      if (currentUnread > 0) {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .update({'unreadCount': 0});
+      }
     } catch (e) {
       debugPrint("Badge reset error: $e");
     }
@@ -234,51 +288,33 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
 
   Future<void> _updateDailyStreak(User user, [Map<String, dynamic>? initialData]) async {
     try {
-      final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-      Map<String, dynamic>? data = initialData;
-      if (data == null) {
-        final doc = await userRef.get().timeout(const Duration(seconds: 8));
-        if (!doc.exists) return;
-        data = doc.data();
+      final now = DateTime.now();
+      final todayKey =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final stats = initialData?['stats'] as Map<String, dynamic>?;
+      final lastRaw = stats?['last_active_date'];
+      if (lastRaw is String && lastRaw == todayKey) {
+        return; // Already checked in today — 0 network calls
       }
-      if (data == null) return;
-
-      final stats = data['stats'] as Map<String, dynamic>? ?? {};
-      Timestamp? lastActive = stats['last_active_date'];
-      int currentStreak = stats['streak'] ?? 0;
-      int maxStreak = stats['max_streak'] ?? 0;
-
-      DateTime now = DateTime.now();
-      DateTime today = DateTime(now.year, now.month, now.day);
-
-      bool shouldUpdate = true;
-      if (lastActive != null) {
-        DateTime lastDateFull = lastActive.toDate();
-        DateTime lastDate = DateTime(lastDateFull.year, lastDateFull.month, lastDateFull.day);
-        final difference = today.difference(lastDate).inDays;
-        
-        if (difference == 0) {
-          shouldUpdate = false; // Already active today
-        } else if (difference == 1) {
-          currentStreak++;
-        } else {
-          currentStreak = 1;
-        }
-      } else {
-        currentStreak = 1;
+      if (lastRaw is Timestamp) {
+        final d = lastRaw.toDate();
+        final lastKey =
+            '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+        if (lastKey == todayKey) return;
       }
 
-      if (shouldUpdate) {
-        if (currentStreak > maxStreak) maxStreak = currentStreak;
-        await userRef.set({
-          'stats': {
-            'last_active_date': FieldValue.serverTimestamp(),
-            'streak': currentStreak,
-            'max_streak': maxStreak,
-            'days_active': FieldValue.increment(1),
-          },
-        }, SetOptions(merge: true)).timeout(const Duration(seconds: 5));
-      }
+      final platformName = kIsWeb
+          ? 'web'
+          : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
+      final deviceLang =
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('recordDailySessionCheckIn')
+          .call({
+        'dateKey': todayKey,
+        'platform': platformName,
+        'language': deviceLang,
+      }).timeout(const Duration(seconds: 8));
     } catch (e) {
       debugPrint("Streak update error: $e");
     }
@@ -331,19 +367,60 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
                       textColor: t.contrastInk,
                     ),
                     const SizedBox(height: 18),
-                    CircularProgressIndicator(
-                      color: t.signalCoral,
-                      strokeWidth: 2.4,
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.uploading,
-                      textAlign: TextAlign.center,
-                      style: FolioTypography.body(
-                        color: t.inkSecondary,
-                        fontSize: 13.5,
+                    if (_isProfileLoaded && _loadedUid == currentUid && _profileData == null) ...[
+                      Icon(Icons.cloud_off_rounded, size: 38, color: t.signalCoral),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.unknownError,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 13.5,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: t.signalCoral,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                            ),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _isProfileLoaded = false;
+                              _loadedUid = null;
+                            });
+                            _loadProfileAndInit();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(l10n.webTryAgainBtn),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => AuthService.instance.signOut(),
+                        child: Text(l10n.logout),
+                      ),
+                    ] else ...[
+                      CircularProgressIndicator(
+                        color: t.signalCoral,
+                        strokeWidth: 2.4,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.uploading,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -367,6 +444,113 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
             ],
           ),
         ),
+      );
+    }
+
+    // Enforce real account ban / timed suspension before rendering app content
+    final bool isProfileAdmin = _profileData?['role'] == 'admin' ||
+        _profileData?['isAdmin'] == true;
+    if (!isProfileAdmin && _profileData?['isBanned'] == true) {
+      final rawUntil = _profileData?['bannedUntil'];
+      DateTime? untilDt;
+      if (rawUntil is Timestamp) untilDt = rawUntil.toDate();
+      final bool isExpired =
+          untilDt != null && DateTime.now().isAfter(untilDt);
+      if (!isExpired) {
+        final t = context.folio;
+        final reason =
+            (_profileData?['bannedReason'] ?? '').toString().trim();
+        return Scaffold(
+          backgroundColor: t.bgCanvas,
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(26),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: t.statusDanger.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Icon(
+                          Icons.block_rounded,
+                          color: t.statusDanger,
+                          size: 30,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.accountSuspendedTitle,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 20,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        reason.isNotEmpty
+                            ? reason
+                            : l10n.accountSuspendedSubtitle,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 13.5,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (untilDt != null) ...[
+                        const SizedBox(height: 10),
+                        FolioMonoBadge(
+                          label:
+                              '${untilDt.year}-${untilDt.month.toString().padLeft(2, '0')}-${untilDt.day.toString().padLeft(2, '0')}',
+                          backgroundColor: t.surfaceElevated,
+                          textColor: t.inkPrimary,
+                          borderColor: t.borderSubtle,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: t.statusDanger,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.midRadius),
+                            ),
+                          ),
+                          onPressed: () => AuthService.instance.signOut(),
+                          icon: const Icon(Icons.logout_rounded, size: 18),
+                          label: Text(l10n.logout),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    if (_profileData?['ageDeclarationVersion'] != 2 ||
+        !const {'13_plus', '18_plus'}
+            .contains(_profileData?['ageDeclarationLevel'])) {
+      return _AgeDeclarationScreen(
+        isSaving: _isSavingAgeDeclaration,
+        onAccept: (minimumAge) =>
+            _acceptAgeDeclaration(currentUid, minimumAge),
+        onSignOut: () => AuthService.instance.signOut(),
       );
     }
 
@@ -418,7 +602,7 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
                   ),
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () => FirebaseAuth.instance.signOut(),
+                    onPressed: () => AuthService.instance.signOut(),
                     child: Text(l10n.logout),
                   ),
                 ],
@@ -498,6 +682,157 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     return MainScreen(
       toggleTheme: widget.toggleTheme,
       isDarkMode: widget.isDarkMode,
+    );
+  }
+}
+
+class _AgeDeclarationScreen extends StatefulWidget {
+  final bool isSaving;
+  final Future<bool> Function(int minimumAge) onAccept;
+  final Future<void> Function() onSignOut;
+
+  const _AgeDeclarationScreen({
+    required this.isSaving,
+    required this.onAccept,
+    required this.onSignOut,
+  });
+
+  @override
+  State<_AgeDeclarationScreen> createState() => _AgeDeclarationScreenState();
+}
+
+class _AgeDeclarationScreenState extends State<_AgeDeclarationScreen> {
+  int? _selectedMinimumAge;
+
+  Future<void> _saveDeclaration() async {
+    final minimumAge = _selectedMinimumAge;
+    if (minimumAge == null || widget.isSaving) return;
+    final saved = await widget.onAccept(minimumAge);
+    if (!saved && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.unknownError)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(26),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.ageDeclarationTitle,
+                        style: FolioTypography.display(
+                          fontSize: 22,
+                          color: t.inkPrimary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.ageDeclarationIntro,
+                        style: FolioTypography.body(
+                          fontSize: 14,
+                          color: t.inkSecondary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 18),
+                      CheckboxListTile(
+                        value: _selectedMinimumAge == 13,
+                        onChanged: widget.isSaving
+                            ? null
+                            : (value) => setState(() =>
+                                _selectedMinimumAge = value == true ? 13 : null),
+                        activeColor: t.signalCoral,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          l10n.ageDeclaration13Plus,
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          l10n.ageDeclaration13Description,
+                          style: FolioTypography.body(
+                            color: t.inkSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      CheckboxListTile(
+                        value: _selectedMinimumAge == 18,
+                        onChanged: widget.isSaving
+                            ? null
+                            : (value) => setState(() =>
+                                _selectedMinimumAge = value == true ? 18 : null),
+                        activeColor: t.signalCoral,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          l10n.ageDeclaration18Plus,
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          l10n.ageDeclaration18Description,
+                          style: FolioTypography.body(
+                            color: t.inkSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _selectedMinimumAge == null || widget.isSaving
+                              ? null
+                              : _saveDeclaration,
+                          child: widget.isSaving
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(l10n.continueAction),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: widget.isSaving ? null : widget.onSignOut,
+                        child: Text(l10n.logout),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
